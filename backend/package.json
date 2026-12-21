@@ -2,7 +2,7 @@
   "name": "gonggandawon-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "공간다원·미어캣 Node.js 서버 (Express Router → Service → Query, REST API)",
+  "description": "공간다원(공간톡 포함) Node.js 서버 (Express Router → Service → Query, REST API)",
   "type": "module",
   "main": "src/server.js",
   "engines": {

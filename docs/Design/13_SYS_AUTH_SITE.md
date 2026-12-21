@@ -21,7 +21,7 @@
 
 - `USER_ROLE_CD`(USER/ADMIN)는 그대로 둡니다. **구분(누구인가)과 권한(관리자인가)을 따로 관리**합니다.
 - 관리자 화면·사이트 관리는 `USER_ROLE_CD='ADMIN'` **그리고** `USER_TYPE_CD='STAFF'`인 회원만 씁니다.
-- 구분 변경: `W_MeerKat_MBR_GRP_REG_510100` `PUT /user-type`(사유 필수, 자기 자신·마지막 직원 관리자 변경 금지).
+- 구분 변경: `W_Dawon_MBR_GRP_REG_510100` `PUT /user-type`(사유 필수, 자기 자신·마지막 직원 관리자 변경 금지).
 - 최초 직원 관리자: `CREATE_TABLES.sql` 하단 주석 UPDATE로 운영자가 직접 지정.
 
 ## 3. 화면 권한
@@ -101,8 +101,8 @@
 | ID | 변경 |
 |---|---|
 | `A_Dawon_AUT_LGN_DTL_020000`, `W_Dawon_AUT_LGN_DTL_020000` | 회원 구분·허용 화면 응답, JWT `utp`, `auth:pgm-changed` 수신 (Query +1) |
-| `W_MeerKat_MBR_GRP_LST_510000` | 회원 구분 필터·열 (Query 설명 변경 2) |
-| `W_MeerKat_MBR_GRP_REG_510100` | 회원 구분 변경 API, 마지막 직원 관리자 보호 (Query +2) |
+| `W_Dawon_MBR_GRP_LST_510000` | 회원 구분 필터·열 (Query 설명 변경 2) |
+| `W_Dawon_MBR_GRP_REG_510100` | 회원 구분 변경 API, 마지막 직원 관리자 보호 (Query +2) |
 | 공통 인프라 | `common/auth.js` `requirePgmAuth`·`bumpPgmAuthVersion`, `common/crypto.js` 사이트 전용 함수, `socket/socketServer.js` `usertype:*` 채널, `batch/siteKeyExpireBatch.js`, 요청 로거 제외 경로, `WebAdminLayout` "시스템 관리" 메뉴 — 코드 작성 때 구현 |
 
 ## 6. 미결 사항

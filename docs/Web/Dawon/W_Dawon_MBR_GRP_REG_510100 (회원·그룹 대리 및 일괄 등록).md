@@ -1,0 +1,190 @@
+# W_Dawon_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록)
+
+> WEB 관리자 화면 · 대응 일반 사용자 `W_Dawon_MBR_GRP_REG_010100` · 대응 APP `A_Dawon_MBR_GRP_REG_010100`
+
+## 1. 화면 개요
+
+| 항목 | 내용 |
+|---|---|
+| 채널 / 영역 | WEB / **관리자** (`PGM_AREA_CD = ADMIN`) |
+| 분류 | 회원(`MBR`) > 그룹(`GRP`) > 등록(`REG`) |
+| 일련번호 | `510100` (Root 51 / Child 01) |
+| 대응 일반 사용자 | `W_Dawon_MBR_GRP_REG_010100` 회원 및 그룹 등록 |
+| 상위 화면 | `W_Dawon_MBR_GRP_LST_510000` 전체 그룹·회원 관리 목록 |
+| 화면 경로 | `/web/admin/dawon/mbr/grp/reg/510100` (쿼리 `?mode=register|status|role|group&grpId=&userIds=`) |
+| 접근 권한 | `USER_ROLE_CD = 'ADMIN'` |
+| 목적 | 관리자가 회원·그룹을 대신 등록하거나 엑셀로 일괄 등록하고, 회원 상태·권한과 그룹 정보를 변경 |
+
+**화면 구성 (관리자 공통 레이아웃, 상단 탭 4개)**
+
+| 탭 | 구성 |
+|---|---|
+| ① 대리·일괄 등록 | 그룹 선택(새 그룹: 그룹명·유형·설명·**그룹장 지정** / 기존 그룹 검색) → 회원 입력 표(행 추가, 붙여넣기) 또는 **엑셀 업로드**(양식 다운로드 링크, `.xlsx` 최대 500행) → 검증 결과 표(정상 / 기존 회원 / 이미 소속 / 오류 행 `#FF5A5F`) → "등록" |
+| ② 회원 상태 변경 | 대상 회원 표(목록 화면에서 선택된 회원) + 변경할 상태(활성 / 비활성) + **변경 사유(필수)** → "상태 변경" |
+| ③ 회원 권한 변경 | 대상 회원 표 + 변경할 권한(일반 사용자 / 관리자) + **변경 사유(필수)** → "권한 변경" (확인 대화상자 필수) |
+| ④ 그룹 정보 수정 | 그룹명·유형·설명 수정, 그룹 회원 표에서 체크한 회원 "그룹에서 제외" + **사유(필수)** |
+
+**엑셀 양식 (1행 머리글)**
+
+| 열 | 머리글 | 필수 | 규칙 |
+|---|---|---|---|
+| A | 이름 | Y | 1~50자 |
+| B | 휴대전화 | B·C 중 하나 | 숫자·하이픈, 저장 시 숫자만 |
+| C | 이메일 | B·C 중 하나 | 이메일 형식 |
+| D | 그룹 내 표시명 | N | 최대 50자 |
+| E | 그룹 역할 | N | `회원`(기본) / `관리자` |
+
+**동작 규칙**
+- 엑셀은 FE에서 파싱(SheetJS)해 JSON으로 전송합니다. 파일 자체는 서버·R2에 저장하지 않습니다.
+- 등록 전에 `check` API로 전체 행을 한 번에 검증하고, 오류 행이 있으면 "오류 행 제외하고 등록" 또는 "취소"를 선택하게 합니다.
+- 관리자는 **자기 자신의 권한을 낮출 수 없습니다**(마지막 관리자 보호). 시스템에 관리자가 1명만 남으면 권한 해제를 거부합니다(`4090`).
+- 모든 변경 작업은 사유를 필수로 받고, 대상 회원에게 알림(`TB_NOTICE_MSG`)으로 사유를 남깁니다.
+
+## 2. ID 매핑
+
+| 구분 | ID | 파일 |
+|---|---|---|
+| FE | `W_Dawon_MBR_GRP_REG_510100` | `Web/Dawon/src/pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx` |
+| BE | `W_Dawon_MBR_GRP_REG_510100` | – |
+| Route | `Route_W_Dawon_MBR_GRP_REG_510100` | `backend/src/routes/web/admin/dawon/mbr/Route_W_Dawon_MBR_GRP_REG_510100.js` |
+| Service | `Service_W_Dawon_MBR_GRP_REG_510100` | `backend/src/services/web/admin/dawon/mbr/Service_W_Dawon_MBR_GRP_REG_510100.js` |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000001` | 가입 회원 일괄 조회 (EMAIL_HASH·MOBILE_HASH 목록 IN, ACTIVE) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000002` | (폐지 2026-12-20) 회원 등록 |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000003` | 그룹-회원 등록 (REQUESTED, 거절·취소 행은 재요청) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000004` | 그룹 정보 조회 |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000005` | 회원 상태 변경 |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000006` | 회원 권한 변경 |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000007` | 그룹명·유형·설명 수정 (같은 GRP_ID 전체 행) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000008` | 그룹 회원 제외 (논리 삭제) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000009` | 대상 회원 알림 등록 (변경 사유) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000010` | 회원 구분 변경 (USER_TYPE_CD) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000011` | 직원 관리자 수 (ADMIN·STAFF·ACTIVE, 마지막 직원 관리자 보호) |
+
+## 3. 입출력 스펙
+
+### 3.1 `POST /api/web/admin/dawon/mbr/grp/reg/510100/check` — 중복 일괄 확인
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `grpId` | string | N | 기존 그룹이면 "이미 소속" 판정에 사용 |
+| | `rows[]` | array | Y | 1~500행: `{ rowNo, userNm, mobileNo, email }` |
+| Response `data.rows[]` | `rowNo` | number | | |
+| | `result` | string | | `NEW` / `EXISTS` / `ALREADY_MEMBER` / `ERROR` |
+| | `userId`, `userNm` | string | | `EXISTS`·`ALREADY_MEMBER`일 때 |
+| | `errorMsg` | string | | `ERROR`일 때 (형식 오류, 파일 내 중복 등) |
+
+### 3.2 `POST /api/web/admin/dawon/mbr/grp/reg/510100` — 대리·일괄 등록
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `grpMode` | string | Y | `NEW` / `EXISTING` |
+| | `grpId` | string | EXISTING Y | |
+| | `grpNm`, `grpTypeCd`, `grpDesc` | string | NEW Y(설명 제외) | |
+| | `ownerUserId` | string | NEW Y | 그룹장 (기존 회원 또는 `members[]` 중 `isOwner=true`) |
+| | `members[]` | array | Y | 1~500명: `{ userId?, userNm, mobileNo?, email?, mbrAliasNm?, grpRoleCd?('MEMBER'|'ADMIN'), isOwner? }` |
+| Response `data` | `grpId` | string | | |
+| | `newUserCnt`, `linkedUserCnt`, `skippedCnt` | number | | 신규 생성 / 기존 회원 연결 / 이미 소속 |
+
+처리 순서 (단일 트랜잭션, 500명 기준 1회 커밋)
+1. EXISTING이면 `_000004`로 그룹 확인. NEW면 `GRP_ID`를 채번합니다.
+2. `_000001`로 전체 연락처를 IN 조회해 기존 회원을 맵으로 만듭니다.
+3. 신규 회원은 `USER_ID`를 채번해 `_000002`로 등록합니다(`INVITED`, `REG_USER_ID` = 관리자).
+4. `_000003`으로 그룹-회원을 등록합니다(그룹장 `OWNER`, 나머지는 입력한 역할). `REG_USER_ID` = 관리자ID입니다.
+
+### 3.3 `PUT /api/web/admin/dawon/mbr/grp/reg/510100/user-status` — 회원 상태 변경
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `userIds[]` | array | Y | 1~100명 |
+| | `userStsCd` | string | Y | `ACTIVE` / `INACTIVE` |
+| | `reasonCn` | string | Y | 10~500자 |
+| Response `data` | `updatedCnt` | number | | |
+
+- `_000005` 갱신 → 대상마다 `_000009` 알림(`NOTICE_TYPE_CD='SYSTEM'`, 제목 "계정 상태가 변경되었습니다", 내용 = 사유)
+- `INACTIVE` 처리된 회원은 다음 API 호출부터 `4010`(인증 미들웨어가 상태 확인)
+
+### 3.4 `PUT /api/web/admin/dawon/mbr/grp/reg/510100/user-role` — 회원 권한 변경
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `userIds[]` | array | Y | 1~20명 |
+| | `userRoleCd` | string | Y | `USER` / `ADMIN` |
+| | `reasonCn` | string | Y | 10~500자 |
+| Response `data` | `updatedCnt` | number | | |
+
+- 요청자 본인 포함 시 `4000`, 변경 후 `ADMIN`이 0명이 되면 `4090`
+- `_000006` 갱신 → `_000009` 알림. 권한 변경은 대상자의 **다음 토큰 갱신 시** 반영됩니다(Access 토큰 만료 최대 30분).
+
+### 3.5 `PUT /api/web/admin/dawon/mbr/grp/reg/510100/group` — 그룹 정보 수정
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `grpId` | string | Y | |
+| | `grpNm`, `grpTypeCd`, `grpDesc` | string | 1개 이상 | |
+| Response `data` | `updatedRowCnt` | number | | 같은 `GRP_ID`의 갱신 행 수 (`_000007`) |
+
+### 3.6 `PUT /api/web/admin/dawon/mbr/grp/reg/510100/group-member/remove` — 그룹 회원 제외
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `grpId` | string | Y | |
+| | `userIds[]` | array | Y | 그룹장(`OWNER`)은 제외 불가(`4000`) |
+| | `reasonCn` | string | Y | 10~500자 |
+| Response `data` | `removedCnt` | number | | `_000008` (`DEL_YN='Y'`) + `_000009` 알림 |
+
+### 3.7 후속 수정 반영 (F-07, 2026-12-20)
+
+**이 절이 탭 ① "대리·일괄 등록"과 3.1·3.2의 이전 내용보다 우선합니다.** 관리자는 회원을 대신 만들지 않습니다(`10_AUTH_MEMBER.md` §8).
+
+- 탭 ①의 이름을 **"일괄 가입 요청"**으로 바꿉니다. 엑셀 양식은 그대로 받되, 서버는 휴대전화·이메일을 `blindHash`로 바꿔 `_000001`로 **가입 회원만** 찾습니다.
+- 가입 회원 → `_000003`으로 `REQUESTED` 등록 → `_000009` 알림(사유 포함). 대상 회원이 `*_MBR_INV_LST_020100`에서 수락해야 그룹 회원이 됩니다.
+- 미가입 행 → 결과 표에 "미가입"으로만 표시합니다. **문자를 보내거나 번호를 저장하지 않습니다**(서버 대량 발송 금지). 초대는 회원 본인이 `*_MBR_INV_REG_020000`에서 합니다.
+- 새 그룹의 그룹장 지정도 가입 회원만 가능하며 `REQUESTED`로 들어갑니다. 그룹장이 수락하기 전까지 그룹은 "그룹장 수락 대기"로 표시됩니다.
+- `check` 응답: 행마다 `joinedYn`, `userNmMasked`, 오류 사유. 원문 연락처는 응답·로그에 남기지 않습니다.
+- 사유(10~500자)는 일괄 가입 요청에도 필수입니다.
+
+### 3.8 후속 수정 반영 (F-15, 2026-12-21)
+
+근거: `docs/Design/13_SYS_AUTH_SITE.md` §2 (결정 D-24).
+
+**신규 API `PUT /api/web/admin/dawon/mbr/grp/reg/510100/user-type` — 회원 구분 변경**
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `userId` | string | Y | |
+| | `userTypeCd` | string | Y | `GENERAL` / `STAFF` / `PLATFORM_PARTNER` |
+| | `reasonCn` | string(10~500) | Y | |
+| Response `data` | `userTypeCd` | string | 변경 후 |
+
+**처리 순서 (단일 트랜잭션)**: 회원 상태 변경과 같은 잠금 조회 → 자기 자신이면 `4090` → `STAFF`에서 다른 구분으로 바꾸는 대상이 관리자이면 `_000011`로 남은 직원 관리자 수 확인(1명이면 `4090`) → `_000010` → `_000009` 대상 알림(사유) → 커밋 후 권한 캐시 버전 증가, `auth:pgm-changed`·`notice:new` 발신.
+- 관리자 화면·사이트 관리는 `USER_ROLE_CD='ADMIN'` **그리고** `USER_TYPE_CD='STAFF'`인 회원만 쓸 수 있으므로, 직원이 아닌 회원에게 관리자 권한을 줄 때는 화면에 경고를 표시합니다.
+
+## 4. 연관 테이블
+
+| 테이블 | 사용 | 비고 |
+|---|---|---|
+| `TB_USER` | SELECT, INSERT, UPDATE | 상태(`USER_STS_CD`)·권한(`USER_ROLE_CD`) 변경 |
+| `TB_MEMBER_GROUP` | SELECT, INSERT, UPDATE | 그룹 정보는 같은 `GRP_ID` 전체 행을 함께 수정 |
+| `TB_NOTICE_MSG` | INSERT | 변경 사유 기록·안내 (`REG_USER_ID` = 관리자) |
+| `TB_USER` | SELECT | (F-07) 해시 조회만, INSERT 폐지 |
+
+## 5. 소켓 이벤트 / R2 처리
+
+| 방향 | 이벤트 | 채널 | Payload | 시점 |
+|---|---|---|---|---|
+| 발신(BE) | `notice:new` | 대상 `user:{USER_ID}` | `{ noticeId, noticeTitle }` | 상태·권한 변경, 그룹 제외 커밋 후 |
+
+- `notice:new`는 기존 이벤트입니다. 알림 화면(미채번)이 생기면 그 화면에서 수신합니다.
+- R2: 없음 (엑셀 파일은 브라우저에서만 처리)
+
+- (F-15) 발신(BE) `auth:pgm-changed` → 대상 `user:{USER_ID}` `{ scope: 'USER', pgmAuthVer }`, 구분 변경 커밋 후
+
+## 6. 수정·삭제 이력
+
+| 일자 | 구분 | 내용 | 작성 |
+|---|---|---|---|
+| 2026-12-20 | 신규 | WEB 관리자 화면 최초 작성 (A안: Root +50) | Claude Code |
+| 2026-12-20 | 수정 | F-07 반영: 대리 회원 등록 폐지(`_000002` 폐지) → 가입 회원 일괄 가입 요청, 미가입은 표시만 | Claude Code |
+| 2026-12-21 | 수정 | F-15 반영: 회원 구분 변경 API, 마지막 직원 관리자 보호 | Claude Code |
+| 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_GRP_REG_510100` → `W_MeerKat_MBR_GRP_REG_510100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
+| 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_GRP_REG_510100` → `W_Dawon_MBR_GRP_REG_510100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |

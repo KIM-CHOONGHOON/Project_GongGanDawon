@@ -2,28 +2,30 @@
 
 > WEB 화면은 **일반 사용자 영역**과 **관리자 영역**으로 나누어 개발합니다.
 > 모든 APP 거래에는 대응하는 WEB 일반 사용자 화면과 WEB 관리자 화면이 있습니다.
-> 등록부 원본: `docs/Program/PROGRAM_LIST.md` §3, §4.2, §4.3 / 최종 수정: 2026-12-21 (ID 채번 체계·폴더 변경 D-26)
-> 거래별 MD는 제품별 하위 폴더에 있습니다: `Dawon/`(공간다원 `W_Dawon_*`: `HOM`·`AUT`·`SYS`), `MeerKat/`(미어캣 `W_MeerKat_*`: `CHT`·`TSK`·`DLV`·`MBR`). 화면 코드는 React Web 앱 `Web/Dawon`·`Web/MeerKat`에 둡니다.
+> 등록부 원본: `docs/Program/PROGRAM_LIST.md` §3, §4.2, §4.3 / 최종 수정: 2026-12-21 (ID 채번 체계·폴더 변경 D-26, 공간다원 단일 제품·공간톡 통합 D-29)
+> 거래별 MD는 모두 `Dawon/` 폴더에 있습니다(제품은 공간다원 하나, D-29): 홈페이지·인증·시스템(`HOM`·`AUT`·`SYS`)과 공간톡 기능(대화 `CHT`·일정 `TSK`·배송 `DLV`·회원 `MBR`). 화면 코드는 React Web 앱 `Web/Dawon` 하나에 둡니다.
 
 ## 1. 영역 구분 규칙 (A안 — Root 번호 +50)
 
 | 영역 | Root 범위 | `PGM_AREA_CD` | 화면 경로 | API 경로 | 접근 권한 |
 |---|---|---|---|---|---|
 | 일반 사용자 | `01` ~ `50` | `USER` | `/web/{제품}/{대}/{중}/{소}/{일련번호}` | `/api/web/{제품}/...` | 로그인 사용자 (관리자 포함) |
-| 관리자 | `51` ~ `99` | `ADMIN` | `/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` | `/api/web/admin/{제품}/...` | `TB_USER.USER_ROLE_CD = 'ADMIN'` |
+| 관리자 | `51` ~ `99` | `ADMIN` | `/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` | `/api/web/admin/{제품}/...` | `TB_USER.USER_ROLE_CD = 'ADMIN'` + 공간다원 직원(`USER_TYPE_CD = 'STAFF'`) |
+| 직원 전용 (D-29) | `01` ~ `50` | `STAFF` | 일반 사용자 경로와 같음 | 일반 사용자 경로와 같음 | 공간다원 직원(`USER_TYPE_CD = 'STAFF'`)만 — 화면 권한 `TB_PGM_AUTH`는 `STAFF`에만 허용 |
 
-- `{제품}` = `dawon`(공간다원) 또는 `meerkat`(미어캣), 모두 소문자. 예: `/web/admin/meerkat/cht/rom/lst/510000`
+- `{제품}` = `dawon`(공간다원, 제품 하나 — D-29), 소문자. 예: `/web/admin/dawon/cht/rom/lst/510000`
+- 직원 전용 거래·화면(관리자 영역 전체 + `PGM_AREA_CD = 'STAFF'` 화면)의 목록은 `PROGRAM_LIST.md` §4.14에서 따로 관리합니다.
 
-- WEB 일반 사용자 화면은 대응 APP 화면과 **같은 제품·분류·일련번호**를 쓰고 채널만 `A_` → `W_`로 바꿉니다. 예: `A_MeerKat_CHT_ROM_LST_010000` → `W_MeerKat_CHT_ROM_LST_010000`
-- WEB 관리자 화면은 **Root에 50을 더합니다.** 예: `W_MeerKat_CHT_ROM_LST_010000` → `W_MeerKat_CHT_ROM_LST_510000`, `W_MeerKat_CHT_ROM_DTL_020000` → `W_MeerKat_CHT_ROM_DTL_520000`
+- WEB 일반 사용자 화면은 대응 APP 화면과 **같은 제품·분류·일련번호**를 쓰고 채널만 `A_` → `W_`로 바꿉니다. 예: `A_Dawon_CHT_ROM_LST_010000` → `W_Dawon_CHT_ROM_LST_010000`
+- WEB 관리자 화면은 **Root에 50을 더합니다.** 예: `W_Dawon_CHT_ROM_LST_010000` → `W_Dawon_CHT_ROM_LST_510000`, `W_Dawon_CHT_ROM_DTL_020000` → `W_Dawon_CHT_ROM_DTL_520000`
 - APP·WEB 일반 사용자·WEB 관리자는 **BE를 공유하지 않습니다**(격리 원칙). 기능이 같아도 ID마다 별도 Route·Service·Query를 둡니다.
 
 ## 2. 파일명 규칙
 
 ```
-{Dawon|MeerKat}/{FE_ID} ({화면명}).md
-예) W_MeerKat_CHT_ROM_LST_010000 (대화방 목록).md
-    W_MeerKat_CHT_ROM_LST_510000 (전체 대화방 목록).md
+Dawon/{FE_ID} ({화면명}).md
+예) W_Dawon_CHT_ROM_LST_010000 (대화방 목록).md
+    W_Dawon_CHT_ROM_LST_510000 (전체 대화방 목록).md
 ```
 
 필수 섹션: 1. 화면 개요 / 2. ID 매핑 / 3. 입출력 스펙 / 4. 연관 테이블 / 5. 소켓 이벤트·R2 처리 / 6. 수정·삭제 이력
@@ -32,27 +34,27 @@
 
 | FE ID | 화면명 | 대응 APP | 문서 | 상태 |
 |---|---|---|---|---|
-| `W_MeerKat_MBR_GRP_LST_010000` | 회원 그룹 목록 | `A_MeerKat_MBR_GRP_LST_010000` | [문서](<MeerKat/W_MeerKat_MBR_GRP_LST_010000 (회원 그룹 목록).md>) | 설계 |
-| `W_MeerKat_MBR_GRP_REG_010100` | 회원 및 그룹 등록 | `A_MeerKat_MBR_GRP_REG_010100` | [문서](<MeerKat/W_MeerKat_MBR_GRP_REG_010100 (회원 및 그룹 등록).md>) | 설계 |
-| `W_MeerKat_CHT_ROM_LST_010000` | 대화방 목록 | `A_MeerKat_CHT_ROM_LST_010000` | [문서](<MeerKat/W_MeerKat_CHT_ROM_LST_010000 (대화방 목록).md>) | 설계 |
-| `W_MeerKat_CHT_ROM_REG_010100` | 1대1 및 N대N 대화방 개설 | `A_MeerKat_CHT_ROM_REG_010100` | [문서](<MeerKat/W_MeerKat_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md>) | 설계 |
-| `W_MeerKat_CHT_ROM_DTL_020000` | 실시간 대화방 메인 | `A_MeerKat_CHT_ROM_DTL_020000` | [문서](<MeerKat/W_MeerKat_CHT_ROM_DTL_020000 (실시간 대화방 메인).md>) | 설계 |
-| `W_MeerKat_TSK_SHR_REG_010000` | 일정·약속·업무 공유 등록 | `A_MeerKat_TSK_SHR_REG_010000` | [문서](<MeerKat/W_MeerKat_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md>) | 설계 |
-| `W_MeerKat_TSK_STS_REG_010200` | 완료·지연·미완료 사유 및 증빙 등록 | `A_MeerKat_TSK_STS_REG_010200` | [문서](<MeerKat/W_MeerKat_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md>) | 설계 |
-| `W_MeerKat_TSK_STS_DSH_020000` | 대화방 실시간 현황 대시보드 | `A_MeerKat_TSK_STS_DSH_020000` | [문서](<MeerKat/W_MeerKat_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md>) | 설계 |
+| `W_Dawon_MBR_GRP_LST_010000` | 회원 그룹 목록 | `A_Dawon_MBR_GRP_LST_010000` | [문서](<Dawon/W_Dawon_MBR_GRP_LST_010000 (회원 그룹 목록).md>) | 설계 |
+| `W_Dawon_MBR_GRP_REG_010100` | 회원 및 그룹 등록 | `A_Dawon_MBR_GRP_REG_010100` | [문서](<Dawon/W_Dawon_MBR_GRP_REG_010100 (회원 및 그룹 등록).md>) | 설계 |
+| `W_Dawon_CHT_ROM_LST_010000` | 대화방 목록 | `A_Dawon_CHT_ROM_LST_010000` | [문서](<Dawon/W_Dawon_CHT_ROM_LST_010000 (대화방 목록).md>) | 설계 |
+| `W_Dawon_CHT_ROM_REG_010100` | 1대1 및 N대N 대화방 개설 | `A_Dawon_CHT_ROM_REG_010100` | [문서](<Dawon/W_Dawon_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md>) | 설계 |
+| `W_Dawon_CHT_ROM_DTL_020000` | 실시간 대화방 메인 | `A_Dawon_CHT_ROM_DTL_020000` | [문서](<Dawon/W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md>) | 설계 |
+| `W_Dawon_TSK_SHR_REG_010000` | 일정·약속·업무 공유 등록 | `A_Dawon_TSK_SHR_REG_010000` | [문서](<Dawon/W_Dawon_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md>) | 설계 |
+| `W_Dawon_TSK_STS_REG_010200` | 완료·지연·미완료 사유 및 증빙 등록 | `A_Dawon_TSK_STS_REG_010200` | [문서](<Dawon/W_Dawon_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md>) | 설계 |
+| `W_Dawon_TSK_STS_DSH_020000` | 대화방 실시간 현황 대시보드 | `A_Dawon_TSK_STS_DSH_020000` | [문서](<Dawon/W_Dawon_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md>) | 설계 |
 
 ## 4. WEB 관리자 화면 (8개)
 
 | FE ID | 화면명 | 대응 일반 사용자 | 핵심 기능 | 문서 | 상태 |
 |---|---|---|---|---|---|
-| `W_MeerKat_MBR_GRP_LST_510000` | 전체 그룹·회원 관리 목록 | `W_MeerKat_MBR_GRP_LST_010000` | 전체 그룹·회원 검색 (개인정보 마스킹) | [문서](<MeerKat/W_MeerKat_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md>) | 설계 |
-| `W_MeerKat_MBR_GRP_REG_510100` | 회원·그룹 대리 및 일괄 등록 | `W_MeerKat_MBR_GRP_REG_010100` | 대리·엑셀 일괄 등록, 상태·권한 변경, 그룹 수정 | [문서](<MeerKat/W_MeerKat_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md>) | 설계 |
-| `W_MeerKat_CHT_ROM_LST_510000` | 전체 대화방 목록 | `W_MeerKat_CHT_ROM_LST_010000` | 대화방 운영 현황 (본문 비노출) | [문서](<MeerKat/W_MeerKat_CHT_ROM_LST_510000 (전체 대화방 목록).md>) | 설계 |
-| `W_MeerKat_CHT_ROM_REG_510100` | 그룹 공지 대화방 일괄 개설 | `W_MeerKat_CHT_ROM_REG_010100` | 그룹별 N:N 공지방 일괄 개설 | [문서](<MeerKat/W_MeerKat_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md>) | 설계 |
-| `W_MeerKat_CHT_ROM_DTL_520000` | 대화방 운영 관리 | `W_MeerKat_CHT_ROM_DTL_020000` | 메타정보 조회, 종료·강제 퇴장 | [문서](<MeerKat/W_MeerKat_CHT_ROM_DTL_520000 (대화방 운영 관리).md>) | 설계 |
-| `W_MeerKat_TSK_SHR_REG_510000` | 관리자 업무 배정 등록 | `W_MeerKat_TSK_SHR_REG_010000` | 담당자별 업무 일괄 배정 | [문서](<MeerKat/W_MeerKat_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md>) | 설계 |
-| `W_MeerKat_TSK_STS_REG_510200` | 업무 상태 이력·증빙 관리 | `W_MeerKat_TSK_STS_REG_010200` | 전체 업무·이력 조회, 증빙 삭제 | [문서](<MeerKat/W_MeerKat_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md>) | 설계 |
-| `W_MeerKat_TSK_STS_DSH_520000` | 전체 업무 현황 대시보드 | `W_MeerKat_TSK_STS_DSH_020000` | 전체 집계, 주의 대화방·담당자 | [문서](<MeerKat/W_MeerKat_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md>) | 설계 |
+| `W_Dawon_MBR_GRP_LST_510000` | 전체 그룹·회원 관리 목록 | `W_Dawon_MBR_GRP_LST_010000` | 전체 그룹·회원 검색 (개인정보 마스킹) | [문서](<Dawon/W_Dawon_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md>) | 설계 |
+| `W_Dawon_MBR_GRP_REG_510100` | 회원·그룹 대리 및 일괄 등록 | `W_Dawon_MBR_GRP_REG_010100` | 대리·엑셀 일괄 등록, 상태·권한 변경, 그룹 수정 | [문서](<Dawon/W_Dawon_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md>) | 설계 |
+| `W_Dawon_CHT_ROM_LST_510000` | 전체 대화방 목록 | `W_Dawon_CHT_ROM_LST_010000` | 대화방 운영 현황 (본문 비노출) | [문서](<Dawon/W_Dawon_CHT_ROM_LST_510000 (전체 대화방 목록).md>) | 설계 |
+| `W_Dawon_CHT_ROM_REG_510100` | 그룹 공지 대화방 일괄 개설 | `W_Dawon_CHT_ROM_REG_010100` | 그룹별 N:N 공지방 일괄 개설 | [문서](<Dawon/W_Dawon_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md>) | 설계 |
+| `W_Dawon_CHT_ROM_DTL_520000` | 대화방 운영 관리 | `W_Dawon_CHT_ROM_DTL_020000` | 메타정보 조회, 종료·강제 퇴장 | [문서](<Dawon/W_Dawon_CHT_ROM_DTL_520000 (대화방 운영 관리).md>) | 설계 |
+| `W_Dawon_TSK_SHR_REG_510000` | 관리자 업무 배정 등록 | `W_Dawon_TSK_SHR_REG_010000` | 담당자별 업무 일괄 배정 | [문서](<Dawon/W_Dawon_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md>) | 설계 |
+| `W_Dawon_TSK_STS_REG_510200` | 업무 상태 이력·증빙 관리 | `W_Dawon_TSK_STS_REG_010200` | 전체 업무·이력 조회, 증빙 삭제 | [문서](<Dawon/W_Dawon_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md>) | 설계 |
+| `W_Dawon_TSK_STS_DSH_520000` | 전체 업무 현황 대시보드 | `W_Dawon_TSK_STS_DSH_020000` | 전체 집계, 주의 대화방·담당자 | [문서](<Dawon/W_Dawon_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md>) | 설계 |
 
 ## 5. 관리자 영역 공통 규칙
 
@@ -77,8 +79,8 @@
 
 | 원인 화면 | 영향 ID | 필요한 수정 |
 |---|---|---|
-| `W_MeerKat_CHT_ROM_DTL_520000` (대화방 종료·강제 퇴장) | `A_MeerKat_CHT_ROM_LST_010000`, `A_MeerKat_CHT_ROM_DTL_020000`, `W_MeerKat_CHT_ROM_LST_010000`, `W_MeerKat_CHT_ROM_DTL_020000` | 신규 이벤트 `room:closed`·`room:member-left` 수신 처리, 참여 확인 Query(`_000001`)에 대화방 `DEL_YN='N'` 조건 추가 — **2026-12-20 반영 완료 (F-05·F-06)** |
-| `W_MeerKat_TSK_STS_REG_510200` (증빙 삭제) | `A_MeerKat_TSK_STS_REG_010200`, `W_MeerKat_TSK_STS_REG_010200`, 두 DTL 화면 | (선택) `task:file-deleted` 이벤트로 썸네일 즉시 제거 — **2026-12-20 반영 완료 (F-05·F-06)** |
+| `W_Dawon_CHT_ROM_DTL_520000` (대화방 종료·강제 퇴장) | `A_Dawon_CHT_ROM_LST_010000`, `A_Dawon_CHT_ROM_DTL_020000`, `W_Dawon_CHT_ROM_LST_010000`, `W_Dawon_CHT_ROM_DTL_020000` | 신규 이벤트 `room:closed`·`room:member-left` 수신 처리, 참여 확인 Query(`_000001`)에 대화방 `DEL_YN='N'` 조건 추가 — **2026-12-20 반영 완료 (F-05·F-06)** |
+| `W_Dawon_TSK_STS_REG_510200` (증빙 삭제) | `A_Dawon_TSK_STS_REG_010200`, `W_Dawon_TSK_STS_REG_010200`, 두 DTL 화면 | (선택) `task:file-deleted` 이벤트로 썸네일 즉시 제거 — **2026-12-20 반영 완료 (F-05·F-06)** |
 | 공통 인증 | `backend/src/common/auth.js` (공통 인프라) | `requireAdmin` 미들웨어, `INACTIVE` 사용자 차단 |
 | 배송·팀 일정·파일 보관 확장 (2026-12-20) | 대화방 메인·업무 등록·상태 등록·현황 화면 | 후속 수정 F-01~F-06 — 2026-12-20 반영 완료 (`docs/Design/09_EXTENSION_ROADMAP.md` §4) |
 
@@ -90,39 +92,39 @@
 
 | FE ID | 화면명 | 대응 APP | 주 사용자 | 문서 | 상태 |
 |---|---|---|---|---|---|
-| `W_MeerKat_DLV_PRT_LST_010000` | 거래처 목록 | `A_MeerKat_DLV_PRT_LST_010000` | 업체 사장·관리자 | [문서](<MeerKat/W_MeerKat_DLV_PRT_LST_010000 (거래처 목록).md>) | 설계 |
-| `W_MeerKat_DLV_PRT_REG_010100` | 거래처 등록 | `A_MeerKat_DLV_PRT_REG_010100` | 업체 사장·관리자 | [문서](<MeerKat/W_MeerKat_DLV_PRT_REG_010100 (거래처 등록).md>) | 설계 |
-| `W_MeerKat_DLV_DRV_LST_020000` | 기사 목록 | `A_MeerKat_DLV_DRV_LST_020000` | 업체 사장·관리자 | [문서](<MeerKat/W_MeerKat_DLV_DRV_LST_020000 (기사 목록).md>) | 설계 |
-| `W_MeerKat_DLV_DRV_REG_020100` | 기사 등록 | `A_MeerKat_DLV_DRV_REG_020100` | 업체 사장·관리자 | [문서](<MeerKat/W_MeerKat_DLV_DRV_REG_020100 (기사 등록).md>) | 설계 |
-| `W_MeerKat_DLV_REQ_LST_030000` | 배송 요청 통합 목록 | `A_MeerKat_DLV_REQ_LST_030000` | 업체 사장·관리자 | [문서](<MeerKat/W_MeerKat_DLV_REQ_LST_030000 (배송 요청 통합 목록).md>) | 설계 |
-| `W_MeerKat_DLV_REQ_REG_030100` | 배송·반품 요청 등록 | `A_MeerKat_DLV_REQ_REG_030100` | 소매점·도매점 (관리자 대리) | [문서](<MeerKat/W_MeerKat_DLV_REQ_REG_030100 (배송·반품 요청 등록).md>) | 설계 |
-| `W_MeerKat_DLV_REQ_DTL_030200` | 배송 요청 상세·취소 | `A_MeerKat_DLV_REQ_DTL_030200` | 요청자·업체 관리자 | [문서](<MeerKat/W_MeerKat_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md>) | 설계 |
-| `W_MeerKat_DLV_GRP_MNG_040000` | 배송 묶음 조정·기사 배정 | `A_MeerKat_DLV_GRP_MNG_040000` | 업체 사장·관리자 | [문서](<MeerKat/W_MeerKat_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md>) | 설계 |
-| `W_MeerKat_DLV_STS_DSH_050000` | 당일 실시간 배송 현황 | `A_MeerKat_DLV_STS_DSH_050000` | 업체 사장·관리자 | [문서](<MeerKat/W_MeerKat_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md>) | 설계 |
-| `W_MeerKat_DLV_WRK_LST_060000` | 기사 배차 목록 | `A_MeerKat_DLV_WRK_LST_060000` | 기사 | [문서](<MeerKat/W_MeerKat_DLV_WRK_LST_060000 (기사 배차 목록).md>) | 설계 |
-| `W_MeerKat_DLV_WRK_REG_060100` | 수거·배송 확인 등록 | `A_MeerKat_DLV_WRK_REG_060100` | 기사 | [문서](<MeerKat/W_MeerKat_DLV_WRK_REG_060100 (수거·배송 확인 등록).md>) | 설계 |
-| `W_MeerKat_DLV_CMP_REG_070000` | 배송업체 개설·설정 | `A_MeerKat_DLV_CMP_REG_070000` | 업체 사장 | [문서](<MeerKat/W_MeerKat_DLV_CMP_REG_070000 (배송업체 개설·설정).md>) | 설계 |
-| `W_MeerKat_TSK_TEM_REG_030000` | 대화방 팀 등록 | `A_MeerKat_TSK_TEM_REG_030000` | 대화방 개설자 | [문서](<MeerKat/W_MeerKat_TSK_TEM_REG_030000 (대화방 팀 등록).md>) | 설계 |
-| `W_MeerKat_TSK_CAL_LST_040000` | 팀 일정 달력 | `A_MeerKat_TSK_CAL_LST_040000` | 대화방 참여자 | [문서](<MeerKat/W_MeerKat_TSK_CAL_LST_040000 (팀 일정 달력).md>) | 설계 |
+| `W_Dawon_DLV_PRT_LST_010000` | 거래처 목록 | `A_Dawon_DLV_PRT_LST_010000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_PRT_LST_010000 (거래처 목록).md>) | 설계 |
+| `W_Dawon_DLV_PRT_REG_010100` | 거래처 등록 | `A_Dawon_DLV_PRT_REG_010100` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_PRT_REG_010100 (거래처 등록).md>) | 설계 |
+| `W_Dawon_DLV_DRV_LST_020000` | 기사 목록 | `A_Dawon_DLV_DRV_LST_020000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_DRV_LST_020000 (기사 목록).md>) | 설계 |
+| `W_Dawon_DLV_DRV_REG_020100` | 기사 등록 | `A_Dawon_DLV_DRV_REG_020100` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_DRV_REG_020100 (기사 등록).md>) | 설계 |
+| `W_Dawon_DLV_REQ_LST_030000` | 배송 요청 통합 목록 | `A_Dawon_DLV_REQ_LST_030000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록).md>) | 설계 |
+| `W_Dawon_DLV_REQ_REG_030100` | 배송·반품 요청 등록 | `A_Dawon_DLV_REQ_REG_030100` | 소매점·도매점 (관리자 대리) | [문서](<Dawon/W_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록).md>) | 설계 |
+| `W_Dawon_DLV_REQ_DTL_030200` | 배송 요청 상세·취소 | `A_Dawon_DLV_REQ_DTL_030200` | 요청자·업체 관리자 | [문서](<Dawon/W_Dawon_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md>) | 설계 |
+| `W_Dawon_DLV_GRP_MNG_040000` | 배송 묶음 조정·기사 배정 | `A_Dawon_DLV_GRP_MNG_040000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md>) | 설계 |
+| `W_Dawon_DLV_STS_DSH_050000` | 당일 실시간 배송 현황 | `A_Dawon_DLV_STS_DSH_050000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md>) | 설계 |
+| `W_Dawon_DLV_WRK_LST_060000` | 기사 배차 목록 | `A_Dawon_DLV_WRK_LST_060000` | 기사 | [문서](<Dawon/W_Dawon_DLV_WRK_LST_060000 (기사 배차 목록).md>) | 설계 |
+| `W_Dawon_DLV_WRK_REG_060100` | 수거·배송 확인 등록 | `A_Dawon_DLV_WRK_REG_060100` | 기사 | [문서](<Dawon/W_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록).md>) | 설계 |
+| `W_Dawon_DLV_CMP_REG_070000` | 배송업체 개설·설정 | `A_Dawon_DLV_CMP_REG_070000` | 업체 사장 | [문서](<Dawon/W_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md>) | 설계 |
+| `W_Dawon_TSK_TEM_REG_030000` | 대화방 팀 등록 | `A_Dawon_TSK_TEM_REG_030000` | 대화방 개설자 | [문서](<Dawon/W_Dawon_TSK_TEM_REG_030000 (대화방 팀 등록).md>) | 설계 |
+| `W_Dawon_TSK_CAL_LST_040000` | 팀 일정 달력 | `A_Dawon_TSK_CAL_LST_040000` | 대화방 참여자 | [문서](<Dawon/W_Dawon_TSK_CAL_LST_040000 (팀 일정 달력).md>) | 설계 |
 
 ### 8.2 WEB 관리자 (14개)
 
 | FE ID | 화면명 | 대응 WEB 일반 사용자 | 문서 | 상태 |
 |---|---|---|---|---|
-| `W_MeerKat_DLV_PRT_LST_510000` | 전체 거래처 조회 | `W_MeerKat_DLV_PRT_LST_010000` | [문서](<MeerKat/W_MeerKat_DLV_PRT_LST_510000 (전체 거래처 조회).md>) | 설계 |
-| `W_MeerKat_DLV_PRT_REG_510100` | 거래처 정보 정정 | `W_MeerKat_DLV_PRT_REG_010100` | [문서](<MeerKat/W_MeerKat_DLV_PRT_REG_510100 (거래처 정보 정정).md>) | 설계 |
-| `W_MeerKat_DLV_DRV_LST_520000` | 전체 기사 조회 | `W_MeerKat_DLV_DRV_LST_020000` | [문서](<MeerKat/W_MeerKat_DLV_DRV_LST_520000 (전체 기사 조회).md>) | 설계 |
-| `W_MeerKat_DLV_DRV_REG_520100` | 기사 소속·상태 정정 | `W_MeerKat_DLV_DRV_REG_020100` | [문서](<MeerKat/W_MeerKat_DLV_DRV_REG_520100 (기사 소속·상태 정정).md>) | 설계 |
-| `W_MeerKat_DLV_REQ_LST_530000` | 전체 배송 요청 조회 | `W_MeerKat_DLV_REQ_LST_030000` | [문서](<MeerKat/W_MeerKat_DLV_REQ_LST_530000 (전체 배송 요청 조회).md>) | 설계 |
-| `W_MeerKat_DLV_REQ_REG_530100` | 배송 요청 장애 대응 대리 등록 | `W_MeerKat_DLV_REQ_REG_030100` | [문서](<MeerKat/W_MeerKat_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md>) | 설계 |
-| `W_MeerKat_DLV_REQ_DTL_530200` | 배송 요청 이력·강제 취소 | `W_MeerKat_DLV_REQ_DTL_030200` | [문서](<MeerKat/W_MeerKat_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md>) | 설계 |
-| `W_MeerKat_DLV_GRP_MNG_540000` | 전체 묶음·배차 현황 | `W_MeerKat_DLV_GRP_MNG_040000` | [문서](<MeerKat/W_MeerKat_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md>) | 설계 |
-| `W_MeerKat_DLV_STS_DSH_550000` | 전체 업체 배송 현황 대시보드 | `W_MeerKat_DLV_STS_DSH_050000` | [문서](<MeerKat/W_MeerKat_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md>) | 설계 |
-| `W_MeerKat_DLV_WRK_LST_560000` | 기사 처리 이력 조회 | `W_MeerKat_DLV_WRK_LST_060000` | [문서](<MeerKat/W_MeerKat_DLV_WRK_LST_560000 (기사 처리 이력 조회).md>) | 설계 |
-| `W_MeerKat_DLV_WRK_REG_560100` | 기사 확인 정정 | `W_MeerKat_DLV_WRK_REG_060100` | [문서](<MeerKat/W_MeerKat_DLV_WRK_REG_560100 (기사 확인 정정).md>) | 설계 |
-| `W_MeerKat_DLV_CMP_REG_570000` | 배송업체 승인·정지 관리 | `W_MeerKat_DLV_CMP_REG_070000` | [문서](<MeerKat/W_MeerKat_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md>) | 설계 |
-| `W_MeerKat_TSK_TEM_REG_530000` | 전체 팀 관리 | `W_MeerKat_TSK_TEM_REG_030000` | [문서](<MeerKat/W_MeerKat_TSK_TEM_REG_530000 (전체 팀 관리).md>) | 설계 |
-| `W_MeerKat_TSK_CAL_LST_540000` | 전체 팀 일정 현황 | `W_MeerKat_TSK_CAL_LST_040000` | [문서](<MeerKat/W_MeerKat_TSK_CAL_LST_540000 (전체 팀 일정 현황).md>) | 설계 |
+| `W_Dawon_DLV_PRT_LST_510000` | 전체 거래처 조회 | `W_Dawon_DLV_PRT_LST_010000` | [문서](<Dawon/W_Dawon_DLV_PRT_LST_510000 (전체 거래처 조회).md>) | 설계 |
+| `W_Dawon_DLV_PRT_REG_510100` | 거래처 정보 정정 | `W_Dawon_DLV_PRT_REG_010100` | [문서](<Dawon/W_Dawon_DLV_PRT_REG_510100 (거래처 정보 정정).md>) | 설계 |
+| `W_Dawon_DLV_DRV_LST_520000` | 전체 기사 조회 | `W_Dawon_DLV_DRV_LST_020000` | [문서](<Dawon/W_Dawon_DLV_DRV_LST_520000 (전체 기사 조회).md>) | 설계 |
+| `W_Dawon_DLV_DRV_REG_520100` | 기사 소속·상태 정정 | `W_Dawon_DLV_DRV_REG_020100` | [문서](<Dawon/W_Dawon_DLV_DRV_REG_520100 (기사 소속·상태 정정).md>) | 설계 |
+| `W_Dawon_DLV_REQ_LST_530000` | 전체 배송 요청 조회 | `W_Dawon_DLV_REQ_LST_030000` | [문서](<Dawon/W_Dawon_DLV_REQ_LST_530000 (전체 배송 요청 조회).md>) | 설계 |
+| `W_Dawon_DLV_REQ_REG_530100` | 배송 요청 장애 대응 대리 등록 | `W_Dawon_DLV_REQ_REG_030100` | [문서](<Dawon/W_Dawon_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md>) | 설계 |
+| `W_Dawon_DLV_REQ_DTL_530200` | 배송 요청 이력·강제 취소 | `W_Dawon_DLV_REQ_DTL_030200` | [문서](<Dawon/W_Dawon_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md>) | 설계 |
+| `W_Dawon_DLV_GRP_MNG_540000` | 전체 묶음·배차 현황 | `W_Dawon_DLV_GRP_MNG_040000` | [문서](<Dawon/W_Dawon_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md>) | 설계 |
+| `W_Dawon_DLV_STS_DSH_550000` | 전체 업체 배송 현황 대시보드 | `W_Dawon_DLV_STS_DSH_050000` | [문서](<Dawon/W_Dawon_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md>) | 설계 |
+| `W_Dawon_DLV_WRK_LST_560000` | 기사 처리 이력 조회 | `W_Dawon_DLV_WRK_LST_060000` | [문서](<Dawon/W_Dawon_DLV_WRK_LST_560000 (기사 처리 이력 조회).md>) | 설계 |
+| `W_Dawon_DLV_WRK_REG_560100` | 기사 확인 정정 | `W_Dawon_DLV_WRK_REG_060100` | [문서](<Dawon/W_Dawon_DLV_WRK_REG_560100 (기사 확인 정정).md>) | 설계 |
+| `W_Dawon_DLV_CMP_REG_570000` | 배송업체 승인·정지 관리 | `W_Dawon_DLV_CMP_REG_070000` | [문서](<Dawon/W_Dawon_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md>) | 설계 |
+| `W_Dawon_TSK_TEM_REG_530000` | 전체 팀 관리 | `W_Dawon_TSK_TEM_REG_030000` | [문서](<Dawon/W_Dawon_TSK_TEM_REG_530000 (전체 팀 관리).md>) | 설계 |
+| `W_Dawon_TSK_CAL_LST_540000` | 전체 팀 일정 현황 | `W_Dawon_TSK_CAL_LST_040000` | [문서](<Dawon/W_Dawon_TSK_CAL_LST_540000 (전체 팀 일정 현황).md>) | 설계 |
 
 ## 9. 2026-12-20 회원·인증·친구 확장 화면 (거래별 MD 작성 완료)
 
@@ -136,10 +138,10 @@
 | `W_Dawon_AUT_LGN_DTL_020000` | 로그인 | `A_Dawon_AUT_LGN_DTL_020000` | [문서](<Dawon/W_Dawon_AUT_LGN_DTL_020000 (로그인).md>) | 설계 |
 | `W_Dawon_AUT_LGN_UPD_020100` | 이메일 찾기·비밀번호 변경 | `A_Dawon_AUT_LGN_UPD_020100` | [문서](<Dawon/W_Dawon_AUT_LGN_UPD_020100 (이메일 찾기·비밀번호 변경).md>) | 설계 |
 | `W_Dawon_AUT_DEV_LST_030000` | 로그인 기기 관리 | `A_Dawon_AUT_DEV_LST_030000` | [문서](<Dawon/W_Dawon_AUT_DEV_LST_030000 (로그인 기기 관리).md>) | 설계 |
-| `W_MeerKat_MBR_INV_REG_020000` | 회원 초대 | `A_MeerKat_MBR_INV_REG_020000` | [문서](<MeerKat/W_MeerKat_MBR_INV_REG_020000 (회원 초대).md>) | 설계 |
-| `W_MeerKat_MBR_FRD_LST_030000` | 친구 목록 | `A_MeerKat_MBR_FRD_LST_030000` | [문서](<MeerKat/W_MeerKat_MBR_FRD_LST_030000 (친구 목록).md>) | 설계 |
-| `W_MeerKat_MBR_FRD_REG_030100` | 친구 찾기·요청 | `A_MeerKat_MBR_FRD_REG_030100` | [문서](<MeerKat/W_MeerKat_MBR_FRD_REG_030100 (친구 찾기·요청).md>) | 설계 |
-| `W_MeerKat_MBR_INV_LST_020100` | 받은 초대·소속 수락 | `A_MeerKat_MBR_INV_LST_020100` | [문서](<MeerKat/W_MeerKat_MBR_INV_LST_020100 (받은 초대·소속 수락).md>) | 설계 |
+| `W_Dawon_MBR_INV_REG_020000` | 회원 초대 | `A_Dawon_MBR_INV_REG_020000` | [문서](<Dawon/W_Dawon_MBR_INV_REG_020000 (회원 초대).md>) | 설계 |
+| `W_Dawon_MBR_FRD_LST_030000` | 친구 목록 | `A_Dawon_MBR_FRD_LST_030000` | [문서](<Dawon/W_Dawon_MBR_FRD_LST_030000 (친구 목록).md>) | 설계 |
+| `W_Dawon_MBR_FRD_REG_030100` | 친구 찾기·요청 | `A_Dawon_MBR_FRD_REG_030100` | [문서](<Dawon/W_Dawon_MBR_FRD_REG_030100 (친구 찾기·요청).md>) | 설계 |
+| `W_Dawon_MBR_INV_LST_020100` | 받은 초대·소속 수락 | `A_Dawon_MBR_INV_LST_020100` | [문서](<Dawon/W_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md>) | 설계 |
 
 ### 9.2 WEB 관리자 (8개)
 
@@ -149,22 +151,22 @@
 | `W_Dawon_AUT_LGN_DTL_520000` | 로그인 이력 조회·잠금 해제 | `W_Dawon_AUT_LGN_DTL_020000` | [문서](<Dawon/W_Dawon_AUT_LGN_DTL_520000 (로그인 이력 조회·잠금 해제).md>) | 설계 |
 | `W_Dawon_AUT_LGN_UPD_520100` | 비밀번호 변경 이력 조회 | `W_Dawon_AUT_LGN_UPD_020100` | [문서](<Dawon/W_Dawon_AUT_LGN_UPD_520100 (비밀번호 변경 이력 조회).md>) | 설계 |
 | `W_Dawon_AUT_DEV_LST_530000` | 회원 기기 조회·강제 로그아웃 | `W_Dawon_AUT_DEV_LST_030000` | [문서](<Dawon/W_Dawon_AUT_DEV_LST_530000 (회원 기기 조회·강제 로그아웃).md>) | 설계 |
-| `W_MeerKat_MBR_INV_REG_520000` | 초대 현황 | `W_MeerKat_MBR_INV_REG_020000` | [문서](<MeerKat/W_MeerKat_MBR_INV_REG_520000 (초대 현황).md>) | 설계 |
-| `W_MeerKat_MBR_FRD_LST_530000` | 친구 요청·신고 현황 | `W_MeerKat_MBR_FRD_LST_030000` | [문서](<MeerKat/W_MeerKat_MBR_FRD_LST_530000 (친구 요청·신고 현황).md>) | 설계 |
-| `W_MeerKat_MBR_FRD_REG_530100` | 친구 요청 제한 관리 | `W_MeerKat_MBR_FRD_REG_030100` | [문서](<MeerKat/W_MeerKat_MBR_FRD_REG_530100 (친구 요청 제한 관리).md>) | 설계 |
-| `W_MeerKat_MBR_INV_LST_520100` | 소속 수락 현황 | `W_MeerKat_MBR_INV_LST_020100` | [문서](<MeerKat/W_MeerKat_MBR_INV_LST_520100 (소속 수락 현황).md>) | 설계 |
+| `W_Dawon_MBR_INV_REG_520000` | 초대 현황 | `W_Dawon_MBR_INV_REG_020000` | [문서](<Dawon/W_Dawon_MBR_INV_REG_520000 (초대 현황).md>) | 설계 |
+| `W_Dawon_MBR_FRD_LST_530000` | 친구 요청·신고 현황 | `W_Dawon_MBR_FRD_LST_030000` | [문서](<Dawon/W_Dawon_MBR_FRD_LST_530000 (친구 요청·신고 현황).md>) | 설계 |
+| `W_Dawon_MBR_FRD_REG_530100` | 친구 요청 제한 관리 | `W_Dawon_MBR_FRD_REG_030100` | [문서](<Dawon/W_Dawon_MBR_FRD_REG_530100 (친구 요청 제한 관리).md>) | 설계 |
+| `W_Dawon_MBR_INV_LST_520100` | 소속 수락 현황 | `W_Dawon_MBR_INV_LST_020100` | [문서](<Dawon/W_Dawon_MBR_INV_LST_520100 (소속 수락 현황).md>) | 설계 |
 
 ### 9.3 공통 레이아웃 메뉴 (F-12, 2026-12-20)
 
 | 레이아웃 | 메뉴 |
 |---|---|
-| `WebUserLayout` 헤더 (미어캣 Web) | 친구 · 대화 · 일정 · 배송(업체·거래처 소속일 때만) · 알림(받은 초대 포함) · 프로필 |
+| `WebUserLayout` 헤더 — 공간톡 메뉴 (로그인 후, 공간다원 Web) | 친구 · 대화 · 일정 · 배송(업체·거래처 소속일 때만) · 알림(받은 초대 포함) · 프로필 |
 | `WebUserLayout` 헤더 (공간다원 Web, 2026-12-21) | 플랫폼 · 영상 · 앱 다운로드 · 회사 소개 · 로그인(로그인 후 이름 → 회원 홈, 직원이면 "직원 전용" 배지). 공간다원 홈 거래별 MD §1 화면 구성 기준 |
 | `AppLayout` 하단 탭 | 친구 / 대화 / 일정 / 배송(소속일 때만). 친구 탭 배지 = 받은 친구 요청 + 수락 대기 소속 요청 |
-| `WebAdminLayout` 사이드바 (공간다원 Web은 회원 관리(가입·인증 / 로그인 / 비밀번호 이력 / 로그인 기기) · 홈페이지 관리 · 시스템 관리만, 나머지는 미어캣 Web) | `DESIGN_SYSTEM.md` §7.2 — 회원 관리(인증·초대·소속 수락·친구 하위 메뉴 포함) · 대화방 관리 · 업무 관리 · 배송 관리 · 홈페이지 관리 · 시스템 관리 · 현황 |
+| `WebAdminLayout` 사이드바 (공간다원 Web 하나에 모든 관리자 메뉴, D-29) | `DESIGN_SYSTEM.md` §7.2 — 회원 관리(인증·초대·소속 수락·친구 하위 메뉴 포함) · 대화방 관리 · 업무 관리 · 배송 관리 · 홈페이지 관리 · 시스템 관리 · 현황 |
 
 - 레이아웃은 공통 인프라이므로 거래별 MD가 없고, 구현 시 이 표를 따릅니다.
-- **공간다원 로고 (2026-12-21)**: `WebUserLayout` 헤더·`WebAdminLayout` 사이드바 상단·공간다원 홈페이지 헤더, 그리고 모든 WEB 모달·슬라이드 패널의 **왼쪽 위에 공간다원 로고 전체를 상시 고정**합니다(헤더·사이드바 32px, 모달 24px). 공통 레이아웃·공통 모달에서만 구현하며, 거래별 MD에 "미어캣 로고·미어캣 아이콘"으로 적힌 WEB 헤더 로고도 이 규칙을 따릅니다. 원본: `DESIGN_SYSTEM.md` §5.1
+- **공간다원 로고 (2026-12-21)**: `WebUserLayout` 헤더·`WebAdminLayout` 사이드바 상단·공간다원 홈페이지 헤더, 그리고 모든 WEB 모달·슬라이드 패널의 **왼쪽 위에 공간다원 로고 전체를 상시 고정**합니다(헤더·사이드바 32px, 모달 24px). 공통 레이아웃·공통 모달에서만 구현하며, 거래별 MD에 "공간톡 로고·공간톡 아이콘"으로 적힌 WEB 헤더 로고도 이 규칙을 따릅니다. 원본: `DESIGN_SYSTEM.md` §5.1
 
 ## 10. 2026-12-21 시스템 관리 (`SYS`, 관리자 전용 — 거래별 MD 작성 완료)
 

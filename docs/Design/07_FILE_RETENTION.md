@@ -63,7 +63,7 @@
 | 단계 | 작업 | 시점 |
 |---|---|---|
 | 1 | `TB_COMM_FILE` 생성, `TB_TASK_FILE`은 DEPRECATED 주석 (이번 작업) | 완료 |
-| 2 | 연관 ID 수정 요청: `*_TSK_STS_REG_010200`(APP·WEB), `W_MeerKat_TSK_STS_REG_510200`, `*_CHT_ROM_DTL_020000`(APP·WEB) — Query 대상 테이블을 `TB_COMM_FILE`로 교체, 관리자 삭제 30일 보관 규칙을 15일 만료 규칙으로 변경 | 완료 (2026-12-20, F-05) |
+| 2 | 연관 ID 수정 요청: `*_TSK_STS_REG_010200`(APP·WEB), `W_Dawon_TSK_STS_REG_510200`, `*_CHT_ROM_DTL_020000`(APP·WEB) — Query 대상 테이블을 `TB_COMM_FILE`로 교체, 관리자 삭제 30일 보관 규칙을 15일 만료 규칙으로 변경 | 완료 (2026-12-20, F-05) |
 | 3 | `TB_CHAT_MSG.FILE_ID`가 `TB_COMM_FILE`을 가리키도록 FK 변경 (`TB_TASK_FILE` FK 제거) | 완료 (`FK_CHAT_MSG_04`, `TB_COMM_FILE` 생성 뒤 ALTER) |
 | 4 | 운영 데이터가 있으면 이관 SQL 실행 후 `TB_TASK_FILE` 삭제(DDL 승인) | 완료 — 개발 DB 생성 전이라 DDL에서 바로 삭제 (2026-12-20) |
 

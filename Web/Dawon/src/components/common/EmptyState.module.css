@@ -4,7 +4,7 @@
 }
 .mascot {
   width: 96px; height: 96px; margin-bottom: var(--space-2);
-  border-radius: var(--radius-pill); background: var(--color-text-10);
+  object-fit: contain;
 }
 .title { font: var(--font-body-strong); }
 .desc { font: var(--font-caption); color: var(--color-text-60); }

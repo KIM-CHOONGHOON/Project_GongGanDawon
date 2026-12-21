@@ -1,20 +1,15 @@
-// 빈 상태·안내 — 공통 인프라 (DESIGN_SYSTEM.md §5 미어캣 마스코트 표정)
-// 마스코트 이미지가 아직 없어 원형 자리표시자로 표시합니다. 이미지가 정해지면 이 파일에서만 바꿉니다.
-// mascot: watch(망보기) | alert(알리미어) | cheer(축하) | worry(걱정) | sad(시무룩)
+// 빈 상태·안내 — 공통 인프라 (DESIGN_SYSTEM.md §5 공간톡 심볼, D-29)
+// 공간톡 심볼은 표정이 하나인 이미지입니다. 상태는 문구·색·아이콘으로 구분하고 심볼은 바꾸지 않습니다.
+// mascot 속성은 예전 화면 호환용으로 받기만 하고 쓰지 않습니다.
 import styles from './EmptyState.module.css';
 
-const MASCOT_LABEL = {
-  watch: '망보는 미어캣',
-  alert: '손을 든 미어캣',
-  cheer: '축하하는 미어캣',
-  worry: '걱정하는 미어캣',
-  sad: '시무룩한 미어캣',
-};
+const SYMBOL_SRC = '/brand/gonggantalk-symbol.png';
 
-export default function EmptyState({ mascot = 'watch', title, description, action }) {
+// eslint-disable-next-line no-unused-vars
+export default function EmptyState({ mascot, title, description, action }) {
   return (
     <div className={styles.wrap}>
-      <div className={styles.mascot} role="img" aria-label={MASCOT_LABEL[mascot] || MASCOT_LABEL.watch} />
+      <img className={styles.mascot} src={SYMBOL_SRC} alt="공간톡 심볼" width={96} height={96} />
       {title && <p className={styles.title}>{title}</p>}
       {description && <p className={styles.desc}>{description}</p>}
       {action && <div className={styles.action}>{action}</div>}

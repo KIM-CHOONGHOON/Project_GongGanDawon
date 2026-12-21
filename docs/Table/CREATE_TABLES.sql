@@ -1,5 +1,5 @@
 -- =====================================================================
--- 미어캣(Meerkat) DDL — MySQL 8.0 / MariaDB 10.6+
+-- 공간다원(GongganDawon) DDL — MySQL 8.0 / MariaDB 10.6+
 -- 엔진 InnoDB / 문자셋 utf8mb4 / 콜레이션 utf8mb4_unicode_ci
 -- 최초 작성: 2026-12-20
 -- 테이블 45종 (기본 10종 + TB_CHAT_MSG + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종) — TB_TASK_FILE은 2026-12-20 삭제(TB_COMM_FILE로 전환)
@@ -19,8 +19,8 @@
 --                  공통 코드 7그룹·32건, 프로그램 SYS 3개(6행 ACTIVE)·홈페이지 HOM 12개(24행 PLANNED), 회원 구분별 초기 화면 권한 — 설계서 docs/Design/12·13
 -- 2026-12-21 공간다원 홈페이지(HOM, D-25): 신규 4종(TB_HOM_PLATFORM·TB_HOM_VIDEO·TB_HOM_NOTICE·TB_HOM_SMS_LOG) → 45종,
 --                  공통 코드 NOTICE_TARGET·HOM_SMS_STS(2그룹·6건), 홈페이지 프로그램 24행 PLANNED → ACTIVE, 플랫폼 5종 초기 데이터
--- 2026-12-21 ID 채번 체계 변경(D-26): 프로그램ID를 {W|A}_{Dawon|MeerKat}_대_중_소_일련번호로 다시 채번(210행, 일련번호 유지),
---                  URL_PATH에 제품(dawon/meerkat), DOC_PATH를 docs/{App|Web}/{Dawon|MeerKat}/로 변경,
+-- 2026-12-21 ID 채번 체계 변경(D-26): 프로그램ID를 {W|A}_Dawon_대_중_소_일련번호로 다시 채번(210행, 일련번호 유지),
+--                  URL_PATH에 제품(dawon/meerkat), DOC_PATH를 docs/{App|Web}/Dawon/로 변경,
 --                  TB_PGM_MGMT.SVC_CD(제품) 추가, 공통 코드 SVC(1그룹·2건, CG000058·CD00000202~203)
 -- 2026-12-21 플랫폼 QR 저장 파일(D-27): TB_HOM_PLATFORM에 QR_SAVE_PATH·QR_ORG_FILE_NM·QR_FILE_EXT·QR_SAVE_FILE_NM,
 --                  CK_HOM_PLATFORM_01(확장자) 추가 — 개발 DB는 DROP 후 CREATE + 플랫폼 5행 재등록 (45종 유지)
@@ -28,11 +28,15 @@
 --                  CK_HOM_PLATFORM_02(확장자) 추가, 초기 5행 LOGO_SAVE_PATH = 플랫폼별 폴더 — 개발 DB는 DROP 후 CREATE (45종 유지)
 -- 2026-12-21 플랫폼 데이터: HP00000003 버스탐스 → '버스탐스 (BUSTAAMS)', Google Play 주소·로고·QR 저장 파일 입력 (플랫폼 초기 데이터 아래 UPDATE)
 -- 2026-12-21 영상 데이터: TB_HOM_VIDEO 버스탐스 유튜브 영상 3건(HV0000000001~003)
+-- 2026-12-21 공간다원 단일 제품·공간톡 통합(D-29): 프로그램ID _MeerKat_ 78개(156행) → _Dawon_ (URL /meerkat/ → /dawon/, DOC_PATH docs/{App|Web}/Dawon/),
+--                  SVC_CD는 DAWON만(DEFAULT 'DAWON', CK_PGM_MGMT_01), 코드 SVC.MEERKAT(CD00000203) 사용 중지,
+--                  영역 PGM_AREA에 STAFF(직원 전용, CD00000204) 추가 — 직원 전용 홈(HOM_STF) 4행 PGM_AREA_CD = 'STAFF',
+--                  플랫폼 HP00000005 미어캣 → 공간톡(아이콘·웹 주소·로고 저장 파일)
 -- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
 -- =====================================================================
 
--- CREATE DATABASE IF NOT EXISTS MEERKAT DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
--- USE MEERKAT;
+-- CREATE DATABASE IF NOT EXISTS gonggandawon DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE gonggandawon;
 
 SET NAMES utf8mb4;
 
@@ -121,12 +125,12 @@ CREATE TABLE IF NOT EXISTS TB_USER (
 -- 04. TB_PGM_MGMT : 프로그램 관리 (FE/BE ID 등록부)
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS TB_PGM_MGMT (
-    PGM_ID          VARCHAR(40)   NOT NULL COMMENT '프로그램ID (예: A_MeerKat_CHT_ROM_LST_010000)',
+    PGM_ID          VARCHAR(40)   NOT NULL COMMENT '프로그램ID (예: A_Dawon_CHT_ROM_LST_010000)',
     PGM_TYPE_CD     VARCHAR(30)   NOT NULL COMMENT '프로그램유형 (PGM_TYPE: FE/BE)',
     PGM_NM          VARCHAR(100)  NOT NULL COMMENT '프로그램명',
     CHANNEL_CD      VARCHAR(30)   NOT NULL COMMENT '채널 (CHANNEL: WEB/APP)',
-    PGM_AREA_CD     VARCHAR(30)   NOT NULL DEFAULT 'USER' COMMENT '영역 (PGM_AREA: USER 일반사용자 / ADMIN 관리자)',
-    SVC_CD          VARCHAR(30)   NOT NULL DEFAULT 'MEERKAT' COMMENT '제품 (SVC: DAWON 공간다원 / MEERKAT 미어캣, 대분류로 결정)',
+    PGM_AREA_CD     VARCHAR(30)   NOT NULL DEFAULT 'USER' COMMENT '영역 (PGM_AREA: USER 일반사용자 / ADMIN 관리자 / STAFF 직원 전용)',
+    SVC_CD          VARCHAR(30)   NOT NULL DEFAULT 'DAWON' COMMENT '제품 (SVC: DAWON 공간다원 — 제품 하나, D-29)',
     LRG_CD          CHAR(3)       NOT NULL COMMENT '대분류',
     MID_CD          CHAR(3)       NOT NULL COMMENT '중분류',
     SML_CD          CHAR(3)       NOT NULL COMMENT '소분류',
@@ -143,7 +147,7 @@ CREATE TABLE IF NOT EXISTS TB_PGM_MGMT (
     KEY IX_PGM_MGMT_01 (CHANNEL_CD, LRG_CD, PGM_SEQ),
     KEY IX_PGM_MGMT_02 (CHANNEL_CD, PGM_AREA_CD),
     KEY IX_PGM_MGMT_03 (SVC_CD, CHANNEL_CD, PGM_AREA_CD),
-    CONSTRAINT CK_PGM_MGMT_01 CHECK (SVC_CD IN ('DAWON', 'MEERKAT'))
+    CONSTRAINT CK_PGM_MGMT_01 CHECK (SVC_CD IN ('DAWON'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='프로그램 관리';
 
 -- ---------------------------------------------------------------------
@@ -966,7 +970,7 @@ CREATE TABLE IF NOT EXISTS TB_DLV_REQ_PRODUCT (
 
 -- ---------------------------------------------------------------------
 -- 37. TB_USER_REPORT : 회원 신고 — 설계: docs/Design/11_FRIEND_CHAT.md §5
---     등록: *_MBR_FRD_LST_030000 / 처리: W_MeerKat_MBR_FRD_LST_530000
+--     등록: *_MBR_FRD_LST_030000 / 처리: W_Dawon_MBR_FRD_LST_530000
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS TB_USER_REPORT (
     REPORT_ID         CHAR(12)      NOT NULL COMMENT '신고ID (RP + 10자리)',
@@ -1044,7 +1048,7 @@ CREATE TABLE IF NOT EXISTS TB_USER_PGM_AUTH (
 CREATE TABLE IF NOT EXISTS TB_SITE (
     SITE_ID          CHAR(10)      NOT NULL COMMENT '사이트ID (ST + 8자리)',
     SITE_OWNER_CD    VARCHAR(30)   NOT NULL COMMENT '소유 (SITE_OWNER: GONGGAN 공간다원 / PLATFORM 서비스 플랫폼)',
-    PLATFORM_NM      VARCHAR(50)   NULL     COMMENT '플랫폼명 (예: 미어캣, 하늘꽃송이 — PLATFORM일 때)',
+    PLATFORM_NM      VARCHAR(50)   NULL     COMMENT '플랫폼명 (예: 공간톡, 하늘꽃송이 — PLATFORM일 때)',
     SITE_TYPE_CD     VARCHAR(30)   NOT NULL COMMENT '사이트 유형 (SITE_TYPE)',
     SITE_NM          VARCHAR(100)  NOT NULL COMMENT '사이트명',
     SITE_URL         VARCHAR(300)  NULL     COMMENT '사이트 주소 (로그인·콘솔 URL)',
@@ -1290,6 +1294,9 @@ INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD
 ('CD00000042', 'CG000015', 'ADMIN',             '관리자',          2, NULL,      'SYSTEM', 'SYSTEM'),
 ('CD00000043', 'CG000016', 'USER',              '일반 사용자 영역', 1, '01-50',   'SYSTEM', 'SYSTEM'),
 ('CD00000044', 'CG000016', 'ADMIN',             '관리자 영역',     2, '51-99',   'SYSTEM', 'SYSTEM');
+-- 2026-12-21 (D-29) 직원 전용 영역: 일반 사용자 Root 01~50 중 공간다원 직원만 쓰는 화면
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000204', 'CG000016', 'STAFF',             '직원 전용 영역',  3, '01-50',   'SYSTEM', 'SYSTEM');
 
 -- 2026-12-20 확장 공통 코드 (배송·팀 일정·파일) — docs/Design/
 INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
@@ -1506,8 +1513,9 @@ INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD
 INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
 ('CG000058', 'SVC', '제품 구분', 'SYSTEM', 'SYSTEM');
 INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
-('CD00000202', 'CG000058', 'DAWON', '공간다원 (HOM·AUT·SYS)', 1, 'Dawon', 'SYSTEM', 'SYSTEM'),
-('CD00000203', 'CG000058', 'MEERKAT', '미어캣 (CHT·TSK·DLV·MBR)', 2, 'MeerKat', 'SYSTEM', 'SYSTEM');
+('CD00000202', 'CG000058', 'DAWON', '공간다원 (HOM·AUT·SYS·CHT·TSK·DLV·MBR)', 1, 'Dawon', 'SYSTEM', 'SYSTEM'),
+('CD00000203', 'CG000058', 'MEERKAT', '(사용 중지 D-29) 미어캣 → 공간다원 통합', 2, 'MeerKat', 'SYSTEM', 'SYSTEM');
+UPDATE TB_COMM_CODE_DTL SET USE_YN = 'N', MOD_USER_ID = 'SYSTEM' WHERE CODE_DTL_ID = 'CD00000203';
 
 -- 공간다원 플랫폼 초기 데이터 (Google Play 주소는 운영자가 관리자 화면에서 입력) — docs/Design/12 §2
 INSERT INTO TB_HOM_PLATFORM (PLATFORM_ID, PLATFORM_NM, ICON_NM, LOGO_SAVE_PATH, SUMMARY_CN, DESC_CN, PLAY_STORE_URL, WEB_URL, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
@@ -1515,7 +1523,7 @@ INSERT INTO TB_HOM_PLATFORM (PLATFORM_ID, PLATFORM_NM, ICON_NM, LOGO_SAVE_PATH, 
 ('HP00000002', '쓸고딱고', 'ti-spray', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000002', '청소 청약', '정기·입주·단기임대숙소·계절 가전 청소를 원하는 일자와 금액으로 올리면 시공사가 청약하고, 별점과 댓글을 보고 확정합니다.', NULL, NULL, 2, 'SYSTEM', 'SYSTEM'),
 ('HP00000003', '버스탐스', 'ti-bus', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000003', '버스 임대 청약', '출발지·목적지·도착지·일자·출발 시간·일일 임대료를 올리면 버스 기사님이 청약하고 여행을 확정합니다.', NULL, NULL, 3, 'SYSTEM', 'SYSTEM'),
 ('HP00000004', '온암공간갤러리', 'ti-palette', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000004', '작품 미리 걸기', '알려지지 않은 화가의 작품을 화풍·종류별로 보고, 내 공간 사진에 작품을 미리 걸어 본 뒤 구매합니다. 작은 소품도 살 수 있습니다.', NULL, NULL, 4, 'SYSTEM', 'SYSTEM'),
-('HP00000005', '미어캣', 'ti-calendar-event', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000005', '일정·대화 공유', '시·분 단위 일정을 팀·회원·모임 대화방에서 실시간으로 공유하고, 실행 여부와 사진·파일로 확인합니다.', NULL, NULL, 5, 'SYSTEM', 'SYSTEM');
+('HP00000005', '공간톡', 'ti-message-circle', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000005', '일정·대화 공유', '시·분 단위 일정을 팀·회원·모임 대화방에서 실시간으로 공유하고, 실행 여부와 사진·파일로 확인합니다. 공간다원 회원이면 누구나 쓸 수 있습니다.', NULL, 'https://app.gonggandawon.kr', 5, 'SYSTEM', 'SYSTEM');
 -- 플랫폼 운영 데이터 (2026-12-21): 버스탐스 이름·Google Play 주소·로고·QR 저장 파일
 --   파일: Platform\Logo\HP00000003\HP00000003_LOGO.png (원본 버스탐스_로고_가로형_Desktop.png), Article\QR_Code\HP00000003_QR.png (원본 버스탐스_회원가입_QR.png)
 UPDATE TB_HOM_PLATFORM
@@ -1526,6 +1534,11 @@ UPDATE TB_HOM_PLATFORM
        QR_ORG_FILE_NM = '버스탐스_회원가입_QR', QR_FILE_EXT = 'png', QR_SAVE_FILE_NM = 'HP00000003_QR.png',
        MOD_USER_ID = 'SYSTEM'
  WHERE PLATFORM_ID = 'HP00000003';
+-- 플랫폼 운영 데이터 (2026-12-21, D-29): 공간톡 로고 = 공간톡 심볼 (원본 Article\Logo\공간톡_심볼.webp 복사)
+UPDATE TB_HOM_PLATFORM
+   SET LOGO_ORG_FILE_NM = '공간톡_심볼', LOGO_FILE_EXT = 'webp', LOGO_SAVE_FILE_NM = 'HP00000005_LOGO.webp',
+       MOD_USER_ID = 'SYSTEM'
+ WHERE PLATFORM_ID = 'HP00000005';
 -- 플랫폼 영상 운영 데이터 (2026-12-21): 버스탐스 유튜브 영상 3건 (YOUTUBE_VIDEO_ID = youtu.be/ 뒤 11자)
 INSERT INTO TB_HOM_VIDEO (VIDEO_ID, PLATFORM_ID, YOUTUBE_VIDEO_ID, VIDEO_TITLE, DURATION_SEC, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('HV0000000001', 'HP00000003', 'zIlNniDIbvw', '버스탐스 (안내)', NULL, 1, 'SYSTEM', 'SYSTEM'),
@@ -1575,149 +1588,149 @@ INSERT INTO TB_DLV_KEYWORD (KEYWORD_ID, COMPANY_ID, KEYWORD_TYPE_CD, KEYWORD, MA
 -- 초기 데이터 (프로그램 등록부) — docs/Program/PROGRAM_LIST.md 와 동일하게 유지
 -- =====================================================================
 INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, REG_USER_ID, MOD_USER_ID) VALUES
-('A_MeerKat_MBR_GRP_LST_010000', 'FE', '회원 그룹 목록',                    'APP', 'MBR', 'GRP', 'LST', '010000', NULL,                     '/app/meerkat/mbr/grp/lst/010000',     'docs/App/MeerKat/A_MeerKat_MBR_GRP_LST_010000 (회원 그룹 목록).md',                  'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_GRP_LST_010000', 'BE', '회원 그룹 목록',                    'APP', 'MBR', 'GRP', 'LST', '010000', NULL,                     '/api/app/meerkat/mbr/grp/lst/010000', 'docs/App/MeerKat/A_MeerKat_MBR_GRP_LST_010000 (회원 그룹 목록).md',                  'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_GRP_REG_010100', 'FE', '회원 및 그룹 등록',                 'APP', 'MBR', 'GRP', 'REG', '010100', 'A_MeerKat_MBR_GRP_LST_010000', '/app/meerkat/mbr/grp/reg/010100',     'docs/App/MeerKat/A_MeerKat_MBR_GRP_REG_010100 (회원 및 그룹 등록).md',               'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_GRP_REG_010100', 'BE', '회원 및 그룹 등록',                 'APP', 'MBR', 'GRP', 'REG', '010100', 'A_MeerKat_MBR_GRP_LST_010000', '/api/app/meerkat/mbr/grp/reg/010100', 'docs/App/MeerKat/A_MeerKat_MBR_GRP_REG_010100 (회원 및 그룹 등록).md',               'SYSTEM', 'SYSTEM'),
-('A_MeerKat_CHT_ROM_LST_010000', 'FE', '대화방 목록',                       'APP', 'CHT', 'ROM', 'LST', '010000', NULL,                     '/app/meerkat/cht/rom/lst/010000',     'docs/App/MeerKat/A_MeerKat_CHT_ROM_LST_010000 (대화방 목록).md',                     'SYSTEM', 'SYSTEM'),
-('A_MeerKat_CHT_ROM_LST_010000', 'BE', '대화방 목록',                       'APP', 'CHT', 'ROM', 'LST', '010000', NULL,                     '/api/app/meerkat/cht/rom/lst/010000', 'docs/App/MeerKat/A_MeerKat_CHT_ROM_LST_010000 (대화방 목록).md',                     'SYSTEM', 'SYSTEM'),
-('A_MeerKat_CHT_ROM_REG_010100', 'FE', '1대1 및 N대N 대화방 개설',          'APP', 'CHT', 'ROM', 'REG', '010100', 'A_MeerKat_CHT_ROM_LST_010000', '/app/meerkat/cht/rom/reg/010100',     'docs/App/MeerKat/A_MeerKat_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md',        'SYSTEM', 'SYSTEM'),
-('A_MeerKat_CHT_ROM_REG_010100', 'BE', '1대1 및 N대N 대화방 개설',          'APP', 'CHT', 'ROM', 'REG', '010100', 'A_MeerKat_CHT_ROM_LST_010000', '/api/app/meerkat/cht/rom/reg/010100', 'docs/App/MeerKat/A_MeerKat_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md',        'SYSTEM', 'SYSTEM'),
-('A_MeerKat_CHT_ROM_DTL_020000', 'FE', '실시간 대화방 메인',                'APP', 'CHT', 'ROM', 'DTL', '020000', NULL,                     '/app/meerkat/cht/rom/dtl/020000',     'docs/App/MeerKat/A_MeerKat_CHT_ROM_DTL_020000 (실시간 대화방 메인).md',              'SYSTEM', 'SYSTEM'),
-('A_MeerKat_CHT_ROM_DTL_020000', 'BE', '실시간 대화방 메인',                'APP', 'CHT', 'ROM', 'DTL', '020000', NULL,                     '/api/app/meerkat/cht/rom/dtl/020000', 'docs/App/MeerKat/A_MeerKat_CHT_ROM_DTL_020000 (실시간 대화방 메인).md',              'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_SHR_REG_010000', 'FE', '일정·약속·업무 공유 등록',          'APP', 'TSK', 'SHR', 'REG', '010000', NULL,                     '/app/meerkat/tsk/shr/reg/010000',     'docs/App/MeerKat/A_MeerKat_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md',        'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_SHR_REG_010000', 'BE', '일정·약속·업무 공유 등록',          'APP', 'TSK', 'SHR', 'REG', '010000', NULL,                     '/api/app/meerkat/tsk/shr/reg/010000', 'docs/App/MeerKat/A_MeerKat_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md',        'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_STS_REG_010200', 'FE', '완료·지연·미완료 사유 및 증빙 등록', 'APP', 'TSK', 'STS', 'REG', '010200', 'A_MeerKat_TSK_SHR_REG_010000', '/app/meerkat/tsk/sts/reg/010200',     'docs/App/MeerKat/A_MeerKat_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_STS_REG_010200', 'BE', '완료·지연·미완료 사유 및 증빙 등록', 'APP', 'TSK', 'STS', 'REG', '010200', 'A_MeerKat_TSK_SHR_REG_010000', '/api/app/meerkat/tsk/sts/reg/010200', 'docs/App/MeerKat/A_MeerKat_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_STS_DSH_020000', 'FE', '대화방 실시간 현황 대시보드',       'APP', 'TSK', 'STS', 'DSH', '020000', NULL,                     '/app/meerkat/tsk/sts/dsh/020000',     'docs/App/MeerKat/A_MeerKat_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md',     'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_STS_DSH_020000', 'BE', '대화방 실시간 현황 대시보드',       'APP', 'TSK', 'STS', 'DSH', '020000', NULL,                     '/api/app/meerkat/tsk/sts/dsh/020000', 'docs/App/MeerKat/A_MeerKat_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md',     'SYSTEM', 'SYSTEM');
+('A_Dawon_MBR_GRP_LST_010000', 'FE', '회원 그룹 목록',                    'APP', 'MBR', 'GRP', 'LST', '010000', NULL,                     '/app/dawon/mbr/grp/lst/010000',     'docs/App/Dawon/A_Dawon_MBR_GRP_LST_010000 (회원 그룹 목록).md',                  'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_GRP_LST_010000', 'BE', '회원 그룹 목록',                    'APP', 'MBR', 'GRP', 'LST', '010000', NULL,                     '/api/app/dawon/mbr/grp/lst/010000', 'docs/App/Dawon/A_Dawon_MBR_GRP_LST_010000 (회원 그룹 목록).md',                  'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_GRP_REG_010100', 'FE', '회원 및 그룹 등록',                 'APP', 'MBR', 'GRP', 'REG', '010100', 'A_Dawon_MBR_GRP_LST_010000', '/app/dawon/mbr/grp/reg/010100',     'docs/App/Dawon/A_Dawon_MBR_GRP_REG_010100 (회원 및 그룹 등록).md',               'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_GRP_REG_010100', 'BE', '회원 및 그룹 등록',                 'APP', 'MBR', 'GRP', 'REG', '010100', 'A_Dawon_MBR_GRP_LST_010000', '/api/app/dawon/mbr/grp/reg/010100', 'docs/App/Dawon/A_Dawon_MBR_GRP_REG_010100 (회원 및 그룹 등록).md',               'SYSTEM', 'SYSTEM'),
+('A_Dawon_CHT_ROM_LST_010000', 'FE', '대화방 목록',                       'APP', 'CHT', 'ROM', 'LST', '010000', NULL,                     '/app/dawon/cht/rom/lst/010000',     'docs/App/Dawon/A_Dawon_CHT_ROM_LST_010000 (대화방 목록).md',                     'SYSTEM', 'SYSTEM'),
+('A_Dawon_CHT_ROM_LST_010000', 'BE', '대화방 목록',                       'APP', 'CHT', 'ROM', 'LST', '010000', NULL,                     '/api/app/dawon/cht/rom/lst/010000', 'docs/App/Dawon/A_Dawon_CHT_ROM_LST_010000 (대화방 목록).md',                     'SYSTEM', 'SYSTEM'),
+('A_Dawon_CHT_ROM_REG_010100', 'FE', '1대1 및 N대N 대화방 개설',          'APP', 'CHT', 'ROM', 'REG', '010100', 'A_Dawon_CHT_ROM_LST_010000', '/app/dawon/cht/rom/reg/010100',     'docs/App/Dawon/A_Dawon_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md',        'SYSTEM', 'SYSTEM'),
+('A_Dawon_CHT_ROM_REG_010100', 'BE', '1대1 및 N대N 대화방 개설',          'APP', 'CHT', 'ROM', 'REG', '010100', 'A_Dawon_CHT_ROM_LST_010000', '/api/app/dawon/cht/rom/reg/010100', 'docs/App/Dawon/A_Dawon_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md',        'SYSTEM', 'SYSTEM'),
+('A_Dawon_CHT_ROM_DTL_020000', 'FE', '실시간 대화방 메인',                'APP', 'CHT', 'ROM', 'DTL', '020000', NULL,                     '/app/dawon/cht/rom/dtl/020000',     'docs/App/Dawon/A_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md',              'SYSTEM', 'SYSTEM'),
+('A_Dawon_CHT_ROM_DTL_020000', 'BE', '실시간 대화방 메인',                'APP', 'CHT', 'ROM', 'DTL', '020000', NULL,                     '/api/app/dawon/cht/rom/dtl/020000', 'docs/App/Dawon/A_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md',              'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_SHR_REG_010000', 'FE', '일정·약속·업무 공유 등록',          'APP', 'TSK', 'SHR', 'REG', '010000', NULL,                     '/app/dawon/tsk/shr/reg/010000',     'docs/App/Dawon/A_Dawon_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md',        'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_SHR_REG_010000', 'BE', '일정·약속·업무 공유 등록',          'APP', 'TSK', 'SHR', 'REG', '010000', NULL,                     '/api/app/dawon/tsk/shr/reg/010000', 'docs/App/Dawon/A_Dawon_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md',        'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_STS_REG_010200', 'FE', '완료·지연·미완료 사유 및 증빙 등록', 'APP', 'TSK', 'STS', 'REG', '010200', 'A_Dawon_TSK_SHR_REG_010000', '/app/dawon/tsk/sts/reg/010200',     'docs/App/Dawon/A_Dawon_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_STS_REG_010200', 'BE', '완료·지연·미완료 사유 및 증빙 등록', 'APP', 'TSK', 'STS', 'REG', '010200', 'A_Dawon_TSK_SHR_REG_010000', '/api/app/dawon/tsk/sts/reg/010200', 'docs/App/Dawon/A_Dawon_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_STS_DSH_020000', 'FE', '대화방 실시간 현황 대시보드',       'APP', 'TSK', 'STS', 'DSH', '020000', NULL,                     '/app/dawon/tsk/sts/dsh/020000',     'docs/App/Dawon/A_Dawon_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md',     'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_STS_DSH_020000', 'BE', '대화방 실시간 현황 대시보드',       'APP', 'TSK', 'STS', 'DSH', '020000', NULL,                     '/api/app/dawon/tsk/sts/dsh/020000', 'docs/App/Dawon/A_Dawon_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md',     'SYSTEM', 'SYSTEM');
 
 -- =====================================================================
 -- WEB 프로그램 등록부 (일반 사용자 Root 01~50 / 관리자 Root 51~99) — 2026-12-20 추가
 -- =====================================================================
 INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, REG_USER_ID, MOD_USER_ID) VALUES
-('W_MeerKat_MBR_GRP_LST_010000', 'FE', '회원 그룹 목록', 'WEB', 'USER', 'MBR', 'GRP', 'LST', '010000', NULL, '/web/meerkat/mbr/grp/lst/010000', 'docs/Web/MeerKat/W_MeerKat_MBR_GRP_LST_010000 (회원 그룹 목록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_GRP_LST_010000', 'BE', '회원 그룹 목록', 'WEB', 'USER', 'MBR', 'GRP', 'LST', '010000', NULL, '/api/web/meerkat/mbr/grp/lst/010000', 'docs/Web/MeerKat/W_MeerKat_MBR_GRP_LST_010000 (회원 그룹 목록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_GRP_REG_010100', 'FE', '회원 및 그룹 등록', 'WEB', 'USER', 'MBR', 'GRP', 'REG', '010100', 'W_MeerKat_MBR_GRP_LST_010000', '/web/meerkat/mbr/grp/reg/010100', 'docs/Web/MeerKat/W_MeerKat_MBR_GRP_REG_010100 (회원 및 그룹 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_GRP_REG_010100', 'BE', '회원 및 그룹 등록', 'WEB', 'USER', 'MBR', 'GRP', 'REG', '010100', 'W_MeerKat_MBR_GRP_LST_010000', '/api/web/meerkat/mbr/grp/reg/010100', 'docs/Web/MeerKat/W_MeerKat_MBR_GRP_REG_010100 (회원 및 그룹 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_LST_010000', 'FE', '대화방 목록', 'WEB', 'USER', 'CHT', 'ROM', 'LST', '010000', NULL, '/web/meerkat/cht/rom/lst/010000', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_LST_010000 (대화방 목록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_LST_010000', 'BE', '대화방 목록', 'WEB', 'USER', 'CHT', 'ROM', 'LST', '010000', NULL, '/api/web/meerkat/cht/rom/lst/010000', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_LST_010000 (대화방 목록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_REG_010100', 'FE', '1대1 및 N대N 대화방 개설', 'WEB', 'USER', 'CHT', 'ROM', 'REG', '010100', 'W_MeerKat_CHT_ROM_LST_010000', '/web/meerkat/cht/rom/reg/010100', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_REG_010100', 'BE', '1대1 및 N대N 대화방 개설', 'WEB', 'USER', 'CHT', 'ROM', 'REG', '010100', 'W_MeerKat_CHT_ROM_LST_010000', '/api/web/meerkat/cht/rom/reg/010100', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_DTL_020000', 'FE', '실시간 대화방 메인', 'WEB', 'USER', 'CHT', 'ROM', 'DTL', '020000', NULL, '/web/meerkat/cht/rom/dtl/020000', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_DTL_020000 (실시간 대화방 메인).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_DTL_020000', 'BE', '실시간 대화방 메인', 'WEB', 'USER', 'CHT', 'ROM', 'DTL', '020000', NULL, '/api/web/meerkat/cht/rom/dtl/020000', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_DTL_020000 (실시간 대화방 메인).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_SHR_REG_010000', 'FE', '일정·약속·업무 공유 등록', 'WEB', 'USER', 'TSK', 'SHR', 'REG', '010000', NULL, '/web/meerkat/tsk/shr/reg/010000', 'docs/Web/MeerKat/W_MeerKat_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_SHR_REG_010000', 'BE', '일정·약속·업무 공유 등록', 'WEB', 'USER', 'TSK', 'SHR', 'REG', '010000', NULL, '/api/web/meerkat/tsk/shr/reg/010000', 'docs/Web/MeerKat/W_MeerKat_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_STS_REG_010200', 'FE', '완료·지연·미완료 사유 및 증빙 등록', 'WEB', 'USER', 'TSK', 'STS', 'REG', '010200', 'W_MeerKat_TSK_SHR_REG_010000', '/web/meerkat/tsk/sts/reg/010200', 'docs/Web/MeerKat/W_MeerKat_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_STS_REG_010200', 'BE', '완료·지연·미완료 사유 및 증빙 등록', 'WEB', 'USER', 'TSK', 'STS', 'REG', '010200', 'W_MeerKat_TSK_SHR_REG_010000', '/api/web/meerkat/tsk/sts/reg/010200', 'docs/Web/MeerKat/W_MeerKat_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_STS_DSH_020000', 'FE', '대화방 실시간 현황 대시보드', 'WEB', 'USER', 'TSK', 'STS', 'DSH', '020000', NULL, '/web/meerkat/tsk/sts/dsh/020000', 'docs/Web/MeerKat/W_MeerKat_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_STS_DSH_020000', 'BE', '대화방 실시간 현황 대시보드', 'WEB', 'USER', 'TSK', 'STS', 'DSH', '020000', NULL, '/api/web/meerkat/tsk/sts/dsh/020000', 'docs/Web/MeerKat/W_MeerKat_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_GRP_LST_510000', 'FE', '전체 그룹·회원 관리 목록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'LST', '510000', NULL, '/web/admin/meerkat/mbr/grp/lst/510000', 'docs/Web/MeerKat/W_MeerKat_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_GRP_LST_510000', 'BE', '전체 그룹·회원 관리 목록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'LST', '510000', NULL, '/api/web/admin/meerkat/mbr/grp/lst/510000', 'docs/Web/MeerKat/W_MeerKat_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_GRP_REG_510100', 'FE', '회원·그룹 대리 및 일괄 등록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'REG', '510100', 'W_MeerKat_MBR_GRP_LST_510000', '/web/admin/meerkat/mbr/grp/reg/510100', 'docs/Web/MeerKat/W_MeerKat_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_GRP_REG_510100', 'BE', '회원·그룹 대리 및 일괄 등록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'REG', '510100', 'W_MeerKat_MBR_GRP_LST_510000', '/api/web/admin/meerkat/mbr/grp/reg/510100', 'docs/Web/MeerKat/W_MeerKat_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_LST_510000', 'FE', '전체 대화방 목록', 'WEB', 'ADMIN', 'CHT', 'ROM', 'LST', '510000', NULL, '/web/admin/meerkat/cht/rom/lst/510000', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_LST_510000 (전체 대화방 목록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_LST_510000', 'BE', '전체 대화방 목록', 'WEB', 'ADMIN', 'CHT', 'ROM', 'LST', '510000', NULL, '/api/web/admin/meerkat/cht/rom/lst/510000', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_LST_510000 (전체 대화방 목록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_REG_510100', 'FE', '그룹 공지 대화방 일괄 개설', 'WEB', 'ADMIN', 'CHT', 'ROM', 'REG', '510100', 'W_MeerKat_CHT_ROM_LST_510000', '/web/admin/meerkat/cht/rom/reg/510100', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_REG_510100', 'BE', '그룹 공지 대화방 일괄 개설', 'WEB', 'ADMIN', 'CHT', 'ROM', 'REG', '510100', 'W_MeerKat_CHT_ROM_LST_510000', '/api/web/admin/meerkat/cht/rom/reg/510100', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_DTL_520000', 'FE', '대화방 운영 관리', 'WEB', 'ADMIN', 'CHT', 'ROM', 'DTL', '520000', NULL, '/web/admin/meerkat/cht/rom/dtl/520000', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_DTL_520000 (대화방 운영 관리).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_CHT_ROM_DTL_520000', 'BE', '대화방 운영 관리', 'WEB', 'ADMIN', 'CHT', 'ROM', 'DTL', '520000', NULL, '/api/web/admin/meerkat/cht/rom/dtl/520000', 'docs/Web/MeerKat/W_MeerKat_CHT_ROM_DTL_520000 (대화방 운영 관리).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_SHR_REG_510000', 'FE', '관리자 업무 배정 등록', 'WEB', 'ADMIN', 'TSK', 'SHR', 'REG', '510000', NULL, '/web/admin/meerkat/tsk/shr/reg/510000', 'docs/Web/MeerKat/W_MeerKat_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_SHR_REG_510000', 'BE', '관리자 업무 배정 등록', 'WEB', 'ADMIN', 'TSK', 'SHR', 'REG', '510000', NULL, '/api/web/admin/meerkat/tsk/shr/reg/510000', 'docs/Web/MeerKat/W_MeerKat_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_STS_REG_510200', 'FE', '업무 상태 이력·증빙 관리', 'WEB', 'ADMIN', 'TSK', 'STS', 'REG', '510200', 'W_MeerKat_TSK_SHR_REG_510000', '/web/admin/meerkat/tsk/sts/reg/510200', 'docs/Web/MeerKat/W_MeerKat_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_STS_REG_510200', 'BE', '업무 상태 이력·증빙 관리', 'WEB', 'ADMIN', 'TSK', 'STS', 'REG', '510200', 'W_MeerKat_TSK_SHR_REG_510000', '/api/web/admin/meerkat/tsk/sts/reg/510200', 'docs/Web/MeerKat/W_MeerKat_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_STS_DSH_520000', 'FE', '전체 업무 현황 대시보드', 'WEB', 'ADMIN', 'TSK', 'STS', 'DSH', '520000', NULL, '/web/admin/meerkat/tsk/sts/dsh/520000', 'docs/Web/MeerKat/W_MeerKat_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_STS_DSH_520000', 'BE', '전체 업무 현황 대시보드', 'WEB', 'ADMIN', 'TSK', 'STS', 'DSH', '520000', NULL, '/api/web/admin/meerkat/tsk/sts/dsh/520000', 'docs/Web/MeerKat/W_MeerKat_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md', 'SYSTEM', 'SYSTEM');
+('W_Dawon_MBR_GRP_LST_010000', 'FE', '회원 그룹 목록', 'WEB', 'USER', 'MBR', 'GRP', 'LST', '010000', NULL, '/web/dawon/mbr/grp/lst/010000', 'docs/Web/Dawon/W_Dawon_MBR_GRP_LST_010000 (회원 그룹 목록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_GRP_LST_010000', 'BE', '회원 그룹 목록', 'WEB', 'USER', 'MBR', 'GRP', 'LST', '010000', NULL, '/api/web/dawon/mbr/grp/lst/010000', 'docs/Web/Dawon/W_Dawon_MBR_GRP_LST_010000 (회원 그룹 목록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_GRP_REG_010100', 'FE', '회원 및 그룹 등록', 'WEB', 'USER', 'MBR', 'GRP', 'REG', '010100', 'W_Dawon_MBR_GRP_LST_010000', '/web/dawon/mbr/grp/reg/010100', 'docs/Web/Dawon/W_Dawon_MBR_GRP_REG_010100 (회원 및 그룹 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_GRP_REG_010100', 'BE', '회원 및 그룹 등록', 'WEB', 'USER', 'MBR', 'GRP', 'REG', '010100', 'W_Dawon_MBR_GRP_LST_010000', '/api/web/dawon/mbr/grp/reg/010100', 'docs/Web/Dawon/W_Dawon_MBR_GRP_REG_010100 (회원 및 그룹 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_LST_010000', 'FE', '대화방 목록', 'WEB', 'USER', 'CHT', 'ROM', 'LST', '010000', NULL, '/web/dawon/cht/rom/lst/010000', 'docs/Web/Dawon/W_Dawon_CHT_ROM_LST_010000 (대화방 목록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_LST_010000', 'BE', '대화방 목록', 'WEB', 'USER', 'CHT', 'ROM', 'LST', '010000', NULL, '/api/web/dawon/cht/rom/lst/010000', 'docs/Web/Dawon/W_Dawon_CHT_ROM_LST_010000 (대화방 목록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_REG_010100', 'FE', '1대1 및 N대N 대화방 개설', 'WEB', 'USER', 'CHT', 'ROM', 'REG', '010100', 'W_Dawon_CHT_ROM_LST_010000', '/web/dawon/cht/rom/reg/010100', 'docs/Web/Dawon/W_Dawon_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_REG_010100', 'BE', '1대1 및 N대N 대화방 개설', 'WEB', 'USER', 'CHT', 'ROM', 'REG', '010100', 'W_Dawon_CHT_ROM_LST_010000', '/api/web/dawon/cht/rom/reg/010100', 'docs/Web/Dawon/W_Dawon_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_DTL_020000', 'FE', '실시간 대화방 메인', 'WEB', 'USER', 'CHT', 'ROM', 'DTL', '020000', NULL, '/web/dawon/cht/rom/dtl/020000', 'docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_DTL_020000', 'BE', '실시간 대화방 메인', 'WEB', 'USER', 'CHT', 'ROM', 'DTL', '020000', NULL, '/api/web/dawon/cht/rom/dtl/020000', 'docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_SHR_REG_010000', 'FE', '일정·약속·업무 공유 등록', 'WEB', 'USER', 'TSK', 'SHR', 'REG', '010000', NULL, '/web/dawon/tsk/shr/reg/010000', 'docs/Web/Dawon/W_Dawon_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_SHR_REG_010000', 'BE', '일정·약속·업무 공유 등록', 'WEB', 'USER', 'TSK', 'SHR', 'REG', '010000', NULL, '/api/web/dawon/tsk/shr/reg/010000', 'docs/Web/Dawon/W_Dawon_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_STS_REG_010200', 'FE', '완료·지연·미완료 사유 및 증빙 등록', 'WEB', 'USER', 'TSK', 'STS', 'REG', '010200', 'W_Dawon_TSK_SHR_REG_010000', '/web/dawon/tsk/sts/reg/010200', 'docs/Web/Dawon/W_Dawon_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_STS_REG_010200', 'BE', '완료·지연·미완료 사유 및 증빙 등록', 'WEB', 'USER', 'TSK', 'STS', 'REG', '010200', 'W_Dawon_TSK_SHR_REG_010000', '/api/web/dawon/tsk/sts/reg/010200', 'docs/Web/Dawon/W_Dawon_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_STS_DSH_020000', 'FE', '대화방 실시간 현황 대시보드', 'WEB', 'USER', 'TSK', 'STS', 'DSH', '020000', NULL, '/web/dawon/tsk/sts/dsh/020000', 'docs/Web/Dawon/W_Dawon_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_STS_DSH_020000', 'BE', '대화방 실시간 현황 대시보드', 'WEB', 'USER', 'TSK', 'STS', 'DSH', '020000', NULL, '/api/web/dawon/tsk/sts/dsh/020000', 'docs/Web/Dawon/W_Dawon_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_GRP_LST_510000', 'FE', '전체 그룹·회원 관리 목록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'LST', '510000', NULL, '/web/admin/dawon/mbr/grp/lst/510000', 'docs/Web/Dawon/W_Dawon_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_GRP_LST_510000', 'BE', '전체 그룹·회원 관리 목록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'LST', '510000', NULL, '/api/web/admin/dawon/mbr/grp/lst/510000', 'docs/Web/Dawon/W_Dawon_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_GRP_REG_510100', 'FE', '회원·그룹 대리 및 일괄 등록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'REG', '510100', 'W_Dawon_MBR_GRP_LST_510000', '/web/admin/dawon/mbr/grp/reg/510100', 'docs/Web/Dawon/W_Dawon_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_GRP_REG_510100', 'BE', '회원·그룹 대리 및 일괄 등록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'REG', '510100', 'W_Dawon_MBR_GRP_LST_510000', '/api/web/admin/dawon/mbr/grp/reg/510100', 'docs/Web/Dawon/W_Dawon_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_LST_510000', 'FE', '전체 대화방 목록', 'WEB', 'ADMIN', 'CHT', 'ROM', 'LST', '510000', NULL, '/web/admin/dawon/cht/rom/lst/510000', 'docs/Web/Dawon/W_Dawon_CHT_ROM_LST_510000 (전체 대화방 목록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_LST_510000', 'BE', '전체 대화방 목록', 'WEB', 'ADMIN', 'CHT', 'ROM', 'LST', '510000', NULL, '/api/web/admin/dawon/cht/rom/lst/510000', 'docs/Web/Dawon/W_Dawon_CHT_ROM_LST_510000 (전체 대화방 목록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_REG_510100', 'FE', '그룹 공지 대화방 일괄 개설', 'WEB', 'ADMIN', 'CHT', 'ROM', 'REG', '510100', 'W_Dawon_CHT_ROM_LST_510000', '/web/admin/dawon/cht/rom/reg/510100', 'docs/Web/Dawon/W_Dawon_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_REG_510100', 'BE', '그룹 공지 대화방 일괄 개설', 'WEB', 'ADMIN', 'CHT', 'ROM', 'REG', '510100', 'W_Dawon_CHT_ROM_LST_510000', '/api/web/admin/dawon/cht/rom/reg/510100', 'docs/Web/Dawon/W_Dawon_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_DTL_520000', 'FE', '대화방 운영 관리', 'WEB', 'ADMIN', 'CHT', 'ROM', 'DTL', '520000', NULL, '/web/admin/dawon/cht/rom/dtl/520000', 'docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_520000 (대화방 운영 관리).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_CHT_ROM_DTL_520000', 'BE', '대화방 운영 관리', 'WEB', 'ADMIN', 'CHT', 'ROM', 'DTL', '520000', NULL, '/api/web/admin/dawon/cht/rom/dtl/520000', 'docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_520000 (대화방 운영 관리).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_SHR_REG_510000', 'FE', '관리자 업무 배정 등록', 'WEB', 'ADMIN', 'TSK', 'SHR', 'REG', '510000', NULL, '/web/admin/dawon/tsk/shr/reg/510000', 'docs/Web/Dawon/W_Dawon_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_SHR_REG_510000', 'BE', '관리자 업무 배정 등록', 'WEB', 'ADMIN', 'TSK', 'SHR', 'REG', '510000', NULL, '/api/web/admin/dawon/tsk/shr/reg/510000', 'docs/Web/Dawon/W_Dawon_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_STS_REG_510200', 'FE', '업무 상태 이력·증빙 관리', 'WEB', 'ADMIN', 'TSK', 'STS', 'REG', '510200', 'W_Dawon_TSK_SHR_REG_510000', '/web/admin/dawon/tsk/sts/reg/510200', 'docs/Web/Dawon/W_Dawon_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_STS_REG_510200', 'BE', '업무 상태 이력·증빙 관리', 'WEB', 'ADMIN', 'TSK', 'STS', 'REG', '510200', 'W_Dawon_TSK_SHR_REG_510000', '/api/web/admin/dawon/tsk/sts/reg/510200', 'docs/Web/Dawon/W_Dawon_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_STS_DSH_520000', 'FE', '전체 업무 현황 대시보드', 'WEB', 'ADMIN', 'TSK', 'STS', 'DSH', '520000', NULL, '/web/admin/dawon/tsk/sts/dsh/520000', 'docs/Web/Dawon/W_Dawon_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_STS_DSH_520000', 'BE', '전체 업무 현황 대시보드', 'WEB', 'ADMIN', 'TSK', 'STS', 'DSH', '520000', NULL, '/api/web/admin/dawon/tsk/sts/dsh/520000', 'docs/Web/Dawon/W_Dawon_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md', 'SYSTEM', 'SYSTEM');
 
 -- =====================================================================
 -- 2026-12-20 확장 프로그램 등록부 (APP 14 × 3벌 = 42개, 84행) — 거래별 MD 작성 완료, 상태 ACTIVE
 -- DOC_PATH = 실제 거래별 MD 경로. (PGM_STS_CD = PLANNED는 이후 채번만 하고 MD가 없는 ID에 사용)
 -- =====================================================================
 INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
-('A_MeerKat_DLV_PRT_LST_010000', 'FE', '거래처 목록', 'APP', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/app/meerkat/dlv/prt/lst/010000', 'docs/App/MeerKat/A_MeerKat_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_PRT_LST_010000', 'BE', '거래처 목록', 'APP', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/api/app/meerkat/dlv/prt/lst/010000', 'docs/App/MeerKat/A_MeerKat_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_PRT_LST_010000', 'FE', '거래처 목록', 'WEB', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/web/meerkat/dlv/prt/lst/010000', 'docs/Web/MeerKat/W_MeerKat_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_PRT_LST_010000', 'BE', '거래처 목록', 'WEB', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/api/web/meerkat/dlv/prt/lst/010000', 'docs/Web/MeerKat/W_MeerKat_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_PRT_LST_510000', 'FE', '전체 거래처 조회', 'WEB', 'ADMIN', 'DLV', 'PRT', 'LST', '510000', NULL, '/web/admin/meerkat/dlv/prt/lst/510000', 'docs/Web/MeerKat/W_MeerKat_DLV_PRT_LST_510000 (전체 거래처 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_PRT_LST_510000', 'BE', '전체 거래처 조회', 'WEB', 'ADMIN', 'DLV', 'PRT', 'LST', '510000', NULL, '/api/web/admin/meerkat/dlv/prt/lst/510000', 'docs/Web/MeerKat/W_MeerKat_DLV_PRT_LST_510000 (전체 거래처 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_PRT_REG_010100', 'FE', '거래처 등록', 'APP', 'USER', 'DLV', 'PRT', 'REG', '010100', 'A_MeerKat_DLV_PRT_LST_010000', '/app/meerkat/dlv/prt/reg/010100', 'docs/App/MeerKat/A_MeerKat_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_PRT_REG_010100', 'BE', '거래처 등록', 'APP', 'USER', 'DLV', 'PRT', 'REG', '010100', 'A_MeerKat_DLV_PRT_LST_010000', '/api/app/meerkat/dlv/prt/reg/010100', 'docs/App/MeerKat/A_MeerKat_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_PRT_REG_010100', 'FE', '거래처 등록', 'WEB', 'USER', 'DLV', 'PRT', 'REG', '010100', 'W_MeerKat_DLV_PRT_LST_010000', '/web/meerkat/dlv/prt/reg/010100', 'docs/Web/MeerKat/W_MeerKat_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_PRT_REG_010100', 'BE', '거래처 등록', 'WEB', 'USER', 'DLV', 'PRT', 'REG', '010100', 'W_MeerKat_DLV_PRT_LST_010000', '/api/web/meerkat/dlv/prt/reg/010100', 'docs/Web/MeerKat/W_MeerKat_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_PRT_REG_510100', 'FE', '거래처 정보 정정', 'WEB', 'ADMIN', 'DLV', 'PRT', 'REG', '510100', 'W_MeerKat_DLV_PRT_LST_510000', '/web/admin/meerkat/dlv/prt/reg/510100', 'docs/Web/MeerKat/W_MeerKat_DLV_PRT_REG_510100 (거래처 정보 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_PRT_REG_510100', 'BE', '거래처 정보 정정', 'WEB', 'ADMIN', 'DLV', 'PRT', 'REG', '510100', 'W_MeerKat_DLV_PRT_LST_510000', '/api/web/admin/meerkat/dlv/prt/reg/510100', 'docs/Web/MeerKat/W_MeerKat_DLV_PRT_REG_510100 (거래처 정보 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_DRV_LST_020000', 'FE', '기사 목록', 'APP', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/app/meerkat/dlv/drv/lst/020000', 'docs/App/MeerKat/A_MeerKat_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_DRV_LST_020000', 'BE', '기사 목록', 'APP', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/api/app/meerkat/dlv/drv/lst/020000', 'docs/App/MeerKat/A_MeerKat_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_DRV_LST_020000', 'FE', '기사 목록', 'WEB', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/web/meerkat/dlv/drv/lst/020000', 'docs/Web/MeerKat/W_MeerKat_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_DRV_LST_020000', 'BE', '기사 목록', 'WEB', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/api/web/meerkat/dlv/drv/lst/020000', 'docs/Web/MeerKat/W_MeerKat_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_DRV_LST_520000', 'FE', '전체 기사 조회', 'WEB', 'ADMIN', 'DLV', 'DRV', 'LST', '520000', NULL, '/web/admin/meerkat/dlv/drv/lst/520000', 'docs/Web/MeerKat/W_MeerKat_DLV_DRV_LST_520000 (전체 기사 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_DRV_LST_520000', 'BE', '전체 기사 조회', 'WEB', 'ADMIN', 'DLV', 'DRV', 'LST', '520000', NULL, '/api/web/admin/meerkat/dlv/drv/lst/520000', 'docs/Web/MeerKat/W_MeerKat_DLV_DRV_LST_520000 (전체 기사 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_DRV_REG_020100', 'FE', '기사 등록', 'APP', 'USER', 'DLV', 'DRV', 'REG', '020100', 'A_MeerKat_DLV_DRV_LST_020000', '/app/meerkat/dlv/drv/reg/020100', 'docs/App/MeerKat/A_MeerKat_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_DRV_REG_020100', 'BE', '기사 등록', 'APP', 'USER', 'DLV', 'DRV', 'REG', '020100', 'A_MeerKat_DLV_DRV_LST_020000', '/api/app/meerkat/dlv/drv/reg/020100', 'docs/App/MeerKat/A_MeerKat_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_DRV_REG_020100', 'FE', '기사 등록', 'WEB', 'USER', 'DLV', 'DRV', 'REG', '020100', 'W_MeerKat_DLV_DRV_LST_020000', '/web/meerkat/dlv/drv/reg/020100', 'docs/Web/MeerKat/W_MeerKat_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_DRV_REG_020100', 'BE', '기사 등록', 'WEB', 'USER', 'DLV', 'DRV', 'REG', '020100', 'W_MeerKat_DLV_DRV_LST_020000', '/api/web/meerkat/dlv/drv/reg/020100', 'docs/Web/MeerKat/W_MeerKat_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_DRV_REG_520100', 'FE', '기사 소속·상태 정정', 'WEB', 'ADMIN', 'DLV', 'DRV', 'REG', '520100', 'W_MeerKat_DLV_DRV_LST_520000', '/web/admin/meerkat/dlv/drv/reg/520100', 'docs/Web/MeerKat/W_MeerKat_DLV_DRV_REG_520100 (기사 소속·상태 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_DRV_REG_520100', 'BE', '기사 소속·상태 정정', 'WEB', 'ADMIN', 'DLV', 'DRV', 'REG', '520100', 'W_MeerKat_DLV_DRV_LST_520000', '/api/web/admin/meerkat/dlv/drv/reg/520100', 'docs/Web/MeerKat/W_MeerKat_DLV_DRV_REG_520100 (기사 소속·상태 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_REQ_LST_030000', 'FE', '배송 요청 통합 목록', 'APP', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/app/meerkat/dlv/req/lst/030000', 'docs/App/MeerKat/A_MeerKat_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_REQ_LST_030000', 'BE', '배송 요청 통합 목록', 'APP', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/api/app/meerkat/dlv/req/lst/030000', 'docs/App/MeerKat/A_MeerKat_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_LST_030000', 'FE', '배송 요청 통합 목록', 'WEB', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/web/meerkat/dlv/req/lst/030000', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_LST_030000', 'BE', '배송 요청 통합 목록', 'WEB', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/api/web/meerkat/dlv/req/lst/030000', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_LST_530000', 'FE', '전체 배송 요청 조회', 'WEB', 'ADMIN', 'DLV', 'REQ', 'LST', '530000', NULL, '/web/admin/meerkat/dlv/req/lst/530000', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_LST_530000 (전체 배송 요청 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_LST_530000', 'BE', '전체 배송 요청 조회', 'WEB', 'ADMIN', 'DLV', 'REQ', 'LST', '530000', NULL, '/api/web/admin/meerkat/dlv/req/lst/530000', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_LST_530000 (전체 배송 요청 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_REQ_REG_030100', 'FE', '배송·반품 요청 등록', 'APP', 'USER', 'DLV', 'REQ', 'REG', '030100', 'A_MeerKat_DLV_REQ_LST_030000', '/app/meerkat/dlv/req/reg/030100', 'docs/App/MeerKat/A_MeerKat_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_REQ_REG_030100', 'BE', '배송·반품 요청 등록', 'APP', 'USER', 'DLV', 'REQ', 'REG', '030100', 'A_MeerKat_DLV_REQ_LST_030000', '/api/app/meerkat/dlv/req/reg/030100', 'docs/App/MeerKat/A_MeerKat_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_REG_030100', 'FE', '배송·반품 요청 등록', 'WEB', 'USER', 'DLV', 'REQ', 'REG', '030100', 'W_MeerKat_DLV_REQ_LST_030000', '/web/meerkat/dlv/req/reg/030100', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_REG_030100', 'BE', '배송·반품 요청 등록', 'WEB', 'USER', 'DLV', 'REQ', 'REG', '030100', 'W_MeerKat_DLV_REQ_LST_030000', '/api/web/meerkat/dlv/req/reg/030100', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_REG_530100', 'FE', '배송 요청 장애 대응 대리 등록', 'WEB', 'ADMIN', 'DLV', 'REQ', 'REG', '530100', 'W_MeerKat_DLV_REQ_LST_530000', '/web/admin/meerkat/dlv/req/reg/530100', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_REG_530100', 'BE', '배송 요청 장애 대응 대리 등록', 'WEB', 'ADMIN', 'DLV', 'REQ', 'REG', '530100', 'W_MeerKat_DLV_REQ_LST_530000', '/api/web/admin/meerkat/dlv/req/reg/530100', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_REQ_DTL_030200', 'FE', '배송 요청 상세·취소', 'APP', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'A_MeerKat_DLV_REQ_LST_030000', '/app/meerkat/dlv/req/dtl/030200', 'docs/App/MeerKat/A_MeerKat_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_REQ_DTL_030200', 'BE', '배송 요청 상세·취소', 'APP', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'A_MeerKat_DLV_REQ_LST_030000', '/api/app/meerkat/dlv/req/dtl/030200', 'docs/App/MeerKat/A_MeerKat_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_DTL_030200', 'FE', '배송 요청 상세·취소', 'WEB', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'W_MeerKat_DLV_REQ_LST_030000', '/web/meerkat/dlv/req/dtl/030200', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_DTL_030200', 'BE', '배송 요청 상세·취소', 'WEB', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'W_MeerKat_DLV_REQ_LST_030000', '/api/web/meerkat/dlv/req/dtl/030200', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_DTL_530200', 'FE', '배송 요청 이력·강제 취소', 'WEB', 'ADMIN', 'DLV', 'REQ', 'DTL', '530200', 'W_MeerKat_DLV_REQ_LST_530000', '/web/admin/meerkat/dlv/req/dtl/530200', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_REQ_DTL_530200', 'BE', '배송 요청 이력·강제 취소', 'WEB', 'ADMIN', 'DLV', 'REQ', 'DTL', '530200', 'W_MeerKat_DLV_REQ_LST_530000', '/api/web/admin/meerkat/dlv/req/dtl/530200', 'docs/Web/MeerKat/W_MeerKat_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_GRP_MNG_040000', 'FE', '배송 묶음 조정·기사 배정', 'APP', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/app/meerkat/dlv/grp/mng/040000', 'docs/App/MeerKat/A_MeerKat_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_GRP_MNG_040000', 'BE', '배송 묶음 조정·기사 배정', 'APP', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/api/app/meerkat/dlv/grp/mng/040000', 'docs/App/MeerKat/A_MeerKat_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_GRP_MNG_040000', 'FE', '배송 묶음 조정·기사 배정', 'WEB', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/web/meerkat/dlv/grp/mng/040000', 'docs/Web/MeerKat/W_MeerKat_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_GRP_MNG_040000', 'BE', '배송 묶음 조정·기사 배정', 'WEB', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/api/web/meerkat/dlv/grp/mng/040000', 'docs/Web/MeerKat/W_MeerKat_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_GRP_MNG_540000', 'FE', '전체 묶음·배차 현황', 'WEB', 'ADMIN', 'DLV', 'GRP', 'MNG', '540000', NULL, '/web/admin/meerkat/dlv/grp/mng/540000', 'docs/Web/MeerKat/W_MeerKat_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_GRP_MNG_540000', 'BE', '전체 묶음·배차 현황', 'WEB', 'ADMIN', 'DLV', 'GRP', 'MNG', '540000', NULL, '/api/web/admin/meerkat/dlv/grp/mng/540000', 'docs/Web/MeerKat/W_MeerKat_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_STS_DSH_050000', 'FE', '당일 실시간 배송 현황', 'APP', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/app/meerkat/dlv/sts/dsh/050000', 'docs/App/MeerKat/A_MeerKat_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_STS_DSH_050000', 'BE', '당일 실시간 배송 현황', 'APP', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/api/app/meerkat/dlv/sts/dsh/050000', 'docs/App/MeerKat/A_MeerKat_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_STS_DSH_050000', 'FE', '당일 실시간 배송 현황', 'WEB', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/web/meerkat/dlv/sts/dsh/050000', 'docs/Web/MeerKat/W_MeerKat_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_STS_DSH_050000', 'BE', '당일 실시간 배송 현황', 'WEB', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/api/web/meerkat/dlv/sts/dsh/050000', 'docs/Web/MeerKat/W_MeerKat_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_STS_DSH_550000', 'FE', '전체 업체 배송 현황 대시보드', 'WEB', 'ADMIN', 'DLV', 'STS', 'DSH', '550000', NULL, '/web/admin/meerkat/dlv/sts/dsh/550000', 'docs/Web/MeerKat/W_MeerKat_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_STS_DSH_550000', 'BE', '전체 업체 배송 현황 대시보드', 'WEB', 'ADMIN', 'DLV', 'STS', 'DSH', '550000', NULL, '/api/web/admin/meerkat/dlv/sts/dsh/550000', 'docs/Web/MeerKat/W_MeerKat_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_WRK_LST_060000', 'FE', '기사 배차 목록', 'APP', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/app/meerkat/dlv/wrk/lst/060000', 'docs/App/MeerKat/A_MeerKat_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_WRK_LST_060000', 'BE', '기사 배차 목록', 'APP', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/api/app/meerkat/dlv/wrk/lst/060000', 'docs/App/MeerKat/A_MeerKat_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_WRK_LST_060000', 'FE', '기사 배차 목록', 'WEB', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/web/meerkat/dlv/wrk/lst/060000', 'docs/Web/MeerKat/W_MeerKat_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_WRK_LST_060000', 'BE', '기사 배차 목록', 'WEB', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/api/web/meerkat/dlv/wrk/lst/060000', 'docs/Web/MeerKat/W_MeerKat_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_WRK_LST_560000', 'FE', '기사 처리 이력 조회', 'WEB', 'ADMIN', 'DLV', 'WRK', 'LST', '560000', NULL, '/web/admin/meerkat/dlv/wrk/lst/560000', 'docs/Web/MeerKat/W_MeerKat_DLV_WRK_LST_560000 (기사 처리 이력 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_WRK_LST_560000', 'BE', '기사 처리 이력 조회', 'WEB', 'ADMIN', 'DLV', 'WRK', 'LST', '560000', NULL, '/api/web/admin/meerkat/dlv/wrk/lst/560000', 'docs/Web/MeerKat/W_MeerKat_DLV_WRK_LST_560000 (기사 처리 이력 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_WRK_REG_060100', 'FE', '수거·배송 확인 등록', 'APP', 'USER', 'DLV', 'WRK', 'REG', '060100', 'A_MeerKat_DLV_WRK_LST_060000', '/app/meerkat/dlv/wrk/reg/060100', 'docs/App/MeerKat/A_MeerKat_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_WRK_REG_060100', 'BE', '수거·배송 확인 등록', 'APP', 'USER', 'DLV', 'WRK', 'REG', '060100', 'A_MeerKat_DLV_WRK_LST_060000', '/api/app/meerkat/dlv/wrk/reg/060100', 'docs/App/MeerKat/A_MeerKat_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_WRK_REG_060100', 'FE', '수거·배송 확인 등록', 'WEB', 'USER', 'DLV', 'WRK', 'REG', '060100', 'W_MeerKat_DLV_WRK_LST_060000', '/web/meerkat/dlv/wrk/reg/060100', 'docs/Web/MeerKat/W_MeerKat_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_WRK_REG_060100', 'BE', '수거·배송 확인 등록', 'WEB', 'USER', 'DLV', 'WRK', 'REG', '060100', 'W_MeerKat_DLV_WRK_LST_060000', '/api/web/meerkat/dlv/wrk/reg/060100', 'docs/Web/MeerKat/W_MeerKat_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_WRK_REG_560100', 'FE', '기사 확인 정정', 'WEB', 'ADMIN', 'DLV', 'WRK', 'REG', '560100', 'W_MeerKat_DLV_WRK_LST_560000', '/web/admin/meerkat/dlv/wrk/reg/560100', 'docs/Web/MeerKat/W_MeerKat_DLV_WRK_REG_560100 (기사 확인 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_WRK_REG_560100', 'BE', '기사 확인 정정', 'WEB', 'ADMIN', 'DLV', 'WRK', 'REG', '560100', 'W_MeerKat_DLV_WRK_LST_560000', '/api/web/admin/meerkat/dlv/wrk/reg/560100', 'docs/Web/MeerKat/W_MeerKat_DLV_WRK_REG_560100 (기사 확인 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_CMP_REG_070000', 'FE', '배송업체 개설·설정', 'APP', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/app/meerkat/dlv/cmp/reg/070000', 'docs/App/MeerKat/A_MeerKat_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_DLV_CMP_REG_070000', 'BE', '배송업체 개설·설정', 'APP', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/api/app/meerkat/dlv/cmp/reg/070000', 'docs/App/MeerKat/A_MeerKat_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_CMP_REG_070000', 'FE', '배송업체 개설·설정', 'WEB', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/web/meerkat/dlv/cmp/reg/070000', 'docs/Web/MeerKat/W_MeerKat_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_CMP_REG_070000', 'BE', '배송업체 개설·설정', 'WEB', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/api/web/meerkat/dlv/cmp/reg/070000', 'docs/Web/MeerKat/W_MeerKat_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_CMP_REG_570000', 'FE', '배송업체 승인·정지 관리', 'WEB', 'ADMIN', 'DLV', 'CMP', 'REG', '570000', NULL, '/web/admin/meerkat/dlv/cmp/reg/570000', 'docs/Web/MeerKat/W_MeerKat_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_DLV_CMP_REG_570000', 'BE', '배송업체 승인·정지 관리', 'WEB', 'ADMIN', 'DLV', 'CMP', 'REG', '570000', NULL, '/api/web/admin/meerkat/dlv/cmp/reg/570000', 'docs/Web/MeerKat/W_MeerKat_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_TEM_REG_030000', 'FE', '대화방 팀 등록', 'APP', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/app/meerkat/tsk/tem/reg/030000', 'docs/App/MeerKat/A_MeerKat_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_TEM_REG_030000', 'BE', '대화방 팀 등록', 'APP', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/api/app/meerkat/tsk/tem/reg/030000', 'docs/App/MeerKat/A_MeerKat_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_TEM_REG_030000', 'FE', '대화방 팀 등록', 'WEB', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/web/meerkat/tsk/tem/reg/030000', 'docs/Web/MeerKat/W_MeerKat_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_TEM_REG_030000', 'BE', '대화방 팀 등록', 'WEB', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/api/web/meerkat/tsk/tem/reg/030000', 'docs/Web/MeerKat/W_MeerKat_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_TEM_REG_530000', 'FE', '전체 팀 관리', 'WEB', 'ADMIN', 'TSK', 'TEM', 'REG', '530000', NULL, '/web/admin/meerkat/tsk/tem/reg/530000', 'docs/Web/MeerKat/W_MeerKat_TSK_TEM_REG_530000 (전체 팀 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_TEM_REG_530000', 'BE', '전체 팀 관리', 'WEB', 'ADMIN', 'TSK', 'TEM', 'REG', '530000', NULL, '/api/web/admin/meerkat/tsk/tem/reg/530000', 'docs/Web/MeerKat/W_MeerKat_TSK_TEM_REG_530000 (전체 팀 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_CAL_LST_040000', 'FE', '팀 일정 달력', 'APP', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/app/meerkat/tsk/cal/lst/040000', 'docs/App/MeerKat/A_MeerKat_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_TSK_CAL_LST_040000', 'BE', '팀 일정 달력', 'APP', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/api/app/meerkat/tsk/cal/lst/040000', 'docs/App/MeerKat/A_MeerKat_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_CAL_LST_040000', 'FE', '팀 일정 달력', 'WEB', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/web/meerkat/tsk/cal/lst/040000', 'docs/Web/MeerKat/W_MeerKat_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_CAL_LST_040000', 'BE', '팀 일정 달력', 'WEB', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/api/web/meerkat/tsk/cal/lst/040000', 'docs/Web/MeerKat/W_MeerKat_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_CAL_LST_540000', 'FE', '전체 팀 일정 현황', 'WEB', 'ADMIN', 'TSK', 'CAL', 'LST', '540000', NULL, '/web/admin/meerkat/tsk/cal/lst/540000', 'docs/Web/MeerKat/W_MeerKat_TSK_CAL_LST_540000 (전체 팀 일정 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_TSK_CAL_LST_540000', 'BE', '전체 팀 일정 현황', 'WEB', 'ADMIN', 'TSK', 'CAL', 'LST', '540000', NULL, '/api/web/admin/meerkat/tsk/cal/lst/540000', 'docs/Web/MeerKat/W_MeerKat_TSK_CAL_LST_540000 (전체 팀 일정 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+('A_Dawon_DLV_PRT_LST_010000', 'FE', '거래처 목록', 'APP', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/app/dawon/dlv/prt/lst/010000', 'docs/App/Dawon/A_Dawon_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_PRT_LST_010000', 'BE', '거래처 목록', 'APP', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/api/app/dawon/dlv/prt/lst/010000', 'docs/App/Dawon/A_Dawon_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_PRT_LST_010000', 'FE', '거래처 목록', 'WEB', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/web/dawon/dlv/prt/lst/010000', 'docs/Web/Dawon/W_Dawon_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_PRT_LST_010000', 'BE', '거래처 목록', 'WEB', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/api/web/dawon/dlv/prt/lst/010000', 'docs/Web/Dawon/W_Dawon_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_PRT_LST_510000', 'FE', '전체 거래처 조회', 'WEB', 'ADMIN', 'DLV', 'PRT', 'LST', '510000', NULL, '/web/admin/dawon/dlv/prt/lst/510000', 'docs/Web/Dawon/W_Dawon_DLV_PRT_LST_510000 (전체 거래처 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_PRT_LST_510000', 'BE', '전체 거래처 조회', 'WEB', 'ADMIN', 'DLV', 'PRT', 'LST', '510000', NULL, '/api/web/admin/dawon/dlv/prt/lst/510000', 'docs/Web/Dawon/W_Dawon_DLV_PRT_LST_510000 (전체 거래처 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_PRT_REG_010100', 'FE', '거래처 등록', 'APP', 'USER', 'DLV', 'PRT', 'REG', '010100', 'A_Dawon_DLV_PRT_LST_010000', '/app/dawon/dlv/prt/reg/010100', 'docs/App/Dawon/A_Dawon_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_PRT_REG_010100', 'BE', '거래처 등록', 'APP', 'USER', 'DLV', 'PRT', 'REG', '010100', 'A_Dawon_DLV_PRT_LST_010000', '/api/app/dawon/dlv/prt/reg/010100', 'docs/App/Dawon/A_Dawon_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_PRT_REG_010100', 'FE', '거래처 등록', 'WEB', 'USER', 'DLV', 'PRT', 'REG', '010100', 'W_Dawon_DLV_PRT_LST_010000', '/web/dawon/dlv/prt/reg/010100', 'docs/Web/Dawon/W_Dawon_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_PRT_REG_010100', 'BE', '거래처 등록', 'WEB', 'USER', 'DLV', 'PRT', 'REG', '010100', 'W_Dawon_DLV_PRT_LST_010000', '/api/web/dawon/dlv/prt/reg/010100', 'docs/Web/Dawon/W_Dawon_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_PRT_REG_510100', 'FE', '거래처 정보 정정', 'WEB', 'ADMIN', 'DLV', 'PRT', 'REG', '510100', 'W_Dawon_DLV_PRT_LST_510000', '/web/admin/dawon/dlv/prt/reg/510100', 'docs/Web/Dawon/W_Dawon_DLV_PRT_REG_510100 (거래처 정보 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_PRT_REG_510100', 'BE', '거래처 정보 정정', 'WEB', 'ADMIN', 'DLV', 'PRT', 'REG', '510100', 'W_Dawon_DLV_PRT_LST_510000', '/api/web/admin/dawon/dlv/prt/reg/510100', 'docs/Web/Dawon/W_Dawon_DLV_PRT_REG_510100 (거래처 정보 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_DRV_LST_020000', 'FE', '기사 목록', 'APP', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/app/dawon/dlv/drv/lst/020000', 'docs/App/Dawon/A_Dawon_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_DRV_LST_020000', 'BE', '기사 목록', 'APP', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/api/app/dawon/dlv/drv/lst/020000', 'docs/App/Dawon/A_Dawon_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_DRV_LST_020000', 'FE', '기사 목록', 'WEB', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/web/dawon/dlv/drv/lst/020000', 'docs/Web/Dawon/W_Dawon_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_DRV_LST_020000', 'BE', '기사 목록', 'WEB', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/api/web/dawon/dlv/drv/lst/020000', 'docs/Web/Dawon/W_Dawon_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_DRV_LST_520000', 'FE', '전체 기사 조회', 'WEB', 'ADMIN', 'DLV', 'DRV', 'LST', '520000', NULL, '/web/admin/dawon/dlv/drv/lst/520000', 'docs/Web/Dawon/W_Dawon_DLV_DRV_LST_520000 (전체 기사 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_DRV_LST_520000', 'BE', '전체 기사 조회', 'WEB', 'ADMIN', 'DLV', 'DRV', 'LST', '520000', NULL, '/api/web/admin/dawon/dlv/drv/lst/520000', 'docs/Web/Dawon/W_Dawon_DLV_DRV_LST_520000 (전체 기사 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_DRV_REG_020100', 'FE', '기사 등록', 'APP', 'USER', 'DLV', 'DRV', 'REG', '020100', 'A_Dawon_DLV_DRV_LST_020000', '/app/dawon/dlv/drv/reg/020100', 'docs/App/Dawon/A_Dawon_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_DRV_REG_020100', 'BE', '기사 등록', 'APP', 'USER', 'DLV', 'DRV', 'REG', '020100', 'A_Dawon_DLV_DRV_LST_020000', '/api/app/dawon/dlv/drv/reg/020100', 'docs/App/Dawon/A_Dawon_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_DRV_REG_020100', 'FE', '기사 등록', 'WEB', 'USER', 'DLV', 'DRV', 'REG', '020100', 'W_Dawon_DLV_DRV_LST_020000', '/web/dawon/dlv/drv/reg/020100', 'docs/Web/Dawon/W_Dawon_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_DRV_REG_020100', 'BE', '기사 등록', 'WEB', 'USER', 'DLV', 'DRV', 'REG', '020100', 'W_Dawon_DLV_DRV_LST_020000', '/api/web/dawon/dlv/drv/reg/020100', 'docs/Web/Dawon/W_Dawon_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_DRV_REG_520100', 'FE', '기사 소속·상태 정정', 'WEB', 'ADMIN', 'DLV', 'DRV', 'REG', '520100', 'W_Dawon_DLV_DRV_LST_520000', '/web/admin/dawon/dlv/drv/reg/520100', 'docs/Web/Dawon/W_Dawon_DLV_DRV_REG_520100 (기사 소속·상태 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_DRV_REG_520100', 'BE', '기사 소속·상태 정정', 'WEB', 'ADMIN', 'DLV', 'DRV', 'REG', '520100', 'W_Dawon_DLV_DRV_LST_520000', '/api/web/admin/dawon/dlv/drv/reg/520100', 'docs/Web/Dawon/W_Dawon_DLV_DRV_REG_520100 (기사 소속·상태 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_REQ_LST_030000', 'FE', '배송 요청 통합 목록', 'APP', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/app/dawon/dlv/req/lst/030000', 'docs/App/Dawon/A_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_REQ_LST_030000', 'BE', '배송 요청 통합 목록', 'APP', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/api/app/dawon/dlv/req/lst/030000', 'docs/App/Dawon/A_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_LST_030000', 'FE', '배송 요청 통합 목록', 'WEB', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/web/dawon/dlv/req/lst/030000', 'docs/Web/Dawon/W_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_LST_030000', 'BE', '배송 요청 통합 목록', 'WEB', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/api/web/dawon/dlv/req/lst/030000', 'docs/Web/Dawon/W_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_LST_530000', 'FE', '전체 배송 요청 조회', 'WEB', 'ADMIN', 'DLV', 'REQ', 'LST', '530000', NULL, '/web/admin/dawon/dlv/req/lst/530000', 'docs/Web/Dawon/W_Dawon_DLV_REQ_LST_530000 (전체 배송 요청 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_LST_530000', 'BE', '전체 배송 요청 조회', 'WEB', 'ADMIN', 'DLV', 'REQ', 'LST', '530000', NULL, '/api/web/admin/dawon/dlv/req/lst/530000', 'docs/Web/Dawon/W_Dawon_DLV_REQ_LST_530000 (전체 배송 요청 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_REQ_REG_030100', 'FE', '배송·반품 요청 등록', 'APP', 'USER', 'DLV', 'REQ', 'REG', '030100', 'A_Dawon_DLV_REQ_LST_030000', '/app/dawon/dlv/req/reg/030100', 'docs/App/Dawon/A_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_REQ_REG_030100', 'BE', '배송·반품 요청 등록', 'APP', 'USER', 'DLV', 'REQ', 'REG', '030100', 'A_Dawon_DLV_REQ_LST_030000', '/api/app/dawon/dlv/req/reg/030100', 'docs/App/Dawon/A_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_REG_030100', 'FE', '배송·반품 요청 등록', 'WEB', 'USER', 'DLV', 'REQ', 'REG', '030100', 'W_Dawon_DLV_REQ_LST_030000', '/web/dawon/dlv/req/reg/030100', 'docs/Web/Dawon/W_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_REG_030100', 'BE', '배송·반품 요청 등록', 'WEB', 'USER', 'DLV', 'REQ', 'REG', '030100', 'W_Dawon_DLV_REQ_LST_030000', '/api/web/dawon/dlv/req/reg/030100', 'docs/Web/Dawon/W_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_REG_530100', 'FE', '배송 요청 장애 대응 대리 등록', 'WEB', 'ADMIN', 'DLV', 'REQ', 'REG', '530100', 'W_Dawon_DLV_REQ_LST_530000', '/web/admin/dawon/dlv/req/reg/530100', 'docs/Web/Dawon/W_Dawon_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_REG_530100', 'BE', '배송 요청 장애 대응 대리 등록', 'WEB', 'ADMIN', 'DLV', 'REQ', 'REG', '530100', 'W_Dawon_DLV_REQ_LST_530000', '/api/web/admin/dawon/dlv/req/reg/530100', 'docs/Web/Dawon/W_Dawon_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_REQ_DTL_030200', 'FE', '배송 요청 상세·취소', 'APP', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'A_Dawon_DLV_REQ_LST_030000', '/app/dawon/dlv/req/dtl/030200', 'docs/App/Dawon/A_Dawon_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_REQ_DTL_030200', 'BE', '배송 요청 상세·취소', 'APP', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'A_Dawon_DLV_REQ_LST_030000', '/api/app/dawon/dlv/req/dtl/030200', 'docs/App/Dawon/A_Dawon_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_DTL_030200', 'FE', '배송 요청 상세·취소', 'WEB', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'W_Dawon_DLV_REQ_LST_030000', '/web/dawon/dlv/req/dtl/030200', 'docs/Web/Dawon/W_Dawon_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_DTL_030200', 'BE', '배송 요청 상세·취소', 'WEB', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'W_Dawon_DLV_REQ_LST_030000', '/api/web/dawon/dlv/req/dtl/030200', 'docs/Web/Dawon/W_Dawon_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_DTL_530200', 'FE', '배송 요청 이력·강제 취소', 'WEB', 'ADMIN', 'DLV', 'REQ', 'DTL', '530200', 'W_Dawon_DLV_REQ_LST_530000', '/web/admin/dawon/dlv/req/dtl/530200', 'docs/Web/Dawon/W_Dawon_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_REQ_DTL_530200', 'BE', '배송 요청 이력·강제 취소', 'WEB', 'ADMIN', 'DLV', 'REQ', 'DTL', '530200', 'W_Dawon_DLV_REQ_LST_530000', '/api/web/admin/dawon/dlv/req/dtl/530200', 'docs/Web/Dawon/W_Dawon_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_GRP_MNG_040000', 'FE', '배송 묶음 조정·기사 배정', 'APP', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/app/dawon/dlv/grp/mng/040000', 'docs/App/Dawon/A_Dawon_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_GRP_MNG_040000', 'BE', '배송 묶음 조정·기사 배정', 'APP', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/api/app/dawon/dlv/grp/mng/040000', 'docs/App/Dawon/A_Dawon_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_GRP_MNG_040000', 'FE', '배송 묶음 조정·기사 배정', 'WEB', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/web/dawon/dlv/grp/mng/040000', 'docs/Web/Dawon/W_Dawon_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_GRP_MNG_040000', 'BE', '배송 묶음 조정·기사 배정', 'WEB', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/api/web/dawon/dlv/grp/mng/040000', 'docs/Web/Dawon/W_Dawon_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_GRP_MNG_540000', 'FE', '전체 묶음·배차 현황', 'WEB', 'ADMIN', 'DLV', 'GRP', 'MNG', '540000', NULL, '/web/admin/dawon/dlv/grp/mng/540000', 'docs/Web/Dawon/W_Dawon_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_GRP_MNG_540000', 'BE', '전체 묶음·배차 현황', 'WEB', 'ADMIN', 'DLV', 'GRP', 'MNG', '540000', NULL, '/api/web/admin/dawon/dlv/grp/mng/540000', 'docs/Web/Dawon/W_Dawon_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_STS_DSH_050000', 'FE', '당일 실시간 배송 현황', 'APP', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/app/dawon/dlv/sts/dsh/050000', 'docs/App/Dawon/A_Dawon_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_STS_DSH_050000', 'BE', '당일 실시간 배송 현황', 'APP', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/api/app/dawon/dlv/sts/dsh/050000', 'docs/App/Dawon/A_Dawon_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_STS_DSH_050000', 'FE', '당일 실시간 배송 현황', 'WEB', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/web/dawon/dlv/sts/dsh/050000', 'docs/Web/Dawon/W_Dawon_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_STS_DSH_050000', 'BE', '당일 실시간 배송 현황', 'WEB', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/api/web/dawon/dlv/sts/dsh/050000', 'docs/Web/Dawon/W_Dawon_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_STS_DSH_550000', 'FE', '전체 업체 배송 현황 대시보드', 'WEB', 'ADMIN', 'DLV', 'STS', 'DSH', '550000', NULL, '/web/admin/dawon/dlv/sts/dsh/550000', 'docs/Web/Dawon/W_Dawon_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_STS_DSH_550000', 'BE', '전체 업체 배송 현황 대시보드', 'WEB', 'ADMIN', 'DLV', 'STS', 'DSH', '550000', NULL, '/api/web/admin/dawon/dlv/sts/dsh/550000', 'docs/Web/Dawon/W_Dawon_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_WRK_LST_060000', 'FE', '기사 배차 목록', 'APP', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/app/dawon/dlv/wrk/lst/060000', 'docs/App/Dawon/A_Dawon_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_WRK_LST_060000', 'BE', '기사 배차 목록', 'APP', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/api/app/dawon/dlv/wrk/lst/060000', 'docs/App/Dawon/A_Dawon_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_WRK_LST_060000', 'FE', '기사 배차 목록', 'WEB', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/web/dawon/dlv/wrk/lst/060000', 'docs/Web/Dawon/W_Dawon_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_WRK_LST_060000', 'BE', '기사 배차 목록', 'WEB', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/api/web/dawon/dlv/wrk/lst/060000', 'docs/Web/Dawon/W_Dawon_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_WRK_LST_560000', 'FE', '기사 처리 이력 조회', 'WEB', 'ADMIN', 'DLV', 'WRK', 'LST', '560000', NULL, '/web/admin/dawon/dlv/wrk/lst/560000', 'docs/Web/Dawon/W_Dawon_DLV_WRK_LST_560000 (기사 처리 이력 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_WRK_LST_560000', 'BE', '기사 처리 이력 조회', 'WEB', 'ADMIN', 'DLV', 'WRK', 'LST', '560000', NULL, '/api/web/admin/dawon/dlv/wrk/lst/560000', 'docs/Web/Dawon/W_Dawon_DLV_WRK_LST_560000 (기사 처리 이력 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_WRK_REG_060100', 'FE', '수거·배송 확인 등록', 'APP', 'USER', 'DLV', 'WRK', 'REG', '060100', 'A_Dawon_DLV_WRK_LST_060000', '/app/dawon/dlv/wrk/reg/060100', 'docs/App/Dawon/A_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_WRK_REG_060100', 'BE', '수거·배송 확인 등록', 'APP', 'USER', 'DLV', 'WRK', 'REG', '060100', 'A_Dawon_DLV_WRK_LST_060000', '/api/app/dawon/dlv/wrk/reg/060100', 'docs/App/Dawon/A_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_WRK_REG_060100', 'FE', '수거·배송 확인 등록', 'WEB', 'USER', 'DLV', 'WRK', 'REG', '060100', 'W_Dawon_DLV_WRK_LST_060000', '/web/dawon/dlv/wrk/reg/060100', 'docs/Web/Dawon/W_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_WRK_REG_060100', 'BE', '수거·배송 확인 등록', 'WEB', 'USER', 'DLV', 'WRK', 'REG', '060100', 'W_Dawon_DLV_WRK_LST_060000', '/api/web/dawon/dlv/wrk/reg/060100', 'docs/Web/Dawon/W_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_WRK_REG_560100', 'FE', '기사 확인 정정', 'WEB', 'ADMIN', 'DLV', 'WRK', 'REG', '560100', 'W_Dawon_DLV_WRK_LST_560000', '/web/admin/dawon/dlv/wrk/reg/560100', 'docs/Web/Dawon/W_Dawon_DLV_WRK_REG_560100 (기사 확인 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_WRK_REG_560100', 'BE', '기사 확인 정정', 'WEB', 'ADMIN', 'DLV', 'WRK', 'REG', '560100', 'W_Dawon_DLV_WRK_LST_560000', '/api/web/admin/dawon/dlv/wrk/reg/560100', 'docs/Web/Dawon/W_Dawon_DLV_WRK_REG_560100 (기사 확인 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_CMP_REG_070000', 'FE', '배송업체 개설·설정', 'APP', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/app/dawon/dlv/cmp/reg/070000', 'docs/App/Dawon/A_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_DLV_CMP_REG_070000', 'BE', '배송업체 개설·설정', 'APP', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/api/app/dawon/dlv/cmp/reg/070000', 'docs/App/Dawon/A_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_CMP_REG_070000', 'FE', '배송업체 개설·설정', 'WEB', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/web/dawon/dlv/cmp/reg/070000', 'docs/Web/Dawon/W_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_CMP_REG_070000', 'BE', '배송업체 개설·설정', 'WEB', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/api/web/dawon/dlv/cmp/reg/070000', 'docs/Web/Dawon/W_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_CMP_REG_570000', 'FE', '배송업체 승인·정지 관리', 'WEB', 'ADMIN', 'DLV', 'CMP', 'REG', '570000', NULL, '/web/admin/dawon/dlv/cmp/reg/570000', 'docs/Web/Dawon/W_Dawon_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_DLV_CMP_REG_570000', 'BE', '배송업체 승인·정지 관리', 'WEB', 'ADMIN', 'DLV', 'CMP', 'REG', '570000', NULL, '/api/web/admin/dawon/dlv/cmp/reg/570000', 'docs/Web/Dawon/W_Dawon_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_TEM_REG_030000', 'FE', '대화방 팀 등록', 'APP', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/app/dawon/tsk/tem/reg/030000', 'docs/App/Dawon/A_Dawon_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_TEM_REG_030000', 'BE', '대화방 팀 등록', 'APP', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/api/app/dawon/tsk/tem/reg/030000', 'docs/App/Dawon/A_Dawon_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_TEM_REG_030000', 'FE', '대화방 팀 등록', 'WEB', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/web/dawon/tsk/tem/reg/030000', 'docs/Web/Dawon/W_Dawon_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_TEM_REG_030000', 'BE', '대화방 팀 등록', 'WEB', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/api/web/dawon/tsk/tem/reg/030000', 'docs/Web/Dawon/W_Dawon_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_TEM_REG_530000', 'FE', '전체 팀 관리', 'WEB', 'ADMIN', 'TSK', 'TEM', 'REG', '530000', NULL, '/web/admin/dawon/tsk/tem/reg/530000', 'docs/Web/Dawon/W_Dawon_TSK_TEM_REG_530000 (전체 팀 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_TEM_REG_530000', 'BE', '전체 팀 관리', 'WEB', 'ADMIN', 'TSK', 'TEM', 'REG', '530000', NULL, '/api/web/admin/dawon/tsk/tem/reg/530000', 'docs/Web/Dawon/W_Dawon_TSK_TEM_REG_530000 (전체 팀 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_CAL_LST_040000', 'FE', '팀 일정 달력', 'APP', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/app/dawon/tsk/cal/lst/040000', 'docs/App/Dawon/A_Dawon_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_TSK_CAL_LST_040000', 'BE', '팀 일정 달력', 'APP', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/api/app/dawon/tsk/cal/lst/040000', 'docs/App/Dawon/A_Dawon_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_CAL_LST_040000', 'FE', '팀 일정 달력', 'WEB', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/web/dawon/tsk/cal/lst/040000', 'docs/Web/Dawon/W_Dawon_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_CAL_LST_040000', 'BE', '팀 일정 달력', 'WEB', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/api/web/dawon/tsk/cal/lst/040000', 'docs/Web/Dawon/W_Dawon_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_CAL_LST_540000', 'FE', '전체 팀 일정 현황', 'WEB', 'ADMIN', 'TSK', 'CAL', 'LST', '540000', NULL, '/web/admin/dawon/tsk/cal/lst/540000', 'docs/Web/Dawon/W_Dawon_TSK_CAL_LST_540000 (전체 팀 일정 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_TSK_CAL_LST_540000', 'BE', '전체 팀 일정 현황', 'WEB', 'ADMIN', 'TSK', 'CAL', 'LST', '540000', NULL, '/api/web/admin/dawon/tsk/cal/lst/540000', 'docs/Web/Dawon/W_Dawon_TSK_CAL_LST_540000 (전체 팀 일정 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
 -- =====================================================================
 -- 회원·인증·친구 확장 프로그램 등록부 (21개 × FE/BE = 42행, 2026-12-20) — 채번 완료, 거래별 MD 대기
@@ -1748,30 +1761,30 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_AUT_DEV_LST_030000', 'BE', '로그인 기기 관리', 'WEB', 'USER', 'AUT', 'DEV', 'LST', '030000', NULL, '/api/web/dawon/aut/dev/lst/030000', 'docs/Web/Dawon/W_Dawon_AUT_DEV_LST_030000 (로그인 기기 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_AUT_DEV_LST_530000', 'FE', '회원 기기 조회·강제 로그아웃', 'WEB', 'ADMIN', 'AUT', 'DEV', 'LST', '530000', NULL, '/web/admin/dawon/aut/dev/lst/530000', 'docs/Web/Dawon/W_Dawon_AUT_DEV_LST_530000 (회원 기기 조회·강제 로그아웃).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_AUT_DEV_LST_530000', 'BE', '회원 기기 조회·강제 로그아웃', 'WEB', 'ADMIN', 'AUT', 'DEV', 'LST', '530000', NULL, '/api/web/admin/dawon/aut/dev/lst/530000', 'docs/Web/Dawon/W_Dawon_AUT_DEV_LST_530000 (회원 기기 조회·강제 로그아웃).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_INV_REG_020000', 'FE', '회원 초대', 'APP', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/app/meerkat/mbr/inv/reg/020000', 'docs/App/MeerKat/A_MeerKat_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_INV_REG_020000', 'BE', '회원 초대', 'APP', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/api/app/meerkat/mbr/inv/reg/020000', 'docs/App/MeerKat/A_MeerKat_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_INV_REG_020000', 'FE', '회원 초대', 'WEB', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/web/meerkat/mbr/inv/reg/020000', 'docs/Web/MeerKat/W_MeerKat_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_INV_REG_020000', 'BE', '회원 초대', 'WEB', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/api/web/meerkat/mbr/inv/reg/020000', 'docs/Web/MeerKat/W_MeerKat_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_INV_REG_520000', 'FE', '초대 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'REG', '520000', NULL, '/web/admin/meerkat/mbr/inv/reg/520000', 'docs/Web/MeerKat/W_MeerKat_MBR_INV_REG_520000 (초대 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_INV_REG_520000', 'BE', '초대 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'REG', '520000', NULL, '/api/web/admin/meerkat/mbr/inv/reg/520000', 'docs/Web/MeerKat/W_MeerKat_MBR_INV_REG_520000 (초대 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_FRD_LST_030000', 'FE', '친구 목록', 'APP', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/app/meerkat/mbr/frd/lst/030000', 'docs/App/MeerKat/A_MeerKat_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_FRD_LST_030000', 'BE', '친구 목록', 'APP', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/api/app/meerkat/mbr/frd/lst/030000', 'docs/App/MeerKat/A_MeerKat_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_FRD_LST_030000', 'FE', '친구 목록', 'WEB', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/web/meerkat/mbr/frd/lst/030000', 'docs/Web/MeerKat/W_MeerKat_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_FRD_LST_030000', 'BE', '친구 목록', 'WEB', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/api/web/meerkat/mbr/frd/lst/030000', 'docs/Web/MeerKat/W_MeerKat_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_FRD_LST_530000', 'FE', '친구 요청·신고 현황', 'WEB', 'ADMIN', 'MBR', 'FRD', 'LST', '530000', NULL, '/web/admin/meerkat/mbr/frd/lst/530000', 'docs/Web/MeerKat/W_MeerKat_MBR_FRD_LST_530000 (친구 요청·신고 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_FRD_LST_530000', 'BE', '친구 요청·신고 현황', 'WEB', 'ADMIN', 'MBR', 'FRD', 'LST', '530000', NULL, '/api/web/admin/meerkat/mbr/frd/lst/530000', 'docs/Web/MeerKat/W_MeerKat_MBR_FRD_LST_530000 (친구 요청·신고 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_FRD_REG_030100', 'FE', '친구 찾기·요청', 'APP', 'USER', 'MBR', 'FRD', 'REG', '030100', 'A_MeerKat_MBR_FRD_LST_030000', '/app/meerkat/mbr/frd/reg/030100', 'docs/App/MeerKat/A_MeerKat_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_FRD_REG_030100', 'BE', '친구 찾기·요청', 'APP', 'USER', 'MBR', 'FRD', 'REG', '030100', 'A_MeerKat_MBR_FRD_LST_030000', '/api/app/meerkat/mbr/frd/reg/030100', 'docs/App/MeerKat/A_MeerKat_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_FRD_REG_030100', 'FE', '친구 찾기·요청', 'WEB', 'USER', 'MBR', 'FRD', 'REG', '030100', 'W_MeerKat_MBR_FRD_LST_030000', '/web/meerkat/mbr/frd/reg/030100', 'docs/Web/MeerKat/W_MeerKat_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_FRD_REG_030100', 'BE', '친구 찾기·요청', 'WEB', 'USER', 'MBR', 'FRD', 'REG', '030100', 'W_MeerKat_MBR_FRD_LST_030000', '/api/web/meerkat/mbr/frd/reg/030100', 'docs/Web/MeerKat/W_MeerKat_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_FRD_REG_530100', 'FE', '친구 요청 제한 관리', 'WEB', 'ADMIN', 'MBR', 'FRD', 'REG', '530100', 'W_MeerKat_MBR_FRD_LST_530000', '/web/admin/meerkat/mbr/frd/reg/530100', 'docs/Web/MeerKat/W_MeerKat_MBR_FRD_REG_530100 (친구 요청 제한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_FRD_REG_530100', 'BE', '친구 요청 제한 관리', 'WEB', 'ADMIN', 'MBR', 'FRD', 'REG', '530100', 'W_MeerKat_MBR_FRD_LST_530000', '/api/web/admin/meerkat/mbr/frd/reg/530100', 'docs/Web/MeerKat/W_MeerKat_MBR_FRD_REG_530100 (친구 요청 제한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_INV_LST_020100', 'FE', '받은 초대·소속 수락', 'APP', 'USER', 'MBR', 'INV', 'LST', '020100', 'A_MeerKat_MBR_INV_REG_020000', '/app/meerkat/mbr/inv/lst/020100', 'docs/App/MeerKat/A_MeerKat_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_MeerKat_MBR_INV_LST_020100', 'BE', '받은 초대·소속 수락', 'APP', 'USER', 'MBR', 'INV', 'LST', '020100', 'A_MeerKat_MBR_INV_REG_020000', '/api/app/meerkat/mbr/inv/lst/020100', 'docs/App/MeerKat/A_MeerKat_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_INV_LST_020100', 'FE', '받은 초대·소속 수락', 'WEB', 'USER', 'MBR', 'INV', 'LST', '020100', 'W_MeerKat_MBR_INV_REG_020000', '/web/meerkat/mbr/inv/lst/020100', 'docs/Web/MeerKat/W_MeerKat_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_INV_LST_020100', 'BE', '받은 초대·소속 수락', 'WEB', 'USER', 'MBR', 'INV', 'LST', '020100', 'W_MeerKat_MBR_INV_REG_020000', '/api/web/meerkat/mbr/inv/lst/020100', 'docs/Web/MeerKat/W_MeerKat_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_INV_LST_520100', 'FE', '소속 수락 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'LST', '520100', 'W_MeerKat_MBR_INV_REG_520000', '/web/admin/meerkat/mbr/inv/lst/520100', 'docs/Web/MeerKat/W_MeerKat_MBR_INV_LST_520100 (소속 수락 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_MeerKat_MBR_INV_LST_520100', 'BE', '소속 수락 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'LST', '520100', 'W_MeerKat_MBR_INV_REG_520000', '/api/web/admin/meerkat/mbr/inv/lst/520100', 'docs/Web/MeerKat/W_MeerKat_MBR_INV_LST_520100 (소속 수락 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+('A_Dawon_MBR_INV_REG_020000', 'FE', '회원 초대', 'APP', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/app/dawon/mbr/inv/reg/020000', 'docs/App/Dawon/A_Dawon_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_INV_REG_020000', 'BE', '회원 초대', 'APP', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/api/app/dawon/mbr/inv/reg/020000', 'docs/App/Dawon/A_Dawon_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_INV_REG_020000', 'FE', '회원 초대', 'WEB', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/web/dawon/mbr/inv/reg/020000', 'docs/Web/Dawon/W_Dawon_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_INV_REG_020000', 'BE', '회원 초대', 'WEB', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/api/web/dawon/mbr/inv/reg/020000', 'docs/Web/Dawon/W_Dawon_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_INV_REG_520000', 'FE', '초대 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'REG', '520000', NULL, '/web/admin/dawon/mbr/inv/reg/520000', 'docs/Web/Dawon/W_Dawon_MBR_INV_REG_520000 (초대 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_INV_REG_520000', 'BE', '초대 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'REG', '520000', NULL, '/api/web/admin/dawon/mbr/inv/reg/520000', 'docs/Web/Dawon/W_Dawon_MBR_INV_REG_520000 (초대 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_FRD_LST_030000', 'FE', '친구 목록', 'APP', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/app/dawon/mbr/frd/lst/030000', 'docs/App/Dawon/A_Dawon_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_FRD_LST_030000', 'BE', '친구 목록', 'APP', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/api/app/dawon/mbr/frd/lst/030000', 'docs/App/Dawon/A_Dawon_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_FRD_LST_030000', 'FE', '친구 목록', 'WEB', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/web/dawon/mbr/frd/lst/030000', 'docs/Web/Dawon/W_Dawon_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_FRD_LST_030000', 'BE', '친구 목록', 'WEB', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/api/web/dawon/mbr/frd/lst/030000', 'docs/Web/Dawon/W_Dawon_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_FRD_LST_530000', 'FE', '친구 요청·신고 현황', 'WEB', 'ADMIN', 'MBR', 'FRD', 'LST', '530000', NULL, '/web/admin/dawon/mbr/frd/lst/530000', 'docs/Web/Dawon/W_Dawon_MBR_FRD_LST_530000 (친구 요청·신고 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_FRD_LST_530000', 'BE', '친구 요청·신고 현황', 'WEB', 'ADMIN', 'MBR', 'FRD', 'LST', '530000', NULL, '/api/web/admin/dawon/mbr/frd/lst/530000', 'docs/Web/Dawon/W_Dawon_MBR_FRD_LST_530000 (친구 요청·신고 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_FRD_REG_030100', 'FE', '친구 찾기·요청', 'APP', 'USER', 'MBR', 'FRD', 'REG', '030100', 'A_Dawon_MBR_FRD_LST_030000', '/app/dawon/mbr/frd/reg/030100', 'docs/App/Dawon/A_Dawon_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_FRD_REG_030100', 'BE', '친구 찾기·요청', 'APP', 'USER', 'MBR', 'FRD', 'REG', '030100', 'A_Dawon_MBR_FRD_LST_030000', '/api/app/dawon/mbr/frd/reg/030100', 'docs/App/Dawon/A_Dawon_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_FRD_REG_030100', 'FE', '친구 찾기·요청', 'WEB', 'USER', 'MBR', 'FRD', 'REG', '030100', 'W_Dawon_MBR_FRD_LST_030000', '/web/dawon/mbr/frd/reg/030100', 'docs/Web/Dawon/W_Dawon_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_FRD_REG_030100', 'BE', '친구 찾기·요청', 'WEB', 'USER', 'MBR', 'FRD', 'REG', '030100', 'W_Dawon_MBR_FRD_LST_030000', '/api/web/dawon/mbr/frd/reg/030100', 'docs/Web/Dawon/W_Dawon_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_FRD_REG_530100', 'FE', '친구 요청 제한 관리', 'WEB', 'ADMIN', 'MBR', 'FRD', 'REG', '530100', 'W_Dawon_MBR_FRD_LST_530000', '/web/admin/dawon/mbr/frd/reg/530100', 'docs/Web/Dawon/W_Dawon_MBR_FRD_REG_530100 (친구 요청 제한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_FRD_REG_530100', 'BE', '친구 요청 제한 관리', 'WEB', 'ADMIN', 'MBR', 'FRD', 'REG', '530100', 'W_Dawon_MBR_FRD_LST_530000', '/api/web/admin/dawon/mbr/frd/reg/530100', 'docs/Web/Dawon/W_Dawon_MBR_FRD_REG_530100 (친구 요청 제한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_INV_LST_020100', 'FE', '받은 초대·소속 수락', 'APP', 'USER', 'MBR', 'INV', 'LST', '020100', 'A_Dawon_MBR_INV_REG_020000', '/app/dawon/mbr/inv/lst/020100', 'docs/App/Dawon/A_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_INV_LST_020100', 'BE', '받은 초대·소속 수락', 'APP', 'USER', 'MBR', 'INV', 'LST', '020100', 'A_Dawon_MBR_INV_REG_020000', '/api/app/dawon/mbr/inv/lst/020100', 'docs/App/Dawon/A_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_INV_LST_020100', 'FE', '받은 초대·소속 수락', 'WEB', 'USER', 'MBR', 'INV', 'LST', '020100', 'W_Dawon_MBR_INV_REG_020000', '/web/dawon/mbr/inv/lst/020100', 'docs/Web/Dawon/W_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_INV_LST_020100', 'BE', '받은 초대·소속 수락', 'WEB', 'USER', 'MBR', 'INV', 'LST', '020100', 'W_Dawon_MBR_INV_REG_020000', '/api/web/dawon/mbr/inv/lst/020100', 'docs/Web/Dawon/W_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_INV_LST_520100', 'FE', '소속 수락 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'LST', '520100', 'W_Dawon_MBR_INV_REG_520000', '/web/admin/dawon/mbr/inv/lst/520100', 'docs/Web/Dawon/W_Dawon_MBR_INV_LST_520100 (소속 수락 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_INV_LST_520100', 'BE', '소속 수락 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'LST', '520100', 'W_Dawon_MBR_INV_REG_520000', '/api/web/admin/dawon/mbr/inv/lst/520100', 'docs/Web/Dawon/W_Dawon_MBR_INV_LST_520100 (소속 수락 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
 -- =====================================================================
 -- 2026-12-21 시스템 관리(SYS) 프로그램 등록부 (관리자 전용 3개 × FE/BE = 6행, 거래별 MD 작성 → ACTIVE) — docs/Design/13
@@ -1806,31 +1819,30 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_HOM_MYP_DSH_020000', 'BE', '회원 홈', 'WEB', 'USER', 'HOM', 'MYP', 'DSH', '020000', NULL, '/api/web/dawon/hom/myp/dsh/020000', 'docs/Web/Dawon/W_Dawon_HOM_MYP_DSH_020000 (회원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_HOM_MYP_DSH_520000', 'FE', '홈페이지 공지 관리', 'WEB', 'ADMIN', 'HOM', 'MYP', 'DSH', '520000', NULL, '/web/admin/dawon/hom/myp/dsh/520000', 'docs/Web/Dawon/W_Dawon_HOM_MYP_DSH_520000 (홈페이지 공지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_HOM_MYP_DSH_520000', 'BE', '홈페이지 공지 관리', 'WEB', 'ADMIN', 'HOM', 'MYP', 'DSH', '520000', NULL, '/api/web/admin/dawon/hom/myp/dsh/520000', 'docs/Web/Dawon/W_Dawon_HOM_MYP_DSH_520000 (홈페이지 공지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_Dawon_HOM_STF_DSH_030000', 'FE', '직원 전용 홈', 'APP', 'USER', 'HOM', 'STF', 'DSH', '030000', NULL, '/app/dawon/hom/stf/dsh/030000', 'docs/App/Dawon/A_Dawon_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('A_Dawon_HOM_STF_DSH_030000', 'BE', '직원 전용 홈', 'APP', 'USER', 'HOM', 'STF', 'DSH', '030000', NULL, '/api/app/dawon/hom/stf/dsh/030000', 'docs/App/Dawon/A_Dawon_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_Dawon_HOM_STF_DSH_030000', 'FE', '직원 전용 홈', 'WEB', 'USER', 'HOM', 'STF', 'DSH', '030000', NULL, '/web/dawon/hom/stf/dsh/030000', 'docs/Web/Dawon/W_Dawon_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_Dawon_HOM_STF_DSH_030000', 'BE', '직원 전용 홈', 'WEB', 'USER', 'HOM', 'STF', 'DSH', '030000', NULL, '/api/web/dawon/hom/stf/dsh/030000', 'docs/Web/Dawon/W_Dawon_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_HOM_STF_DSH_030000', 'FE', '직원 전용 홈', 'APP', 'STAFF', 'HOM', 'STF', 'DSH', '030000', NULL, '/app/dawon/hom/stf/dsh/030000', 'docs/App/Dawon/A_Dawon_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_HOM_STF_DSH_030000', 'BE', '직원 전용 홈', 'APP', 'STAFF', 'HOM', 'STF', 'DSH', '030000', NULL, '/api/app/dawon/hom/stf/dsh/030000', 'docs/App/Dawon/A_Dawon_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_HOM_STF_DSH_030000', 'FE', '직원 전용 홈', 'WEB', 'STAFF', 'HOM', 'STF', 'DSH', '030000', NULL, '/web/dawon/hom/stf/dsh/030000', 'docs/Web/Dawon/W_Dawon_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_HOM_STF_DSH_030000', 'BE', '직원 전용 홈', 'WEB', 'STAFF', 'HOM', 'STF', 'DSH', '030000', NULL, '/api/web/dawon/hom/stf/dsh/030000', 'docs/Web/Dawon/W_Dawon_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_HOM_STF_DSH_530000', 'FE', '앱 링크 문자 발송 현황', 'WEB', 'ADMIN', 'HOM', 'STF', 'DSH', '530000', NULL, '/web/admin/dawon/hom/stf/dsh/530000', 'docs/Web/Dawon/W_Dawon_HOM_STF_DSH_530000 (앱 링크 문자 발송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_HOM_STF_DSH_530000', 'BE', '앱 링크 문자 발송 현황', 'WEB', 'ADMIN', 'HOM', 'STF', 'DSH', '530000', NULL, '/api/web/admin/dawon/hom/stf/dsh/530000', 'docs/Web/Dawon/W_Dawon_HOM_STF_DSH_530000 (앱 링크 문자 발송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
--- 2026-12-21 제품 구분 (D-26): 공간다원 대분류는 DAWON, 나머지는 DEFAULT 'MEERKAT'
-UPDATE TB_PGM_MGMT SET SVC_CD = 'DAWON', MOD_USER_ID = 'SYSTEM' WHERE LRG_CD IN ('HOM', 'AUT', 'SYS');
+-- 2026-12-21 제품 구분 (D-26 → D-29): 제품은 공간다원 하나 — 모든 프로그램 SVC_CD = 'DAWON' (DEFAULT)
 
 -- =====================================================================
 -- 2026-12-21 회원 구분별 초기 화면 권한 (TB_PGM_AUTH) — docs/Design/13_SYS_AUTH_SITE.md §3
 --   ① 일반 사용자 영역 화면(직원 전용 STF 제외): 3개 구분 모두 허용 → 도입 시 기존 화면이 막히지 않음
---   ② 관리자 영역 화면 + 직원 전용 화면: STAFF만 허용 (관리자 화면은 requireAdmin을 함께 적용)
+--   ② 관리자 영역(ADMIN) 화면 + 직원 전용 영역(STAFF, D-29) 화면: STAFF만 허용 (관리자 화면은 requireAdmin을 함께 적용)
 --   이후 화면을 채번하면 같은 규칙으로 행을 추가합니다.
 -- =====================================================================
 INSERT INTO TB_PGM_AUTH (USER_TYPE_CD, PGM_ID, PGM_TYPE_CD, AUTH_EFFECT_CD, REG_USER_ID, MOD_USER_ID)
 SELECT T.USER_TYPE_CD, P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
   FROM TB_PGM_MGMT P
  CROSS JOIN (SELECT 'GENERAL' AS USER_TYPE_CD UNION ALL SELECT 'STAFF' UNION ALL SELECT 'PLATFORM_PARTNER') T
- WHERE P.PGM_TYPE_CD = 'FE' AND P.PGM_AREA_CD = 'USER' AND P.MID_CD <> 'STF';
+ WHERE P.PGM_TYPE_CD = 'FE' AND P.PGM_AREA_CD = 'USER';
 INSERT INTO TB_PGM_AUTH (USER_TYPE_CD, PGM_ID, PGM_TYPE_CD, AUTH_EFFECT_CD, REG_USER_ID, MOD_USER_ID)
 SELECT 'STAFF', P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
   FROM TB_PGM_MGMT P
- WHERE P.PGM_TYPE_CD = 'FE' AND (P.PGM_AREA_CD = 'ADMIN' OR P.MID_CD = 'STF');
+ WHERE P.PGM_TYPE_CD = 'FE' AND P.PGM_AREA_CD IN ('ADMIN', 'STAFF');
 
 -- =====================================================================
 -- 이미 테이블을 만든 DB에 적용할 변경분 (최초 설치 시에는 실행하지 마세요)
@@ -1877,6 +1889,13 @@ SELECT 'STAFF', P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
 --      (URL_PATH·DOC_PATH는 위 INSERT 값으로) → ④ FK 재생성 → ⑤ 위 SVC_CD UPDATE 실행
 -- ALTER TABLE TB_PGM_MGMT ADD COLUMN SVC_CD VARCHAR(30) NOT NULL DEFAULT 'MEERKAT' COMMENT '제품 (SVC: DAWON/MEERKAT)' AFTER PGM_AREA_CD;
 -- ALTER TABLE TB_PGM_MGMT ADD KEY IX_PGM_MGMT_03 (SVC_CD, CHANNEL_CD, PGM_AREA_CD), ADD CONSTRAINT CK_PGM_MGMT_01 CHECK (SVC_CD IN ('DAWON', 'MEERKAT'));
+
+-- [2026-12-21 공간다원 단일 제품 (D-29)] 이미 적재한 DB는 (FK 확인을 끄고) 아래를 한 트랜잭션으로 실행합니다:
+--   UPDATE TB_PGM_MGMT SET PGM_ID = REPLACE(PGM_ID, '_MeerKat_', '_Dawon_'), PARENT_PGM_ID = REPLACE(PARENT_PGM_ID, '_MeerKat_', '_Dawon_'),
+--          URL_PATH = REPLACE(URL_PATH, '/meerkat/', '/dawon/'), DOC_PATH = REPLACE(REPLACE(DOC_PATH, '/MeerKat/', '/Dawon/'), '_MeerKat_', '_Dawon_'), SVC_CD = 'DAWON';
+--   UPDATE TB_PGM_AUTH / TB_USER_PGM_AUTH SET PGM_ID = REPLACE(PGM_ID, '_MeerKat_', '_Dawon_'); TB_NOTICE_MSG.LINK_PGM_ID 도 같게
+--   ALTER TABLE TB_PGM_MGMT ALTER SVC_CD SET DEFAULT 'DAWON', DROP CONSTRAINT CK_PGM_MGMT_01, ADD CONSTRAINT CK_PGM_MGMT_01 CHECK (SVC_CD IN ('DAWON'));
+--   코드 CD00000204 INSERT, CD00000203 USE_YN = 'N', HOM_STF 4행 PGM_AREA_CD = 'STAFF', 플랫폼 HP00000005 UPDATE (위 초기 데이터와 같게)
 
 -- =====================================================================
 -- 최초 관리자 지정 (운영자가 직접 실행 — 회원가입 후 해당 USER_ID로 변경)

@@ -6,7 +6,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 채널 / 영역 | APP / 일반 사용자 (`PGM_AREA_CD = USER`) |
+| 채널 / 영역 | APP / 직원 전용 (`PGM_AREA_CD = STAFF`, D-29 — 공간다원 직원만, `PROGRAM_LIST.md` §4.14) |
 | 분류 | 홈페이지(`HOM`) > 직원 전용(`STF`) > 대시보드(`DSH`) |
 | 일련번호 | `030000` (Root 03 / Child 00) |
 | 상위 화면 | – |
@@ -86,3 +86,4 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | APP 화면 최초 작성 (공간다원 홈페이지, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_HOM_STF_DSH_030000` → `A_Dawon_HOM_STF_DSH_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `App/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/App/Dawon/` | Claude Code |
+| 2026-12-21 | 수정 | 공간다원 단일 제품(D-29): 영역 `PGM_AREA_CD` USER → STAFF(직원 전용), 직원 전용 목록 `PROGRAM_LIST.md` §4.14 등록 | Claude Code |

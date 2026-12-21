@@ -1,0 +1,48 @@
+---
+description: 공간다원(GongganDawon) 공통 거버넌스 — 선 분석·승인 후 실행, ID 채번, 격리 원칙, 문서 동기화
+globs:
+alwaysApply: true
+---
+
+# GongganDawon Core (요약본 — 원본: PROJECT_GUIDE.md)
+
+## 작업 절차
+1. 1단계 분석: 파일 목록, ID 매핑, 영향도, 주의사항을 표로 보고. 마지막 줄에 승인 대기 문구. 파일 변경 금지.
+2. 2단계 실행: 사용자가 `프롬프트를 실행해줘` 등으로 승인한 범위만 실행.
+3. 3단계 보고: 변경 파일 경로 전체와 갱신 ID 보고.
+
+## ID 채번
+- FE: `{W|A}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` (Root2 + Child2 + 분기Seq2, 채널·대분류 단위 관리)
+  - Web `W_Dawon_…` / App `A_Dawon_…` — 제품은 공간다원 하나(D-29): `HOM`·`AUT`·`SYS` + 공간톡 `CHT`·`TSK`·`DLV`·`MBR`
+  - 2026-12-21 `_MeerKat_` 78개를 `_Dawon_`으로 재채번(D-29), 대응표 `PROGRAM_LIST.md` §10
+  - 2026-12-21 옛 `APP_`·`WEB_` 105개 재채번(일련번호 유지), 대응표 `docs/Program/PROGRAM_LIST.md` §9
+- BE: 같은 체계, 대표 API = FE ID와 동일
+- Route `Route_{BE_ID}` / Service `Service_{BE_ID}` / Query `Query_{BE_ID}_{000001~}`
+- 삭제된 ID 재사용 금지
+
+## WEB 영역 (A안 — Root +50)
+- 모든 APP 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유
+- WEB 일반 사용자: Root 01~50, APP과 같은 번호 (`A_Dawon_CHT_ROM_LST_010000` → `W_Dawon_CHT_ROM_LST_010000`), `PGM_AREA_CD=USER`
+- WEB 관리자: Root 51~99, 일반 사용자 Root + 50 (`W_Dawon_CHT_ROM_LST_510000`), `PGM_AREA_CD=ADMIN` (공간다원 직원 전용)
+- 직원 전용 일반 화면: Root 01~50, `PGM_AREA_CD=STAFF`, 공간다원 직원만. 관리자·직원 전용 목록 `PROGRAM_LIST.md` §4.14 (D-29)
+- APP / WEB 일반 사용자 / WEB 관리자는 BE·Route·Service·Query 공유 금지
+- 목록: `docs/Web/README.md`, 등록부: `docs/Program/PROGRAM_LIST.md`
+- 배송업체 사장·관리자·기사 화면은 WEB 일반 사용자 영역 + `requireCompanyRole`. WEB 관리자 영역은 서비스 운영자 전용
+- 화면 3벌 규칙 예외 없음. 채번만 된 ID는 상태 `채번(MD 대기)` / DB `PLANNED`
+
+## 확장 설계서 (2026-12-20)
+- 배송 `DLV`·팀 일정·파일 보관 작업 전 `docs/Design/README.md`와 해당 장을 먼저 읽음 (설계 원본)
+- 신규 코드: 대분류 `DLV`·`AUT`, 중분류 `PRT`·`DRV`·`REQ`·`WRK`·`CMP`·`TEM`·`CAL`·`SGN`·`LGN`·`DEV`·`INV`·`FRD`, 소분류 `MNG`
+- 2026-12-21: 대분류 `SYS`(관리자 전용 시스템)·`HOM`(공간다원 홈페이지), 중분류 `PGM`·`SIT`·`PLT`·`MYP`·`STF`. 회원 구분 `TB_USER.USER_TYPE_CD`, 화면 권한 `TB_PGM_AUTH`·`TB_USER_PGM_AUTH`, 사이트·키 `TB_SITE*`(설계 `docs/Design/12`·`13`). 홈페이지 `HOM` 12개 MD 작성, 테이블 `TB_HOM_*` 4종(문자 이력은 해시만), 문자 발송 `HOM_SMS_ENABLED` 기본 중지
+- 회원·인증·친구·대화방 작업 전 `docs/Design/10_AUTH_MEMBER.md`, `11_FRIEND_CHAT.md`를 먼저 읽음
+
+## 격리 원칙
+- 다른 ID 영역 간 코드 공유·임의 수정 금지 (공통 인프라만 예외)
+- 신규: 신규 ID 채번 / 수정: 연관 FE·BE·Route·Service·Query 먼저 읽고 분석 / 삭제: 연관 ID 전수 조사·영향도 분석
+
+## 문서 동기화
+- 거래별 MD(`docs/App/Dawon`, `docs/Web/Dawon`) 필수 섹션: 화면 개요, ID 매핑, 입출력 스펙, 연관 테이블, 소켓·R2, 수정·삭제 이력
+- 코드 변경 시 거래별 MD, `docs/Program/PROGRAM_LIST.md`, (테이블 변경 시) `docs/Table/*` 함께 갱신
+
+## 참고 문서
+- PROJECT_GUIDE.md, DESIGN_SYSTEM.md, docs/Table/TABLE_LIST.md, docs/Program/PROGRAM_LIST.md, docs/Design/README.md

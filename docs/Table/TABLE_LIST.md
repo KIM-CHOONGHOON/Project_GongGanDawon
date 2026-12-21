@@ -1,4 +1,4 @@
-# TABLE_LIST — 미어캣(Meerkat) 테이블 목록
+# TABLE_LIST — 공간다원(GongganDawon) 테이블 목록
 
 > DDL 원본: `docs/Table/CREATE_TABLES.sql` / DBMS: MySQL 8.0, MariaDB 10.6+ / InnoDB, utf8mb4_unicode_ci
 > 최초 작성: 2026-12-20 · 테이블 **45종** (기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
@@ -10,7 +10,7 @@
 | 01 | `TB_COMM_CODE_GRP` | 공통 코드 그룹 | `CODE_GRP_ID` | `CG` + 6자리 (`CG000001`) | – |
 | 02 | `TB_COMM_CODE_DTL` | 공통 코드 상세 | `CODE_DTL_ID` | `CD` + 8자리 (`CD00000001`) | CODE_GRP |
 | 03 | `TB_USER` | 사용자(회원) · 권한(`USER_ROLE_CD`) · 회원 구분(`USER_TYPE_CD`) · 이메일·휴대전화 암호화 | `USER_ID` | **숫자 15자리, 접두사 없음** (`000000000000001`) | – |
-| 04 | `TB_PGM_MGMT` | 프로그램 관리 · 제품 구분(`SVC_CD`) | `PGM_ID` + `PGM_TYPE_CD` | ID 채번 규칙 (`{A\|W}_{Dawon\|MeerKat}_…`, 예 `A_MeerKat_CHT_ROM_LST_010000`) | – |
+| 04 | `TB_PGM_MGMT` | 프로그램 관리 · 제품 구분(`SVC_CD`) | `PGM_ID` + `PGM_TYPE_CD` | ID 채번 규칙 (`{A\|W}_Dawon_…`, 예 `A_Dawon_CHT_ROM_LST_010000`) | – |
 | 05 | `TB_NOTICE_MSG` | 알림 메시지 | `NOTICE_ID` | `N` + 11자리 (`N00000000001`) | USER |
 | 06 | `TB_MEMBER_GROUP` | 회원 그룹 | `GRP_ID` + `USER_ID` | `G` + 9자리 (`G000000001`) | USER |
 | 07 | `TB_CHAT_ROOM` | 대화방 | `ROOM_ID` | `R` + 9자리 (`R000000001`) | – |
@@ -89,7 +89,9 @@
 | `TB_DLV_REQ` | `SLIP_NO`(전표번호, 업체·배송일자별 4자리) + `UK_DLV_REQ_01 (COMPANY_ID, DLV_DT, SLIP_NO)` |
 | `TB_DLV_REQ_ITEM` | `PRODUCT_TYPE_CD` NULL 허용(봉투별 선택값). 요청 단위 종류는 `TB_DLV_REQ_PRODUCT` |
 | `TB_MEMBER_GROUP` (F-07) | `JOIN_STS_CD`(기본 `ACCEPTED`)·`ACCEPT_DT`, `IX_MEMBER_GROUP_02`. 그룹장이 추가한 회원은 `REQUESTED`로 들어가고 본인이 수락해야 그룹 회원 |
-| `TB_PGM_MGMT` (D-26, 2026-12-21) | `SVC_CD`(제품: `DAWON` 공간다원 / `MEERKAT` 미어캣, 기본 `MEERKAT`), `IX_PGM_MGMT_03`, `CK_PGM_MGMT_01`. 프로그램ID 210행을 새 채번 체계로 다시 등록(일련번호 유지), `URL_PATH`에 제품, `DOC_PATH`는 `docs/{App\|Web}/{Dawon\|MeerKat}/` |
+| `TB_PGM_MGMT` (D-29, 2026-12-21) | 제품을 공간다원 하나로 통합: `SVC_CD` 기본값 `DAWON`, `CK_PGM_MGMT_01` = `DAWON`만. 프로그램ID `_MeerKat_` 156행을 `_Dawon_`으로(URL `/dawon/`, `DOC_PATH` `docs/{App\|Web}/Dawon/`), `TB_PGM_AUTH`·`TB_USER_PGM_AUTH` 같게 변경. `PGM_AREA_CD`에 `STAFF`(직원 전용) — 직원 전용 홈 4행 |
+| `TB_HOM_PLATFORM` (D-29, 2026-12-21) | `HP00000005` 미어캣 → **공간톡**(아이콘 `ti-message-circle`, 웹 주소 `https://app.gonggandawon.kr`, 로고 저장 파일 `HP00000005_LOGO.webp` = 공간톡 심볼) |
+| `TB_PGM_MGMT` (D-26, 2026-12-21) | `SVC_CD`(제품: `DAWON` 공간다원 / `MEERKAT` 미어캣, 기본 `MEERKAT`), `IX_PGM_MGMT_03`, `CK_PGM_MGMT_01`. 프로그램ID 210행을 새 채번 체계로 다시 등록(일련번호 유지), `URL_PATH`에 제품, `DOC_PATH`는 `docs/{App\|Web}/Dawon/` |
 | `TB_DLV_COMPANY_MBR`·`TB_DLV_PARTNER_MBR` (F-10) | `JOIN_STS_CD`·`ACCEPT_DT`, `IX_*_03`. `REQUESTED` 동안 `ACTIVE_YN='N'` → 수락 시 `ACCEPTED` + `ACTIVE_YN='Y'` |
 | `TB_CHAT_ROOM_MBR` (F-11) | `NOTI_LEVEL_CD`(방별 알림 `ALL`/`IMPORTANT`/`OFF`). `NOTI_YN`은 호환용(`OFF`이면 `N`) |
 | `TB_HOM_PLATFORM` (D-28, 2026-12-21) | 로고 저장 파일 컬럼 `LOGO_SAVE_PATH`(저장 폴더 위치)·`LOGO_ORG_FILE_NM`(원본 파일명, 확장자 제외)·`LOGO_FILE_EXT`(원본 확장자)·`LOGO_SAVE_FILE_NM`(저장 파일명 `{PLATFORM_ID}_LOGO.{확장자}`), `CK_HOM_PLATFORM_02`(확장자). 저장 폴더는 플랫폼별 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` — 플랫폼 등록 시 폴더 생성, 로고 갱신 시 같은 폴더·파일명으로 교체. 초기 5행은 `LOGO_SAVE_PATH`만 입력(폴더 생성 완료). 개발 DB는 DROP 후 CREATE |
@@ -178,7 +180,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000013 | `PGM_TYPE` | FE, BE |
 | CG000014 | `PGM_STS` | ACTIVE, DELETED |
 | CG000015 | `USER_ROLE` | USER(일반 사용자), ADMIN(관리자) |
-| CG000016 | `PGM_AREA` | USER(일반 사용자 영역, Root 01~50), ADMIN(관리자 영역, Root 51~99) |
+| CG000016 | `PGM_AREA` | USER(일반 사용자 영역, Root 01~50), ADMIN(관리자 영역, Root 51~99), STAFF(직원 전용 영역, Root 01~50, D-29) |
 | CG000017 | `COMPANY_ROLE` | OWNER(사장), MANAGER(관리자), DRIVER(기사) |
 | CG000018 | `COMPANY_STS` | PENDING(승인 대기), ACTIVE(운영), SUSPENDED(정지) |
 | CG000019 | `PARTNER_TYPE` | RETAIL(소매점), WHOLESALE(도매점) |
@@ -220,7 +222,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000055 | `AUTH_EFFECT` | ALLOW(허용), DENY(차단) |
 | CG000056 | `NOTICE_TARGET` | ALL(전체), MEMBER(회원), STAFF(공간다원 직원) |
 | CG000057 | `HOM_SMS_STS` | SENT(발송), FAILED(실패), BLOCKED(차단: 한도·봇·발송 중지) |
-| CG000058 | `SVC` | DAWON(공간다원: HOM·AUT·SYS), MEERKAT(미어캣: CHT·TSK·DLV·MBR) — `ATTR1`에 ID 표기(`Dawon`·`MeerKat`) |
+| CG000058 | `SVC` | DAWON(공간다원: HOM·AUT·SYS + 공간톡 CHT·TSK·DLV·MBR). MEERKAT은 D-29로 사용 중지(`USE_YN=N`) — `ATTR1`에 ID 표기(`Dawon`) |
 
 - 기존 그룹 추가 값: `NOTICE_TYPE`에 `DLV`(배송), `MSG_TYPE`에 `DLV`(배송 카드), `PGM_STS`에 `PLANNED`(채번, MD 대기). 상세 코드는 `CD00000105`까지 사용.
 - 회원·인증·친구 확장(2026-12-20): `ROOM_TYPE`에 `PARTNER`·`COMPANY`, `NOTICE_TYPE`에 `FRIEND`·`AUTH`, `PRODUCT_TYPE`에 `WOMEN`(여성의류)·`MEN`(남성의류)·`KIDS`(아동복) 추가, `USER_STS.INVITED`는 사용 중지(`USE_YN = 'N'`). 상세 코드는 `CD00000149`까지 사용.
@@ -228,7 +230,8 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 후속 수정 F-07~F-13(2026-12-20): `JOIN_STS`·`ROOM_NOTI` 추가, 상세 코드는 `CD00000163`까지 사용.
 - 회원 구분·화면 권한·사이트 관리(2026-12-21, D-24): 7그룹·32건 추가, 상세 코드는 `CD00000195`까지 사용. 회원 구분별 초기 화면 권한은 `TB_PGM_AUTH`에 INSERT … SELECT로 등록(일반 사용자 영역 화면은 3개 구분 모두, 관리자·직원 전용 화면은 `STAFF`만).
 - 공간다원 홈페이지(2026-12-21, D-25): `NOTICE_TARGET`·`HOM_SMS_STS` 2그룹·6건, 상세 코드는 `CD00000201`까지 사용. 플랫폼 5종 초기 데이터(`HP00000001`~`HP00000005`, Google Play 주소는 운영자가 입력).
-- ID 채번 체계 변경(2026-12-21, D-26): `SVC` 1그룹·2건, 상세 코드는 `CD00000203`까지 사용. 공간다원 대분류(`HOM`·`AUT`·`SYS`) 프로그램은 INSERT 뒤 `UPDATE`로 `SVC_CD = 'DAWON'`.
+- ID 채번 체계 변경(2026-12-21, D-26): `SVC` 1그룹·2건, 상세 코드는 `CD00000203`까지 사용. D-29로 모든 프로그램이 `SVC_CD = 'DAWON'`(기본값).
+- 공간다원 단일 제품(2026-12-21, D-29): `PGM_AREA`에 `STAFF` 1건(`CD00000204`), 상세 코드는 `CD00000204`까지 사용. `SVC.MEERKAT`(`CD00000203`) 사용 중지.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -241,8 +244,8 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | `TB_CHAT_ROOM.LAST_MSG_ID` | `TB_CHAT_MSG`와 순환 참조를 피하려고 FK를 두지 않음 |
 | `TB_TASK_ITEM` 담당자 | 현재 1명(`ASSIGNEE_USER_ID`). 복수 담당자가 필요하면 매핑 테이블 신규 채번 필요. 관리자 일괄 배정은 담당자마다 업무 1건 생성 |
 | `TB_USER.USER_ROLE_CD` | WEB 관리자 화면 접근 기준 (`USER` / `ADMIN`). 최초 관리자는 DDL 하단 주석의 UPDATE로 직접 지정 |
-| `TB_PGM_MGMT.PGM_AREA_CD` | WEB 영역 구분 (`USER` / `ADMIN`). APP 프로그램은 `USER` |
-| `TB_PGM_MGMT.SVC_CD` | 제품 구분 (`DAWON` / `MEERKAT`). 프로그램ID의 두 번째 마디(`Dawon`·`MeerKat`)와 같고 대분류로 정해짐. 화면 권한 관리 화면의 제품 필터에 사용 |
+| `TB_PGM_MGMT.PGM_AREA_CD` | 영역 구분 (`USER` / `ADMIN` / `STAFF` 직원 전용, D-29). APP 프로그램은 `USER`(직원 전용 홈은 `STAFF`). 관리자·직원 전용 목록 `PROGRAM_LIST.md` §4.14 |
+| `TB_PGM_MGMT.SVC_CD` | 제품 구분. D-29로 `DAWON` 하나(프로그램ID 두 번째 마디 `Dawon`). 제품이 다시 늘면 코드·CHECK를 함께 추가 |
 | 관리자 작업 이력 | 전용 감사 테이블이 없어 `MOD_USER_ID` + `TB_NOTICE_MSG`(사유)로 기록. 전용 테이블(예: 관리자 작업 로그)이 필요하면 신규 채번 |
 | 관리자 개인정보 보호 | 관리자 Query는 `TB_CHAT_MSG.MSG_CN`을 조회하지 않음 |
 | 배송 업체 단위 분리 | 배송 테이블은 모두 `COMPANY_ID`를 가지며, 배송 Query는 권한 미들웨어가 확인한 업체ID로 반드시 조건을 겁니다 |
@@ -281,4 +284,5 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-21 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개·`CK_HOM_PLATFORM_02` 추가, 플랫폼별 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` (45종 유지) | Claude Code |
 | 2026-12-21 | 플랫폼 QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개·`CK_HOM_PLATFORM_01` 추가, 저장 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code` (45종 유지) | Claude Code |
 | 2026-12-21 | ID 채번 체계 변경(D-26): `TB_PGM_MGMT.SVC_CD`·`IX_PGM_MGMT_03`·`CK_PGM_MGMT_01` 추가, 공통 코드 `SVC` 1그룹·2건, 프로그램 210행 새 ID·URL·문서 경로로 변경 (45종 유지) | Claude Code |
+| 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `SVC_CD` 기본값·CHECK `DAWON`, `PGM_AREA` `STAFF`(CD00000204), `SVC.MEERKAT` 사용 중지, 프로그램ID `_MeerKat_` → `_Dawon_`, 플랫폼 `HP00000005` 공간톡 (45종 유지) | Claude Code |
 | 2026-12-20 | 배송·팀 일정·공통 파일 확장 17종 추가(29종), `TB_TASK_ITEM` 컬럼 2개 추가, `TB_TASK_FILE` DEPRECATED, 공통 코드 19그룹·61건 추가, 키워드 26건, 신규 프로그램 84행(PLANNED) 등록 | Claude Code |

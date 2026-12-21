@@ -9,8 +9,9 @@ import WebAdminLayout from '../layouts/WebAdminLayout.jsx';
 import AdminGuard from './AdminGuard.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_010000.jsx';
+import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
 
-import { HOME_PATH, ADMIN_HOME_PATH } from './paths.js';
+import { HOME_PATH, ADMIN_HOME_PATH, SIGNUP_PATH } from './paths.js';
 
 /** 아직 화면 파일이 없는 경로에 쓰는 자리표시자 */
 function Pending({ pgmId }) {
@@ -34,6 +35,16 @@ export const router = createBrowserRouter([
       // gonggandawon.kr/ 첫 화면 = 공간다원 홈 (PROJECT_GUIDE.md §8.5)
       { path: '/', element: <W_Dawon_HOM_PLT_LST_010000 /> },
       { path: HOME_PATH, element: <W_Dawon_HOM_PLT_LST_010000 /> },
+      // 회원 가입은 모달 화면 — 공간다원 홈을 배경으로 띄웁니다(닫으면 이전 화면, 주소로 바로 들어왔으면 홈)
+      {
+        path: SIGNUP_PATH,
+        element: (
+          <>
+            <W_Dawon_HOM_PLT_LST_010000 />
+            <W_Dawon_AUT_SGN_REG_010000 />
+          </>
+        ),
+      },
       { path: '*', element: <NotFound /> },
     ],
   },

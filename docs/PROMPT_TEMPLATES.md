@@ -1,4 +1,4 @@
-# PROMPT_TEMPLATES — 미어캣(Meerkat) 표준 요청 템플릿
+# PROMPT_TEMPLATES — 공간다원(GongganDawon) 표준 요청 템플릿
 
 > Claude Code / Cursor / Stitch AI에 작업을 요청할 때 아래 템플릿을 복사해 `{ }` 부분만 채워 사용합니다.
 > 모든 요청은 **1단계 분석 보고 → 승인(`프롬프트를 실행해줘`) → 2단계 실행** 순서로 진행됩니다.
@@ -10,10 +10,10 @@
 ```
 [신규 요청]
 - 채널: {APP(A) | WEB(W)}
-- 제품: {Dawon(공간다원: HOM·AUT·SYS) | MeerKat(미어캣: CHT·TSK·DLV·MBR)} — 대분류로 정해짐
+- 제품: Dawon (공간다원 하나 — HOM·AUT·SYS + 공간톡 CHT·TSK·DLV·MBR, D-29)
 - WEB 영역: {일반 사용자 | 관리자 | APP 신규 시 자동으로 둘 다}
 - 대/중/소 분류: {예: TSK / STS / UPD}
-- 상위 화면 ID: {예: A_MeerKat_TSK_SHR_REG_010000 | 없음}
+- 상위 화면 ID: {예: A_Dawon_TSK_SHR_REG_010000 | 없음}
 - 화면명: {예: 업무 상태 수정}
 - 화면 목적: {무엇을 하는 화면인지 2~3줄}
 - 입력 항목: {필드명, 필수 여부}
@@ -24,9 +24,9 @@
 
 [처리 지시]
 1. CLAUDE.md와 .claude/rules를 따르고 docs/Program/PROGRAM_LIST.md에서 다음 일련번호를 확인해 신규 ID를 채번하세요.
-   ID 형식은 {W|A}_{Dawon|MeerKat}_대_중_소_일련번호입니다(PROJECT_GUIDE.md §5.1.1).
+   ID 형식은 {W|A}_Dawon_대_중_소_일련번호입니다(PROJECT_GUIDE.md §5.1.1).
    APP 화면이면 대응 WEB 일반 사용자(같은 번호, A_ → W_)·WEB 관리자(Root +50) ID도 함께 채번하세요.
-   화면은 {Web|App}/{Dawon|MeerKat}/src/pages/, 서버는 backend/src/{routes|services|queries}/…/{dawon|meerkat}/{대}/에 둡니다.
+   화면은 {Web|App}/Dawon/src/pages/, 서버는 backend/src/{routes|services|queries}/…/dawon/{대}/에 둡니다.
 2. FE/BE/Route/Service/Query ID 매핑, 생성 파일 목록, 영향도, 주의사항을 표로 보고하세요.
 3. 파일은 아직 만들지 말고, 마지막 줄에 "프롬프트를 실행해줘" 승인 대기 문구를 출력하세요.
 4. 승인 후 PROGRAM_LIST.md 등록 → 거래별 MD 작성 → 코드 작성 순서로 진행하세요.
@@ -36,7 +36,7 @@
 
 ```
 [수정 요청]
-- 대상 ID: {예: A_MeerKat_CHT_ROM_DTL_020000}
+- 대상 ID: {예: A_Dawon_CHT_ROM_DTL_020000}
 - 수정 내용: {변경하려는 동작}
 - 수정 사유: {왜 바꾸는지}
 
@@ -51,7 +51,7 @@
 
 ```
 [삭제 요청]
-- 대상 ID: {예: A_MeerKat_TSK_STS_DSH_020000}
+- 대상 ID: {예: A_Dawon_TSK_STS_DSH_020000}
 - 삭제 사유: {사유}
 
 [처리 지시]
@@ -64,14 +64,14 @@
 ## 4. Stitch AI 화면 시안
 
 ```
-Design a mobile screen (390x844) for "Meerkat", a chat + task-sharing app.
+Design a mobile screen (390x844) for "GongganTalk (공간톡)", the chat + schedule-sharing feature of the GongganDawon (공간다원) app.
 
 Screen ID: {FE_ID}
 Screen name: {화면명}
 Purpose: {화면 목적}
 
 Fixed design tokens (use ONLY these colors):
-- Primary (meerkat gold): #D99B52 — primary buttons, highlights, "Delayed" status
+- Primary (gonggan gold): #D99B52 — primary buttons, highlights, "Delayed" status
 - Text (burrow brown): #3D2B1F — body text, icons, "Pending" status
 - Alert (coral): #FF5A5F — notification badges, errors, "Incomplete" status
 - Success (green): #10B981 — "Done" status
@@ -82,7 +82,7 @@ Font: Pretendard (Title 20/700, Body 15/400, Caption 13/400)
 Layout requirements:
 - {예: Fixed status summary bar at the top: Done / Delayed / Incomplete / Pending counts}
 - {화면별 구성 요소}
-- Mascot: a watchful meerkat standing upright (sentinel pose), {상태별 표정}
+- Mascot: the "GongganTalk symbol" image as-is (yellow speech bubble with a navy brush outline and the Hanja 言 filled with Korean folk-painting flower/cloud patterns). Never redraw or recolor it; it has no expressions — show task status only with the status colors and icons
 - Touch targets at least 44x44, contrast 4.5:1
 - (WEB screens only) Always-visible company logo at the TOP-LEFT: the horizontal "공간다원" full logo
   (red square seal + "공간다원 / GONGGAN DAWON / PLATFORM & DEVELOPMENT"), 32px high in the fixed header/sidebar,
@@ -102,7 +102,7 @@ a Korean platform company that builds and runs multiple web/app services. All UI
 
 Screen ID: W_Dawon_HOM_PLT_LST_010000
 Screen name: 공간다원 홈 (기본 Web 화면)
-Domain: gonggandawon.kr (meerkat.kr also redirects here)
+Domain: gonggandawon.kr (logged-in app: app.gonggandawon.kr)
 Purpose: Promote the company's platforms, play each platform's YouTube videos,
 and let visitors get the apps from Google Play (QR or a link sent by SMS to their own number).
 
@@ -115,7 +115,7 @@ Each platform item has: icon, name, one-line summary, short description (2-3 lin
 Google Play link, QR image, and a list of YouTube videos.
 
 Fixed design tokens (use ONLY these 7 colors; no gradients, no other colors, no YouTube red):
-- Primary (meerkat gold): #D99B52 — primary buttons, selected chip, play icon, highlights
+- Primary (gonggan gold): #D99B52 — primary buttons, selected chip, play icon, highlights
 - Text (burrow brown): #3D2B1F — body text, icons, headers; secondary = #3D2B1F 60%, disabled = 40%
 - Alert (coral): #FF5A5F — errors and notification badges only
 - Success (green): #10B981 — success messages only
@@ -152,7 +152,7 @@ Layout (top to bottom):
       - Right: video list card, same height as the player, vertical scroll inside.
         Each row: 16:9 thumbnail (96px wide), title (2 lines max), platform name, duration.
         Currently playing row: bg #FFF8EE + left 4px #D99B52 bar. Bottom text link "영상 더 보기".
-      - Empty state when a platform has no videos: meerkat mascot (sentinel pose) + "준비 중인 영상입니다".
+      - Empty state when a platform has no videos: GongganTalk symbol image (96px, as-is) + "준비 중인 영상입니다".
 
 5. Platform description section — H2 "공간다원 플랫폼".
    Responsive card grid: repeat(auto-fill, minmax(240px, 1fr)), gap 16 — wraps automatically as platforms are added.
@@ -165,7 +165,7 @@ Layout (top to bottom):
    - 쓸고딱고 / 청소 청약: 정기·입주·단기임대숙소·계절 가전 청소를 원하는 일자와 금액으로 올리면 시공사가 청약하고, 별점과 댓글을 보고 확정합니다.
    - 버스탐스 / 버스 임대 청약: 출발지·목적지·도착지·일자·출발 시간·일일 임대료를 올리면 버스 기사님이 청약하고 여행을 확정합니다.
    - 온암공간갤러리 / 작품 미리 걸기: 알려지지 않은 화가의 작품을 화풍·종류별로 보고, 내 공간 사진에 작품을 미리 걸어 본 뒤 구매합니다. 작은 소품도 살 수 있습니다.
-   - 미어캣 / 일정·대화 공유: 시·분 단위 일정을 팀·회원·모임 대화방에서 실시간으로 공유하고, 실행 여부와 사진·파일로 확인합니다.
+   - 공간톡 / 일정·대화 공유: 시·분 단위 일정을 팀·회원·모임 대화방에서 실시간으로 공유하고, 실행 여부와 사진·파일로 확인합니다.
    - (dashed placeholder card) "새 플랫폼 자리"
 
 6. Footer: white, top 1px #F0E4D4, company info, "개인정보처리방침 · 이용약관", gonggandawon.kr, Caption size.
@@ -178,10 +178,81 @@ Responsive rules:
 - 로그인 후 화면(회원 홈 `W_Dawon_HOM_MYP_DSH_020000`, 직원 전용 홈 `W_Dawon_HOM_STF_DSH_030000`)은 같은 토큰·헤더를 쓰고, 직원 전용 영역에 배지(배경 `#3D2B1F`, 흰 글자, 11px 600, pill)를 붙입니다. 비밀번호·API Key 값은 어떤 시안에도 넣지 않습니다(`••••1234` 마스킹만).
 - 모바일(390×844) 시안이 필요하면 같은 토큰으로 영상 목록을 플레이어 아래로, 플랫폼 카드를 1열로, 문자 받기를 하단 시트로 바꿉니다.
 
+### 4.2 공간다원 회원 가입 — 모달 Web 화면 (`W_Dawon_AUT_SGN_REG_010000`, 2026-12-21)
+
+> 근거: 거래별 MD `docs/Web/Dawon/W_Dawon_AUT_SGN_REG_010000 (회원 가입).md` §1·§3, 설계 `docs/Design/10_AUTH_MEMBER.md` §2·§3. 결과 HEX는 반영 전에 `tokens.css` 변수로 바꿉니다(`DESIGN_SYSTEM.md` §6).
+> **주의**: 거래별 MD는 이 화면을 별도 페이지(가운데 정렬 카드 480px)로 설계했습니다. 이 시안은 **모달** 형태이므로, 모달로 확정하면 화면 작성 요청(§8) 때 MD 화면 구성을 함께 고칩니다. 가입 후 이동 화면(MD: 공간톡 친구 탭 `W_Dawon_MBR_FRD_LST_030000` / 제안: 회원 홈 `W_Dawon_HOM_MYP_DSH_020000`)은 미정입니다.
+
+```
+Design a sign-up MODAL for the "GongGanDawon (공간다원)" Korean desktop website (1440x900 base, min width 1024).
+All UI copy in Korean. Show the modal open over the homepage (dimmed background), plus each step as a separate frame.
+
+Screen ID: W_Dawon_AUT_SGN_REG_010000
+Screen name: 회원 가입 (모달)
+Purpose: A visitor agrees to terms, verifies their own mobile phone by SMS code, then enters
+email (= login ID), password and name to create an account, and is logged in right away.
+
+Fixed design tokens (use ONLY these 7 colors; no gradients, no other colors):
+- Primary (gonggan gold): #D99B52 — primary buttons, active step, focus border, links
+- Text (burrow brown): #3D2B1F — body text, icons, headers; secondary = #3D2B1F 60%, disabled = 40%
+- Alert (coral): #FF5A5F — error text, timer under 1 minute
+- Success (green): #10B981 — success / "verified" text and check icon
+- Background: #FFF8EE (page behind the modal)
+- Card/modal: #FFFFFF, border #F0E4D4
+- Divider: #F0E4D4
+Font: Pretendard only (H1 20/28 700, H2 18/26 700, Body 15/22 400, Body strong 15 600, Caption 13/18 400, Micro 11/14 600)
+Buttons: primary = #D99B52 bg + white text, height 48, radius 12, full width; secondary = white + 1px #D99B52 border + #D99B52 text;
+text button = #D99B52 text only. Inputs: white, 1px #F0E4D4, radius 12, height 48, focus border #D99B52.
+Click targets at least 44x44, text contrast at least 4.5:1.
+
+Modal frame:
+- Width 480, radius 16, padding 24, shadow 0 8px 24px rgba(61,43,31,0.12), dim overlay rgba(61,43,31,0.4).
+- Top-left of the modal: the horizontal "공간다원" full logo image (red seal + navy text) 24px high, used as-is
+  (the only place non-token colors may appear; never recolor it). Title "회원 가입" (H2) next to or below the logo.
+  Close (X) icon button at top-right.
+- Step indicator under the title: 1 약관 동의 → 2 휴대전화 인증 → 3 계정 정보.
+  Current step = #D99B52 filled circle + Body strong label; done = #10B981 check; upcoming = #3D2B1F 40%.
+- Bottom of every step: caption "이미 계정이 있나요?" + text button "로그인".
+
+Step 1 — 약관 동의:
+- "전체 동의" checkbox row (Body strong), divider, then 4 rows each with a checkbox, label and a "보기" text link:
+  [필수] 서비스 이용약관 / [필수] 개인정보 수집·이용 / [필수] 만 14세 이상입니다 / [선택] 마케팅 정보 수신
+- Checkbox checked = #D99B52. Primary button "다음" is disabled (40% opacity) until all 3 required items are checked.
+
+Step 2 — 휴대전화 인증:
+- Phone input (placeholder "휴대전화 번호 (- 없이 입력)") + secondary button "인증번호 받기" on the same row.
+- After sending: caption "인증번호를 보냈습니다" and a 6-box code input (each box 48x56, centered digits),
+  countdown caption "남은 시간 02:59" on the right (turns #FF5A5F under 1 minute),
+  text button "다시 받기" disabled for 60 seconds ("다시 받기 (52초)").
+- Error example under the code boxes in #FF5A5F: "인증번호가 맞지 않습니다 (남은 횟수 4회)".
+- Verified state: #10B981 check + "인증되었습니다", phone input becomes read-only. Primary button "다음".
+
+Step 3 — 계정 정보:
+- 이메일 (login ID) input + secondary button "중복 확인"; result caption in #10B981 "사용할 수 있는 이메일입니다"
+  or #FF5A5F "이미 가입된 이메일입니다".
+- 비밀번호 input with show/hide eye icon; rule caption "8~64자, 영문과 숫자를 함께 사용" that turns #10B981 when met.
+- 비밀번호 확인 input; mismatch error in #FF5A5F.
+- 이름 input (max 50).
+- If the visitor came from an invite link: an info card (#FFF8EE bg, 1px #F0E4D4) "OOO님의 초대로 가입합니다"
+  with a checkbox "OOO님과 친구 되기" (checked by default).
+- Primary button "가입하기"; loading state "가입하는 중".
+
+Completion frame:
+- GongganTalk symbol image (96px, as-is, no recolor), H2 "가입을 환영합니다",
+  body "OOO님, 공간다원 회원이 되었습니다", primary button "시작하기".
+
+Rules:
+- Never show a real phone number, email or password in the design; use placeholders.
+- Do not use any brand color other than the logo image; no social-login buttons.
+```
+
+- 시안 HTML은 파일로 저장한 뒤 §8 형식(`신규 : W_Dawon_AUT_SGN_REG_010000 … HTML 파일: {경로}`)으로 React 화면 작성을 요청합니다.
+- 입력 규칙 원본: 인증번호 6자리·유효 3분·입력 5회, 재발송 60초, 비밀번호 8~64자 영문·숫자 포함(이메일·휴대전화와 같은 문자열 금지), 필수 약관 `TERMS`·`PRIVACY`·`AGE14` + 선택 `MARKETING`.
+
 ## 5. Claude Code 실행 요청 (일괄 작업)
 
 ```
-당신은 공간다원(GongGnDawon) 미어캣(Meerkat) 프로젝트의 수석 아키텍트입니다.
+당신은 공간다원(GongganDawon) 프로젝트의 수석 아키텍트입니다.
 CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
 → docs/Table/TABLE_LIST.md → docs/Program/PROGRAM_LIST.md 순서로 읽고 작업하세요.
 
@@ -210,6 +281,8 @@ CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
 
 ## 7. 프로젝트 구성·ID 채번 체계·관리 폴더 일괄 변경 (2026-12-21)
 
+> **기록용 (D-26 당시 요청)**: 이 절은 2026-12-21 D-26 작업에 쓴 요청 원문입니다. 같은 날 D-29로 제품이 공간다원(`Dawon`) 하나로 통합되어 `MeerKat` 제품·`Web/MeerKat`·`App/MeerKat`·`meerkat.kr` 내용은 더 이상 쓰지 않습니다. 현재 규칙은 `PROJECT_GUIDE.md` §5.1.1을 따릅니다.
+
 > 기술 구성(React Web/App + Node.js Router·Service·REST API), 제품별 FE ID(`W_`/`A_` + `Dawon`/`MeerKat`), 관리 폴더, 저장소·로고 경로를 한 번에 바꾸는 일괄 변경 요청입니다. 같은 성격의 체계 변경이 다시 생기면 이 템플릿의 값만 바꿔 씁니다.
 
 ```
@@ -235,13 +308,13 @@ CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
 - 4개 폴더에는 화면(FE, React)만 둔다. 앱 4개는 각각 따로 빌드하며, 공통 인프라
   (layouts, components/common, socket, styles, router, public/brand)는 각 폴더의 src/에 둔다.
 - BackEnd는 C:\GongGanDaWon_Full_Project\Project_Meerkat\backend 하나에 모든 Router·Service·Query를 둔다.
-  · backend/src/routes/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Route_{BE_ID}.js
-  · backend/src/services/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Service_{BE_ID}.js
-  · backend/src/queries/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Query_{BE_ID}.js
+  · backend/src/routes/{app|web/user|web/admin}/dawon/{대}/Route_{BE_ID}.js
+  · backend/src/services/{app|web/user|web/admin}/dawon/{대}/Service_{BE_ID}.js
+  · backend/src/queries/{app|web/user|web/admin}/dawon/{대}/Query_{BE_ID}.js
 - 화면 파일 위치
-  · App: App/{Dawon|MeerKat}/src/pages/{대}/{FE_ID}.jsx
-  · Web: Web/{Dawon|MeerKat}/src/pages/{user|admin}/{대}/{FE_ID}.jsx
-  · 로고 가공본: Web/{Dawon|MeerKat}/public/brand/
+  · App: App/Dawon/src/pages/{대}/{FE_ID}.jsx
+  · Web: Web/Dawon/src/pages/{user|admin}/{대}/{FE_ID}.jsx
+  · 로고 가공본: Web/Dawon/public/brand/
 
 ■ 3. 저장소(파일·약관 동의 등) 폴더 — 하위 폴더 이름은 진행하면서 정함
 - 기본: C:\GongGanDaWon_Storage\  (공간다원 C:\GongGanDaWon_Storage\gonggandawon, 미어캣 C:\GongGanDaWon_Storage\meerkat)
@@ -253,23 +326,23 @@ CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
 
 ■ 4. FrontEnd ID 채번 규칙 (변경)
 - Web 공간다원 : W_Dawon_{대3}_{중3}_{소3}_{일련번호6}
-- Web 미어캣   : W_MeerKat_{대3}_{중3}_{소3}_{일련번호6}
+- Web 미어캣   : W_Dawon_{대3}_{중3}_{소3}_{일련번호6}
 - App 공간다원 : A_Dawon_{대3}_{중3}_{소3}_{일련번호6}
-- App 미어캣   : A_MeerKat_{대3}_{중3}_{소3}_{일련번호6}
+- App 미어캣   : A_Dawon_{대3}_{중3}_{소3}_{일련번호6}
 - 일련번호 6자리 = Root2 + Child2 + 분기Seq2 (왼쪽 0 패딩). 기존 번호는 그대로 쓰고 앞부분만 바꾼다.
-- WEB 관리자 영역은 기존대로 Root + 50 (예: W_MeerKat_CHT_ROM_LST_510000).
+- WEB 관리자 영역은 기존대로 Root + 50 (예: W_Dawon_CHT_ROM_LST_510000).
 - 제품 구분
   · Dawon  : HOM(홈페이지), AUT(가입·로그인), SYS(시스템 관리)
   · MeerKat: CHT(대화), TSK(일정·업무), DLV(배송), MBR(회원·친구·초대)
 - BackEnd ID = FE ID와 같은 문자열, Route_{BE_ID}, Service_{BE_ID}, Query_{BE_ID}_{000001~}
-  예) APP_CHT_ROM_LST_010000 → A_MeerKat_CHT_ROM_LST_010000
-      Route_A_MeerKat_CHT_ROM_LST_010000 / Service_A_MeerKat_CHT_ROM_LST_010000
-      Query_A_MeerKat_CHT_ROM_LST_010000_000001
+  예) APP_CHT_ROM_LST_010000 → A_Dawon_CHT_ROM_LST_010000
+      Route_A_Dawon_CHT_ROM_LST_010000 / Service_A_Dawon_CHT_ROM_LST_010000
+      Query_A_Dawon_CHT_ROM_LST_010000_000001
 - REST API URL(소문자)
-  · /api/app/{dawon|meerkat}/{대}/{중}/{소}/{일련번호}
-  · /api/web/{dawon|meerkat}/{대}/{중}/{소}/{일련번호}
-  · /api/web/admin/{dawon|meerkat}/{대}/{중}/{소}/{일련번호}
-  · 화면 URL도 같은 방식: /app/{dawon|meerkat}/…, /web/{dawon|meerkat}/…, /web/admin/{dawon|meerkat}/…
+  · /api/app/dawon/{대}/{중}/{소}/{일련번호}
+  · /api/web/dawon/{대}/{중}/{소}/{일련번호}
+  · /api/web/admin/dawon/{대}/{중}/{소}/{일련번호}
+  · 화면 URL도 같은 방식: /app/dawon/…, /web/dawon/…, /web/admin/dawon/…
 - 변하지 않는 것: 소켓 이벤트 이름, 테이블·컬럼, Query 순번, 관리자 Root+50 규칙,
   "*_CHT_ROM_DTL_020000"처럼 3채널 모두를 뜻하는 표기
 
@@ -277,7 +350,7 @@ CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
 - 현재 채번된 FE ID 105개(App 34, Web 71)를 위 규칙으로 다시 채번한다.
   (Dawon 27개: App 8·Web 19 / MeerKat 78개: App 26·Web 52, BE 105개, Query 948개)
 - 관련된 BE·Route·Service·Query ID와 URL·파일 경로를 저장소의 모든 파일에서 바꾼다.
-- 거래별 MD는 docs/App/{Dawon|MeerKat}/, docs/Web/{Dawon|MeerKat}/로 옮기고(git mv로 이력 유지)
+- 거래별 MD는 docs/App/Dawon/, docs/Web/Dawon/로 옮기고(git mv로 이력 유지)
   파일명을 새 ID로 바꾼다. docs/WEB/README.md → docs/Web/README.md
 - DB: TB_PGM_MGMT 프로그램 210행의 PGM_ID·PARENT_PGM_ID·URL_PATH·DOC_PATH를 바꾸고,
   제품 구분 컬럼 SVC_CD(DAWON/MEERKAT)와 공통 코드 그룹 SVC를 추가한다.
@@ -322,16 +395,16 @@ CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
 [대상]
 - FE ID     : {FE_ID} ({WEB 일반 사용자|WEB 관리자|APP}, {공개|로그인|직원|관리자} 화면, 상위 ID {상위 ID 또는 없음})
 - 대응 ID   : {대응 APP ID} / {대응 WEB 관리자 ID} — 이번 범위 아님
-- 거래별 MD : docs/{Web|App}/{Dawon|MeerKat}/{FE_ID} ({화면명}).md  ← 먼저 읽고 입출력 스펙을 따를 것
-- 화면 URL  : /{web|web/admin|app}/{dawon|meerkat}/{대}/{중}/{소}/{일련번호}
+- 거래별 MD : docs/{Web|App}/Dawon/{FE_ID} ({화면명}).md  ← 먼저 읽고 입출력 스펙을 따를 것
+- 화면 URL  : /{web|web/admin|app}/dawon/{대}/{중}/{소}/{일련번호}
 
 [시안]
 - HTML 파일: {시안 HTML 경로}
 - 시안은 레이아웃·문구 참고용. 아래 프로젝트 규칙이 시안보다 우선
 
 [생성 파일]
-- {Web|App}/{Dawon|MeerKat}/src/pages/{user/|admin/|}{대}/{FE_ID}.jsx  (컴포넌트명 = FE ID)
-- {Web|App}/{Dawon|MeerKat}/src/api/{FE_ID}.api.js                    (이 화면의 API 호출만)
+- {Web|App}/Dawon/src/pages/{user/|admin/|}{대}/{FE_ID}.jsx  (컴포넌트명 = FE ID)
+- {Web|App}/Dawon/src/api/{FE_ID}.api.js                    (이 화면의 API 호출만)
 - 공통 인프라(레이아웃·tokens.css·router·모달)가 없으면 따로 보고하고, 이 화면 파일에 만들지 말 것
 
 [시안 → 프로젝트 규칙 변환]

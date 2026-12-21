@@ -4,7 +4,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import { useAuth } from '../router/useAuth.js';
-import { HOME_PATH, LOGIN_PATH, MEMBER_HOME_PATH, STAFF_HOME_PATH } from '../router/paths.js';
+import { HOME_PATH, LOGIN_PATH, MEMBER_HOME_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
 
 // 홈페이지 메뉴 — 공간다원 홈 화면의 구역으로 이동합니다(구역 id는 홈 화면이 정함).
@@ -52,7 +52,10 @@ export default function WebUserLayout() {
                 <NavLink to={MEMBER_HOME_PATH} className={styles.navItem}>{user?.userNm}님</NavLink>
               </>
             ) : (
-              <Link to={LOGIN_PATH} className={styles.loginButton}>로그인</Link>
+              <>
+                <Link to={LOGIN_PATH} className={styles.loginButton}>로그인</Link>
+                <Link to={SIGNUP_PATH} className={styles.signupButton}>회원 가입</Link>
+              </>
             )}
           </div>
         </div>

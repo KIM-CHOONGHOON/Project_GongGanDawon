@@ -4,7 +4,7 @@
 사용법: python3 tools/verify_all.py   (프로젝트 어디서 실행해도 됨)
 확인 항목: MD 필수 섹션 6개 순서, Query ID 영역·연속 번호·등록부 설명 일치, 없는 테이블·ID 참조,
 고정 7색 외 색상, 비밀 값 패턴, 삭제된 TB_TASK_FILE 사용, TB_PGM_MGMT 문서 경로 존재,
-ID 형식 {W|A}_{Dawon|MeerKat}_대_중_소_일련번호(2026-12-21, D-26)·제품과 대분류·MD 폴더 일치, 옛 형식 APP_/WEB_ ID 잔존.
+ID 형식 {W|A}_Dawon_대_중_소_일련번호(2026-12-21, D-26)·제품과 대분류·MD 폴더 일치, 옛 형식 APP_/WEB_ ID 잔존.
 오류가 있으면 종료 코드 1을 돌려줍니다.
 """
 import os,re,glob,sys
@@ -12,11 +12,11 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 rd=lambda p: open(p,encoding="utf-8").read()
 pl=rd("docs/Program/PROGRAM_LIST.md"); sql=rd("docs/Table/CREATE_TABLES.sql")
 tables=set(re.findall(r"CREATE TABLE IF NOT EXISTS (TB_[A-Z_]+)",sql))
-DAWON={"HOM","AUT","SYS"}; MEERKAT={"CHT","TSK","DLV","MBR"}
-IDRE=r"(?:A|W)_(?:Dawon|MeerKat)_[A-Z]{3}_[A-Z]{3}_[A-Z]{3}_\d{6}"
+DAWON={"HOM","AUT","SYS","CHT","TSK","DLV","MBR"}  # D-29: 제품은 공간다원 하나
+IDRE=r"(?:A|W)_Dawon_[A-Z]{3}_[A-Z]{3}_[A-Z]{3}_\d{6}"
 OLDRE=r"(?<![A-Za-z0-9])(?:APP|WEB)_[A-Z]{3}_[A-Z]{3}_[A-Z]{3}_\d{6}"
 def svc_ok(i):
-    p=i.split("_"); return (p[1]=="Dawon" and p[2] in DAWON) or (p[1]=="MeerKat" and p[2] in MEERKAT)
+    p=i.split("_"); return p[1]=="Dawon" and p[2] in DAWON
 plq={}
 for l in pl.split("\n"):
     m=re.match(r"^\| [^|]*\| `(Query_[A-Za-z_0-9]+)` \| (.*?) \| ([^|]*) \| (\w+) \|$",l)

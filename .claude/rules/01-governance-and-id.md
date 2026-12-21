@@ -20,20 +20,19 @@
 ```
 {채널}_{제품}_{대3}_{중3}_{소3}_{일련번호6}
 채널   : W (Web, React Web) | A (App, React App)
-제품   : Dawon (공간다원: HOM·AUT·SYS) | MeerKat (미어캣: CHT·TSK·DLV·MBR) — 대분류로 결정
+제품   : Dawon (공간다원 하나 — HOM·AUT·SYS + 공간톡 CHT·TSK·DLV·MBR, D-29)
 대/중/소: 영문 대문자 3자리
 일련번호: Root(2) + Child(2) + 분기Seq(2), 왼쪽 0 패딩
 ```
 
 | 채널·제품 | 형식 | 화면 폴더 |
 |---|---|---|
-| Web 공간다원 | `W_Dawon_{대}_{중}_{소}_{일련번호}` | `Web/Dawon` |
-| Web 미어캣 | `W_MeerKat_{대}_{중}_{소}_{일련번호}` | `Web/MeerKat` |
-| App 공간다원 | `A_Dawon_{대}_{중}_{소}_{일련번호}` | `App/Dawon` |
-| App 미어캣 | `A_MeerKat_{대}_{중}_{소}_{일련번호}` | `App/MeerKat` |
+| Web | `W_Dawon_{대}_{중}_{소}_{일련번호}` | `Web/Dawon` |
+| App | `A_Dawon_{대}_{중}_{소}_{일련번호}` | `App/Dawon` |
 
 - 2026-12-21(D-26) 옛 형식 `APP_…`·`WEB_…` 105개를 위 형식으로 다시 채번했습니다(일련번호 유지). 대응표는 `PROGRAM_LIST.md` §9, 옛 형식은 다시 쓰지 않습니다.
-- 새 대분류를 만들 때는 제품(`Dawon`/`MeerKat`)을 함께 정해 `PROJECT_GUIDE.md` §5.1.1에 먼저 추가합니다.
+- 2026-12-21(D-29) 미어캣 제품을 공간다원으로 통합하며 `_MeerKat_` 78개를 `_Dawon_`으로 다시 채번했습니다(대분류·일련번호 유지). 대응표 `PROGRAM_LIST.md` §10.
+- 새 대분류는 `PROJECT_GUIDE.md` §5.1.1에 먼저 추가합니다(제품은 항상 `Dawon`).
 
 | 구성 | 의미 | 예 |
 |---|---|---|
@@ -48,15 +47,18 @@
 - 2026-12-21 추가 코드: 대분류 `SYS`(시스템, 관리자 전용)·`HOM`(공간다원 홈페이지), 중분류 `PGM`(프로그램 권한)·`SIT`(사이트)·`PLT`(플랫폼 소개)·`MYP`(회원 홈)·`STF`(직원 전용)
 
 - **일련번호는 대분류 단위로 관리**합니다. 따라서 Root·Child 관계는 중분류를 넘어 이어질 수 있습니다.
-  예: `A_MeerKat_TSK_STS_REG_010200`은 `A_MeerKat_TSK_SHR_REG_010000`(Root 01)의 Child 02입니다.
+  예: `A_Dawon_TSK_STS_REG_010200`은 `A_Dawon_TSK_SHR_REG_010000`(Root 01)의 Child 02입니다.
 - 한 번 채번한 ID는 삭제되더라도 **재사용하지 않습니다.**
 
 ### 2.2 WEB 영역 구분 — A안 (Root 번호 +50)
 
 | 영역 | Root 범위 | `PGM_AREA_CD` | 예 |
 |---|---|---|---|
-| WEB 일반 사용자 | `01` ~ `50` | `USER` | `W_MeerKat_CHT_ROM_LST_010000` |
-| WEB 관리자 | `51` ~ `99` | `ADMIN` | `W_MeerKat_CHT_ROM_LST_510000` |
+| WEB 일반 사용자 | `01` ~ `50` | `USER` | `W_Dawon_CHT_ROM_LST_010000` |
+| WEB 관리자 | `51` ~ `99` | `ADMIN` | `W_Dawon_CHT_ROM_LST_510000` |
+| 직원 전용 (D-29) | `01` ~ `50` | `STAFF` | `W_Dawon_HOM_STF_DSH_030000` |
+
+- **관리자 영역과 `STAFF` 영역은 공간다원 직원(`USER_TYPE_CD='STAFF'`)만** 씁니다. 직원 전용 거래·화면 목록은 `PROGRAM_LIST.md` §4.14에서 따로 관리합니다. 공간톡(대화·일정 등) 일반 화면은 일반 회원·직원 누구나 씁니다.
 
 - **모든 APP 거래는 WEB 일반 사용자 화면과 WEB 관리자 화면을 함께 가집니다.** APP 신규 채번 요청에서는 대응 WEB ID 2개도 함께 채번하고 보고합니다.
 - WEB 일반 사용자 ID = APP ID의 채널 `A_`를 `W_`로 바꾼 값 (제품·분류·일련번호 동일)
@@ -70,10 +72,10 @@
 
 | 구분 | 형식 | 예 |
 |---|---|---|
-| BackEnd ID | FE ID와 같은 체계. 화면의 대표 API는 **FE ID와 동일한 문자열** | `A_MeerKat_CHT_ROM_DTL_020000` |
-| Route | `Route_{BE_ID}` | `Route_A_MeerKat_CHT_ROM_DTL_020000` |
-| Service | `Service_{BE_ID}` | `Service_A_MeerKat_CHT_ROM_DTL_020000` |
-| Query | `Query_{BE_ID}_{000001~}` (6자리 제로패딩, BE별로 1부터) | `Query_A_MeerKat_CHT_ROM_DTL_020000_000002` |
+| BackEnd ID | FE ID와 같은 체계. 화면의 대표 API는 **FE ID와 동일한 문자열** | `A_Dawon_CHT_ROM_DTL_020000` |
+| Route | `Route_{BE_ID}` | `Route_A_Dawon_CHT_ROM_DTL_020000` |
+| Service | `Service_{BE_ID}` | `Service_A_Dawon_CHT_ROM_DTL_020000` |
+| Query | `Query_{BE_ID}_{000001~}` (6자리 제로패딩, BE별로 1부터) | `Query_A_Dawon_CHT_ROM_DTL_020000_000002` |
 
 - 한 화면이 여러 API를 쓰더라도 BE는 1개로 두고, 기능 차이는 **Query 순번**과 Route 내부 액션으로 구분합니다.
 - 다른 화면에서도 독립적으로 호출해야 하는 API가 생기면 그 API에 **신규 BE ID를 채번**합니다(공유 금지).
@@ -94,7 +96,7 @@
 
 ## 5. 거래별 MD 동기화
 
-- 위치: `docs/App/{Dawon|MeerKat}/{FE_ID} ({화면명}).md`, `docs/Web/{Dawon|MeerKat}/{FE_ID} ({화면명}).md`
+- 위치: `docs/App/Dawon/{FE_ID} ({화면명}).md`, `docs/Web/Dawon/{FE_ID} ({화면명}).md`
 - 필수 섹션 6개: **화면 개요 / ID 매핑 / 입출력 스펙 / 연관 테이블 / 소켓 이벤트·R2 처리 / 수정·삭제 이력**
 - 코드가 바뀌면 같은 작업에서 MD와 `PROGRAM_LIST.md`를 함께 갱신합니다. 테이블이 바뀌면 `TABLE_LIST.md`와 `CREATE_TABLES.sql`도 갱신합니다.
 - 파일명에 공백·괄호·가운뎃점(`·`)이 포함되므로 셸에서 다룰 때는 반드시 따옴표로 감쌉니다.

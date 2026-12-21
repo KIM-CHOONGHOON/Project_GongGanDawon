@@ -1,4 +1,4 @@
-# docs/Design — 미어캣 확장 설계서 (배송 · 팀 일정 · 파일 보관)
+# docs/Design — 공간다원(공간톡) 확장 설계서 (배송 · 팀 일정 · 파일 보관)
 
 > 설계 버전 v1.0 · 작성 2026-12-20 · 상태: **설계 확정(거래별 MD 작성 전)**
 > 이 폴더는 2026-12-20에 요청된 기능 확장(배송 요청·배차, 문구 분석, 실시간 배송 현황, 팀 일정, 파일 15일 보관)의 **원본 설계서**입니다.
@@ -57,6 +57,7 @@
 | D-26 | **기술 구성·ID 채번 체계·관리 폴더 변경 (2026-12-21)**: FE는 **React Web / React App**, BE는 **Node.js 서버 1개**(Express Router → Service → Query, REST API + Socket.IO). FE ID를 `{W\|A}_{Dawon\|MeerKat}_대_중_소_일련번호`로 바꾸고 기존 105개를 다시 채번(일련번호 유지, 대응표 `PROGRAM_LIST.md` §9). 제품은 대분류로 정함: `Dawon` = `HOM`·`AUT`·`SYS`, `MeerKat` = `CHT`·`TSK`·`DLV`·`MBR`. 화면 폴더 `Web/Dawon`·`Web/MeerKat`·`App/Dawon`·`App/MeerKat`(FE만), 서버 `backend/` 하나(`{dawon\|meerkat}` 하위 폴더), URL에 제품(`/api/web/meerkat/...`), 거래별 MD `docs/{App\|Web}/{Dawon\|MeerKat}/`, `TB_PGM_MGMT.SVC_CD` 추가. 저장소 밖 자료 `C:\GongGanDaWon_Storage`(공간다원 로고 `gonggandawon\Article\Logo`, 미어캣 로고 `meerkat\Article\Logo` — 미어캣 전용 로고 미정) | `PROJECT_GUIDE.md` §2·§3·§5.1.1·§7·§8.6 |
 | D-27 | **플랫폼 QR 저장 파일 (2026-12-21)**: `TB_HOM_PLATFORM`에 QR 파일 컬럼 4개(`QR_SAVE_PATH` 저장 폴더 위치 · `QR_ORG_FILE_NM` 원본 파일명 · `QR_FILE_EXT` 원본 확장자 · `QR_SAVE_FILE_NM` 저장 파일명 `{PLATFORM_ID}_QR.{확장자}`) 추가. 저장 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`(`PROJECT_GUIDE.md` §8.6). 화면은 저장 파일을 우선 쓰고(서버가 읽어 전달), 없으면 `PLAY_STORE_URL`로 생성. 관리자 QR 업로드·이미지 전달 API는 미채번(`12_GONGGAN_HOMEPAGE.md` §8) |
 | D-28 | **플랫폼 로고 저장 파일 (2026-12-21)**: `TB_HOM_PLATFORM`에 로고 파일 컬럼 4개(`LOGO_SAVE_PATH`(저장 폴더 위치)·`LOGO_ORG_FILE_NM`(원본 파일명, 확장자 제외)·`LOGO_FILE_EXT`(원본 확장자)·`LOGO_SAVE_FILE_NM`(저장 파일명 `{PLATFORM_ID}_LOGO.{확장자}`)) 추가. 저장 폴더는 플랫폼별 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}`(`PROJECT_GUIDE.md` §8.6) — 플랫폼 등록 시 서버가 폴더 생성, 로고 갱신 시 같은 폴더·파일명으로 교체. 화면은 로고 파일을 우선 쓰고 없으면 `ICON_NM`(Tabler 아이콘). 플랫폼 로고 이미지 고유 색은 이미지 안에서만 허용(`DESIGN_SYSTEM.md` §1). 로고 업로드·이미지 전달 API는 미채번 |
+| D-29 | **공간다원 단일 제품·공간톡 통합 (2026-12-21)**: 제품 `MeerKat`(미어캣)을 없애고 공간다원(`Dawon`) 하나로 통합. 미어캣 서비스는 **공간톡**(GongganTalk) 기능으로 이름 변경(일반 회원·직원 누구나 쓰는 대화·일정·배송·회원 기능). ID 78개 `_MeerKat_` → `_Dawon_` 재채번(대분류·일련번호 유지, 대응표 `PROGRAM_LIST.md` §10), 앱 `Web/MeerKat`·`App/MeerKat` 폐지, URL `/meerkat/` → `/dawon/`, `SVC_CD`는 `DAWON`만. 도메인은 `gonggandawon.kr`·`app.gonggandawon.kr`·`api.gonggandawon.kr`만(`meerkat.kr` 미사용). 관리자·직원 전용 화면은 공간다원 직원만 — 영역 `PGM_AREA_CD`에 `STAFF`(일반 영역의 직원 전용) 추가, 목록 `PROGRAM_LIST.md` §4.14. 마스코트·앱 아이콘은 **공간톡 심볼**(言 말풍선, 이미지 안 색상 예외, 표정 없음)로 교체. 플랫폼 `HP00000005` 이름 "공간톡" | `PROJECT_GUIDE.md` §0·§1·§5.1.1·§5.3·§8.5·§8.6, `DESIGN_SYSTEM.md` §1·§5 |
 
 ## 3. 변경 이력
 
@@ -73,3 +74,4 @@
 | 2026-12-21 | v1.8 | 결정 D-26: React Web/App + Node.js(Router·Service·REST API) 구성, FE ID `{W\|A}_{Dawon\|MeerKat}_…` 재채번(105개), 관리 폴더·URL·거래별 MD 폴더·로고 원본 경로 변경. 설계서 본문의 ID·URL·경로도 새 체계로 갱신 | Claude Code |
 | 2026-12-21 | v1.9 | 결정 D-27: 플랫폼 QR 저장 파일 컬럼 4개·저장 폴더 `QR_Code` | Claude Code |
 | 2026-12-21 | v2.0 | 결정 D-28: 플랫폼 로고 저장 파일 컬럼 4개·플랫폼별 폴더 `Platform\Logo\{PLATFORM_ID}` | Claude Code |
+| 2026-12-21 | v2.1 | 결정 D-29: 공간다원 단일 제품·공간톡 통합, 도메인 정리, 직원 전용 영역 `STAFF`, 공간톡 심볼 마스코트 | Claude Code |

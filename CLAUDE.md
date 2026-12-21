@@ -1,6 +1,6 @@
-# CLAUDE.md — 미어캣(Meerkat) 프로젝트 마스터 지침
+# CLAUDE.md — 공간다원(GongganDawon) 프로젝트 마스터 지침
 
-> 공간다원(GongGnDawon) · 미어캣(Meerkat) 프로젝트
+> 공간다원(GongganDawon) 프로젝트 — 공간다원 홈페이지 + 공간톡(GongganTalk, 대화·일정 공유 기능). 2026-12-21 미어캣에서 이름 변경(D-29)
 > 이 파일은 Claude Code 세션 시작 시 **가장 먼저 자동으로 읽히는** 최상위 지침입니다.
 > 아래 규칙은 모든 작업(분석·설계·코딩·문서화)에 예외 없이 적용됩니다.
 
@@ -40,15 +40,15 @@
 | 항목 | 규칙 |
 |---|---|
 | 작업 방식 | **선(先) 분석 → 사용자 승인 → 실행**. 승인 문구 전에는 파일 생성·수정·삭제 금지 |
-| FE/BE ID | `{W\|A}_{Dawon\|MeerKat}_{대3}_{중3}_{소3}_{일련번호6}` — Web 공간다원 `W_Dawon_…`, Web 미어캣 `W_MeerKat_…`, App 공간다원 `A_Dawon_…`, App 미어캣 `A_MeerKat_…` (일련번호 = Root2 + Child2 + 분기Seq2). 제품은 대분류로 결정: `Dawon` = `HOM`·`AUT`·`SYS`, `MeerKat` = `CHT`·`TSK`·`DLV`·`MBR` (2026-12-21 재채번, 옛 `APP_`·`WEB_` 대응표 `PROGRAM_LIST.md` §9) |
-| WEB 영역 | **모든 APP 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유.** 일반 사용자 Root `01~50`(APP과 같은 번호), 관리자 Root `51~99`(일반 사용자 Root + 50). 관리자 API `/api/web/admin/{dawon\|meerkat}/...` + `requireAdmin` |
+| FE/BE ID | `{W\|A}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, App `A_Dawon_…` (일련번호 = Root2 + Child2 + 분기Seq2). **제품은 공간다원(`Dawon`) 하나**(D-29): 대분류 `HOM`·`AUT`·`SYS`(홈페이지·인증·시스템)과 공간톡 기능 `CHT`·`TSK`·`DLV`·`MBR`. 옛 `APP_`·`WEB_`(D-26)·`_MeerKat_`(D-29) 대응표 `PROGRAM_LIST.md` §9·§10 |
+| WEB 영역 | **모든 APP 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유.** 일반 사용자 Root `01~50`(APP과 같은 번호), 관리자 Root `51~99`(일반 사용자 Root + 50). 관리자 API `/api/web/admin/dawon/...` + `requireAdmin`. **관리자·직원 전용 화면은 공간다원 직원(`STAFF`)만** — 영역 `PGM_AREA_CD` `ADMIN`(관리자)·`STAFF`(일반 영역의 직원 전용), 목록 `PROGRAM_LIST.md` §4.14 |
 | Route / Service / Query | `Route_{BE_ID}` / `Service_{BE_ID}` / `Query_{BE_ID}_{000001~}` |
 | 격리 원칙 | 다른 ID 영역의 코드를 공유하거나 임의로 수정하지 않음 |
 | 신규 | 신규 ID 채번 → `PROGRAM_LIST.md` 등록 → 거래별 MD 작성 → 코드 작성 |
 | 수정 | 연관 FE/BE/Route/Service/Query 소스를 먼저 읽고 분석 → 갱신 → MD 이력 기록 |
 | 삭제 | 연관 ID 전수 조사 + 영향도 분석 보고 → 승인 → 삭제 → 목록·MD 갱신 |
-| 스택 | **React Web·React App**(FE, 앱 4개) / **Node.js 서버 1개**(Express: Router → Service → Query, REST API + Socket.IO) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
-| 폴더 | 화면 `Web/Dawon`·`Web/MeerKat`·`App/Dawon`·`App/MeerKat`(FE만), 서버 `backend/`(`routes·services·queries/{app\|web/user\|web/admin}/{dawon\|meerkat}/{대}/`), 거래별 MD `docs/{App\|Web}/{Dawon\|MeerKat}/`. URL `/api/{app\|web\|web/admin}/{dawon\|meerkat}/{대}/{중}/{소}/{일련번호}`. 저장소 밖 자료 `C:\GongGanDaWon_Storage` (`PROJECT_GUIDE.md` §8.6) |
+| 스택 | **React Web·React App**(FE, 앱 2개 `Web/Dawon`·`App/Dawon`) / **Node.js 서버 1개**(Express: Router → Service → Query, REST API + Socket.IO) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
+| 폴더 | 화면 `Web/Dawon`·`App/Dawon`(FE만), 서버 `backend/`(`routes·services·queries/{app\|web/user\|web/admin}/dawon/{대}/`), 거래별 MD `docs/{App\|Web}/Dawon/`. URL `/api/{app\|web\|web/admin}/dawon/{대}/{중}/{소}/{일련번호}`. 저장소 밖 자료 `C:\GongGanDaWon_Storage` (`PROJECT_GUIDE.md` §8.6) |
 | DB | 45종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
 | 관리자 원칙 | 메시지 본문 비노출, 개인정보 마스킹, 변경 사유 필수, 관리자 화면은 소켓 대신 폴링 |
 | 배송(`DLV`) | 배송업체 사장·관리자·기사 화면은 **APP + WEB 일반 사용자 영역** + `requireCompanyRole`. WEB 관리자 영역은 서비스 운영자 전용. 모든 배송 Query에 `COMPANY_ID` 조건 |
@@ -56,9 +56,9 @@
 | 회원·개인정보 | 이메일 = ID, 휴대전화 SMS 인증(알리고, `common/sms/smsSender.js`), 이메일·휴대전화 AES-256-GCM + 검색 해시(`common/crypto.js`), 비밀번호 Argon2id + 변경 이력, 1인 최대 4대. **개인 대화방은 서로 친구(`TB_USER_FRIEND` ACCEPTED)일 때만**, 업무 방은 본인이 수락한 소속(`JOIN_STS_CD='ACCEPTED'`) 근거. 설계 `docs/Design/10·11` |
 | 회원 구분·권한 | `TB_USER.USER_TYPE_CD`(GENERAL 일반 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처). 화면 권한 `TB_PGM_AUTH` + `TB_USER_PGM_AUTH`, 모든 Route `requirePgmAuth`(DENY 우선, 없으면 차단). 관리자 화면 = `ADMIN` + `STAFF`. 설계 `docs/Design/13` |
 | 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력. 서버 실행용 비밀값은 저장 금지(`.env`) |
-| 회사·홈페이지 | 공간다원 플랫폼 5종(하늘꽃송이·쓸고딱고·버스탐스·온암공간갤러리·미어캣). 홈페이지 대분류 `HOM`(12개, 거래별 MD 작성 완료, 앱 링크 문자는 `HOM_SMS_ENABLED`로 기본 중지), `gonggandawon.kr` 본 주소·`meerkat.kr` 301 연결. 설계 `docs/Design/12` |
+| 회사·홈페이지 | 공간다원 플랫폼 5종(하늘꽃송이·쓸고딱고·버스탐스·온암공간갤러리·공간톡). 홈페이지 대분류 `HOM`(12개, 거래별 MD 작성 완료, 앱 링크 문자는 `HOM_SMS_ENABLED`로 기본 중지), 도메인은 `gonggandawon.kr`(홈페이지)·`app.gonggandawon.kr`(로그인 후 화면)·`api.gonggandawon.kr`(API)만 사용(`meerkat.kr` 미사용, D-29). 설계 `docs/Design/12` |
 | 디자인 | Primary `#D99B52` · Text `#3D2B1F` · Alert `#FF5A5F` · Success `#10B981` · BG `#FFF8EE` · Card `#FFFFFF`/`#F0E4D4` · 폰트 `Pretendard` |
-| 로고 (2026-12-21) | 공간다원 로고 2종: **로고 전체**(가로형)는 **모든 WEB 페이지·모달·슬라이드 패널 왼쪽 위에 상시 고정**(헤더·사이드바 32px, 모달 24px, 공통 레이아웃·모달에서만 구현), **로고만**(정사각 인장)은 파비콘·정사각 자리. 로고 고유 색은 이미지 안에서만 예외 허용(다시 칠하기 금지). 원본 경로·가공본 규칙 `DESIGN_SYSTEM.md` §5.1. APP 아이콘은 미어캣 A안 유지 |
+| 로고 (2026-12-21) | 공간다원 로고 2종: **로고 전체**(가로형)는 **모든 WEB 페이지·모달·슬라이드 패널 왼쪽 위에 상시 고정**(헤더·사이드바 32px, 모달 24px, 공통 레이아웃·모달에서만 구현), **로고만**(정사각 인장)은 파비콘·정사각 자리. 로고 고유 색은 이미지 안에서만 예외 허용(다시 칠하기 금지). 원본 경로·가공본 규칙 `DESIGN_SYSTEM.md` §5.1. APP 아이콘·마스코트는 **공간톡 심볼**(言 말풍선 이미지, 원본 `Article\Logo\공간톡_심볼.webp`, 이미지 안 색상 예외, 표정 없음 — 상태는 색·아이콘으로 구분, D-29) |
 | 문서 동기화 | 코드가 바뀌면 같은 작업 안에서 거래별 MD·`PROGRAM_LIST.md`·`TABLE_LIST.md`를 함께 갱신 |
 
 ---

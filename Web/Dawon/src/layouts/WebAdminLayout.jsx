@@ -1,7 +1,6 @@
 // WEB 관리자 레이아웃 (공간다원 Web) — 공통 인프라 (DESIGN_SYSTEM.md §7.2)
 // 좌측 사이드바 240px 고정(상단 왼쪽 위 공간다원 로고 전체 32px) + 상단 바 64px(화면 제목·관리자 배지·이름·로그아웃)
-// 이 앱(Web/Dawon)의 관리자 메뉴만 둡니다: 회원 관리(가입·로그인·기기) / 홈페이지 관리 / 시스템 관리.
-// 대화방·업무·배송 관리 메뉴는 미어캣 Web(Web/MeerKat) 관리자 레이아웃에 있습니다.
+// 공간다원 직원 전용(D-29). 메뉴: 회원 관리 / 대화방 관리 / 업무 관리 / 배송 관리(공간톡) / 홈페이지 관리 / 시스템 관리.
 // 메뉴는 로그인 후 pgmAuth[](허용 화면)에 있는 것만 보이게 합니다(로그인 기능 연결 전에는 전체 표시).
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import BrandLogo from '../components/common/BrandLogo.jsx';
@@ -17,6 +16,39 @@ const ADMIN_MENU = [
       { pgmId: 'W_Dawon_AUT_LGN_DTL_520000', label: '로그인', path: '/web/admin/dawon/aut/lgn/dtl/520000' },
       { pgmId: 'W_Dawon_AUT_LGN_UPD_520100', label: '비밀번호 이력', path: '/web/admin/dawon/aut/lgn/upd/520100' },
       { pgmId: 'W_Dawon_AUT_DEV_LST_530000', label: '로그인 기기', path: '/web/admin/dawon/aut/dev/lst/530000' },
+      { pgmId: 'W_Dawon_MBR_GRP_LST_510000', label: '그룹·회원', path: '/web/admin/dawon/mbr/grp/lst/510000' },
+      { pgmId: 'W_Dawon_MBR_INV_REG_520000', label: '초대', path: '/web/admin/dawon/mbr/inv/reg/520000' },
+      { pgmId: 'W_Dawon_MBR_INV_LST_520100', label: '소속 수락', path: '/web/admin/dawon/mbr/inv/lst/520100' },
+      { pgmId: 'W_Dawon_MBR_FRD_LST_530000', label: '친구·신고', path: '/web/admin/dawon/mbr/frd/lst/530000' },
+    ],
+  },
+  {
+    group: '대화방 관리',
+    items: [
+      { pgmId: 'W_Dawon_CHT_ROM_LST_510000', label: '전체 대화방', path: '/web/admin/dawon/cht/rom/lst/510000' },
+      { pgmId: 'W_Dawon_CHT_ROM_REG_510100', label: '공지 대화방 개설', path: '/web/admin/dawon/cht/rom/reg/510100' },
+    ],
+  },
+  {
+    group: '업무 관리',
+    items: [
+      { pgmId: 'W_Dawon_TSK_STS_REG_510200', label: '업무 이력·증빙', path: '/web/admin/dawon/tsk/sts/reg/510200' },
+      { pgmId: 'W_Dawon_TSK_SHR_REG_510000', label: '업무 배정', path: '/web/admin/dawon/tsk/shr/reg/510000' },
+      { pgmId: 'W_Dawon_TSK_TEM_REG_530000', label: '팀', path: '/web/admin/dawon/tsk/tem/reg/530000' },
+      { pgmId: 'W_Dawon_TSK_CAL_LST_540000', label: '팀 일정', path: '/web/admin/dawon/tsk/cal/lst/540000' },
+      { pgmId: 'W_Dawon_TSK_STS_DSH_520000', label: '업무 현황', path: '/web/admin/dawon/tsk/sts/dsh/520000' },
+    ],
+  },
+  {
+    group: '배송 관리',
+    items: [
+      { pgmId: 'W_Dawon_DLV_CMP_REG_570000', label: '업체', path: '/web/admin/dawon/dlv/cmp/reg/570000' },
+      { pgmId: 'W_Dawon_DLV_PRT_LST_510000', label: '거래처', path: '/web/admin/dawon/dlv/prt/lst/510000' },
+      { pgmId: 'W_Dawon_DLV_DRV_LST_520000', label: '기사', path: '/web/admin/dawon/dlv/drv/lst/520000' },
+      { pgmId: 'W_Dawon_DLV_REQ_LST_530000', label: '요청', path: '/web/admin/dawon/dlv/req/lst/530000' },
+      { pgmId: 'W_Dawon_DLV_GRP_MNG_540000', label: '묶음·배차', path: '/web/admin/dawon/dlv/grp/mng/540000' },
+      { pgmId: 'W_Dawon_DLV_WRK_LST_560000', label: '기사 처리', path: '/web/admin/dawon/dlv/wrk/lst/560000' },
+      { pgmId: 'W_Dawon_DLV_STS_DSH_550000', label: '배송 현황', path: '/web/admin/dawon/dlv/sts/dsh/550000' },
     ],
   },
   {

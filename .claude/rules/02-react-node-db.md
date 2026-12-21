@@ -4,11 +4,11 @@
 
 ## 1. Frontend (React Web / React App)
 
-- 앱 4개를 따로 빌드합니다: `Web/Dawon`(공간다원 Web), `Web/MeerKat`(미어캣 Web), `App/Dawon`(공간다원 App), `App/MeerKat`(미어캣 App). 이 폴더에는 화면(FE)만 둡니다.
+- 앱 2개를 따로 빌드합니다: `Web/Dawon`(공간다원 Web — 홈페이지·공간톡·관리자), `App/Dawon`(공간다원 App). 이 폴더에는 화면(FE)만 둡니다(D-29).
 - 화면 1개 = FE ID 1개 = 페이지 컴포넌트 파일 1개
-  - APP: `App/{Dawon|MeerKat}/src/pages/{대}/{FE_ID}.jsx`
-  - WEB 일반 사용자: `Web/{Dawon|MeerKat}/src/pages/user/{대}/{FE_ID}.jsx`
-  - WEB 관리자: `Web/{Dawon|MeerKat}/src/pages/admin/{대}/{FE_ID}.jsx` (`WebAdminLayout` + 라우터 관리자 가드)
+  - APP: `App/Dawon/src/pages/{대}/{FE_ID}.jsx`
+  - WEB 일반 사용자: `Web/Dawon/src/pages/user/{대}/{FE_ID}.jsx`
+  - WEB 관리자: `Web/Dawon/src/pages/admin/{대}/{FE_ID}.jsx` (`WebAdminLayout` + 라우터 관리자 가드)
 - 공통 인프라(`router/`, `layouts/`, `components/common/`, `socket/`, `styles/`, `api/http.js`, `public/brand/`)는 앱마다 자기 `src/`(로고는 `public/`)에 두고 그 앱 안에서만 공유합니다.
 - 컴포넌트 이름과 파일명은 FE ID를 그대로 사용합니다.
 - API 호출은 해당 화면 파일 또는 같은 ID의 `api/{FE_ID}.api.js`에서만 합니다(다른 화면의 api 파일 import 금지). 공통 요청 처리(응답 형식·오류 코드·토큰 첨부)는 공통 인프라 `api/http.js`만 씁니다.
@@ -19,14 +19,14 @@
 
 | 계층 | 파일 | 책임 |
 |---|---|---|
-| Router | `backend/src/routes/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Route_{BE_ID}.js` | URL 매핑, 입력 검증, 인증·권한 미들웨어 적용, Service 호출 |
-| Service | `backend/src/services/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Service_{BE_ID}.js` | 업무 로직, 트랜잭션, 소켓 emit, R2 처리, 자기 Query만 호출 |
-| Query | `backend/src/queries/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Query_{BE_ID}.js` | `Query_{BE_ID}_000001` 형식의 이름 있는 SQL 상수 모음 (Query ID 1개 = SQL 1개) |
+| Router | `backend/src/routes/{app|web/user|web/admin}/dawon/{대}/Route_{BE_ID}.js` | URL 매핑, 입력 검증, 인증·권한 미들웨어 적용, Service 호출 |
+| Service | `backend/src/services/{app|web/user|web/admin}/dawon/{대}/Service_{BE_ID}.js` | 업무 로직, 트랜잭션, 소켓 emit, R2 처리, 자기 Query만 호출 |
+| Query | `backend/src/queries/{app|web/user|web/admin}/dawon/{대}/Query_{BE_ID}.js` | `Query_{BE_ID}_000001` 형식의 이름 있는 SQL 상수 모음 (Query ID 1개 = SQL 1개) |
 
-- REST API URL 규칙 (소문자, 제품 = `dawon` | `meerkat`)
-  - APP: `/api/app/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/app/meerkat/cht/rom/lst/010000`
-  - WEB 일반 사용자: `/api/web/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/meerkat/cht/rom/lst/010000`
-  - WEB 관리자: `/api/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/admin/meerkat/cht/rom/lst/510000`
+- REST API URL 규칙 (소문자, 제품 = `dawon` 하나)
+  - APP: `/api/app/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/app/dawon/cht/rom/lst/010000`
+  - WEB 일반 사용자: `/api/web/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/dawon/cht/rom/lst/010000`
+  - WEB 관리자: `/api/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/admin/dawon/cht/rom/lst/510000`
   - 화면 URL은 API 경로에서 `/api`를 뺀 값 (예: `/web/dawon/hom/plt/lst/010000`)
 - 관리자 Route는 반드시 `requireAdmin`을 적용합니다(JWT 권한 + DB `USER_ROLE_CD='ADMIN'`, `USER_STS_CD='ACTIVE'` 재확인). 관리자 화면은 공간다원 직원(`USER_TYPE_CD='STAFF'`)만 씁니다.
 - 화면 권한(D-24): 모든 Route에 자기 FE ID로 `requirePgmAuth(pgmId)` 적용(공개 `AUT`·`HOM` 홈·상세 제외). `TB_USER_PGM_AUTH`(회원 예외) + `TB_PGM_AUTH`(구분) 중 DENY 우선, 행 없으면 `4030`. 권한·구분 변경 BE는 커밋 후 `bumpPgmAuthVersion()` + `auth:pgm-changed`.
