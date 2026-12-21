@@ -9,10 +9,11 @@
 
 ```
 [신규 요청]
-- 채널: {APP | WEB}
+- 채널: {APP(A) | WEB(W)}
+- 제품: {Dawon(공간다원: HOM·AUT·SYS) | MeerKat(미어캣: CHT·TSK·DLV·MBR)} — 대분류로 정해짐
 - WEB 영역: {일반 사용자 | 관리자 | APP 신규 시 자동으로 둘 다}
 - 대/중/소 분류: {예: TSK / STS / UPD}
-- 상위 화면 ID: {예: APP_TSK_SHR_REG_010000 | 없음}
+- 상위 화면 ID: {예: A_MeerKat_TSK_SHR_REG_010000 | 없음}
 - 화면명: {예: 업무 상태 수정}
 - 화면 목적: {무엇을 하는 화면인지 2~3줄}
 - 입력 항목: {필드명, 필수 여부}
@@ -23,7 +24,9 @@
 
 [처리 지시]
 1. CLAUDE.md와 .claude/rules를 따르고 docs/Program/PROGRAM_LIST.md에서 다음 일련번호를 확인해 신규 ID를 채번하세요.
-   APP 화면이면 대응 WEB 일반 사용자(같은 번호)·WEB 관리자(Root +50) ID도 함께 채번하세요.
+   ID 형식은 {W|A}_{Dawon|MeerKat}_대_중_소_일련번호입니다(PROJECT_GUIDE.md §5.1.1).
+   APP 화면이면 대응 WEB 일반 사용자(같은 번호, A_ → W_)·WEB 관리자(Root +50) ID도 함께 채번하세요.
+   화면은 {Web|App}/{Dawon|MeerKat}/src/pages/, 서버는 backend/src/{routes|services|queries}/…/{dawon|meerkat}/{대}/에 둡니다.
 2. FE/BE/Route/Service/Query ID 매핑, 생성 파일 목록, 영향도, 주의사항을 표로 보고하세요.
 3. 파일은 아직 만들지 말고, 마지막 줄에 "프롬프트를 실행해줘" 승인 대기 문구를 출력하세요.
 4. 승인 후 PROGRAM_LIST.md 등록 → 거래별 MD 작성 → 코드 작성 순서로 진행하세요.
@@ -33,7 +36,7 @@
 
 ```
 [수정 요청]
-- 대상 ID: {예: APP_CHT_ROM_DTL_020000}
+- 대상 ID: {예: A_MeerKat_CHT_ROM_DTL_020000}
 - 수정 내용: {변경하려는 동작}
 - 수정 사유: {왜 바꾸는지}
 
@@ -48,7 +51,7 @@
 
 ```
 [삭제 요청]
-- 대상 ID: {예: APP_TSK_STS_DSH_020000}
+- 대상 ID: {예: A_MeerKat_TSK_STS_DSH_020000}
 - 삭제 사유: {사유}
 
 [처리 지시]
@@ -89,7 +92,7 @@ Layout requirements:
 
 > 로고 규칙 원본: `DESIGN_SYSTEM.md` §5.1. 시안의 로고 자리는 자리표시자로 두고, 실제 화면에는 `frontend/public/brand/`의 가공본을 넣습니다.
 
-### 4.1 공간다원 홈페이지 — 기본 Web 화면 (`WEB_HOM_PLT_LST_010000`, 2026-12-21)
+### 4.1 공간다원 홈페이지 — 기본 Web 화면 (`W_Dawon_HOM_PLT_LST_010000`, 2026-12-21)
 
 > 설계: `docs/Design/12_GONGGAN_HOMEPAGE.md` · 플랫폼이 늘어나도 구조를 유지하는 확장형 시안입니다. 결과 HEX는 반영 전에 `tokens.css` 변수로 바꿉니다(`DESIGN_SYSTEM.md` §6). 문자 받기 문구는 법무 확인 전 임시 문구입니다.
 
@@ -97,7 +100,7 @@ Layout requirements:
 Design a desktop web homepage (1440x900 base, min width 1024, responsive) for "GongGanDawon (공간다원)",
 a Korean platform company that builds and runs multiple web/app services. All UI copy in Korean.
 
-Screen ID: WEB_HOM_PLT_LST_010000
+Screen ID: W_Dawon_HOM_PLT_LST_010000
 Screen name: 공간다원 홈 (기본 Web 화면)
 Domain: gonggandawon.kr (meerkat.kr also redirects here)
 Purpose: Promote the company's platforms, play each platform's YouTube videos,
@@ -172,7 +175,7 @@ Responsive rules:
 - Below 1024px: video list moves under the player; platform grid 2 per row; SMS bar wraps into 2 rows.
 ```
 
-- 로그인 후 화면(회원 홈 `WEB_HOM_MYP_DSH_020000`, 직원 전용 홈 `WEB_HOM_STF_DSH_030000`)은 같은 토큰·헤더를 쓰고, 직원 전용 영역에 배지(배경 `#3D2B1F`, 흰 글자, 11px 600, pill)를 붙입니다. 비밀번호·API Key 값은 어떤 시안에도 넣지 않습니다(`••••1234` 마스킹만).
+- 로그인 후 화면(회원 홈 `W_Dawon_HOM_MYP_DSH_020000`, 직원 전용 홈 `W_Dawon_HOM_STF_DSH_030000`)은 같은 토큰·헤더를 쓰고, 직원 전용 영역에 배지(배경 `#3D2B1F`, 흰 글자, 11px 600, pill)를 붙입니다. 비밀번호·API Key 값은 어떤 시안에도 넣지 않습니다(`••••1234` 마스킹만).
 - 모바일(390×844) 시안이 필요하면 같은 토큰으로 영상 목록을 플레이어 아래로, 플랫폼 카드를 1열로, 문자 받기를 하단 시트로 바꿉니다.
 
 ## 5. Claude Code 실행 요청 (일괄 작업)

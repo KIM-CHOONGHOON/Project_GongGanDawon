@@ -12,17 +12,20 @@ alwaysApply: true
 3. 3단계 보고: 변경 파일 경로 전체와 갱신 ID 보고.
 
 ## ID 채번
-- FE: `WEB_{대3}_{중3}_{소3}_{일련번호6}` / `APP_{대3}_{중3}_{소3}_{일련번호6}` (Root2 + Child2 + 분기Seq2, 대분류 단위 관리)
+- FE: `{W|A}_{Dawon|MeerKat}_{대3}_{중3}_{소3}_{일련번호6}` (Root2 + Child2 + 분기Seq2, 채널·대분류 단위 관리)
+  - Web 공간다원 `W_Dawon_…` / Web 미어캣 `W_MeerKat_…` / App 공간다원 `A_Dawon_…` / App 미어캣 `A_MeerKat_…`
+  - 제품은 대분류로 결정: `Dawon` = `HOM`·`AUT`·`SYS`, `MeerKat` = `CHT`·`TSK`·`DLV`·`MBR`
+  - 2026-12-21 옛 `APP_`·`WEB_` 105개 재채번(일련번호 유지), 대응표 `docs/Program/PROGRAM_LIST.md` §9
 - BE: 같은 체계, 대표 API = FE ID와 동일
 - Route `Route_{BE_ID}` / Service `Service_{BE_ID}` / Query `Query_{BE_ID}_{000001~}`
 - 삭제된 ID 재사용 금지
 
 ## WEB 영역 (A안 — Root +50)
 - 모든 APP 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유
-- WEB 일반 사용자: Root 01~50, APP과 같은 번호 (`APP_CHT_ROM_LST_010000` → `WEB_CHT_ROM_LST_010000`), `PGM_AREA_CD=USER`
-- WEB 관리자: Root 51~99, 일반 사용자 Root + 50 (`WEB_CHT_ROM_LST_510000`), `PGM_AREA_CD=ADMIN`
+- WEB 일반 사용자: Root 01~50, APP과 같은 번호 (`A_MeerKat_CHT_ROM_LST_010000` → `W_MeerKat_CHT_ROM_LST_010000`), `PGM_AREA_CD=USER`
+- WEB 관리자: Root 51~99, 일반 사용자 Root + 50 (`W_MeerKat_CHT_ROM_LST_510000`), `PGM_AREA_CD=ADMIN`
 - APP / WEB 일반 사용자 / WEB 관리자는 BE·Route·Service·Query 공유 금지
-- 목록: `docs/WEB/README.md`, 등록부: `docs/Program/PROGRAM_LIST.md`
+- 목록: `docs/Web/README.md`, 등록부: `docs/Program/PROGRAM_LIST.md`
 - 배송업체 사장·관리자·기사 화면은 WEB 일반 사용자 영역 + `requireCompanyRole`. WEB 관리자 영역은 서비스 운영자 전용
 - 화면 3벌 규칙 예외 없음. 채번만 된 ID는 상태 `채번(MD 대기)` / DB `PLANNED`
 
@@ -37,7 +40,7 @@ alwaysApply: true
 - 신규: 신규 ID 채번 / 수정: 연관 FE·BE·Route·Service·Query 먼저 읽고 분석 / 삭제: 연관 ID 전수 조사·영향도 분석
 
 ## 문서 동기화
-- 거래별 MD(`docs/APP`, `docs/WEB`) 필수 섹션: 화면 개요, ID 매핑, 입출력 스펙, 연관 테이블, 소켓·R2, 수정·삭제 이력
+- 거래별 MD(`docs/App/{Dawon|MeerKat}`, `docs/Web/{Dawon|MeerKat}`) 필수 섹션: 화면 개요, ID 매핑, 입출력 스펙, 연관 테이블, 소켓·R2, 수정·삭제 이력
 - 코드 변경 시 거래별 MD, `docs/Program/PROGRAM_LIST.md`, (테이블 변경 시) `docs/Table/*` 함께 갱신
 
 ## 참고 문서

@@ -1,19 +1,20 @@
 ---
-description: 미어캣 React FE / Node.js(Express + Socket.IO) BE / MySQL·MariaDB / Cloudflare R2 코딩 규칙
-globs: frontend/**,backend/**,docs/Table/**
+description: 미어캣 React Web·App FE / Node.js(Express Router·Service·REST API + Socket.IO) BE / MySQL·MariaDB / Cloudflare R2 코딩 규칙
+globs: Web/**,App/**,backend/**,docs/Table/**
 alwaysApply: false
 ---
 
 # Meerkat React · Node · DB (요약본 — 원본: PROJECT_GUIDE.md, docs/Table/CREATE_TABLES.sql)
 
-## Frontend
-- 화면 파일: `frontend/src/pages/app/{대}/{FE_ID}.jsx`, `pages/web/user/{대}/{FE_ID}.jsx`, `pages/web/admin/{대}/{FE_ID}.jsx`
-- API 파일: `frontend/src/api/{FE_ID}.api.js`
+## Frontend (React Web / React App, 앱 4개 따로 빌드)
+- 앱 폴더: `Web/Dawon`, `Web/MeerKat`, `App/Dawon`, `App/MeerKat` (화면만)
+- 화면 파일: `App/{Dawon|MeerKat}/src/pages/{대}/{FE_ID}.jsx`, `Web/{Dawon|MeerKat}/src/pages/user/{대}/{FE_ID}.jsx`, `Web/{Dawon|MeerKat}/src/pages/admin/{대}/{FE_ID}.jsx`
+- API 파일: 각 앱 `src/api/{FE_ID}.api.js`
 - 다른 화면의 api 파일 import 금지. 색상·폰트는 `styles/tokens.css` 변수만 사용
 
-## Backend
-- `routes/{app|web/user|web/admin}/{대}/Route_{BE_ID}.js` → `services/.../Service_{BE_ID}.js` → `queries/.../Query_{BE_ID}.js`
-- URL `/api/app/...`, `/api/web/...`, 관리자 `/api/web/admin/...` (소문자)
+## Backend (Node.js 서버 1개 `backend/`)
+- Router `routes/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Route_{BE_ID}.js` → Service `services/.../Service_{BE_ID}.js` → Query `queries/.../Query_{BE_ID}.js`
+- REST API URL `/api/app/{dawon|meerkat}/...`, `/api/web/{dawon|meerkat}/...`, 관리자 `/api/web/admin/{dawon|meerkat}/...` (소문자)
 - 관리자 Route는 `requireAdmin` 필수, 변경 API는 `reasonCn`(10~500자) 필수, 메시지 본문(`MSG_CN`) 조회 금지
 - 응답 `{ success, code, message, data }`
 - SQL은 `?` 바인딩만 사용, 변경 계열은 트랜잭션

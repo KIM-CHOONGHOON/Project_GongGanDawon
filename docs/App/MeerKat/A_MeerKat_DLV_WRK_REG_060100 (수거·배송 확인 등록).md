@@ -1,0 +1,152 @@
+# A_MeerKat_DLV_WRK_REG_060100 (수거·배송 확인 등록)
+
+## 1. 화면 개요
+
+| 항목 | 내용 |
+|---|---|
+| 채널 | APP |
+| 분류 | 배송(`DLV`) > 기사 업무(`WRK`) > 등록(`REG`) |
+| 일련번호 | `060100` (Root 06 / Child 01 — 대분류 `DLV` 단위 채번) |
+| 대응 화면 | WEB 일반 사용자 `W_MeerKat_DLV_WRK_REG_060100` · WEB 관리자 `W_MeerKat_DLV_WRK_REG_560100` |
+| 상위 화면 | `A_MeerKat_DLV_WRK_LST_060000` 기사 배차 목록 |
+| 주 사용자 | 기사 |
+| 진입 | `A_MeerKat_DLV_WRK_LST_060000` 거래처 "확인" |
+| 이동 화면 | 확인 후 목록 복귀 |
+| 화면 경로 | `/app/meerkat/dlv/wrk/reg/060100` |
+| 접근 권한 | `requireAuth` + `requireCompanyRole(DRIVER)` (본인 배정 건만) |
+| 근거 설계서 | `docs/Design/` `03_DLV_FLOW.md` §3, `06_REALTIME_DASHBOARD.md` §4, `07_FILE_RETENTION.md` |
+| 목적 | 기사가 거래처 단위로 수거·배송 완료를 확인하고, 선택적으로 사진·위치·메모를 남김 |
+
+**화면 구성 (모바일 390×844)**
+- 상단: 거래처명·주소, 단계(수거/배송) 표시
+- 요청 체크 목록(기본 전체 선택): 요청ID, 유형, 봉투 배지
+- 사진: 카메라 촬영/앨범, 최대 5장(자동 압축)
+- 메모(선택), 위치 사용 동의 시 자동 기록
+- 하단 기본 버튼 "수거 확인" / "배송 완료"
+- 완료 후 5분간 상단 띠 "되돌리기"
+
+**동작 규칙**
+- 수거 확인은 `ASSIGNED` → `PICKED_UP`, 배송 완료는 `PICKED_UP` → `DELIVERED`만 허용
+- 되돌리기는 기사 본인이 5분 안에만 가능(이력은 남기고 이전 상태로 복원)
+- 전파가 약하면 기기에 임시 저장 후 재전송, `deviceDt`(기기 시각)를 함께 저장
+- 묶음 안 요청이 모두 완료·취소되면 묶음 `CLOSED`
+- 기사 화면은 업무 수행을 위해 거래처 전화번호·상세 주소를 표시합니다(본인 배정 건에 한함).
+- 연관 후속 수정(이 문서 범위 밖, 별도 요청): F-05 공통 파일 전환은 대화·업무 파일만 해당. 이 화면은 처음부터 `TB_DLV_FILE` 사용
+
+## 2. ID 매핑
+
+| 구분 | ID | 파일 |
+|---|---|---|
+| FE | `A_MeerKat_DLV_WRK_REG_060100` | `App/MeerKat/src/pages/dlv/A_MeerKat_DLV_WRK_REG_060100.jsx` |
+| BE | `A_MeerKat_DLV_WRK_REG_060100` | – |
+| Route | `Route_A_MeerKat_DLV_WRK_REG_060100` | `backend/src/routes/app/meerkat/dlv/Route_A_MeerKat_DLV_WRK_REG_060100.js` |
+| Service | `Service_A_MeerKat_DLV_WRK_REG_060100` | `backend/src/services/app/meerkat/dlv/Service_A_MeerKat_DLV_WRK_REG_060100.js` |
+| Query 파일 | `Query_A_MeerKat_DLV_WRK_REG_060100` | `backend/src/queries/app/meerkat/dlv/Query_A_MeerKat_DLV_WRK_REG_060100.js` |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000001` | 업체 설정 조회 (배송 파일 보관 일수) |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000002` | 요청 잠금 조회 (본인 배정, 전표번호, FOR UPDATE) |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000003` | 요청 상태 갱신 (수거·배송 완료, 버전 증가) |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000004` | 상태 이력 등록 (위치·기기 시각·메모) |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000005` | 배송 증빙 파일 등록 |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000006` | 되돌리기 대상 이력 조회 (본인, 5분 이내) |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000007` | 요청 상태 되돌리기 |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000008` | 묶음 잔여 건수 (완료·취소 제외) |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000009` | 묶음 상태 갱신 (마감·복원) |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000010` | 요청자 알림 등록 |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000011` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000012` | 거래 대화방 안내 메시지 등록 |
+| Query | `Query_A_MeerKat_DLV_WRK_REG_060100_000013` | 대화방 최근 메시지 갱신 |
+
+## 3. 입출력 스펙
+
+- 공통 요청 헤더: `Authorization: Bearer {JWT}`, `X-Company-Id: {COMPANY_ID}`(현재 선택한 배송업체, 업체 개설 API 제외). 서버는 권한 미들웨어가 검증한 업체ID만 Query 조건에 씁니다.
+- 응답: `{ success, code, message, data }` / 오류 코드 `4000` 입력 · `4010` 인증 · `4030` 권한(업체 역할·업체 상태) · `4040` 없음 · `4090` 중복·버전 충돌(최신 상태를 `data`로 반환) · `5000` 서버
+
+### 3.1 `POST /api/app/meerkat/dlv/wrk/reg/060100/presign` — 사진 업로드 URL 발급
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `dlvReqId` | string | Y | 대표 요청 |
+|  | `files[]` | array | Y | 1~5개 `{ orgFileNm, mimeType, fileSize }` (이미지, 10MB 이하) |
+| Response `data.uploads[]` | `dlvFileId`, `objectKey`, `uploadUrl` |  |  | `dlv/{COMPANY_ID}/{YYYYMMDD}/{DLV_FILE_ID}.{ext}`, PUT 10분 |
+
+### 3.2 `POST /api/app/meerkat/dlv/wrk/reg/060100/confirm` — 수거·배송 확인
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `actionCd` | string | Y | `PICKUP` / `DELIVER` |
+|  | `items[]` | array | Y | `{ dlvReqId, versionNo }`, 같은 거래처 |
+|  | `lat`, `lng` | number | N |  |
+|  | `deviceDt` | string | N | 오프라인 재전송 시 |
+|  | `memo` | string(500) | N |  |
+|  | `files[]` | array | N | `{ dlvFileId, objectKey, orgFileNm, mimeType, fileSize }` |
+| Response `data.results[]` | `dlvReqId`, `resultCd`, `dlvStsCd`, `dlvStsLogId` |  |  |  |
+
+**처리 순서 (Service, 단일 트랜잭션)**
+1. `_000001` 업체 보관 일수 조회
+2. 건마다 `_000002` 잠금(본인 배정·상태·버전) → `_000003` 상태 갱신(`PICKUP_DT`/`DELIVERED_DT`) → `_000004` 이력(위치·기기 시각·메모)
+3. 첫 이력에 파일 연결: R2 `HeadObject` 검증 → `_000005` 등록(`EXPIRE_DT` = 지금 + 보관 일수, 용도 `PICKUP_PROOF`/`DELIVERY_PROOF`)
+4. 배송 완료면 묶음마다 `_000008` 잔여 건수 → 0이면 `_000009` `CLOSED`
+5. `_000010` 요청자 알림, 거래 대화방이 있으면 `_000012` 안내 메시지 → `_000013` 최근 메시지 갱신
+6. 커밋 후 `dlv:status`(건별), `_000011` → `dlv:stats`
+
+### 3.3 `PUT /api/app/meerkat/dlv/wrk/reg/060100/undo` — 확인 되돌리기 (5분 이내)
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `dlvStsLogId` | string | Y |  |
+| Response `data` | `dlvStsCd` |  |  |  |
+
+**처리 순서 (Service, 단일 트랜잭션)**
+1. `_000006` 이력 조회(본인·5분 이내·최신 이력) → 아니면 `4030`
+2. `_000002` 잠금 → `_000007` 이전 상태 복원 → `_000004` 되돌림 이력
+3. 닫힌 묶음이면 `_000009`로 `DISPATCHED` 복원 → 커밋 후 `dlv:status`, `dlv:stats`
+
+### 3.4 후속 수정 반영 (F-13, 2026-12-20)
+
+근거: `05_DLV_PARSER.md` §3.
+
+- 확인 응답에 `slipDispNo`를 추가하고, 요청자 알림(`_000010`)·거래 대화방 안내(`_000012`) 문구에 전표번호를 넣습니다("전표 1220-0015 배송 완료").
+
+## 4. 연관 테이블
+
+| 테이블 | 사용 | 비고 |
+|---|---|---|
+| `TB_DLV_REQ` | SELECT, UPDATE |  |
+| `TB_DLV_STATUS_LOG` | SELECT, INSERT |  |
+| `TB_DLV_FILE` | INSERT | `EXPIRE_DT` 서버 계산 |
+| `TB_DLV_GROUP` | UPDATE |  |
+| `TB_DLV_COMPANY` | SELECT | 보관 일수 |
+| `TB_DLV_REQ_ITEM` | SELECT | 집계 |
+| `TB_NOTICE_MSG` | INSERT |  |
+| `TB_CHAT_MSG` | INSERT |  |
+| `TB_CHAT_ROOM` | UPDATE |  |
+
+## 5. 소켓 이벤트 / R2 처리
+
+### 5.1 소켓
+
+| 방향 | 이벤트 | 채널 | Payload | 시점 |
+|---|---|---|---|---|
+| 발신(BE) | `dlv:status` | `company:{COMPANY_ID}`, 요청자 `user:{USER_ID}` | `{ dlvReqId, beforeStsCd, afterStsCd, driverUserId, groupId, versionNo }` | 확인·되돌리기 커밋 후 |
+| 발신(BE) | `dlv:stats` | `company:{COMPANY_ID}` | 당일 현황 집계 객체 (`06_REALTIME_DASHBOARD.md` §3) | 커밋 후, 업체별 1초 디바운스 |
+| 발신(BE) | `message:new`, `room:updated` | `room:{ROOM_ID}` | 안내 메시지 | 거래 대화방이 있을 때 |
+
+### 5.2 R2
+
+| 항목 | 규칙 |
+|---|---|
+| 객체 키 | `dlv/{COMPANY_ID}/{YYYYMMDD}/{DLV_FILE_ID}.{ext}` |
+| 허용 | 이미지만 `jpg·jpeg·png·webp·heic`, 파일당 10MB, 1회 5개 (FE에서 긴 변 1,600px 압축, HEIC → JPEG) |
+| 보관 | 업체 `FILE_RETENTION_DAYS`(기본 15일) 후 만료 배치가 `EXPIRED` 처리, R2 `dlv/` 수명 주기 91일 |
+| 검증 | 등록 전 `HeadObject`로 존재·크기·키 경로(`COMPANY_ID`) 확인 |
+| 고아 객체 | DB에 없는 `dlv/` 객체는 24시간 뒤 배치 삭제 |
+
+- (F-13) `dlv:status` payload에 `slipDispNo` 추가
+
+## 6. 수정·삭제 이력
+
+| 일자 | 구분 | 내용 | 작성 |
+|---|---|---|---|
+| 2026-12-20 | 신규 | APP 화면 최초 작성 (채번 2026-12-20, 설계서 `docs/Design/` 기준) | Claude Code |
+| 2026-12-20 | 수정 | F-13 반영: 확인 결과·안내 문구 전표번호 | Claude Code |
+| 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_DLV_WRK_REG_060100` → `A_MeerKat_DLV_WRK_REG_060100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `App/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/App/MeerKat/` | Claude Code |

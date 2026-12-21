@@ -73,11 +73,11 @@
 
 | 로고 | 원본 파일 | 사용 |
 |---|---|---|
-| 로고 전체 (가로형) | `C:\Meerkat_Storage\gonggandawon_page\Article\Logo\공간다원_로고전체.png` | **모든 WEB 페이지(일반 사용자·관리자·홈페이지)와 모든 WEB 모달·슬라이드 패널의 왼쪽 위에 상시 고정.** 헤더·상단 바·사이드바 32px, 모달 24px. 페이지 로고는 영역 첫 화면 링크, 모달 로고는 링크 없음. `alt="공간다원"` |
-| 로고만 (정사각 인장) | `C:\Meerkat_Storage\gonggandawon_page\Article\Logo\공간다원_로고만.png` | 파비콘·공유 썸네일 등 정사각 자리 |
+| 로고 전체 (가로형) | `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\공간다원_로고전체.png` | **모든 WEB 페이지(일반 사용자·관리자·홈페이지)와 모든 WEB 모달·슬라이드 패널의 왼쪽 위에 상시 고정.** 헤더·상단 바·사이드바 32px, 모달 24px. 페이지 로고는 영역 첫 화면 링크, 모달 로고는 링크 없음. `alt="공간다원"` |
+| 로고만 (정사각 인장) | `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\공간다원_로고만.png` | 파비콘·공유 썸네일 등 정사각 자리 |
 
 - 공통 인프라(`layouts/`, `components/common/` 모달·슬라이드 패널)에서 한 번만 구현하고 화면(FE ID)마다 넣지 않습니다.
-- 원본은 저장소에 넣지 않고, 웹용 가공본(로고 전체: 여백 제거·투명 배경 / 로고만: ✦ 표식 제거, 용량 축소)을 `frontend/public/brand/`에 둡니다.
+- 원본은 저장소에 넣지 않고(원본 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo`), 웹용 가공본(로고 전체: 여백 제거·투명 배경 / 로고만: ✦ 표식 제거, 용량 축소)을 `Web/Dawon/public/brand/`·`Web/MeerKat/public/brand/`에 둡니다. 미어캣 전용 로고(`C:\GongGanDaWon_Storage\meerkat\Article\Logo`)는 미정입니다.
 - 다시 칠하기·비율 변형·효과 추가 금지, 밝은 배경 위에만 둡니다. APP 화면 로고는 바꾸지 않습니다(미어캣 A안 유지).
 
 ## 6. Stitch AI 프롬프트 작성 규칙

@@ -74,17 +74,17 @@
 
 | 대분류 | 화면 (APP ID) | 사용자 |
 |---|---|---|
-| DLV | `APP_DLV_PRT_LST_010000` 거래처 목록 / `APP_DLV_PRT_REG_010100` 거래처 등록 | 사장·관리자 |
-| DLV | `APP_DLV_DRV_LST_020000` 기사 목록 / `APP_DLV_DRV_REG_020100` 기사 등록 | 사장·관리자 |
-| DLV | `APP_DLV_REQ_LST_030000` 배송 요청 통합 목록 | 사장·관리자 |
-| DLV | `APP_DLV_REQ_REG_030100` 배송·반품 요청 등록 | 소매점·도매점 (관리자 대리 가능) |
-| DLV | `APP_DLV_REQ_DTL_030200` 배송 요청 상세·취소 | 요청자·관리자 |
-| DLV | `APP_DLV_GRP_MNG_040000` 배송 묶음 조정·기사 배정 | 사장·관리자 |
-| DLV | `APP_DLV_STS_DSH_050000` 당일 실시간 배송 현황 | 사장·관리자 |
-| DLV | `APP_DLV_WRK_LST_060000` 기사 배차 목록 / `APP_DLV_WRK_REG_060100` 수거·배송 확인 등록 | 기사 |
-| DLV | `APP_DLV_CMP_REG_070000` 배송업체 개설·설정 | 사장 |
-| TSK | `APP_TSK_TEM_REG_030000` 대화방 팀 등록 | 대화방 개설자 |
-| TSK | `APP_TSK_CAL_LST_040000` 팀 일정 달력 | 대화방 참여자 |
+| DLV | `A_MeerKat_DLV_PRT_LST_010000` 거래처 목록 / `A_MeerKat_DLV_PRT_REG_010100` 거래처 등록 | 사장·관리자 |
+| DLV | `A_MeerKat_DLV_DRV_LST_020000` 기사 목록 / `A_MeerKat_DLV_DRV_REG_020100` 기사 등록 | 사장·관리자 |
+| DLV | `A_MeerKat_DLV_REQ_LST_030000` 배송 요청 통합 목록 | 사장·관리자 |
+| DLV | `A_MeerKat_DLV_REQ_REG_030100` 배송·반품 요청 등록 | 소매점·도매점 (관리자 대리 가능) |
+| DLV | `A_MeerKat_DLV_REQ_DTL_030200` 배송 요청 상세·취소 | 요청자·관리자 |
+| DLV | `A_MeerKat_DLV_GRP_MNG_040000` 배송 묶음 조정·기사 배정 | 사장·관리자 |
+| DLV | `A_MeerKat_DLV_STS_DSH_050000` 당일 실시간 배송 현황 | 사장·관리자 |
+| DLV | `A_MeerKat_DLV_WRK_LST_060000` 기사 배차 목록 / `A_MeerKat_DLV_WRK_REG_060100` 수거·배송 확인 등록 | 기사 |
+| DLV | `A_MeerKat_DLV_CMP_REG_070000` 배송업체 개설·설정 | 사장 |
+| TSK | `A_MeerKat_TSK_TEM_REG_030000` 대화방 팀 등록 | 대화방 개설자 |
+| TSK | `A_MeerKat_TSK_CAL_LST_040000` 팀 일정 달력 | 대화방 참여자 |
 
 WEB 일반 사용자 ID는 APP과 같은 번호, WEB 관리자 ID는 Root + 50입니다. 전체 목록은 `docs/Program/PROGRAM_LIST.md` §4.4~4.6에 있습니다.
 

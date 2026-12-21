@@ -146,7 +146,7 @@ sequenceDiagram
 |---|---|
 | 기록 시점 | 비밀번호를 저장하는 같은 트랜잭션에서 1건 등록 |
 | 본인 조회 | 기기 관리 화면에서 최근 10건 (일시, 유형, 기기, IP 마스킹) |
-| 관리자 조회 | `WEB_AUT_LGN_UPD_520100`에서 일시·유형·기기만 조회. `PWD_HASH`는 조회하지 않음 |
+| 관리자 조회 | `W_Dawon_AUT_LGN_UPD_520100`에서 일시·유형·기기만 조회. `PWD_HASH`는 조회하지 않음 |
 | 보관 | `PWD_HASH`는 1년 뒤 NULL, 나머지 이력은 3년 보관 후 삭제 (배치) |
 
 ## 7. 로그인 · 기기 · 항상 로그인 유지
@@ -192,12 +192,12 @@ sequenceDiagram
 
 | APP / WEB 일반 사용자 | 화면 | WEB 관리자 | 관리자 화면 |
 |---|---|---|---|
-| `APP_AUT_SGN_REG_010000` / `WEB_AUT_SGN_REG_010000` | 회원 가입 (약관·휴대전화 인증) | `WEB_AUT_SGN_REG_510000` | 가입·인증 현황 (인증 발송량·실패율, 번호 재사용 처리 이력) |
-| `APP_AUT_LGN_DTL_020000` / `WEB_AUT_LGN_DTL_020000` | 로그인 (기기 한도 초과 시 기기 선택) | `WEB_AUT_LGN_DTL_520000` | 로그인 이력 조회·잠금 해제 |
-| `APP_AUT_LGN_UPD_020100` / `WEB_AUT_LGN_UPD_020100` | 이메일 찾기·비밀번호 변경·재설정 | `WEB_AUT_LGN_UPD_520100` | 비밀번호 변경 이력 조회 |
-| `APP_AUT_DEV_LST_030000` / `WEB_AUT_DEV_LST_030000` | 로그인 기기 관리 + 비밀번호 변경 이력 | `WEB_AUT_DEV_LST_530000` | 회원 기기 조회·강제 로그아웃 |
-| `APP_MBR_INV_REG_020000` / `WEB_MBR_INV_REG_020000` | 회원 초대 (초대 코드·문자 공유) | `WEB_MBR_INV_REG_520000` | 초대 현황 (발급·가입 전환 건수) |
-| `APP_MBR_INV_LST_020100` / `WEB_MBR_INV_LST_020100` | 받은 초대·소속 수락 (그룹·업체·거래처, 2026-12-20 F-07·F-10) | `WEB_MBR_INV_LST_520100` | 소속 수락 현황 (장기 대기 일괄 취소) |
+| `A_Dawon_AUT_SGN_REG_010000` / `W_Dawon_AUT_SGN_REG_010000` | 회원 가입 (약관·휴대전화 인증) | `W_Dawon_AUT_SGN_REG_510000` | 가입·인증 현황 (인증 발송량·실패율, 번호 재사용 처리 이력) |
+| `A_Dawon_AUT_LGN_DTL_020000` / `W_Dawon_AUT_LGN_DTL_020000` | 로그인 (기기 한도 초과 시 기기 선택) | `W_Dawon_AUT_LGN_DTL_520000` | 로그인 이력 조회·잠금 해제 |
+| `A_Dawon_AUT_LGN_UPD_020100` / `W_Dawon_AUT_LGN_UPD_020100` | 이메일 찾기·비밀번호 변경·재설정 | `W_Dawon_AUT_LGN_UPD_520100` | 비밀번호 변경 이력 조회 |
+| `A_Dawon_AUT_DEV_LST_030000` / `W_Dawon_AUT_DEV_LST_030000` | 로그인 기기 관리 + 비밀번호 변경 이력 | `W_Dawon_AUT_DEV_LST_530000` | 회원 기기 조회·강제 로그아웃 |
+| `A_MeerKat_MBR_INV_REG_020000` / `W_MeerKat_MBR_INV_REG_020000` | 회원 초대 (초대 코드·문자 공유) | `W_MeerKat_MBR_INV_REG_520000` | 초대 현황 (발급·가입 전환 건수) |
+| `A_MeerKat_MBR_INV_LST_020100` / `W_MeerKat_MBR_INV_LST_020100` | 받은 초대·소속 수락 (그룹·업체·거래처, 2026-12-20 F-07·F-10) | `W_MeerKat_MBR_INV_LST_520100` | 소속 수락 현황 (장기 대기 일괄 취소) |
 
 - 가입·로그인·비밀번호 찾기 API는 로그인 전에 호출하므로 `requireAuth`를 적용하지 않고, 대신 요청 한도(IP·번호 기준)를 적용합니다.
 - 관리자 변경 작업(잠금 해제, 강제 로그아웃)은 사유 10~500자 필수, 대상자 알림으로 기록합니다.
@@ -217,6 +217,6 @@ sequenceDiagram
 
 | No | 대상 | 변경 |
 |---|---|---|
-| F-07 | `*_MBR_GRP_REG_010100`, `WEB_MBR_GRP_REG_510100`, `*_MBR_GRP_LST_*` | 미가입자 사전 등록(`INVITED`) 폐지 → 가입 회원만 그룹 추가, 미가입자는 초대. 관리자 대리 등록 → 일괄 초대. 연락처 출력은 복호화한 뒤 마스킹, 검색은 해시 일치 |
+| F-07 | `*_MBR_GRP_REG_010100`, `W_MeerKat_MBR_GRP_REG_510100`, `*_MBR_GRP_LST_*` | 미가입자 사전 등록(`INVITED`) 폐지 → 가입 회원만 그룹 추가, 미가입자는 초대. 관리자 대리 등록 → 일괄 초대. 연락처 출력은 복호화한 뒤 마스킹, 검색은 해시 일치 |
 | F-08 | 휴대전화로 회원을 찾는 화면 (`*_DLV_DRV_REG_*`, `*_DLV_PRT_REG_*`, `*_DLV_CMP_REG_*` 3벌) | `TB_USER.MOBILE_NO` 조회 → `MOBILE_HASH` 비교. 미가입이면 초대 버튼 |
 | F-09 | 회원 연락처를 응답하는 모든 화면 | Service에서 `decrypt` → `mask` |

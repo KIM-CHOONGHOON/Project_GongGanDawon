@@ -2,7 +2,7 @@
 
 > 설계 버전 v1.0 · 작성 2026-12-20 · 상태: **설계 확정(거래별 MD 작성 전)**
 > 이 폴더는 2026-12-20에 요청된 기능 확장(배송 요청·배차, 문구 분석, 실시간 배송 현황, 팀 일정, 파일 15일 보관)의 **원본 설계서**입니다.
-> 화면 단위 명세(거래별 MD)는 다음 단계에서 `docs/APP`, `docs/WEB`에 작성합니다.
+> 화면 단위 명세(거래별 MD)는 다음 단계에서 `docs/App`, `docs/Web`에 작성합니다.
 
 ## 1. 문서 목록과 읽는 순서
 
@@ -54,15 +54,18 @@
 | D-24 | **회원 구분·화면 권한·사이트 관리**: `TB_USER.USER_TYPE_CD`(GENERAL/STAFF/PLATFORM_PARTNER), 화면 권한 = 구분별(`TB_PGM_AUTH`) + 회원별 예외(`TB_USER_PGM_AUTH`), DENY 우선·행 없으면 차단, 공통 `requirePgmAuth`. 관리자 화면·사이트 관리는 `ADMIN` + `STAFF`. 사이트·키는 사이트 전용 키로 암호문만 저장, 원문 보기는 사유 + 비밀번호 재확인 + 이력, 서버 실행용 비밀값은 저장 금지(`.env` 유지), 만료 알림 배치. `SYS` 관리자 전용 3개 화면, 후속 수정 F-15 | `13_SYS_AUTH_SITE.md` |
 | D-25 | **홈페이지 거래별 MD·데이터**: 테이블 `TB_HOM_PLATFORM`·`TB_HOM_VIDEO`·`TB_HOM_NOTICE`·`TB_HOM_SMS_LOG`(번호 미저장), 회원 홈은 미어캣 요약 + 플랫폼 바로가기 + 공지, 아이콘은 Tabler 이름·QR은 화면 생성(R2 없음), 유튜브는 관리자 등록 영상 ID + `youtube-nocookie.com`, 앱 링크 문자는 `HOM_SMS_ENABLED=false`로 시작(법무 확인 후)·`010`만·한도·Turnstile 봇 확인, 콘텐츠 편집은 사유 면제, APP 직원 홈은 지표만 | `12_GONGGAN_HOMEPAGE.md` |
 
+| D-26 | **기술 구성·ID 채번 체계·관리 폴더 변경 (2026-12-21)**: FE는 **React Web / React App**, BE는 **Node.js 서버 1개**(Express Router → Service → Query, REST API + Socket.IO). FE ID를 `{W\|A}_{Dawon\|MeerKat}_대_중_소_일련번호`로 바꾸고 기존 105개를 다시 채번(일련번호 유지, 대응표 `PROGRAM_LIST.md` §9). 제품은 대분류로 정함: `Dawon` = `HOM`·`AUT`·`SYS`, `MeerKat` = `CHT`·`TSK`·`DLV`·`MBR`. 화면 폴더 `Web/Dawon`·`Web/MeerKat`·`App/Dawon`·`App/MeerKat`(FE만), 서버 `backend/` 하나(`{dawon\|meerkat}` 하위 폴더), URL에 제품(`/api/web/meerkat/...`), 거래별 MD `docs/{App\|Web}/{Dawon\|MeerKat}/`, `TB_PGM_MGMT.SVC_CD` 추가. 저장소 밖 자료 `C:\GongGanDaWon_Storage`(공간다원 로고 `gonggandawon\Article\Logo`, 미어캣 로고 `meerkat\Article\Logo` — 미어캣 전용 로고 미정) | `PROJECT_GUIDE.md` §2·§3·§5.1.1·§7·§8.6 |
+
 ## 3. 변경 이력
 
 | 일자 | 버전 | 내용 | 작성 |
 |---|---|---|---|
 | 2026-12-20 | v1.0 | 최초 작성 (결정 D-01 ~ D-07) | Claude Code |
-| 2026-12-20 | v1.1 | D-04 후속: 거래별 MD 42개 작성 완료(`docs/APP` 14, `docs/WEB` 28), 상태 `설계` / DB `ACTIVE` | Claude Code |
+| 2026-12-20 | v1.1 | D-04 후속: 거래별 MD 42개 작성 완료(`docs/App` 14, `docs/Web` 28), 상태 `설계` / DB `ACTIVE` | Claude Code |
 | 2026-12-20 | v1.2 | 회원·인증·친구 확장: `10_AUTH_MEMBER.md`·`11_FRIEND_CHAT.md` 신규, `05_DLV_PARSER.md` 약속어 v1.1, `03`·`09` 갱신, 결정 D-08 ~ D-18 | Claude Code |
 | 2026-12-20 | v1.3 | 회원·인증·친구 거래별 MD 21개 작성, 문자 발송 알리고 확정(D-19), 연락처 찾기·신고·요청 제한(D-20), `10`·`11`·`09` 갱신 | Claude Code |
 | 2026-12-20 | v1.4 | 후속 수정 F-07~F-13 거래별 MD 반영(기존 44개), 받은 초대·소속 수락 3개 신규(D-21), 후속 F-14 등록 | Claude Code |
 | 2026-12-20 | v1.5 | 후속 수정 F-14(18개)·F-01~F-06(13개) 반영, `TB_TASK_FILE` 삭제(36종), 결정 D-22 | Claude Code |
 | 2026-12-21 | v1.6 | `12_GONGGAN_HOMEPAGE.md`·`13_SYS_AUTH_SITE.md` 신설, 결정 D-23·D-24, 테이블 41종, `SYS` 3개(MD)·`HOM` 12개(채번), 후속 수정 F-15 | Claude Code |
 | 2026-12-21 | v1.7 | 결정 D-25: `HOM` 거래별 MD 12개(Query 74개), 테이블 4종 → 45종 | Claude Code |
+| 2026-12-21 | v1.8 | 결정 D-26: React Web/App + Node.js(Router·Service·REST API) 구성, FE ID `{W\|A}_{Dawon\|MeerKat}_…` 재채번(105개), 관리 폴더·URL·거래별 MD 폴더·로고 원본 경로 변경. 설계서 본문의 ID·URL·경로도 새 체계로 갱신 | Claude Code |

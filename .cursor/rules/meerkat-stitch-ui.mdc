@@ -1,6 +1,6 @@
 ---
 description: 미어캣 디자인 토큰, Pretendard, 상태별 UX, Stitch AI 시안 규칙
-globs: frontend/src/**/*.jsx,frontend/src/**/*.css,frontend/src/**/*.tsx
+globs: Web/**/src/**/*.jsx,Web/**/src/**/*.css,Web/**/src/**/*.tsx,App/**/src/**/*.jsx,App/**/src/**/*.css,App/**/src/**/*.tsx
 alwaysApply: false
 ---
 
@@ -20,9 +20,9 @@ alwaysApply: false
 - 예외: 공간다원 로고 이미지 고유 색(적색 인장·남색 글자)은 이미지 안에서만 허용, 다시 칠하기·UI 색으로 사용 금지
 
 ## 공간다원 로고 (DESIGN_SYSTEM.md §5.1)
-- 로고 전체(가로형, 원본 C:\Meerkat_Storage\gonggandawon_page\Article\Logo\공간다원_로고전체.png): 모든 WEB 페이지·모달·슬라이드 패널 왼쪽 위 상시 고정 (헤더·사이드바 32px, 모달 24px, 공통 레이아웃·모달에서만 구현)
+- 로고 전체(가로형, 원본 C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\공간다원_로고전체.png): 모든 WEB 페이지·모달·슬라이드 패널 왼쪽 위 상시 고정 (헤더·사이드바 32px, 모달 24px, 공통 레이아웃·모달에서만 구현)
 - 로고만(정사각 인장, 원본 공간다원_로고만.png): 파비콘·정사각 자리
-- 웹용 가공본은 frontend/public/brand/ (여백 제거·투명 배경·✦ 표식 제거). APP 로고는 미어캣 A안 유지
+- 웹용 가공본은 Web/Dawon/public/brand/·Web/MeerKat/public/brand/ (여백 제거·투명 배경·✦ 표식 제거). APP 로고는 미어캣 A안 유지, 미어캣 전용 로고(C:\GongGanDaWon_Storage\meerkat\Article\Logo)는 미정
 
 ## 폰트
 - Pretendard 단일 (제목 20/18, 본문 15, 보조 13, 캡션 11)

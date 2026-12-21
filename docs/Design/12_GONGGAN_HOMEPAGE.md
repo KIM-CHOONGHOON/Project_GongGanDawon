@@ -60,15 +60,15 @@
 
 | 기능 | APP | WEB 일반 사용자 | WEB 관리자 |
 |---|---|---|---|
-| 공간다원 홈 (플랫폼·영상·앱 링크) | `APP_HOM_PLT_LST_010000` | `WEB_HOM_PLT_LST_010000` | `WEB_HOM_PLT_LST_510000` 홈페이지 플랫폼 노출 관리 |
-| 플랫폼 상세 | `APP_HOM_PLT_DTL_010100` | `WEB_HOM_PLT_DTL_010100` | `WEB_HOM_PLT_DTL_510100` 플랫폼 영상 관리 |
-| 회원 홈 | `APP_HOM_MYP_DSH_020000` | `WEB_HOM_MYP_DSH_020000` | `WEB_HOM_MYP_DSH_520000` 홈페이지 공지 관리 |
-| 직원 전용 홈 | `APP_HOM_STF_DSH_030000` | `WEB_HOM_STF_DSH_030000` | `WEB_HOM_STF_DSH_530000` 앱 링크 문자 발송 현황 |
+| 공간다원 홈 (플랫폼·영상·앱 링크) | `A_Dawon_HOM_PLT_LST_010000` | `W_Dawon_HOM_PLT_LST_010000` | `W_Dawon_HOM_PLT_LST_510000` 홈페이지 플랫폼 노출 관리 |
+| 플랫폼 상세 | `A_Dawon_HOM_PLT_DTL_010100` | `W_Dawon_HOM_PLT_DTL_010100` | `W_Dawon_HOM_PLT_DTL_510100` 플랫폼 영상 관리 |
+| 회원 홈 | `A_Dawon_HOM_MYP_DSH_020000` | `W_Dawon_HOM_MYP_DSH_020000` | `W_Dawon_HOM_MYP_DSH_520000` 홈페이지 공지 관리 |
+| 직원 전용 홈 | `A_Dawon_HOM_STF_DSH_030000` | `W_Dawon_HOM_STF_DSH_030000` | `W_Dawon_HOM_STF_DSH_530000` 앱 링크 문자 발송 현황 |
 
 | 항목 | 내용 |
 |---|---|
 | 권한 | 홈·상세: 공개(로그인 전) + 문자 받기 API만 요청 한도 / 회원 홈: `requireAuth` / 직원 전용 홈: `requireAuth` + `requirePgmAuth`(`STAFF`만 허용) / 관리자: `requireAdmin` + 직원 |
-| 화면 위치 | WEB: `gonggandawon.kr/` 접속 시 `WEB_HOM_PLT_LST_010000`을 보여 줌(라우터 공통 인프라). APP: 미어캣 앱의 "공간다원" 메뉴 |
+| 화면 위치 | WEB: `gonggandawon.kr/` 접속 시 `W_Dawon_HOM_PLT_LST_010000`을 보여 줌(라우터 공통 인프라). APP: 미어캣 앱의 "공간다원" 메뉴 |
 | 초기 화면 권한 | `TB_PGM_AUTH`: 홈·상세·회원 홈은 3개 구분 모두 허용, 직원 전용 홈과 관리자 화면은 `STAFF`만 허용 (`13_SYS_AUTH_SITE.md` §3) |
 
 ## 5. 도메인 연결 (결정 D-23)
@@ -97,7 +97,7 @@
 ## 7. 디자인
 
 - 미어캣 디자인 시스템(`DESIGN_SYSTEM.md`)의 고정 7색과 Pretendard를 그대로 씁니다. 공간다원 고유 브랜드 색을 도입하려면 `DESIGN_SYSTEM.md` 변경 승인이 따로 필요합니다.
-- 기본 Web 화면 시안 프롬프트: `docs/PROMPT_TEMPLATES.md` §4.1 (`WEB_HOM_PLT_LST_010000`).
+- 기본 Web 화면 시안 프롬프트: `docs/PROMPT_TEMPLATES.md` §4.1 (`W_Dawon_HOM_PLT_LST_010000`).
 
 ## 8. 미결 사항
 

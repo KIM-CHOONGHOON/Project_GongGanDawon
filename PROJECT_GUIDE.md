@@ -68,8 +68,8 @@
 
 | 영역 | 기술 |
 |---|---|
-| Frontend | React — APP: 모바일 화면(반응형 PWA 우선, 네이티브 래핑 방식은 추후 결정) / WEB: PC 화면, **일반 사용자 영역**과 **관리자 영역**으로 구분 |
-| Backend | Node.js, Express (REST API), Socket.IO (실시간) |
+| Frontend | **React Web** / **React App** — 제품(공간다원 `Dawon` · 미어캣 `MeerKat`) × 채널(Web · App) = 앱 4개를 따로 빌드합니다. App: 모바일 화면(반응형 PWA 우선, 네이티브 래핑 방식은 추후 결정) / Web: PC 화면, **일반 사용자 영역**과 **관리자 영역**으로 구분 (2026-12-21, D-26) |
+| Backend | **Node.js 서버 1개**(Express): **Router**(URL 매핑·입력 검증·인증·권한 미들웨어) → **Service**(업무 로직·트랜잭션·소켓 emit·R2 처리) → **Query**(이름 있는 SQL 상수), **REST API**(응답 `{ success, code, message, data }`), Socket.IO(실시간) |
 | Database | MySQL 8.0 / MariaDB 10.6 이상, InnoDB, utf8mb4 |
 | File Storage | Cloudflare R2 (S3 호환 API, Presigned URL) |
 | 인증 | JWT (Access/Refresh) |
@@ -93,27 +93,35 @@ Project_Meerkat/
 │  ├─ Design/                    # 확장 설계서 (배송·팀 일정·파일 보관) — 원본
 │  ├─ Table/                     # TABLE_LIST.md, CREATE_TABLES.sql
 │  ├─ Program/                   # PROGRAM_LIST.md
-│  ├─ WEB/                       # WEB 거래별 MD (일반 사용자 + 관리자)
-│  └─ APP/                       # APP 거래별 MD
-├─ frontend/                     # (예정) React
-│  ├─ src/
-│  │  ├─ pages/app/{대}/{FE_ID}.jsx
-│  │  ├─ pages/web/user/{대}/{FE_ID}.jsx     # WEB 일반 사용자 (Root 01~50)
-│  │  ├─ pages/web/admin/{대}/{FE_ID}.jsx    # WEB 관리자 (Root 51~99)
-│  │  ├─ api/{FE_ID}.api.js
-│  │  ├─ router/                 # 라우트 설정 (공통 인프라, 관리자 경로 가드 포함)
-│  │  ├─ layouts/                # WebUserLayout, WebAdminLayout, AppLayout (공통 인프라)
-│  │  ├─ components/common/      # 공통 UI (버튼, 카드, 상태 배지, 요약 바, 표, 페이지네이션)
-│  │  ├─ socket/socketClient.js  # 공통 소켓 클라이언트
-│  │  └─ styles/tokens.css       # 디자인 토큰
-│  └─ public/brand/              # 공간다원 로고 웹용 가공본·파비콘 (원본은 저장소 밖, DESIGN_SYSTEM.md §5.1)
-└─ backend/                      # (예정) Node.js
+│  ├─ Web/                       # Web 거래별 MD (README.md = Web 영역 규칙)
+│  │  ├─ Dawon/                  # W_Dawon_* (일반 사용자 + 관리자)
+│  │  └─ MeerKat/                # W_MeerKat_* (일반 사용자 + 관리자)
+│  └─ App/                       # App 거래별 MD
+│     ├─ Dawon/                  # A_Dawon_*
+│     └─ MeerKat/                # A_MeerKat_*
+├─ Web/                          # (예정) React Web — 화면(FE)만
+│  ├─ Dawon/                     # 공간다원 Web (홈페이지·가입·로그인·시스템 관리)
+│  │  ├─ src/
+│  │  │  ├─ pages/user/{대}/{FE_ID}.jsx     # Web 일반 사용자 (Root 01~50)
+│  │  │  ├─ pages/admin/{대}/{FE_ID}.jsx    # Web 관리자 (Root 51~99)
+│  │  │  ├─ api/{FE_ID}.api.js
+│  │  │  ├─ router/              # 라우트 설정 (공통 인프라, 관리자 경로 가드 포함)
+│  │  │  ├─ layouts/             # WebUserLayout, WebAdminLayout (공통 인프라)
+│  │  │  ├─ components/common/   # 공통 UI (버튼, 카드, 상태 배지, 요약 바, 표, 페이지네이션, 모달)
+│  │  │  ├─ socket/socketClient.js # 공통 소켓 클라이언트
+│  │  │  └─ styles/tokens.css    # 디자인 토큰 (DESIGN_SYSTEM.md §1)
+│  │  └─ public/brand/           # 공간다원 로고 웹용 가공본·파비콘 (원본은 저장소 밖, DESIGN_SYSTEM.md §5.1)
+│  └─ MeerKat/                   # 미어캣 Web (대화·업무·배송·회원) — 구조는 Dawon과 같음
+├─ App/                          # (예정) React App — 화면(FE)만
+│  ├─ Dawon/                     # 공간다원 App: src/pages/{대}/{FE_ID}.jsx, src/api, router, layouts(AppLayout), components/common, socket, styles
+│  └─ MeerKat/                   # 미어캣 App — 구조는 Dawon과 같음
+└─ backend/                      # (예정) Node.js 서버 1개 — 모든 Router·Service·Query
    └─ src/
-      ├─ routes/app/{대}/Route_{BE_ID}.js
-      ├─ routes/web/user/{대}/Route_{BE_ID}.js
-      ├─ routes/web/admin/{대}/Route_{BE_ID}.js
-      ├─ services/{app|web/user|web/admin}/{대}/Service_{BE_ID}.js
-      ├─ queries/{app|web/user|web/admin}/{대}/Query_{BE_ID}.js
+      ├─ routes/app/{dawon|meerkat}/{대}/Route_{BE_ID}.js
+      ├─ routes/web/user/{dawon|meerkat}/{대}/Route_{BE_ID}.js
+      ├─ routes/web/admin/{dawon|meerkat}/{대}/Route_{BE_ID}.js
+      ├─ services/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Service_{BE_ID}.js
+      ├─ queries/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Query_{BE_ID}.js
       ├─ common/                 # db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
       │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
       │  ├─ geo/geocoder.js      # 주소 → 좌표 어댑터 (공급자 교체 가능)
@@ -126,9 +134,9 @@ Project_Meerkat/
       └─ socket/socketServer.js
 ```
 
-**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `public/brand/`, `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 업무 로직은 공통 모듈에 넣지 않습니다.
+**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `public/brand/`, `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 프론트엔드 공통 인프라는 앱 4개(`Web/Dawon`·`Web/MeerKat`·`App/Dawon`·`App/MeerKat`)가 각자 `src/`에 두고, 같은 앱 안에서만 공유합니다(디자인 토큰 값의 원본은 `DESIGN_SYSTEM.md`). 업무 로직은 공통 모듈에 넣지 않습니다.
 
-**공간다원 로고 (2026-12-21)**: 로고 전체(가로형)는 모든 WEB 페이지·모달·슬라이드 패널의 왼쪽 위에 상시 고정하며 `layouts/`·`components/common`(모달·슬라이드 패널)에서만 구현합니다. 로고만(정사각 인장)은 파비콘·정사각 자리에 씁니다. 원본 경로·크기·가공 규칙은 `DESIGN_SYSTEM.md` §5.1.
+**공간다원 로고 (2026-12-21)**: 로고 전체(가로형)는 모든 WEB 페이지·모달·슬라이드 패널의 왼쪽 위에 상시 고정하며 `layouts/`·`components/common`(모달·슬라이드 패널)에서만 구현합니다. 로고만(정사각 인장)은 파비콘·정사각 자리에 씁니다. 원본은 `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo`(§8.6), 크기·가공 규칙은 `DESIGN_SYSTEM.md` §5.1.
 
 ---
 
@@ -158,11 +166,24 @@ Project_Meerkat/
 
 | 구분 | 형식 | 예 |
 |---|---|---|
-| FrontEnd ID | `WEB_{대3}_{중3}_{소3}_{일련번호6}` / `APP_{대3}_{중3}_{소3}_{일련번호6}` | `APP_CHT_ROM_LST_010000` |
-| BackEnd ID | FE와 동일 체계 (대표 API = FE ID와 같은 문자열) | `APP_CHT_ROM_LST_010000` |
-| Route | `Route_{BE_ID}` | `Route_APP_CHT_ROM_LST_010000` |
-| Service | `Service_{BE_ID}` | `Service_APP_CHT_ROM_LST_010000` |
-| Query | `Query_{BE_ID}_{000001~}` | `Query_APP_CHT_ROM_LST_010000_000001` |
+| FrontEnd ID | `{채널}_{제품}_{대3}_{중3}_{소3}_{일련번호6}` — Web 공간다원 `W_Dawon_…`, Web 미어캣 `W_MeerKat_…`, App 공간다원 `A_Dawon_…`, App 미어캣 `A_MeerKat_…` | `A_MeerKat_CHT_ROM_LST_010000` |
+| BackEnd ID | FE와 동일 체계 (대표 API = FE ID와 같은 문자열) | `A_MeerKat_CHT_ROM_LST_010000` |
+| Route | `Route_{BE_ID}` | `Route_A_MeerKat_CHT_ROM_LST_010000` |
+| Service | `Service_{BE_ID}` | `Service_A_MeerKat_CHT_ROM_LST_010000` |
+| Query | `Query_{BE_ID}_{000001~}` | `Query_A_MeerKat_CHT_ROM_LST_010000_000001` |
+
+### 5.1.1 채널·제품 구분 (2026-12-21, 결정 D-26)
+
+| 구분 | 코드 | 의미 | 대분류 | 화면 폴더 | 서버 폴더·URL |
+|---|---|---|---|---|---|
+| 채널 | `W` | Web (React Web) | – | `Web/{제품}/` | `web` |
+| 채널 | `A` | App (React App) | – | `App/{제품}/` | `app` |
+| 제품 | `Dawon` | 공간다원 (홈페이지·통합 계정·시스템 관리) | `HOM`, `AUT`, `SYS` | `Dawon` | `dawon` |
+| 제품 | `MeerKat` | 미어캣 (대화·일정·배송·회원) | `CHT`, `TSK`, `DLV`, `MBR` | `MeerKat` | `meerkat` |
+
+- 제품은 **대분류로 정해집니다.** 새 대분류를 만들 때 이 표에 제품을 함께 정합니다. 대·중·소분류는 영문 대문자 3자리, 제품 코드는 표기 그대로(`Dawon`·`MeerKat`) 씁니다.
+- 일련번호는 **채널·대분류 단위**로 관리합니다(제품이 대분류로 정해지므로 같은 번호가 겹치지 않습니다).
+- 2026-12-21 이전 형식 `APP_…`·`WEB_…` 105개는 같은 날 새 형식으로 다시 채번했습니다(일련번호는 그대로). 옛 ID → 새 ID 대응표는 `docs/Program/PROGRAM_LIST.md` §9입니다. 옛 형식은 다시 쓰지 않습니다.
 
 ### 5.2 일련번호 6자리 = Root(2) + Child(2) + 분기Seq(2)
 
@@ -174,12 +195,12 @@ Project_Meerkat/
 
 | 영역 | Root 범위 | `PGM_AREA_CD` | 화면 경로 | API 경로 | 접근 권한 |
 |---|---|---|---|---|---|
-| WEB 일반 사용자 | `01` ~ `50` | `USER` | `/web/...` | `/api/web/...` | 로그인 사용자 |
-| WEB 관리자 | `51` ~ `99` | `ADMIN` | `/web/admin/...` | `/api/web/admin/...` | `USER_ROLE_CD = 'ADMIN'` |
+| WEB 일반 사용자 | `01` ~ `50` | `USER` | `/web/{dawon\|meerkat}/...` | `/api/web/{dawon\|meerkat}/...` | 로그인 사용자 |
+| WEB 관리자 | `51` ~ `99` | `ADMIN` | `/web/admin/{dawon\|meerkat}/...` | `/api/web/admin/{dawon\|meerkat}/...` | `USER_ROLE_CD = 'ADMIN'` |
 
 - **모든 APP 거래는 WEB 일반 사용자 화면과 WEB 관리자 화면을 함께 가집니다.** 신규 APP 화면을 채번할 때 두 WEB ID도 같은 요청에서 채번합니다.
-- WEB 일반 사용자 = APP과 같은 대/중/소·일련번호 (`APP_CHT_ROM_LST_010000` → `WEB_CHT_ROM_LST_010000`)
-- WEB 관리자 = 일반 사용자 Root + 50 (`WEB_CHT_ROM_LST_010000` → `WEB_CHT_ROM_LST_510000`)
+- WEB 일반 사용자 = APP과 같은 제품·대/중/소·일련번호, 채널만 `A` → `W` (`A_MeerKat_CHT_ROM_LST_010000` → `W_MeerKat_CHT_ROM_LST_010000`)
+- WEB 관리자 = 일반 사용자 Root + 50 (`W_MeerKat_CHT_ROM_LST_010000` → `W_MeerKat_CHT_ROM_LST_510000`)
 - APP에 대응 화면이 없는 관리자 전용 화면은 해당 대분류의 관리자 범위(51~99)에서 다음 Root를 채번합니다.
 - APP / WEB 일반 사용자 / WEB 관리자는 BE를 공유하지 않습니다(각자 Route·Service·Query).
 
@@ -229,7 +250,9 @@ Project_Meerkat/
 
 ## 7. 공통 API 규약
 
-- URL: `/api/app/{대}/{중}/{소}/{일련번호}`, `/api/web/{대}/{중}/{소}/{일련번호}`, 관리자 `/api/web/admin/{대}/{중}/{소}/{일련번호}` (소문자)
+- REST API URL: `/api/app/{제품}/{대}/{중}/{소}/{일련번호}`, `/api/web/{제품}/{대}/{중}/{소}/{일련번호}`, 관리자 `/api/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` (모두 소문자, 제품 = `dawon` | `meerkat`). 예: `GET /api/app/meerkat/cht/rom/lst/010000`
+- 화면 URL: API 경로에서 `/api`를 뺀 값 (예: `/web/dawon/hom/plt/lst/010000`)
+- 처리 계층: Router(`Route_{BE_ID}`) → Service(`Service_{BE_ID}`) → Query(`Query_{BE_ID}_{순번}`). Router는 Service만, Service는 자기 Query만 부릅니다
 - 인증: 모든 API `requireAuth`(JWT + 세션 `ACTIVE` + `USER_STS_CD='ACTIVE'` 확인), 관리자 API는 추가로 `requireAdmin`(DB의 `USER_ROLE_CD='ADMIN'` 재확인). 예외: 가입·로그인·찾기 API(`AUT`)는 공개 + 요청 한도
 - 토큰: Access JWT 30분, Refresh 90일(사용 시 교체·연장, 재사용 감지 시 세션 종료). 1인 최대 4대(휴대전화 2·태블릿 1·PC 1)
 - 응답: `{ "success": boolean, "code": "0000", "message": string, "data": object }`
@@ -281,7 +304,7 @@ Project_Meerkat/
 |---|---|
 | 회원 구분 | `TB_USER.USER_TYPE_CD`: `GENERAL` 일반 회원 / `STAFF` 공간다원 직원 / `PLATFORM_PARTNER` 플랫폼 거래처. `USER_ROLE_CD`(USER/ADMIN)와 별개 |
 | 화면 권한 | `TB_PGM_AUTH`(구분별) + `TB_USER_PGM_AUTH`(회원별 예외·기간). 로그인·갱신 응답 `pgmAuth[]`로 메뉴 구성, 서버는 `requirePgmAuth`로 재확인 |
-| 관리자 | 관리자 화면·사이트 관리는 `ADMIN` + `STAFF`만. 직원의 `WEB_SYS_*` 권한은 차단 불가, 마지막 직원 관리자 구분 변경 금지 |
+| 관리자 | 관리자 화면·사이트 관리는 `ADMIN` + `STAFF`만. 직원의 `W_Dawon_SYS_*` 권한은 차단 불가, 마지막 직원 관리자 구분 변경 금지 |
 | 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, 사이트 전용 키 `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력, 30초 표시. 로그·알림·소켓·URL에 비밀값 금지 |
 | 범위 | 서버 실행용 비밀값(DB·JWT·암호화 키)은 등록하지 않고 `.env`/KMS 유지, 대응 변수 **이름**만 기록 |
 | 만료 | `batch/siteKeyExpireBatch.js`(공통 인프라)가 매일 만료 30·7·1일 전 알림, 만료 시 `EXPIRED` |
@@ -290,9 +313,27 @@ Project_Meerkat/
 
 | 주소 | 동작 |
 |---|---|
-| `gonggandawon.kr` | 공간다원 홈페이지 본 주소 (`WEB_HOM_PLT_LST_010000`) |
+| `gonggandawon.kr` | 공간다원 홈페이지 본 주소 (`W_Dawon_HOM_PLT_LST_010000`) |
 | `www.gonggandawon.kr`, `meerkat.kr`, `www.meerkat.kr` | 301 → `https://gonggandawon.kr` (경로·쿼리 유지, HTTPS 강제) |
 | `app.meerkat.kr` / `api.meerkat.kr` | 미어캣 WEB 화면 / API·Socket.IO (이동 대상 제외) |
+
+## 8.6 관리 폴더·저장소 (2026-12-21, 결정 D-26)
+
+| 구분 | 경로 | 내용 |
+|---|---|---|
+| 공간다원 Web | `C:\GongGanDaWon_Full_Project\Project_Meerkat\Web\Dawon` | `W_Dawon_*` 화면 (React Web) |
+| 미어캣 Web | `C:\GongGanDaWon_Full_Project\Project_Meerkat\Web\MeerKat` | `W_MeerKat_*` 화면 (React Web) |
+| 공간다원 App | `C:\GongGanDaWon_Full_Project\Project_Meerkat\App\Dawon` | `A_Dawon_*` 화면 (React App) |
+| 미어캣 App | `C:\GongGanDaWon_Full_Project\Project_Meerkat\App\MeerKat` | `A_MeerKat_*` 화면 (React App) |
+| 서버 | `C:\GongGanDaWon_Full_Project\Project_Meerkat\backend` | Node.js 서버 1개 (모든 Router·Service·Query) |
+| 저장소 기본 | `C:\GongGanDaWon_Storage` | 저장소 밖 자료(파일·약관 동의 원문 등). 하위 폴더 이름은 진행하면서 정하고 이 표에 추가 |
+| 공간다원 자료 | `C:\GongGanDaWon_Storage\gonggandawon` | 공간다원 자료 |
+| 공간다원 로고 | `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo` | `공간다원_로고만.png`, `공간다원_로고전체.png` (`DESIGN_SYSTEM.md` §5.1) |
+| 미어캣 자료 | `C:\GongGanDaWon_Storage\meerkat` | 미어캣 자료 |
+| 미어캣 로고 | `C:\GongGanDaWon_Storage\meerkat\Article\Logo` | 미어캣 전용 로고는 미정 (현재 폴더의 파일은 공간다원 로고 사본) |
+
+- 저장소 폴더는 개발 PC의 원본 보관 위치입니다. 저장소(git)에 넣지 않고, 화면에 쓰는 가공본만 각 앱의 `public/brand/`에 둡니다.
+- 서비스 운영 중 사용자가 올리는 파일은 기존대로 Cloudflare R2(§8.2)에 둡니다.
 
 ## 8.1 관리자 운영 원칙
 
@@ -325,11 +366,11 @@ Project_Meerkat/
 | 항목 | 상태 |
 |---|---|
 | 로그인·회원가입 화면 ID (`AUT` 대분류) | 2026-12-20 채번·거래별 MD 작성 완료 — `AUT` 12개 + `MBR` 초대·친구 9개 = 21개, Query 214개 (`PROGRAM_LIST.md` §4.7~4.9) |
-| WEB 일반 사용자·관리자 화면 | 2026-12-20 정의 완료 (각 8개, `docs/WEB/README.md`) |
+| WEB 일반 사용자·관리자 화면 | 2026-12-20 정의 완료 (각 8개, `docs/Web/README.md`) |
 | 관리자 전용 운영 화면 | 2026-12-21 `SYS` 신설: 회원 구분별 화면 권한·회원별 권한 예외·사이트·키 관리 3개 MD 작성(Query 29개). 공통 코드·알림 관리 화면은 미채번 |
 | 공간다원 홈페이지 (`HOM`) | 2026-12-21 12개 거래별 MD·테이블 4종 작성 완료(D-25, Query 74개, 합계 948개). 남은 것: 앱 링크 문자 문구 법무 확인 후 `HOM_SMS_ENABLED` 켜기, Turnstile 등록, App Store 배포 여부, DNS·리다이렉트 설정(운영자), `common/botGuard.js` 구현 |
 | 회원 구분·화면 권한 공통 인프라 | `requirePgmAuth`·권한 캐시, `common/crypto.js` 사이트 전용 함수, `usertype:*` 소켓 채널, `batch/siteKeyExpireBatch.js` — 코드 작성 시 구현 |
-| 대화방 종료·퇴장 이벤트 반영 | APP·WEB 일반 사용자 대화 화면 후속 수정 필요 (`docs/WEB/README.md` §7) |
+| 대화방 종료·퇴장 이벤트 반영 | APP·WEB 일반 사용자 대화 화면 후속 수정 필요 (`docs/Web/README.md` §7) |
 | 관리자 작업 전용 감사 테이블 | 미정 (현재 `MOD_USER_ID` + 알림으로 기록) |
 | 마스코트 최종 이름 | 가칭 3종 중 선택 필요 |
 | APP 네이티브 래핑 방식 | 미정 (PWA 우선) |

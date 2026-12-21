@@ -2,29 +2,32 @@
 
 > 요약본입니다. 원본: `PROJECT_GUIDE.md` §3, `docs/Table/CREATE_TABLES.sql`
 
-## 1. Frontend (React)
+## 1. Frontend (React Web / React App)
 
+- 앱 4개를 따로 빌드합니다: `Web/Dawon`(공간다원 Web), `Web/MeerKat`(미어캣 Web), `App/Dawon`(공간다원 App), `App/MeerKat`(미어캣 App). 이 폴더에는 화면(FE)만 둡니다.
 - 화면 1개 = FE ID 1개 = 페이지 컴포넌트 파일 1개
-  - APP: `frontend/src/pages/app/{대}/{FE_ID}.jsx`
-  - WEB 일반 사용자: `frontend/src/pages/web/user/{대}/{FE_ID}.jsx`
-  - WEB 관리자: `frontend/src/pages/web/admin/{대}/{FE_ID}.jsx` (`WebAdminLayout` + 라우터 관리자 가드)
+  - APP: `App/{Dawon|MeerKat}/src/pages/{대}/{FE_ID}.jsx`
+  - WEB 일반 사용자: `Web/{Dawon|MeerKat}/src/pages/user/{대}/{FE_ID}.jsx`
+  - WEB 관리자: `Web/{Dawon|MeerKat}/src/pages/admin/{대}/{FE_ID}.jsx` (`WebAdminLayout` + 라우터 관리자 가드)
+- 공통 인프라(`router/`, `layouts/`, `components/common/`, `socket/`, `styles/`, `public/brand/`)는 앱마다 자기 `src/`(로고는 `public/`)에 두고 그 앱 안에서만 공유합니다.
 - 컴포넌트 이름과 파일명은 FE ID를 그대로 사용합니다.
 - API 호출은 해당 화면 파일 또는 같은 ID의 `api/{FE_ID}.api.js`에서만 합니다(다른 화면의 api 파일 import 금지).
-- 색상·폰트는 `frontend/src/styles/tokens.css`의 CSS 변수만 사용합니다(하드코딩 금지).
+- 색상·폰트는 각 앱 `src/styles/tokens.css`의 CSS 변수만 사용합니다(하드코딩 금지, 값의 원본은 `DESIGN_SYSTEM.md` §1).
 - 소켓 연결은 공통 `socketClient` 하나를 사용하고, 이벤트 구독·해제는 화면의 `useEffect` 안에서 처리합니다.
 
-## 2. Backend (Node.js Express + Socket.IO)
+## 2. Backend (Node.js 서버 1개 — Express Router·Service·REST API + Socket.IO)
 
 | 계층 | 파일 | 책임 |
 |---|---|---|
-| Route | `backend/src/routes/{app|web/user|web/admin}/{대}/Route_{BE_ID}.js` | URL 매핑, 입력 검증, 인증 미들웨어 적용 |
-| Service | `backend/src/services/{app|web/user|web/admin}/{대}/Service_{BE_ID}.js` | 업무 로직, 트랜잭션, 소켓 emit, R2 처리 |
-| Query | `backend/src/queries/{app|web/user|web/admin}/{대}/Query_{BE_ID}.js` | `Query_{BE_ID}_000001` 형식의 이름 있는 SQL 상수 모음 (Query ID 1개 = SQL 1개) |
+| Router | `backend/src/routes/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Route_{BE_ID}.js` | URL 매핑, 입력 검증, 인증·권한 미들웨어 적용, Service 호출 |
+| Service | `backend/src/services/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Service_{BE_ID}.js` | 업무 로직, 트랜잭션, 소켓 emit, R2 처리, 자기 Query만 호출 |
+| Query | `backend/src/queries/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Query_{BE_ID}.js` | `Query_{BE_ID}_000001` 형식의 이름 있는 SQL 상수 모음 (Query ID 1개 = SQL 1개) |
 
-- URL 규칙 (소문자)
-  - APP: `/api/app/{대}/{중}/{소}/{일련번호}` 예: `GET /api/app/cht/rom/lst/010000`
-  - WEB 일반 사용자: `/api/web/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/cht/rom/lst/010000`
-  - WEB 관리자: `/api/web/admin/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/admin/cht/rom/lst/510000`
+- REST API URL 규칙 (소문자, 제품 = `dawon` | `meerkat`)
+  - APP: `/api/app/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/app/meerkat/cht/rom/lst/010000`
+  - WEB 일반 사용자: `/api/web/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/meerkat/cht/rom/lst/010000`
+  - WEB 관리자: `/api/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/admin/meerkat/cht/rom/lst/510000`
+  - 화면 URL은 API 경로에서 `/api`를 뺀 값 (예: `/web/dawon/hom/plt/lst/010000`)
 - 관리자 Route는 반드시 `requireAdmin`을 적용합니다(JWT 권한 + DB `USER_ROLE_CD='ADMIN'`, `USER_STS_CD='ACTIVE'` 재확인). 관리자 화면은 공간다원 직원(`USER_TYPE_CD='STAFF'`)만 씁니다.
 - 화면 권한(D-24): 모든 Route에 자기 FE ID로 `requirePgmAuth(pgmId)` 적용(공개 `AUT`·`HOM` 홈·상세 제외). `TB_USER_PGM_AUTH`(회원 예외) + `TB_PGM_AUTH`(구분) 중 DENY 우선, 행 없으면 `4030`. 권한·구분 변경 BE는 커밋 후 `bumpPgmAuthVersion()` + `auth:pgm-changed`.
 - 사이트·키(`TB_SITE_KEY`): 비밀값은 `common/crypto.js` 사이트 전용 함수(`SITE_SECRET_ENC_KEY`)로 암호문만 저장, 목록은 뒤 4자리 마스킹, 원문은 사유 + 비밀번호 재확인 + `TB_SITE_KEY_LOG`. 로그·알림·소켓·URL에 비밀값 금지, 서버 실행용 비밀값은 저장 금지.
