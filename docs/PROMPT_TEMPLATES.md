@@ -281,7 +281,7 @@ CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
 
 ## 7. 프로젝트 구성·ID 채번 체계·관리 폴더 일괄 변경 (2026-12-21)
 
-> **기록용 (D-26 당시 요청)**: 이 절은 2026-12-21 D-26 작업에 쓴 요청 원문입니다. 같은 날 D-29로 제품이 공간다원(`Dawon`) 하나로 통합되어 `MeerKat` 제품·`Web/MeerKat`·`App/MeerKat`·`meerkat.kr` 내용은 더 이상 쓰지 않습니다. 현재 규칙은 `PROJECT_GUIDE.md` §5.1.1을 따릅니다.
+> **기록용 (D-26 당시 요청)**: 이 절은 2026-12-21 D-26 작업에 쓴 요청 원문입니다. 같은 날 D-29로 제품이 공간다원(`Dawon`) 하나로 통합되어 `MeerKat` 제품·`Web/MeerKat`·`App/MeerKat`·`meerkat.kr` 내용은 더 이상 쓰지 않습니다. 현재 규칙은 `PROJECT_GUIDE.md` §5.1.1을 따릅니다. 아래 경로의 `Project_Meerkat` 폴더는 2026-12-21 `Project_GongGanDawon`으로 이름이 바뀌었고, 현재 관리 폴더(앱 2개 `Web/Dawon`·`App/Dawon` + `backend`)는 `PROJECT_GUIDE.md` §8.6을 따릅니다.
 
 > 기술 구성(React Web/App + Node.js Router·Service·REST API), 제품별 FE ID(`W_`/`A_` + `Dawon`/`MeerKat`), 관리 폴더, 저장소·로고 경로를 한 번에 바꾸는 일괄 변경 요청입니다. 같은 성격의 체계 변경이 다시 생기면 이 템플릿의 값만 바꿔 씁니다.
 
