@@ -15,6 +15,19 @@ const HOME_MENU = [
   { label: '회사 소개', to: `${HOME_PATH}#about` },
 ];
 
+// 회사 정보 — 사업자등록증명(2026-12-04 발급) 기준. 원본 기록: PROJECT_GUIDE.md §0
+// 바뀌면 이 상수와 PROJECT_GUIDE.md 를 함께 고칩니다. 주민등록번호 등 개인정보는 넣지 않습니다.
+const COMPANY = {
+  name: '공간다원',
+  intro: '웹·앱 플랫폼을 개발하고 배포하는 플랫폼 회사',
+  ceo: '김충훈',
+  bizRegNo: '199-34-01487',
+  address: '서울특별시 서대문구 신촌로1길 90-5, 1동 1층 1호 (창천동, 수목쌈지)',
+  tel: '031-979-3457',
+  email: 'gonggandawon_corp@gmail.com',
+  since: 2026,
+};
+
 export default function WebUserLayout() {
   const { user, isLoggedIn } = useAuth();
 
@@ -51,9 +64,35 @@ export default function WebUserLayout() {
 
       <footer className={styles.footer} id="about">
         <div className={styles.footerInner}>
-          <p className={styles.footerName}>공간다원</p>
-          <p className={styles.footerText}>웹·앱 플랫폼을 개발하고 배포하는 플랫폼 회사</p>
-          <p className={styles.footerCopy}>© 공간다원. All rights reserved.</p>
+          <div className={styles.footerTop}>
+            <div>
+              <p className={styles.footerName}>{COMPANY.name}</p>
+              <p className={styles.footerText}>{COMPANY.intro}</p>
+            </div>
+            {/* 페이지가 생기면 링크로 연결합니다 */}
+            <p className={styles.footerPolicy}>
+              <span>개인정보처리방침</span>
+              <span aria-hidden="true"> · </span>
+              <span>이용약관</span>
+            </p>
+          </div>
+          <address className={styles.footerInfo}>
+            <p className={styles.footerLine}>
+              <span>상호 {COMPANY.name}</span>
+              <span>대표 {COMPANY.ceo}</span>
+              <span>사업자등록번호 {COMPANY.bizRegNo}</span>
+            </p>
+            <p className={styles.footerLine}>
+              <span>주소 {COMPANY.address}</span>
+              <span>
+                전화 <a href={`tel:${COMPANY.tel.replace(/-/g, '')}`}>{COMPANY.tel}</a>
+              </span>
+              <span>
+                이메일 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+              </span>
+            </p>
+          </address>
+          <p className={styles.footerCopy}>© {COMPANY.since} {COMPANY.name}. All rights reserved.</p>
         </div>
       </footer>
     </div>
