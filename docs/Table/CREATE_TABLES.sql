@@ -27,6 +27,7 @@
 -- 2026-12-21 플랫폼 로고 저장 파일(D-28): TB_HOM_PLATFORM에 LOGO_SAVE_PATH·LOGO_ORG_FILE_NM·LOGO_FILE_EXT·LOGO_SAVE_FILE_NM,
 --                  CK_HOM_PLATFORM_02(확장자) 추가, 초기 5행 LOGO_SAVE_PATH = 플랫폼별 폴더 — 개발 DB는 DROP 후 CREATE (45종 유지)
 -- 2026-12-21 플랫폼 데이터: HP00000003 버스탐스 → '버스탐스 (BUSTAAMS)', Google Play 주소·로고·QR 저장 파일 입력 (플랫폼 초기 데이터 아래 UPDATE)
+-- 2026-12-21 영상 데이터: TB_HOM_VIDEO 버스탐스 유튜브 영상 3건(HV0000000001~003)
 -- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
 -- =====================================================================
 
@@ -1525,6 +1526,11 @@ UPDATE TB_HOM_PLATFORM
        QR_ORG_FILE_NM = '버스탐스_회원가입_QR', QR_FILE_EXT = 'png', QR_SAVE_FILE_NM = 'HP00000003_QR.png',
        MOD_USER_ID = 'SYSTEM'
  WHERE PLATFORM_ID = 'HP00000003';
+-- 플랫폼 영상 운영 데이터 (2026-12-21): 버스탐스 유튜브 영상 3건 (YOUTUBE_VIDEO_ID = youtu.be/ 뒤 11자)
+INSERT INTO TB_HOM_VIDEO (VIDEO_ID, PLATFORM_ID, YOUTUBE_VIDEO_ID, VIDEO_TITLE, DURATION_SEC, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
+('HV0000000001', 'HP00000003', 'zIlNniDIbvw', '버스탐스 (안내)', NULL, 1, 'SYSTEM', 'SYSTEM'),
+('HV0000000002', 'HP00000003', 'S8XN38SkTWM', '버스탐스 (여행자)', NULL, 2, 'SYSTEM', 'SYSTEM'),
+('HV0000000003', 'HP00000003', 'zTO9pPTOfQs', '버스탐스 (버스기사님)', NULL, 3, 'SYSTEM', 'SYSTEM');
 -- 미가입자 사전 등록 폐지 (docs/Design/10_AUTH_MEMBER.md §3)
 UPDATE TB_COMM_CODE_DTL SET USE_YN = 'N', MOD_USER_ID = 'SYSTEM' WHERE CODE_DTL_ID = 'CD00000001';
 

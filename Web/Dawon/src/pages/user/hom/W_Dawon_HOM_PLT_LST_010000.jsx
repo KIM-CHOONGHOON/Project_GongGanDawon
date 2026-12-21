@@ -25,7 +25,7 @@ import Button from '../../../components/common/Button.jsx';
 import Card from '../../../components/common/Card.jsx';
 import Chip from '../../../components/common/Chip.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
-import Turnstile from '../../../components/common/Turnstile.jsx';
+import Turnstile, { isTurnstileConfigured } from '../../../components/common/Turnstile.jsx';
 import { API_CODE } from '../../../api/http.js';
 import {
   fetchHome,
@@ -107,8 +107,9 @@ function PlatformQr({ platform }) {
   return <div className={styles.qrEmpty}>앱 준비 중</div>;
 }
 
-/** 앱 링크를 문자로 받기 바 — smsEnabledYn = 'Y' 일 때만 표시 */
-function SmsBar({ platforms, selectedId, onSelect, onDisabled }) {
+/** 앱 링크를 문자로 받기 바 — 발송이 꺼져 있으면(smsEnabledYn = 'N') 비활성으로 표시 (A안)
+ *  플랫폼 선택은 오른쪽 QR 카드와 함께 씁니다. */
+function SmsBar({ platforms, selected, onSelect, enabled, onDisabled }) {
   const [mobile, setMobile] = useState('');
   const [agree, setAgree] = useState(false);
   const [botToken, setBotToken] = useState(null);
@@ -116,20 +117,22 @@ function SmsBar({ platforms, selectedId, onSelect, onDisabled }) {
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState(null); // { type: 'error' | 'success', text }
 
-  const smsPlatforms = platforms.filter((p) => p.playStoreUrl);
+  const hasApp = Boolean(selected?.playStoreUrl);
+  const canSend = enabled && hasApp && !sending;
 
   async function handleSubmit(e) {
     e.preventDefault();
     setResult(null);
+    if (!canSend) return;
     const digits = mobile.replace(/[^0-9]/g, '');
-    if (!selectedId) return setResult({ type: 'error', text: '플랫폼을 선택해 주세요.' });
     if (!MOBILE_RE.test(digits)) return setResult({ type: 'error', text: '010으로 시작하는 휴대전화 번호 11자리를 입력해 주세요.' });
     if (!agree) return setResult({ type: 'error', text: '문자 수신에 동의해 주세요.' });
+    if (!isTurnstileConfigured) return setResult({ type: 'error', text: '봇 확인이 준비 중이라 지금은 보낼 수 없습니다.' });
     if (!botToken) return setResult({ type: 'error', text: '봇 확인을 완료해 주세요.' });
 
     setSending(true);
     try {
-      const data = await requestAppLinkSms({ platformId: selectedId, mobile: digits, agreeYn: 'Y', botToken });
+      const data = await requestAppLinkSms({ platformId: selected.platformId, mobile: digits, agreeYn: 'Y', botToken });
       if (data?.sendStsCd === 'SENT') {
         setResult({ type: 'success', text: '앱 링크를 문자로 보냈습니다.' });
         setMobile('');
@@ -151,21 +154,28 @@ function SmsBar({ platforms, selectedId, onSelect, onDisabled }) {
     }
   }
 
+  let guide = '입력한 번호는 저장하지 않습니다.';
+  if (!enabled) guide = '문자 받기는 준비 중입니다. QR을 찍어 앱을 받으세요.';
+  else if (!hasApp) guide = '이 플랫폼은 앱을 준비 중입니다.';
+
   return (
-    <Card as="section" id="sms" className={styles.smsCard} aria-labelledby="sms-title">
-      <form className={styles.smsForm} onSubmit={handleSubmit} noValidate>
+    <div className={styles.smsWrap}>
+      <Card as="form" className={styles.smsCard} onSubmit={handleSubmit} noValidate aria-labelledby="sms-title">
         <div className={styles.smsLabel}>
           <IconMessage className={styles.icon} size={22} stroke={1.75} aria-hidden="true" />
-          <h2 id="sms-title" className={styles.smsTitle}>앱 링크를 문자로 받기</h2>
+          <h2 id="sms-title" className={styles.smsTitle}>앱 링크 문자 받기</h2>
         </div>
         <label className={styles.srOnly} htmlFor="sms-platform">플랫폼</label>
         <select
           id="sms-platform"
-          className={styles.select}
-          value={selectedId || ''}
-          onChange={(e) => onSelect(e.target.value)}
+          className={`${styles.select} ${styles.smsSelect}`}
+          value={selected?.platformId || ''}
+          onChange={(e) => {
+            setResult(null);
+            onSelect(e.target.value);
+          }}
         >
-          {smsPlatforms.map((p) => (
+          {platforms.map((p) => (
             <option key={p.platformId} value={p.platformId}>{p.platformNm}</option>
           ))}
         </select>
@@ -179,24 +189,27 @@ function SmsBar({ platforms, selectedId, onSelect, onDisabled }) {
           maxLength={13}
           placeholder="본인 휴대전화 번호"
           value={mobile}
+          disabled={!enabled}
           onChange={(e) => setMobile(e.target.value)}
         />
-        <label className={styles.agree}>
-          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        <label className={enabled ? styles.agree : `${styles.agree} ${styles.agreeDisabled}`}>
+          <input type="checkbox" checked={agree} disabled={!enabled} onChange={(e) => setAgree(e.target.checked)} />
           수신 동의
         </label>
-        <Turnstile key={turnstileKey} action="hom_sms" onToken={setBotToken} />
-        <Button type="submit" disabled={sending || smsPlatforms.length === 0}>
+        <Button type="submit" disabled={!canSend}>
           {sending ? '보내는 중' : '받기'}
         </Button>
-      </form>
-      <p className={styles.caption}>입력한 번호는 저장하지 않습니다.</p>
+      </Card>
+      <div className={styles.smsGuide}>
+        <p className={styles.caption}>{guide}</p>
+        {enabled && isTurnstileConfigured && <Turnstile key={turnstileKey} action="hom_sms" onToken={setBotToken} />}
+      </div>
       {result && (
         <p className={result.type === 'error' ? styles.errorText : styles.successText} role="status">
           {result.text}
         </p>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -331,7 +344,7 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [selectedId, setSelectedId] = useState(null); // 히어로 QR·문자 받기에서 함께 쓰는 플랫폼
+  const [selectedId, setSelectedId] = useState(null); // 상단 문자 받기·QR 카드에서 함께 쓰는 플랫폼
   const [videoFilter, setVideoFilter] = useState(ALL);
   const [smsHidden, setSmsHidden] = useState(false);
 
@@ -362,7 +375,6 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
   }, [location.hash, loading]);
 
   const platforms = useMemo(() => data?.platforms ?? [], [data]);
-  const appPlatforms = useMemo(() => platforms.filter((p) => p.qrYn === 'Y' || p.playStoreUrl), [platforms]);
   const selected = platforms.find((p) => p.platformId === selectedId) || null;
   const smsEnabled = data?.smsEnabledYn === 'Y' && !smsHidden;
 
@@ -387,73 +399,31 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
 
   return (
     <div className={styles.page}>
-      {/* 1. 히어로 + Google Play QR */}
-      <section id="app-download" className={styles.hero} aria-labelledby="hero-title">
-        <div className={styles.heroText}>
-          <p className={styles.eyebrow}>공간다원 플랫폼</p>
-          <h1 id="hero-title" className={styles.h1}>생활의 빈칸을 잇는 공간다원의 플랫폼</h1>
-          <p className={styles.body}>
-            장례·청소·버스 임대·그림·일정 공유까지, 공간다원이 만든 플랫폼을 한곳에서 둘러보고 앱을 받아 보세요.
-          </p>
-          <div className={styles.heroButtons}>
-            <Button onClick={() => scrollToId('platforms')}>플랫폼 둘러보기</Button>
-            {smsEnabled ? (
-              <Button variant="secondary" onClick={() => scrollToId('sms')}>앱 링크 받기</Button>
-            ) : (
-              selected?.playStoreUrl && (
-                <a className={styles.secondaryLink} href={selected.playStoreUrl} target="_blank" rel="noopener noreferrer">
-                  <IconBrandGooglePlay size={20} aria-hidden="true" />
-                  Google Play에서 받기
-                </a>
-              )
-            )}
-          </div>
-        </div>
+      <h1 className={styles.srOnly}>공간다원 홈</h1>
 
+      {/* 1. 앱 링크 문자 받기 + Google Play QR (헤더 "앱 다운로드" 위치) */}
+      <section id="app-download" className={styles.top} aria-label="앱 받기">
+        <SmsBar
+          platforms={platforms}
+          selected={selected}
+          onSelect={setSelectedId}
+          enabled={smsEnabled}
+          onDisabled={() => setSmsHidden(true)}
+        />
         <Card className={styles.qrCard}>
-          {appPlatforms.length > 1 && (
-            <>
-              <label className={styles.srOnly} htmlFor="qr-platform">QR 플랫폼</label>
-              <select
-                id="qr-platform"
-                className={styles.select}
-                value={selectedId || ''}
-                onChange={(e) => setSelectedId(e.target.value)}
-              >
-                {appPlatforms.map((p) => (
-                  <option key={p.platformId} value={p.platformId}>{p.platformNm}</option>
-                ))}
-              </select>
-            </>
-          )}
           <div className={styles.qrBox}>
-            <PlatformQr key={selected?.platformId || 'none'} platform={appPlatforms.length ? selected : null} />
+            <PlatformQr key={selected?.platformId || 'none'} platform={selected} />
           </div>
           <p className={styles.caption}>
             {smsEnabled ? 'QR을 찍거나 문자로 링크 받기' : '휴대폰 카메라로 QR을 찍어 앱을 받으세요'}
           </p>
-          {selected?.playStoreUrl && (
-            <a className={styles.textLink} href={selected.playStoreUrl} target="_blank" rel="noopener noreferrer">
-              Google Play에서 보기
-            </a>
-          )}
         </Card>
       </section>
 
-      {/* 2. 앱 링크를 문자로 받기 */}
-      {smsEnabled && (
-        <SmsBar
-          platforms={platforms}
-          selectedId={selected?.playStoreUrl ? selectedId : appPlatforms.find((p) => p.playStoreUrl)?.platformId}
-          onSelect={setSelectedId}
-          onDisabled={() => setSmsHidden(true)}
-        />
-      )}
-
-      {/* 3. 영상 */}
+      {/* 2. 영상 */}
       <VideoSection platforms={platforms} videos={data.videos} filterId={videoFilter} onFilter={setVideoFilter} />
 
-      {/* 4. 플랫폼 설명 카드 */}
+      {/* 3. 플랫폼 설명 카드 */}
       <section id="platforms" className={styles.section} aria-labelledby="platforms-title">
         <div className={styles.sectionHead}>
           <h2 id="platforms-title" className={styles.h2}>공간다원 플랫폼</h2>
@@ -496,7 +466,7 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
         )}
       </section>
 
-      {/* 5. 공지 (전체 대상, 최대 5건) */}
+      {/* 4. 공지 (전체 대상, 최대 5건) */}
       {data.notices.length > 0 && (
         <section id="notices" className={styles.section} aria-labelledby="notices-title">
           <div className={styles.sectionHead}>

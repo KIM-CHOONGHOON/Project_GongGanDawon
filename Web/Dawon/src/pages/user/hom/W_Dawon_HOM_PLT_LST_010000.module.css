@@ -9,7 +9,7 @@
 }
 
 /* 헤더(64px) 아래로 스크롤 위치 맞춤 */
-.hero, .section, .smsCard { scroll-margin-top: calc(var(--header-height) + var(--space-4)); }
+.top, .section { scroll-margin-top: calc(var(--header-height) + var(--space-4)); }
 
 .loading { font: var(--font-body); color: var(--color-text-60); padding: var(--space-6) 0; text-align: center; }
 
@@ -20,7 +20,6 @@
 .bodyStrong { font: var(--font-body-strong); color: var(--color-text); margin: 0; }
 .caption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
 .desc { font: var(--font-body); color: var(--color-text); margin: 0; flex: 1; }
-.eyebrow { font: var(--font-micro); color: var(--color-primary); margin: 0; letter-spacing: 0.02em; }
 .icon { color: var(--color-primary); flex: none; }
 .errorText { font: var(--font-caption); color: var(--color-alert); margin: var(--space-2) 0 0; }
 .successText { font: var(--font-caption); color: var(--color-success); margin: var(--space-2) 0 0; }
@@ -33,15 +32,6 @@
 .textLink:hover, .textButton:hover:not(:disabled) { text-decoration: underline; }
 .textButton:disabled { color: var(--color-text-40); cursor: default; }
 
-.secondaryLink {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  height: var(--button-height); padding: 0 var(--space-6);
-  border-radius: var(--radius-button); border: 1px solid var(--color-primary);
-  background: var(--color-card); color: var(--color-primary);
-  font: var(--font-body-strong); text-decoration: none;
-}
-.secondaryLink:hover { background: var(--color-primary-10); }
-
 /* 입력 */
 .select, .input {
   height: var(--touch-min); padding: 0 var(--space-3);
@@ -51,16 +41,13 @@
 .select:focus, .input:focus { outline: none; border-color: var(--color-primary); }
 .input::placeholder { color: var(--color-text-40); }
 
-/* 1. 히어로 */
-.hero {
-  display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--space-6);
+/* 1. 상단: 앱 링크 문자 받기(왼쪽) + Google Play QR 카드(오른쪽) */
+.top {
+  display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: var(--space-4);
   align-items: center; padding-top: var(--space-4);
 }
-.heroText { display: flex; flex-direction: column; gap: var(--space-3); }
-.heroButtons { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
 
 .qrCard { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
-.qrCard .select { width: 100%; }
 .qrBox {
   width: 176px; height: 176px; display: flex; align-items: center; justify-content: center;
   background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-button);
@@ -71,17 +58,21 @@
 .qrSvg path:last-of-type { fill: var(--color-text); }
 .qrEmpty { font: var(--font-caption); color: var(--color-text-60); }
 
-/* 2. 문자 받기 바 */
-.smsCard { display: flex; flex-direction: column; gap: var(--space-2); }
-.smsForm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.smsLabel { display: flex; align-items: center; gap: var(--space-2); }
-.smsTitle { font: var(--font-body-strong); color: var(--color-text); margin: 0; }
-.smsForm .input { flex: 1 1 200px; min-width: 180px; }
+/* 문자 받기 바 (한 줄 카드 + 아래 안내) */
+.smsWrap { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.smsCard { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.smsLabel { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.smsTitle { font: var(--font-body-strong); color: var(--color-text); margin: 0; white-space: nowrap; }
+.smsSelect { flex: 0 1 210px; min-width: 150px; }
+.smsCard .input { flex: 1 1 200px; min-width: 160px; }
+.input:disabled { background: var(--color-bg); color: var(--color-text-40); cursor: not-allowed; }
 .agree {
-  display: inline-flex; align-items: center; gap: var(--space-2);
-  min-height: var(--touch-min); font: var(--font-body); color: var(--color-text); cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto;
+  min-height: var(--touch-min); font: var(--font-body); color: var(--color-text); cursor: pointer; white-space: nowrap;
 }
 .agree input { width: 20px; height: 20px; accent-color: var(--color-primary); }
+.agreeDisabled { color: var(--color-text-40); cursor: not-allowed; }
+.smsGuide { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-1); }
 
 /* 공통 섹션 */
 .section { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -168,5 +159,5 @@
 
 /* 1024~1279px: 플랫폼 카드 3열 정도, 영상은 2열 유지 */
 @media (max-width: 1279px) {
-  .hero { grid-template-columns: minmax(0, 1fr) 260px; }
+  .top { grid-template-columns: minmax(0, 1fr) 230px; }
 }

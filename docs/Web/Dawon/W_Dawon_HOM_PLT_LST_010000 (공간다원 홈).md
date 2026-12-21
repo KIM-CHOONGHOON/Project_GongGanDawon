@@ -18,8 +18,8 @@
 
 **화면 구성**
 - 헤더: 공간다원 로고 · 플랫폼 · 영상 · 앱 다운로드 · 회사 소개 · 로그인(로그인 후 이름·회원 홈·직원이면 "직원 전용" 배지)
-- 히어로 + Google Play QR 카드(QR은 저장 파일(`QR_SAVE_PATH` + `QR_SAVE_FILE_NM`, 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`)을 우선 쓰고, 없으면 `PLAY_STORE_URL`로 화면에서 생성(D-27). 저장 파일은 서버가 읽어 전달(`GET …/qr`, §3.3), APP·모바일은 "Google Play에서 받기" 버튼)
-- 앱 링크를 문자로 받기 바: 플랫폼 선택 · 본인 휴대전화 · 수신 동의 · "받기" (발송 중지 상태면 바를 숨기고 QR·링크만)
+- 상단(헤더 "앱 다운로드" 위치, 2026-12-21 변경 — 히어로 문구·버튼 삭제): 왼쪽 **앱 링크 문자 받기 바**(한 줄 카드: 플랫폼 선택 · 본인 휴대전화 · 수신 동의 · "받기", 아래 안내 "입력한 번호는 저장하지 않습니다") + 오른쪽 **Google Play QR 카드**(QR + "QR을 찍거나 문자로 링크 받기"). 플랫폼 선택은 QR 카드와 함께 씀(목록은 노출 플랫폼 전체, 기본은 앱이 있는 첫 플랫폼, 앱이 없는 플랫폼은 QR "앱 준비 중"·"받기" 비활성). QR은 QR은 저장 파일(`QR_SAVE_PATH` + `QR_SAVE_FILE_NM`, 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`)을 우선 쓰고, 없으면 `PLAY_STORE_URL`로 화면에서 생성(D-27). 저장 파일은 서버가 읽어 전달(`GET …/qr`, §3.3)
+- 문자 발송이 꺼져 있으면(`smsEnabledYn = N`) 바는 **숨기지 않고 비활성**으로 표시(A안): 휴대전화·수신 동의·"받기" 비활성, 안내 "문자 받기는 준비 중입니다. QR을 찍어 앱을 받으세요". Turnstile 위젯은 발송이 켜져 있고 사이트 키가 있을 때만 바 아래 안내 줄에 표시. 화면에는 보이지 않는 페이지 제목(H1) "공간다원 홈"
 - 영상 영역: 플랫폼 필터 칩(전체 + 플랫폼 수만큼, 넘치면 가로 스크롤) · 16:9 플레이어(`youtube-nocookie.com`) · 영상 목록(재생 중 행 `#FFF8EE` + 좌측 4px `#D99B52`)
 - 플랫폼 설명 카드 그리드(`repeat(auto-fill, minmax(240px, 1fr))`, 플랫폼이 늘면 자동 줄바꿈) · 전체 공지 5건 · 푸터
 - 시안: `docs/PROMPT_TEMPLATES.md` §4.1. APP은 1열 배치, 문자 받기는 하단 시트
@@ -80,7 +80,7 @@
 
 **처리 순서 (Service)**
 1. 입력 검증(Route): `platformId` 형식(`HP` + 8자리), 휴대전화 `010` 11자리(공백·`-` 제거), `agreeYn='Y'`, `botToken` (아니면 `4000`)
-2. `.env` `HOM_SMS_ENABLED`가 `false`면 `4090` + `SMS_DISABLED` (법무 확인 전 기본값, **이력 없음**). 화면은 QR·링크만 보여 줌
+2. `.env` `HOM_SMS_ENABLED`가 `false`면 `4090` + `SMS_DISABLED` (법무 확인 전 기본값, **이력 없음**). 화면은 문자 받기 바를 비활성으로 표시
 3. `_000006` 플랫폼 확인 (노출·Google Play 주소 없으면 `4040`) — 차단 이력도 플랫폼ID(FK)가 필요하므로 봇·한도 확인보다 먼저 함
 4. `common/crypto.js`로 `MOBILE_HASH`·`REQ_IP_HASH` 계산 — 번호 원문은 이 요청 안에서만 쓰고 버림
 5. 공통 인프라 `common/botGuard.js`(Turnstile)로 봇 확인, 실패·키 미등록 시 `BLOCKED`/`BOT` + `4090` + `BOT_BLOCKED`
@@ -129,3 +129,4 @@
 | 2026-12-21 | 수정 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개(`LOGO_SAVE_PATH`·`LOGO_ORG_FILE_NM`·`LOGO_FILE_EXT`·`LOGO_SAVE_FILE_NM`) 반영, 로고 표시 규칙 추가 (API·Query 순번 변경 없음) | Claude Code |
 | 2026-12-21 | 수정 | Backend 개발: Route·Service·Query 작성, 로고·QR 이미지 API(§3.3) 추가 — Query `_000008` 신규, 응답 `logoYn`·`qrYn` 추가, 문자 받기 처리 순서 정리(플랫폼 확인을 봇·한도 확인 앞으로, 발송 중지 시 이력 없음, 한도 계산 기준 명시) | Claude Code |
 | 2026-12-21 | 수정 | Frontend 개발: 화면·스타일·API 파일 작성, 라우터 `/`·화면 경로 연결. 히어로 QR은 문자 받기와 같은 선택 플랫폼(기본: 앱이 있는 첫 플랫폼), 영상은 첫 조회 결과를 화면에서 거름(칩마다 재조회 안 함), 유튜브 플레이어는 누르면 불러옴(`youtube-nocookie.com`, 썸네일 `i.ytimg.com`), 아이콘은 화면 대응표 5종 + 기본 아이콘, 시안의 "새 플랫폼 자리"·"영상 더 보기"는 제외, 헤더 `#` 메뉴 이동 처리 | Claude Code |
+| 2026-12-21 | 수정 | 화면 상단 변경: 히어로(라벨·제목·소개·버튼) 삭제 → 앱 링크 문자 받기 바 + Google Play QR 카드 한 줄 배치, 발송 중지 시 바를 숨기지 않고 비활성 표시(A안), 플랫폼 선택 목록을 노출 플랫폼 전체로, QR 카드의 "Google Play에서 보기" 링크 삭제 (API 변경 없음) | Claude Code |
