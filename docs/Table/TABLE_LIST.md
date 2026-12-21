@@ -1,0 +1,275 @@
+# TABLE_LIST — 미어캣(Meerkat) 테이블 목록
+
+> DDL 원본: `docs/Table/CREATE_TABLES.sql` / DBMS: MySQL 8.0, MariaDB 10.6+ / InnoDB, utf8mb4_unicode_ci
+> 최초 작성: 2026-12-20 · 테이블 **45종** (기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
+
+## 1. 테이블 목록
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 |
+|---|---|---|---|---|---|
+| 01 | `TB_COMM_CODE_GRP` | 공통 코드 그룹 | `CODE_GRP_ID` | `CG` + 6자리 (`CG000001`) | – |
+| 02 | `TB_COMM_CODE_DTL` | 공통 코드 상세 | `CODE_DTL_ID` | `CD` + 8자리 (`CD00000001`) | CODE_GRP |
+| 03 | `TB_USER` | 사용자(회원) · 권한(`USER_ROLE_CD`) · 회원 구분(`USER_TYPE_CD`) · 이메일·휴대전화 암호화 | `USER_ID` | **숫자 15자리, 접두사 없음** (`000000000000001`) | – |
+| 04 | `TB_PGM_MGMT` | 프로그램 관리 | `PGM_ID` + `PGM_TYPE_CD` | ID 채번 규칙 (`APP_CHT_ROM_LST_010000`) | – |
+| 05 | `TB_NOTICE_MSG` | 알림 메시지 | `NOTICE_ID` | `N` + 11자리 (`N00000000001`) | USER |
+| 06 | `TB_MEMBER_GROUP` | 회원 그룹 | `GRP_ID` + `USER_ID` | `G` + 9자리 (`G000000001`) | USER |
+| 07 | `TB_CHAT_ROOM` | 대화방 | `ROOM_ID` | `R` + 9자리 (`R000000001`) | – |
+| 08 | `TB_CHAT_ROOM_MBR` | 대화방 참여자 | `ROOM_ID` + `USER_ID` | – | CHAT_ROOM, USER |
+| 09 | `TB_TASK_ITEM` | 일정·약속·업무 | `TASK_ID` | `T` + 9자리 (`T000000001`) | CHAT_ROOM, USER |
+| 10 | `TB_TASK_STATUS_LOG` | 업무 상태 변경 이력 | `STS_LOG_ID` | `S` + 11자리 (`S00000000001`) | TASK_ITEM |
+| 11 | ~~`TB_TASK_FILE`~~ | **삭제 (2026-12-20)** — `TB_COMM_FILE`(13)로 전환 | – | – | – |
+| 12 | `TB_CHAT_MSG` | 대화 메시지 **(추가)** | `MSG_ID` | `M` + 12자리 (`M000000000001`) | CHAT_ROOM, USER, TASK_ITEM, COMM_FILE |
+
+### 1.1 2026-12-20 확장 (설계서 `docs/Design/`)
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
+|---|---|---|---|---|---|---|
+| 13 | `TB_COMM_FILE` | 공통 파일 (15일 보관, `TB_TASK_FILE` 대체) | `FILE_ID` | `C` + 11자리 (`C00000000001`) | CHAT_ROOM, TASK_STATUS_LOG | 07 |
+| 14 | `TB_CHAT_ROOM_TEAM` | 대화방 팀 | `TEAM_ID` | `TM` + 8자리 (`TM00000001`) | CHAT_ROOM | 08 |
+| 15 | `TB_CHAT_ROOM_TEAM_MBR` | 대화방 팀원 | `TEAM_ID` + `USER_ID` | – | CHAT_ROOM_TEAM, USER | 08 |
+| 16 | `TB_TASK_MBR` | 일정 참석자·담당자 확인·완료 | `TASK_ID` + `USER_ID` | – | TASK_ITEM, USER | 08 |
+| 17 | `TB_DLV_COMPANY` | 배송업체 (업체 설정 포함) | `COMPANY_ID` | `B` + 9자리 (`B000000001`) | – | 02 |
+| 18 | `TB_DLV_COMPANY_MBR` | 배송업체 구성원 (사장·관리자·기사) | `COMPANY_ID` + `USER_ID` | – | DLV_COMPANY, USER | 02 |
+| 19 | `TB_DLV_ZONE` | 배송 권역 | `ZONE_ID` | `Z` + 9자리 (`Z000000001`) | DLV_COMPANY | 04 |
+| 20 | `TB_DLV_PARTNER` | 거래처 (소매점·도매점) | `PARTNER_ID` | `P` + 9자리 (`P000000001`) | DLV_COMPANY, DLV_ZONE, CHAT_ROOM | 02 |
+| 21 | `TB_DLV_PARTNER_ALIAS` | 거래처 별칭 | `ALIAS_ID` | `A` + 11자리 (`A00000000001`) | DLV_COMPANY, DLV_PARTNER | 05 |
+| 22 | `TB_DLV_PARTNER_MBR` | 거래처 소속 사용자 | `PARTNER_ID` + `USER_ID` | – | DLV_PARTNER, USER, DLV_COMPANY | 02 |
+| 23 | `TB_DLV_GROUP` | 일자별 배송 묶음·기사 배정 | `DLV_GROUP_ID` | `K` + 11자리 (`K00000000001`) | DLV_COMPANY, DLV_ZONE, USER | 04 |
+| 24 | `TB_DLV_PARSE_LOG` | 문구 분석 이력 | `PARSE_LOG_ID` | `X` + 11자리 (`X00000000001`) | DLV_COMPANY, CHAT_MSG | 05 |
+| 25 | `TB_DLV_REQ` | 배송·반품 요청 | `DLV_REQ_ID` | `D` + 11자리 (`D00000000001`) | DLV_COMPANY, DLV_PARTNER(×3), DLV_GROUP, USER, DLV_PARSE_LOG | 03 |
+| 26 | `TB_DLV_REQ_ITEM` | 요청 품목 (봉투 크기·수량·종류) | `DLV_REQ_ID` + `ITEM_SEQ` | – | DLV_REQ | 03 |
+| 27 | `TB_DLV_STATUS_LOG` | 배송 상태·기사 확인 이력 | `DLV_STS_LOG_ID` | `L` + 11자리 (`L00000000001`) | DLV_REQ, DLV_COMPANY | 03, 06 |
+| 28 | `TB_DLV_FILE` | 배송 증빙 파일 (업체 설정 보관) | `DLV_FILE_ID` | `E` + 11자리 (`E00000000001`) | DLV_COMPANY, DLV_REQ, DLV_STATUS_LOG | 07 |
+| 29 | `TB_DLV_KEYWORD` | 약속어 키워드 사전 | `KEYWORD_ID` | `W` + 9자리 (`W000000001`) | DLV_COMPANY (NULL = 시스템 기본) | 05 |
+
+### 1.3 2026-12-20 회원·인증·친구 확장 (설계서 `docs/Design/10_AUTH_MEMBER.md`, `11_FRIEND_CHAT.md`)
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
+|---|---|---|---|---|---|---|
+| 30 | `TB_AUTH_SMS` | 휴대전화 인증번호 (번호는 해시만) | `SMS_AUTH_ID` | `SA` + 10자리 (`SA0000000001`) | – | 10 |
+| 31 | `TB_USER_AGREE` | 약관 동의 이력 | `AGREE_ID` | `AG` + 10자리 (`AG0000000001`) | USER | 10 |
+| 32 | `TB_USER_SESSION` | 로그인 세션·기기 (1인 최대 4대) | `SESSION_ID` | `SS` + 12자리 (`SS000000000001`) | USER | 10 |
+| 33 | `TB_USER_PWD_HIST` | 비밀번호 변경 이력 (일시·기기) | `PWD_HIST_ID` | `PH` + 10자리 (`PH0000000001`) | USER, USER_SESSION | 10 |
+| 34 | `TB_USER_INVITE` | 회원 초대 코드 (받는 사람 번호 미저장) | `INVITE_ID` | `IV` + 10자리 (`IV0000000001`) | USER(×2) | 10 |
+| 35 | `TB_USER_FRIEND` | 친구 관계 (한 관계 = 두 행) | `USER_ID` + `FRIEND_USER_ID` | – | USER(×2) | 11 |
+| 36 | `TB_DLV_REQ_PRODUCT` | 배송 요청 단위 제품 종류 | `DLV_REQ_ID` + `PRODUCT_TYPE_CD` | – | DLV_REQ, DLV_COMPANY | 05 |
+| 37 | `TB_USER_REPORT` | 회원 신고 (친구 목록에서 등록, 관리자 처리) | `REPORT_ID` | `RP` + 10자리 (`RP0000000001`) | USER(×2), CHAT_ROOM | 11 |
+
+### 1.4 2026-12-21 회원 구분·화면 권한·사이트 관리 (설계서 `docs/Design/13_SYS_AUTH_SITE.md`, 결정 D-24)
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
+|---|---|---|---|---|---|---|
+| 38 | `TB_PGM_AUTH` | 회원 구분별 화면 권한 | `USER_TYPE_CD` + `PGM_ID` | – | PGM_MGMT (FE) | 13 |
+| 39 | `TB_USER_PGM_AUTH` | 회원별 화면 권한 예외 (허용·차단, 기간) | `USER_ID` + `PGM_ID` | – | USER, PGM_MGMT (FE) | 13 |
+| 40 | `TB_SITE` | 사이트 (공간다원·플랫폼별 가입 웹사이트·외부 서비스) | `SITE_ID` | `ST` + 8자리 (`ST00000001`) | USER (담당 직원) | 13 |
+| 41 | `TB_SITE_KEY` | 사이트 계정·키 (ID·비밀번호·API Key·토큰·인증서, **암호문만**) | `SITE_KEY_ID` | `SK` + 10자리 (`SK0000000001`) | SITE | 13 |
+| 42 | `TB_SITE_KEY_LOG` | 사이트 키 열람·변경 이력 (삭제 없음) | `SITE_LOG_ID` | `SL` + 12자리 (`SL000000000001`) | SITE, SITE_KEY | 13 |
+
+### 1.5 2026-12-21 공간다원 홈페이지 (설계서 `docs/Design/12_GONGGAN_HOMEPAGE.md`, 결정 D-25)
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
+|---|---|---|---|---|---|---|
+| 43 | `TB_HOM_PLATFORM` | 공간다원 플랫폼 (홈페이지 노출, 플랫폼명 유니크) | `PLATFORM_ID` | `HP` + 8자리 (`HP00000001`) | – | 12 |
+| 44 | `TB_HOM_VIDEO` | 플랫폼별 유튜브 영상 (플랫폼·영상 ID 유니크) | `VIDEO_ID` | `HV` + 10자리 (`HV0000000001`) | HOM_PLATFORM | 12 |
+| 45 | `TB_HOM_NOTICE` | 홈페이지 공지 (전체 / 회원 / 직원) | `HOM_NOTICE_ID` | `HN` + 10자리 (`HN0000000001`) | – | 12 |
+| 46 | `TB_HOM_SMS_LOG` | 앱 링크 문자 발송 이력 (**번호 미저장**, 해시만) | `HOM_SMS_LOG_ID` | `HS` + 12자리 (`HS000000000001`) | HOM_PLATFORM | 12 |
+
+### 1.2 기존 테이블 변경 (2026-12-20)
+
+| 테이블 | 변경 |
+|---|---|
+| `TB_TASK_ITEM` | `TEAM_ID`(팀 일정, FK → `TB_CHAT_ROOM_TEAM`), `ALL_DAY_YN`(종일) 추가, `IX_TASK_ITEM_04` 추가. `ASSIGNEE_USER_ID`는 대표 담당자로 유지 |
+| `TB_TASK_FILE` | **삭제 (2026-12-20, F-05)** — 업무 증빙·대화 첨부는 모두 `TB_COMM_FILE` (`docs/Design/07_FILE_RETENTION.md` §6) |
+| `TB_CHAT_MSG` | `FILE_ID` FK → `TB_COMM_FILE` (F-05, `FK_CHAT_MSG_04`는 `TB_COMM_FILE` 생성 뒤 ALTER로 추가) |
+| `TB_PGM_MGMT` | `PGM_STS_CD`에 `PLANNED`(채번, MD 대기) 값 사용 |
+| `TB_USER` (회원·인증 확장) | `USER_ID` `CHAR(15)` 숫자(CHECK). `LOGIN_ID`·`EMAIL`·`MOBILE_NO` 폐지 → `EMAIL_ENC`·`EMAIL_HASH`(UK)·`MOBILE_ENC`·`MOBILE_HASH`(UK)·`MOBILE_VERIFY_DT`·`ENC_KEY_VER`, 비밀번호 `PWD_HASH`(Argon2id)·`PWD_CHG_DT`·`LOGIN_FAIL_CNT`·`LOCK_UNTIL_DT`, 친구 `FRIEND_CD`(UK)·`PHONE_SEARCH_YN`·`FRIEND_REQ_LIMIT_DT`, 번호 해제 `MOBILE_RELEASE_DT`, `INVITE_ID`. 기본 상태 `ACTIVE` |
+| 회원 참조 컬럼 13개 | `TB_NOTICE_MSG.RCV_USER_ID`, `TB_MEMBER_GROUP`·`TB_CHAT_ROOM_MBR`·`TB_CHAT_ROOM_TEAM_MBR`·`TB_TASK_MBR`·`TB_DLV_COMPANY_MBR`·`TB_DLV_PARTNER_MBR`의 `USER_ID`, `TB_TASK_ITEM.ASSIGNEE_USER_ID`, `TB_CHAT_MSG.SEND_USER_ID`, `TB_DLV_GROUP`·`TB_DLV_REQ`·`TB_DLV_STATUS_LOG`의 `DRIVER_USER_ID`, `TB_DLV_REQ.REQ_USER_ID` → `CHAR(15)` |
+| `TB_CHAT_ROOM` | `DIRECT_KEY` `VARCHAR(31)`, `ROOM_TYPE_CD`에 `PARTNER`(거래처 방)·`COMPANY`(업체 공지방) |
+| `TB_DLV_COMPANY` | `ROOM_ID`(업체 공지방) 추가 |
+| `TB_DLV_REQ` | `SLIP_NO`(전표번호, 업체·배송일자별 4자리) + `UK_DLV_REQ_01 (COMPANY_ID, DLV_DT, SLIP_NO)` |
+| `TB_DLV_REQ_ITEM` | `PRODUCT_TYPE_CD` NULL 허용(봉투별 선택값). 요청 단위 종류는 `TB_DLV_REQ_PRODUCT` |
+| `TB_MEMBER_GROUP` (F-07) | `JOIN_STS_CD`(기본 `ACCEPTED`)·`ACCEPT_DT`, `IX_MEMBER_GROUP_02`. 그룹장이 추가한 회원은 `REQUESTED`로 들어가고 본인이 수락해야 그룹 회원 |
+| `TB_DLV_COMPANY_MBR`·`TB_DLV_PARTNER_MBR` (F-10) | `JOIN_STS_CD`·`ACCEPT_DT`, `IX_*_03`. `REQUESTED` 동안 `ACTIVE_YN='N'` → 수락 시 `ACCEPTED` + `ACTIVE_YN='Y'` |
+| `TB_CHAT_ROOM_MBR` (F-11) | `NOTI_LEVEL_CD`(방별 알림 `ALL`/`IMPORTANT`/`OFF`). `NOTI_YN`은 호환용(`OFF`이면 `N`) |
+| `TB_USER` (D-24, 2026-12-21) | `USER_TYPE_CD`(기본 `GENERAL`, `USER_TYPE`: GENERAL 일반 회원 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처), `IX_USER_06`. 화면 권한(`TB_PGM_AUTH`) 판정 기준, 관리자 화면은 `ADMIN` + `STAFF` |
+
+## 2. 공통 컬럼 규칙
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| `REG_USER_ID` | VARCHAR(20) NOT NULL | 등록자ID (JWT의 USER_ID, 시스템 처리 시 `SYSTEM`) |
+| `REG_DT` | DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP | 등록일시 |
+| `MOD_USER_ID` | VARCHAR(20) NOT NULL | 수정자ID |
+| `MOD_DT` | DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 수정일시 |
+| `DEL_YN` / `USE_YN` | CHAR(1) | 논리 삭제 / 사용 여부 |
+| `*_CD` | VARCHAR(30) | 공통 코드 참조 (`TB_COMM_CODE_DTL.DTL_CD`) |
+
+- **채번**: 등록 트랜잭션 안에서 `SELECT MAX(PK) FROM 테이블 FOR UPDATE` → 숫자부 +1 → 제로패딩.
+- 제로패딩 ID는 문자열 정렬 = 생성 순서이므로 `MSG_ID > LAST_READ_MSG_ID` 비교로 안 읽은 수를 계산합니다.
+
+## 3. 관계 요약
+
+```
+TB_COMM_CODE_GRP 1─N TB_COMM_CODE_DTL
+
+TB_USER 1─N TB_MEMBER_GROUP (그룹 마스터 겸 매핑, GRP_ID+USER_ID)
+TB_USER 1─N TB_NOTICE_MSG
+
+TB_CHAT_ROOM 1─N TB_CHAT_ROOM_MBR N─1 TB_USER
+TB_CHAT_ROOM 1─N TB_CHAT_MSG
+TB_CHAT_ROOM 1─N TB_TASK_ITEM 1─N TB_TASK_STATUS_LOG
+TB_CHAT_MSG ─ TB_TASK_ITEM / TB_COMM_FILE (업무 카드·파일 메시지)
+
+[2026-12-20 확장]
+TB_CHAT_ROOM 1─N TB_CHAT_ROOM_TEAM 1─N TB_CHAT_ROOM_TEAM_MBR N─1 TB_USER
+TB_CHAT_ROOM_TEAM 1─N TB_TASK_ITEM 1─N TB_TASK_MBR N─1 TB_USER
+TB_COMM_FILE ─ (REF_TYPE, REF_ID) ─ TB_CHAT_ROOM / TB_TASK_ITEM
+
+TB_DLV_COMPANY 1─N TB_DLV_COMPANY_MBR N─1 TB_USER
+TB_DLV_COMPANY 1─N TB_DLV_ZONE 1─N TB_DLV_PARTNER 1─N TB_DLV_PARTNER_ALIAS
+                                   TB_DLV_PARTNER 1─N TB_DLV_PARTNER_MBR N─1 TB_USER
+TB_DLV_COMPANY 1─N TB_DLV_GROUP 1─N TB_DLV_REQ 1─N TB_DLV_REQ_ITEM
+                                    TB_DLV_REQ 1─N TB_DLV_STATUS_LOG 1─N TB_DLV_FILE
+TB_DLV_PARTNER 1─N TB_DLV_REQ (출발지 / 도착지 / 묶음 기준)
+TB_CHAT_MSG 1─N TB_DLV_PARSE_LOG 1─N TB_DLV_REQ
+TB_DLV_COMPANY 1─N TB_DLV_KEYWORD (COMPANY_ID NULL = 시스템 기본)
+TB_DLV_REQ 1─N TB_DLV_REQ_PRODUCT
+
+[2026-12-20 회원·인증·친구 확장]
+TB_USER 1─N TB_USER_AGREE / TB_USER_SESSION 1─N TB_USER_PWD_HIST
+TB_USER 1─N TB_USER_INVITE (초대자·가입자)
+TB_USER 1─N TB_USER_FRIEND N─1 TB_USER (두 행 모델)
+TB_USER 1─N TB_USER_REPORT (신고자·대상)
+TB_AUTH_SMS (MOBILE_HASH로만 식별, FK 없음)
+
+[2026-12-21 회원 구분·화면 권한·사이트 관리]
+TB_PGM_MGMT (FE) 1─N TB_PGM_AUTH (USER_TYPE_CD별)
+TB_USER 1─N TB_USER_PGM_AUTH N─1 TB_PGM_MGMT (FE)
+TB_SITE 1─N TB_SITE_KEY 1─N TB_SITE_KEY_LOG
+TB_USER 1─N TB_SITE (담당 직원)
+
+[2026-12-21 공간다원 홈페이지]
+TB_HOM_PLATFORM 1─N TB_HOM_VIDEO
+TB_HOM_PLATFORM 1─N TB_HOM_SMS_LOG (MOBILE_HASH·REQ_IP_HASH만)
+TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
+```
+
+전체 관계도(Mermaid): `docs/Design/02_DOMAIN_ROLE.md` §2
+
+## 4. 공통 코드 그룹 (초기 데이터)
+
+| 그룹ID | GRP_CD | 상세 코드 |
+|---|---|---|
+| CG000001 | `USER_STS` | INVITED, ACTIVE, INACTIVE |
+| CG000002 | `GRP_TYPE` | COMPANY(회사), FRIEND(친구), CLUB(동호회) |
+| CG000003 | `GRP_ROLE` | OWNER, ADMIN, MEMBER |
+| CG000004 | `ROOM_TYPE` | DIRECT(1:1), GROUP(N:N) |
+| CG000005 | `ROOM_ROLE` | OWNER, MEMBER |
+| CG000006 | `MSG_TYPE` | TEXT, FILE, TASK, SYSTEM |
+| CG000007 | `TASK_TYPE` | SCHEDULE(일정), APPOINTMENT(약속), WORK(업무) |
+| CG000008 | `TASK_STS` | PENDING `#3D2B1F`, DONE `#10B981`, DELAYED `#D99B52`, INCOMPLETE `#FF5A5F` |
+| CG000009 | `STS_REASON` | SCHEDULE_CONFLICT, RESOURCE_LACK, EXTERNAL, PERSONAL, ETC |
+| CG000010 | `NOTICE_TYPE` | CHAT, TASK, SYSTEM |
+| CG000011 | `FILE_TYPE` | IMAGE, DOC |
+| CG000012 | `CHANNEL` | WEB, APP |
+| CG000013 | `PGM_TYPE` | FE, BE |
+| CG000014 | `PGM_STS` | ACTIVE, DELETED |
+| CG000015 | `USER_ROLE` | USER(일반 사용자), ADMIN(관리자) |
+| CG000016 | `PGM_AREA` | USER(일반 사용자 영역, Root 01~50), ADMIN(관리자 영역, Root 51~99) |
+| CG000017 | `COMPANY_ROLE` | OWNER(사장), MANAGER(관리자), DRIVER(기사) |
+| CG000018 | `COMPANY_STS` | PENDING(승인 대기), ACTIVE(운영), SUSPENDED(정지) |
+| CG000019 | `PARTNER_TYPE` | RETAIL(소매점), WHOLESALE(도매점) |
+| CG000020 | `PARTNER_ROLE` | OWNER(대표), STAFF(직원) |
+| CG000021 | `DLV_TYPE` | DELIVERY(배송), RETURN(반품) |
+| CG000022 | `DLV_MODE` | IMMEDIATE(실시간), RESERVED(예약) |
+| CG000023 | `DLV_STS` | REQUESTED `#3D2B1F`, ACCEPTED `#3D2B1F`, ASSIGNED `#D99B52`, PICKED_UP `#D99B52`, DELIVERED `#10B981`, CANCELED `#FF5A5F` |
+| CG000024 | `BAG_SIZE` | L(대), M(중), S(소) |
+| CG000025 | `PRODUCT_TYPE` | CLOTHES(의류), SHOES(신발), BAG(가방), ACC(잡화), ETC(기타) |
+| CG000026 | `DLV_GROUP_STS` | DRAFT(편성 중), DISPATCHED(배차 완료), CLOSED(마감) |
+| CG000027 | `PARSE_METHOD` | RULE(약속어 규칙), LLM(AI 분석), MANUAL(직접 입력) |
+| CG000028 | `PARSE_STS` | PARSED, CONFIRMED, REJECTED, FAILED |
+| CG000029 | `KEYWORD_TYPE` | SIZE, PRODUCT, ACTION, TIME |
+| CG000030 | `DLV_FILE_TYPE` | PICKUP_PROOF(수거 증빙), DELIVERY_PROOF(배송 증빙), RETURN_PHOTO(반품 사진), ETC |
+| CG000031 | `FILE_STS` | ACTIVE(다운로드 가능), EXPIRED(보관 기간 만료), DELETED(삭제) |
+| CG000032 | `FILE_REF_TYPE` | CHAT(대화방 첨부), TASK(업무 증빙) |
+| CG000033 | `TEAM_ROLE` | LEADER(팀장), MEMBER(팀원) |
+| CG000034 | `TASK_MBR_ROLE` | ATTENDEE(참석자), ASSIGNEE(담당자) |
+| CG000035 | `CONFIRM_STS` | WAIT(미확인), ACCEPT(참석·수락), DECLINE(불참) |
+| CG000036 | `DEVICE_TYPE` | PHONE(휴대전화, 최대 2), TABLET(태블릿, 1), PC(1) |
+| CG000037 | `PWD_CHG_TYPE` | JOIN, CHANGE, RESET, REHASH |
+| CG000038 | `AGREE_TYPE` | TERMS, PRIVACY, AGE14(필수), MARKETING(선택) |
+| CG000039 | `SMS_PURPOSE` | JOIN, FIND_EMAIL, RESET_PWD, CHANGE_MOBILE |
+| CG000040 | `SESSION_STS` | ACTIVE, LOGOUT, REVOKED, EXPIRED |
+| CG000041 | `INVITE_TYPE` | FRIEND, GROUP, PARTNER, COMPANY |
+| CG000042 | `INVITE_STS` | ISSUED, JOINED, EXPIRED, CANCELED |
+| CG000043 | `FRIEND_STS` | REQUESTED, RECEIVED, ACCEPTED, REJECTED, BLOCKED |
+| CG000044 | `FRIEND_SRC` | PHONE, EMAIL, INVITE, ROOM, CODE |
+| CG000045 | `REPORT_REASON` | SPAM(스팸·광고), ABUSE(욕설·괴롭힘), FRAUD(사기·사칭), ETC |
+| CG000046 | `REPORT_STS` | RECEIVED(접수), REVIEWED(처리 완료), DISMISSED(기각) |
+| CG000047 | `JOIN_STS` | REQUESTED(수락 대기), ACCEPTED(수락), REJECTED(거절), CANCELED(요청 취소) |
+| CG000048 | `ROOM_NOTI` | ALL(모두), IMPORTANT(배송·멘션만), OFF(끔) |
+| CG000049 | `USER_TYPE` | GENERAL(일반 회원), STAFF(공간다원 직원), PLATFORM_PARTNER(플랫폼 거래처) |
+| CG000050 | `SITE_OWNER` | GONGGAN(공간다원), PLATFORM(서비스 플랫폼) |
+| CG000051 | `SITE_TYPE` | DEV_PLATFORM, CLOUD, DOMAIN, PAYMENT, MESSAGE, AI, APP_STORE, SAAS, ETC |
+| CG000052 | `SITE_KEY_TYPE` | LOGIN_ACCOUNT, API_KEY, API_SECRET, ACCESS_TOKEN, CERT, SSH_KEY, ETC |
+| CG000053 | `SITE_KEY_STS` | ACTIVE(사용), EXPIRED(만료), REVOKED(폐기) |
+| CG000054 | `SITE_LOG_TYPE` | CREATE, UPDATE, VIEW(원문 보기), COPY, ROTATE(교체), DELETE |
+| CG000055 | `AUTH_EFFECT` | ALLOW(허용), DENY(차단) |
+| CG000056 | `NOTICE_TARGET` | ALL(전체), MEMBER(회원), STAFF(공간다원 직원) |
+| CG000057 | `HOM_SMS_STS` | SENT(발송), FAILED(실패), BLOCKED(차단: 한도·봇·발송 중지) |
+
+- 기존 그룹 추가 값: `NOTICE_TYPE`에 `DLV`(배송), `MSG_TYPE`에 `DLV`(배송 카드), `PGM_STS`에 `PLANNED`(채번, MD 대기). 상세 코드는 `CD00000105`까지 사용.
+- 회원·인증·친구 확장(2026-12-20): `ROOM_TYPE`에 `PARTNER`·`COMPANY`, `NOTICE_TYPE`에 `FRIEND`·`AUTH`, `PRODUCT_TYPE`에 `WOMEN`(여성의류)·`MEN`(남성의류)·`KIDS`(아동복) 추가, `USER_STS.INVITED`는 사용 중지(`USE_YN = 'N'`). 상세 코드는 `CD00000149`까지 사용.
+- 거래별 MD 작성(2026-12-20): `REPORT_REASON`·`REPORT_STS` 추가, 상세 코드는 `CD00000156`까지 사용.
+- 후속 수정 F-07~F-13(2026-12-20): `JOIN_STS`·`ROOM_NOTI` 추가, 상세 코드는 `CD00000163`까지 사용.
+- 회원 구분·화면 권한·사이트 관리(2026-12-21, D-24): 7그룹·32건 추가, 상세 코드는 `CD00000195`까지 사용. 회원 구분별 초기 화면 권한은 `TB_PGM_AUTH`에 INSERT … SELECT로 등록(일반 사용자 영역 화면은 3개 구분 모두, 관리자·직원 전용 화면은 `STAFF`만).
+- 공간다원 홈페이지(2026-12-21, D-25): `NOTICE_TARGET`·`HOM_SMS_STS` 2그룹·6건, 상세 코드는 `CD00000201`까지 사용. 플랫폼 5종 초기 데이터(`HP00000001`~`HP00000005`, Google Play 주소는 운영자가 입력).
+- 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
+
+## 5. 설계 메모
+
+| 항목 | 내용 |
+|---|---|
+| `TB_CHAT_MSG` 추가 | 요청 11종에는 메시지 저장 테이블이 없어 실시간 대화 이력 보관용으로 추가 (2026-12-20 승인) |
+| `TB_MEMBER_GROUP` | 그룹 마스터 + 회원 매핑 겸용. `GRP_NM`·`GRP_TYPE_CD`가 행마다 반복되므로 그룹명 변경 시 같은 `GRP_ID` 전체 행을 수정 |
+| `TB_CHAT_ROOM.DIRECT_KEY` | 1:1 방 중복 개설 방지 (`작은 USER_ID` + `_` + `큰 USER_ID`), N:N 방은 NULL |
+| `TB_CHAT_ROOM.LAST_MSG_ID` | `TB_CHAT_MSG`와 순환 참조를 피하려고 FK를 두지 않음 |
+| `TB_TASK_ITEM` 담당자 | 현재 1명(`ASSIGNEE_USER_ID`). 복수 담당자가 필요하면 매핑 테이블 신규 채번 필요. 관리자 일괄 배정은 담당자마다 업무 1건 생성 |
+| `TB_USER.USER_ROLE_CD` | WEB 관리자 화면 접근 기준 (`USER` / `ADMIN`). 최초 관리자는 DDL 하단 주석의 UPDATE로 직접 지정 |
+| `TB_PGM_MGMT.PGM_AREA_CD` | WEB 영역 구분 (`USER` / `ADMIN`). APP 프로그램은 `USER` |
+| 관리자 작업 이력 | 전용 감사 테이블이 없어 `MOD_USER_ID` + `TB_NOTICE_MSG`(사유)로 기록. 전용 테이블(예: 관리자 작업 로그)이 필요하면 신규 채번 |
+| 관리자 개인정보 보호 | 관리자 Query는 `TB_CHAT_MSG.MSG_CN`을 조회하지 않음 |
+| 배송 업체 단위 분리 | 배송 테이블은 모두 `COMPANY_ID`를 가지며, 배송 Query는 권한 미들웨어가 확인한 업체ID로 반드시 조건을 겁니다 |
+| 거래처 레코드 | 업체별 레코드. 같은 매장이 여러 업체와 거래하면 행이 여러 개이고 `BIZ_REG_NO`로 식별 |
+| 동시 편집 | `TB_DLV_REQ.VERSION_NO`, `TB_DLV_GROUP.VERSION_NO`로 낙관적 잠금 |
+| `TB_DLV_REQ.TOTAL_BAG_QTY` | 품목 수량 합계 비정규화 (묶음 합계·현황 집계 성능용). 품목 변경 시 같은 트랜잭션에서 갱신 |
+| 파일 보관 | `TB_COMM_FILE` 15일, `TB_DLV_FILE` 업체 설정(기본 15일). `EXPIRE_DT`는 서버 계산, 만료 배치 + R2 수명 주기 규칙 병행 |
+| 공통 파일 전환 | `TB_TASK_FILE` → `TB_COMM_FILE` 전환 완료(F-05). 개발 DB 생성 전이라 이관 없이 삭제 (2026-12-20). 업무 증빙 `REF_TYPE_CD='TASK'`(+`STS_LOG_ID`), 대화 첨부 `CHAT` |
+| 분석 이력 | `TB_DLV_PARSE_LOG` 원문 1년 보관 후 마스킹 배치. AI에는 전화번호·상세 주소를 보내지 않음 |
+| 회원번호 | `TB_USER.USER_ID`만 접두사 없는 숫자 15자리(`000000000000001`~). 다른 PK는 접두사 + 제로패딩 유지. 감사 컬럼은 `VARCHAR(20)`(`SYSTEM`) 유지 |
+| 개인정보 암호화 | 이메일·휴대전화·IP는 `common/crypto.js`로 AES-256-GCM(`*_ENC`) + HMAC-SHA256 검색 해시(`*_HASH`). 비밀번호 Argon2id. 키는 `.env`(`USER_DATA_ENC_KEY`·`USER_DATA_HASH_KEY`·`PWD_PEPPER`). 전화·이메일 검색은 전체 값 일치만 가능 |
+| 친구 관계 | `TB_USER_FRIEND` 한 관계 = 두 행. 두 행 모두 `ACCEPTED`일 때만 친구. 개인 대화방(1:1·회원이 만드는 그룹방) 개설·초대·1:1 발신의 조건 |
+| 번호 재사용 | 다른 회원이 같은 번호로 인증하면 기존 계정 `MOBILE_ENC`·`MOBILE_HASH` NULL + `TB_USER.MOBILE_RELEASE_DT` 기록(관리자 현황·재인증 근거) |
+| 친구 요청 제한·신고 | 관리자 제한은 `TB_USER.FRIEND_REQ_LIMIT_DT`(최대 90일), 신고는 `TB_USER_REPORT`. 관리자는 친구 목록을 조회하지 않음 |
+| 소속 본인 수락 | 그룹·업체 구성원·거래처 직원은 추가하는 사람이 `REQUESTED`로 등록하고, 대상 회원이 `*_MBR_INV_LST_020100`(받은 초대·소속 수락)에서 수락해야 소속이 됩니다. 업무 권한 판정 = `JOIN_STS_CD='ACCEPTED'` AND `ACTIVE_YN='Y'`(그룹은 `DEL_YN='N'`) |
+| 전표번호·요청 종류 | 요청 단위 종류는 `TB_DLV_REQ_PRODUCT`, 봉투별 `TB_DLV_REQ_ITEM.PRODUCT_TYPE_CD`는 선택값. 전표번호는 요청 등록 BE가 같은 트랜잭션에서 채번 |
+| 로그인 실패 기록 | 별도 테이블 없음 — `LOGIN_FAIL_CNT`·`LOCK_UNTIL_DT`만 유지(필요 시 신규 채번) |
+| 전표번호 | `TB_DLV_REQ.SLIP_NO` 업체·배송일자별 `MAX + 1`(FOR UPDATE). 표시 `MMDD-0000`, 약속어 취소 `2.0015` |
+| 운영 DB 전환 | 회원번호·개인정보 컬럼 변경은 이관 스크립트로 진행 (`CREATE_TABLES.sql` 하단 주석, 별도 승인) |
+| 회원 구분·화면 권한 | `TB_USER.USER_TYPE_CD`로 회원을 나누고, 화면 권한은 `TB_PGM_AUTH`(구분별) + `TB_USER_PGM_AUTH`(회원별 예외, 기간). 판정: DENY가 하나라도 있으면 차단 → ALLOW가 있으면 허용 → 행이 없으면 차단. 판정은 공통 인프라 `requirePgmAuth`(캐시 + 버전) |
+| 사이트·키 보호 | `TB_SITE_KEY`는 `LOGIN_ID_ENC`·`SECRET_ENC` 암호문만 저장(AES-256-GCM, 사이트 전용 키 `SITE_SECRET_ENC_KEY`). 목록은 `SECRET_TAIL` 마스킹, 원문 보기는 사유 + 비밀번호 재확인 + `TB_SITE_KEY_LOG`. 서버 실행용 비밀값은 저장하지 않고 `ENV_VAR_NM`(변수 이름)만 기록 |
+| 홈페이지 데이터 | 플랫폼·영상·공지는 행만 추가하면 화면이 늘어나는 구조. 아이콘은 Tabler 아이콘 이름, QR은 화면에서 생성, 영상은 유튜브 영상 ID(11자, CHECK). 앱 링크 문자 이력은 번호 원문·암호문 없이 `MOBILE_HASH`·`REQ_IP_HASH`만(요청 한도 확인용) |
+
+## 6. 변경 이력
+
+| 일자 | 변경 | 작성 |
+|---|---|---|
+| 2026-12-20 | 최초 작성 (12종) | Claude Code |
+| 2026-12-20 | `TB_USER.USER_ROLE_CD`, `TB_PGM_MGMT.PGM_AREA_CD` 추가, 공통 코드 `USER_ROLE`·`PGM_AREA` 추가, WEB 프로그램 32행 등록 | Claude Code |
+| 2026-12-20 | 회원·인증·친구 확장 7종 추가(36종), `TB_USER` 회원번호 15자리·암호화 컬럼, 회원 참조 컬럼 13개 `CHAR(15)`, `TB_DLV_REQ.SLIP_NO`, 공통 코드 9그룹·44건, 키워드 8건, 신규 프로그램 42행(PLANNED) | Claude Code |
+| 2026-12-20 | 회원·인증·친구 거래별 MD 21개 작성: `TB_USER.MOBILE_RELEASE_DT`·`FRIEND_REQ_LIMIT_DT`, `TB_USER_REPORT` 추가(37종), 공통 코드 2그룹·7건, 프로그램 42행 ACTIVE | Claude Code |
+| 2026-12-20 | 후속 수정 F-07~F-13: 소속 수락 컬럼(`TB_MEMBER_GROUP`·`TB_DLV_COMPANY_MBR`·`TB_DLV_PARTNER_MBR`), `TB_CHAT_ROOM_MBR.NOTI_LEVEL_CD`, 공통 코드 2그룹·7건, 프로그램 6행 | Claude Code |
+| 2026-12-20 | 후속 수정 F-01~F-06: `TB_TASK_FILE` 삭제(36종), `TB_CHAT_MSG.FILE_ID` FK → `TB_COMM_FILE` | Claude Code |
+| 2026-12-21 | 회원 구분·화면 권한·사이트 관리(D-24): `TB_USER.USER_TYPE_CD`, 신규 5종(38~42) → 41종, 공통 코드 7그룹·32건, 프로그램 SYS 6행(ACTIVE)·HOM 24행(PLANNED), 초기 화면 권한 | Claude Code |
+| 2026-12-21 | 공간다원 홈페이지(D-25): 신규 4종(43~46) → 45종, 공통 코드 2그룹·6건, 플랫폼 5종 초기 데이터, `HOM` 프로그램 24행 PLANNED → ACTIVE | Claude Code |
+| 2026-12-20 | 배송·팀 일정·공통 파일 확장 17종 추가(29종), `TB_TASK_ITEM` 컬럼 2개 추가, `TB_TASK_FILE` DEPRECATED, 공통 코드 19그룹·61건 추가, 키워드 26건, 신규 프로그램 84행(PLANNED) 등록 | Claude Code |

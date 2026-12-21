@@ -1,0 +1,25 @@
+# 비밀 값 — 각 PC에 따로 두고 절대 커밋하지 않음 (CLAUDE.md §4)
+.env
+.env.*
+!.env.example
+
+# 의존성·빌드 산출물
+node_modules/
+dist/
+build/
+
+# 로그·임시 파일
+*.log
+tmp/
+
+# OS·에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 검증용 임시 DB (tools/dbcheck.sh)
+.dbcheck/
+
+# Claude Code 개인 설정
+.claude/settings.local.json

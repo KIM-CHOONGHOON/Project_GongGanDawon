@@ -1,0 +1,88 @@
+# WEB_HOM_MYP_DSH_020000 (회원 홈)
+
+> WEB 일반 사용자 화면 · 대응 APP `APP_HOM_MYP_DSH_020000` · 대응 관리자 `WEB_HOM_MYP_DSH_520000`
+
+## 1. 화면 개요
+
+| 항목 | 내용 |
+|---|---|
+| 채널 / 영역 | WEB / 일반 사용자 (`PGM_AREA_CD = USER`) |
+| 분류 | 홈페이지(`HOM`) > 회원 홈(`MYP`) > 대시보드(`DSH`) |
+| 일련번호 | `020000` (Root 02 / Child 00) |
+| 상위 화면 | – |
+| 진입 | `gonggandawon.kr` 로그인 직후 첫 화면, 헤더 "내 홈" |
+| 화면 경로 | `/web/hom/myp/dsh/020000` |
+| 접근 권한 | `requireAuth` + `requirePgmAuth` (일반 회원·직원·플랫폼 거래처 모두 기본 허용) |
+| 근거 설계서 | `docs/Design/12_GONGGAN_HOMEPAGE.md` §3·§4·§6 (결정 D-23·D-25), `13_SYS_AUTH_SITE.md` §3 |
+| 목적 | 로그인한 회원에게 미어캣 요약(오늘 일정·안 읽은 대화·받은 요청), 공간다원 플랫폼 바로가기, 대상별 공지를 보여 줌 |
+
+**화면 구성**
+- 인사 카드 "OOO님, 반가워요" + 회원 구분 칩(직원이면 "직원 전용 홈" 바로가기, 배지 `#3D2B1F`)
+- 미어캣 요약 카드 3장: 오늘 내 일정(→ `*_TSK_CAL_LST_040000`) · 안 읽은 대화방(→ `*_CHT_ROM_LST_010000`) · 받은 요청(친구 요청 + 수락 대기 소속, → `*_MBR_FRD_LST_030000`·`*_MBR_INV_LST_020100`)
+- 공간다원 플랫폼 바로가기(카드 그리드, "앱 열기" / "앱 링크 받기" → 공간다원 홈)
+- 공지 목록(고정 우선, 직원이면 직원 공지 포함)
+
+**동작 규칙**
+- 다른 플랫폼 4종은 별도 시스템이라 이용 여부를 조회하지 않습니다. 미어캣 데이터만 요약합니다.
+- 요약 숫자는 각 화면의 규칙과 같은 조건(운영 중 방, 퇴장하지 않은 방, `ACCEPTED`·`REQUESTED` 기준)으로 셉니다.
+- 회원 구분이 `STAFF`면 직원 공지까지 보여 주고, 아니면 전체·회원 공지만 보여 줍니다.
+- 색상·폰트는 고정 7색과 Pretendard만 씁니다(`DESIGN_SYSTEM.md` §8).
+
+## 2. ID 매핑
+
+| 구분 | ID | 파일 |
+|---|---|---|
+| FE | `WEB_HOM_MYP_DSH_020000` | `frontend/src/pages/web/user/hom/WEB_HOM_MYP_DSH_020000.jsx` |
+| BE | `WEB_HOM_MYP_DSH_020000` | – |
+| Route | `Route_WEB_HOM_MYP_DSH_020000` | `backend/src/routes/web/user/hom/Route_WEB_HOM_MYP_DSH_020000.js` |
+| Service | `Service_WEB_HOM_MYP_DSH_020000` | `backend/src/services/web/user/hom/Service_WEB_HOM_MYP_DSH_020000.js` |
+| Query 파일 | `Query_WEB_HOM_MYP_DSH_020000` | `backend/src/queries/web/user/hom/Query_WEB_HOM_MYP_DSH_020000.js` |
+| Query | `Query_WEB_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·회원 구분) |
+| Query | `Query_WEB_HOM_MYP_DSH_020000_000002` | 대상별 공지 (전체·회원, 직원은 직원 공지 포함, 게시 중) |
+| Query | `Query_WEB_HOM_MYP_DSH_020000_000003` | 플랫폼 바로가기 (노출, 순서) |
+| Query | `Query_WEB_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수 (참석자·담당자, 개인 상태별) |
+| Query | `Query_WEB_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (참여 중·운영 중 방) |
+| Query | `Query_WEB_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·수락 대기 소속) |
+
+## 3. 입출력 스펙
+
+- 공통 응답 `{ success, code, message, data }`. 입력 오류 `4000`, 권한 `4030`, 없음 `4040`, 상태 충돌·한도 `4090`(상세 코드 포함)
+
+### 3.1 `GET /api/web/hom/myp/dsh/020000` — 회원 홈
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Response `data.user` | `userNm`, `userTypeCd` |  |  |  |
+| `data.summary` | `todayTaskCnt`, `todayDoneCnt`, `unreadRoomCnt`, `friendReqCnt`, `joinReqCnt` | number |  |  |
+| `data.platforms[]` | `platformId`, `platformNm`, `iconNm`, `summaryCn`, `playStoreUrl`, `webUrl` |  |  |  |
+| `data.notices[]` | `homNoticeId`, `noticeTargetCd`, `noticeTitle`, `noticeCn`, `pinYn`, `postStartDt` |  |  |  |
+
+**처리 순서 (Service)**
+1. `_000001` → `_000002`(회원 구분으로 대상 결정) → `_000003`~`_000006` (트랜잭션 없음)
+
+## 4. 연관 테이블
+
+| 테이블 | 사용 | 비고 |
+|---|---|---|
+| `TB_USER` | SELECT | 이름·구분 |
+| `TB_HOM_NOTICE` | SELECT |  |
+| `TB_HOM_PLATFORM` | SELECT |  |
+| `TB_TASK_MBR`, `TB_TASK_ITEM` | SELECT | 오늘 일정 |
+| `TB_CHAT_ROOM_MBR`, `TB_CHAT_ROOM` | SELECT | 안 읽은 방 |
+| `TB_USER_FRIEND`, `TB_MEMBER_GROUP`, `TB_DLV_COMPANY_MBR`, `TB_DLV_PARTNER_MBR` | SELECT | 받은 요청 |
+
+## 5. 소켓 이벤트 / R2 처리
+
+### 5.1 소켓
+
+- 수신 `notice:new`·`friend:requested`·`message:new`(공통 소켓 연결) → 요약 카드 재조회(1초 디바운스). 이 화면이 직접 채널에 입장하지는 않습니다.
+
+### 5.2 R2
+
+- R2 처리 없음.
+
+## 6. 수정·삭제 이력
+
+| 일자 | 구분 | 내용 | 작성 |
+|---|---|---|---|
+| 2026-12-21 | 신규 | WEB 일반 사용자 화면 최초 작성 (공간다원 홈페이지, 결정 D-25) | Claude Code |

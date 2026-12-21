@@ -1,0 +1,88 @@
+# CLAUDE.md — 미어캣(Meerkat) 프로젝트 마스터 지침
+
+> 공간다원(GongGnDawon) · 미어캣(Meerkat) 프로젝트
+> 이 파일은 Claude Code 세션 시작 시 **가장 먼저 자동으로 읽히는** 최상위 지침입니다.
+> 아래 규칙은 모든 작업(분석·설계·코딩·문서화)에 예외 없이 적용됩니다.
+
+---
+
+## 0. 세션 부트스트랩 — 읽기 순서 (필수)
+
+작업을 시작하기 전에 아래 순서로 문서를 읽고 숙지합니다. 아래 `@` 표기 문서는 자동으로 함께 로드됩니다.
+
+1. `CLAUDE.md` (이 파일)
+2. `.claude/rules/01-governance-and-id.md` — 거버넌스, ID 채번, 격리 원칙
+3. `.claude/rules/02-react-node-db.md` — React / Node.js / DB / R2 규칙
+4. `.claude/rules/03-design-and-stitch.md` — 디자인 토큰, Stitch AI, UX 규칙
+5. `PROJECT_GUIDE.md` — 서비스 개념, 아키텍처, 폴더 구조 **(원본 문서)**
+6. `DESIGN_SYSTEM.md` — 디자인 시스템 **(원본 문서)**
+7. `docs/Table/TABLE_LIST.md` — 테이블 목록
+8. `docs/Program/PROGRAM_LIST.md` — 프로그램 ID 목록
+
+@.claude/rules/01-governance-and-id.md
+@.claude/rules/02-react-node-db.md
+@.claude/rules/03-design-and-stitch.md
+@PROJECT_GUIDE.md
+@DESIGN_SYSTEM.md
+@docs/Table/TABLE_LIST.md
+@docs/Program/PROGRAM_LIST.md
+
+**필요 시에만 읽는 문서** (해당 거래를 작업할 때 반드시 먼저 읽음)
+- 거래별 명세: `docs/APP/*.md`, `docs/WEB/*.md` (WEB 목록·영역 규칙: `docs/WEB/README.md`)
+- DDL 원본: `docs/Table/CREATE_TABLES.sql`
+- 요청 템플릿: `docs/PROMPT_TEMPLATES.md`
+- 확장 설계서(배송 `DLV`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): `docs/Design/README.md` → 해당 장. **배송·팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
+
+---
+
+## 1. 핵심 요약 (한눈에 보기)
+
+| 항목 | 규칙 |
+|---|---|
+| 작업 방식 | **선(先) 분석 → 사용자 승인 → 실행**. 승인 문구 전에는 파일 생성·수정·삭제 금지 |
+| FE/BE ID | `WEB_{대3}_{중3}_{소3}_{일련번호6}` / `APP_{대3}_{중3}_{소3}_{일련번호6}` (일련번호 = Root2 + Child2 + 분기Seq2) |
+| WEB 영역 | **모든 APP 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유.** 일반 사용자 Root `01~50`(APP과 같은 번호), 관리자 Root `51~99`(일반 사용자 Root + 50). 관리자 API `/api/web/admin/...` + `requireAdmin` |
+| Route / Service / Query | `Route_{BE_ID}` / `Service_{BE_ID}` / `Query_{BE_ID}_{000001~}` |
+| 격리 원칙 | 다른 ID 영역의 코드를 공유하거나 임의로 수정하지 않음 |
+| 신규 | 신규 ID 채번 → `PROGRAM_LIST.md` 등록 → 거래별 MD 작성 → 코드 작성 |
+| 수정 | 연관 FE/BE/Route/Service/Query 소스를 먼저 읽고 분석 → 갱신 → MD 이력 기록 |
+| 삭제 | 연관 ID 전수 조사 + 영향도 분석 보고 → 승인 → 삭제 → 목록·MD 갱신 |
+| 스택 | React(FE) / Node.js Express + Socket.IO(BE) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
+| DB | 45종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
+| 관리자 원칙 | 메시지 본문 비노출, 개인정보 마스킹, 변경 사유 필수, 관리자 화면은 소켓 대신 폴링 |
+| 배송(`DLV`) | 배송업체 사장·관리자·기사 화면은 **APP + WEB 일반 사용자 영역** + `requireCompanyRole`. WEB 관리자 영역은 서비스 운영자 전용. 모든 배송 Query에 `COMPANY_ID` 조건 |
+| 파일 | 대화·업무 파일 `TB_COMM_FILE`(15일 보관), 배송 파일 `TB_DLV_FILE`(업체 설정). `TB_TASK_FILE`은 삭제됨(2026-12-20) — 사용 금지 |
+| 회원·개인정보 | 이메일 = ID, 휴대전화 SMS 인증(알리고, `common/sms/smsSender.js`), 이메일·휴대전화 AES-256-GCM + 검색 해시(`common/crypto.js`), 비밀번호 Argon2id + 변경 이력, 1인 최대 4대. **개인 대화방은 서로 친구(`TB_USER_FRIEND` ACCEPTED)일 때만**, 업무 방은 본인이 수락한 소속(`JOIN_STS_CD='ACCEPTED'`) 근거. 설계 `docs/Design/10·11` |
+| 회원 구분·권한 | `TB_USER.USER_TYPE_CD`(GENERAL 일반 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처). 화면 권한 `TB_PGM_AUTH` + `TB_USER_PGM_AUTH`, 모든 Route `requirePgmAuth`(DENY 우선, 없으면 차단). 관리자 화면 = `ADMIN` + `STAFF`. 설계 `docs/Design/13` |
+| 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력. 서버 실행용 비밀값은 저장 금지(`.env`) |
+| 회사·홈페이지 | 공간다원 플랫폼 5종(하늘꽃송이·쓸고딱고·버스탐스·온암공간갤러리·미어캣). 홈페이지 대분류 `HOM`(12개, 거래별 MD 작성 완료, 앱 링크 문자는 `HOM_SMS_ENABLED`로 기본 중지), `gonggandawon.kr` 본 주소·`meerkat.kr` 301 연결. 설계 `docs/Design/12` |
+| 디자인 | Primary `#D99B52` · Text `#3D2B1F` · Alert `#FF5A5F` · Success `#10B981` · BG `#FFF8EE` · Card `#FFFFFF`/`#F0E4D4` · 폰트 `Pretendard` |
+| 문서 동기화 | 코드가 바뀌면 같은 작업 안에서 거래별 MD·`PROGRAM_LIST.md`·`TABLE_LIST.md`를 함께 갱신 |
+
+---
+
+## 2. 원본(Single Source of Truth) 원칙
+
+- 서비스·아키텍처의 원본은 `PROJECT_GUIDE.md`, 디자인의 원본은 `DESIGN_SYSTEM.md`, DB의 원본은 `docs/Table/CREATE_TABLES.sql`, 확장 기능(배송·팀 일정·파일 보관) 설계의 원본은 `docs/Design/`입니다.
+- `CLAUDE.md`, `.claude/rules/*.md`, `.cursor/rules/*.mdc`는 **요약본**입니다. 원본과 요약본이 다르면 원본을 따르고, 요약본을 원본에 맞춰 갱신합니다.
+- 원본을 바꿀 때는 요약본(`.claude/rules`, `.cursor/rules`)도 같은 작업에서 함께 갱신합니다.
+
+---
+
+## 3. 응답 형식
+
+- 분석 보고는 표 형식으로 작성하고, 마지막 줄에 승인 대기 문구(예: `프롬프트를 실행해줘`)를 둡니다.
+- 실행 결과 보고에는 생성·수정·삭제한 **파일 경로 전체 목록**과 갱신한 ID를 포함합니다.
+- 모든 문서와 주석은 한국어로 작성합니다. 코드 식별자는 영문을 사용합니다.
+
+---
+
+## 4. 금지 사항
+
+- 승인 없이 파일 생성·수정·삭제
+- 다른 ID 영역(FE/BE/Route/Service/Query) 파일의 임의 수정 또는 공통화 목적의 코드 이동
+- 채번 규칙을 따르지 않는 ID 사용, 기존 ID 재사용
+- 감사 컬럼이 없는 테이블 생성
+- 고정 컬러 외의 임의 색상, `Pretendard` 외의 폰트 사용
+- 비밀 값(DB 비밀번호, R2 키, JWT 시크릿, 개인정보·사이트 암호화 키, SMS 키)을 코드·문서에 기재 (`.env`로만 관리). 외부 사이트 계정·키는 `TB_SITE_KEY` 암호문으로만 저장
+- 이메일·휴대전화·비밀번호 원문을 DB·로그에 저장하거나, `common/crypto.js` 밖에서 암호화·복호화

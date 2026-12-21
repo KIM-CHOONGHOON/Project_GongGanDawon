@@ -1,0 +1,1827 @@
+-- =====================================================================
+-- 미어캣(Meerkat) DDL — MySQL 8.0 / MariaDB 10.6+
+-- 엔진 InnoDB / 문자셋 utf8mb4 / 콜레이션 utf8mb4_unicode_ci
+-- 최초 작성: 2026-12-20
+-- 테이블 45종 (기본 10종 + TB_CHAT_MSG + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종) — TB_TASK_FILE은 2026-12-20 삭제(TB_COMM_FILE로 전환)
+-- 2026-12-20 변경: TB_USER.USER_ROLE_CD, TB_PGM_MGMT.PGM_AREA_CD 추가 (WEB 관리자/일반 사용자 구분)
+--                  공통 코드 USER_ROLE, PGM_AREA 추가, WEB 프로그램 등록 32행 추가
+-- 2026-12-20 확장: 배송(DLV) 13종 + 팀 일정 3종 + 공통 파일 TB_COMM_FILE, TB_TASK_ITEM.TEAM_ID·ALL_DAY_YN 추가,
+--                  공통 코드 20종 추가, 신규 프로그램 42개(84행) 등록 — 설계서 docs/Design/
+-- 2026-12-20 회원·인증·친구 확장: TB_USER 회원번호 15자리 숫자·개인정보 암호화 컬럼, 회원 참조 컬럼 CHAR(15),
+--                  신규 7종(TB_AUTH_SMS·TB_USER_AGREE·TB_USER_SESSION·TB_USER_PWD_HIST·TB_USER_INVITE·TB_USER_FRIEND·TB_DLV_REQ_PRODUCT) → 36종,
+--                  TB_DLV_REQ.SLIP_NO, 공통 코드 9그룹·44건, 키워드 8건, 신규 프로그램 21개(42행, PLANNED) — 설계서 docs/Design/10·11
+-- 2026-12-20 회원·인증·친구 거래별 MD 21개 작성: TB_USER.MOBILE_RELEASE_DT·FRIEND_REQ_LIMIT_DT 추가, TB_USER_REPORT(신고) 추가 → 37종,
+--                  공통 코드 REPORT_REASON·REPORT_STS(2그룹·7건), 프로그램 42행 PLANNED → ACTIVE
+-- 2026-12-20 후속 수정 F-07~F-13: TB_MEMBER_GROUP·TB_DLV_COMPANY_MBR·TB_DLV_PARTNER_MBR 소속 수락(JOIN_STS_CD·ACCEPT_DT),
+--                  TB_CHAT_ROOM_MBR.NOTI_LEVEL_CD(방별 알림 3단계), 공통 코드 JOIN_STS·ROOM_NOTI(2그룹·7건), 신규 프로그램 3개(6행)
+-- 2026-12-20 후속 수정 F-01~F-06: TB_TASK_FILE 삭제(→ 36종), TB_CHAT_MSG.FILE_ID FK → TB_COMM_FILE (개발 DB 생성 전이라 이관 없음)
+-- 2026-12-21 회원 구분·화면 권한·사이트 관리(D-24): TB_USER.USER_TYPE_CD, 신규 5종(TB_PGM_AUTH·TB_USER_PGM_AUTH·TB_SITE·TB_SITE_KEY·TB_SITE_KEY_LOG) → 41종,
+--                  공통 코드 7그룹·32건, 프로그램 SYS 3개(6행 ACTIVE)·홈페이지 HOM 12개(24행 PLANNED), 회원 구분별 초기 화면 권한 — 설계서 docs/Design/12·13
+-- 2026-12-21 공간다원 홈페이지(HOM, D-25): 신규 4종(TB_HOM_PLATFORM·TB_HOM_VIDEO·TB_HOM_NOTICE·TB_HOM_SMS_LOG) → 45종,
+--                  공통 코드 NOTICE_TARGET·HOM_SMS_STS(2그룹·6건), 홈페이지 프로그램 24행 PLANNED → ACTIVE, 플랫폼 5종 초기 데이터
+-- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
+-- =====================================================================
+
+-- CREATE DATABASE IF NOT EXISTS MEERKAT DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE MEERKAT;
+
+SET NAMES utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 01. TB_COMM_CODE_GRP : 공통 코드 그룹
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_COMM_CODE_GRP (
+    CODE_GRP_ID   CHAR(8)       NOT NULL COMMENT '코드그룹ID (CG + 6자리)',
+    GRP_CD        VARCHAR(30)   NOT NULL COMMENT '그룹코드 (예: TASK_STS)',
+    GRP_NM        VARCHAR(100)  NOT NULL COMMENT '그룹명',
+    GRP_DESC      VARCHAR(500)  NULL     COMMENT '설명',
+    USE_YN        CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
+    REG_USER_ID   VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID   VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (CODE_GRP_ID),
+    UNIQUE KEY UK_COMM_CODE_GRP_01 (GRP_CD)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='공통 코드 그룹';
+
+-- ---------------------------------------------------------------------
+-- 02. TB_COMM_CODE_DTL : 공통 코드 상세
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_COMM_CODE_DTL (
+    CODE_DTL_ID   CHAR(10)      NOT NULL COMMENT '코드상세ID (CD + 8자리)',
+    CODE_GRP_ID   CHAR(8)       NOT NULL COMMENT '코드그룹ID',
+    DTL_CD        VARCHAR(30)   NOT NULL COMMENT '상세코드 (예: DONE)',
+    DTL_NM        VARCHAR(100)  NOT NULL COMMENT '상세코드명',
+    SORT_ORD      INT           NOT NULL DEFAULT 0 COMMENT '정렬순서',
+    ATTR1         VARCHAR(100)  NULL     COMMENT '부가속성1 (예: 상태 색상 HEX)',
+    ATTR2         VARCHAR(100)  NULL     COMMENT '부가속성2',
+    USE_YN        CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
+    REG_USER_ID   VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID   VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (CODE_DTL_ID),
+    UNIQUE KEY UK_COMM_CODE_DTL_01 (CODE_GRP_ID, DTL_CD),
+    CONSTRAINT FK_COMM_CODE_DTL_01 FOREIGN KEY (CODE_GRP_ID) REFERENCES TB_COMM_CODE_GRP (CODE_GRP_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='공통 코드 상세';
+
+-- ---------------------------------------------------------------------
+-- 03. TB_USER : 사용자(회원) — 설계: docs/Design/10_AUTH_MEMBER.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_USER (
+    USER_ID          CHAR(15)      NOT NULL COMMENT '회원번호 (숫자 15자리, 왼쪽 0 패딩, 000000000000001부터)',
+    EMAIL_ENC        VARCHAR(512)  NOT NULL COMMENT '이메일 암호문 (AES-256-GCM) — 로그인 ID',
+    EMAIL_HASH       CHAR(64)      NOT NULL COMMENT '이메일 검색 해시 (정규화 후 HMAC-SHA256)',
+    MOBILE_ENC       VARCHAR(512)  NULL     COMMENT '휴대전화 암호문 (AES-256-GCM)',
+    MOBILE_HASH      CHAR(64)      NULL     COMMENT '휴대전화 검색 해시 (번호 재사용 처리·탈퇴 시 NULL)',
+    MOBILE_VERIFY_DT DATETIME      NULL     COMMENT '휴대전화 인증일시',
+    MOBILE_RELEASE_DT DATETIME     NULL     COMMENT '휴대전화 번호 해제일시 (다른 회원이 같은 번호로 인증 → 번호 재인증 필요)',
+    ENC_KEY_VER      SMALLINT      NOT NULL DEFAULT 1 COMMENT '암호화 키 버전',
+    PWD_HASH         VARCHAR(255)  NOT NULL COMMENT '비밀번호 해시 (Argon2id, 이전 bcrypt는 로그인 시 재해시)',
+    PWD_CHG_DT       DATETIME      NULL     COMMENT '최종 비밀번호 변경일시',
+    LOGIN_FAIL_CNT   INT           NOT NULL DEFAULT 0 COMMENT '연속 로그인 실패 횟수',
+    LOCK_UNTIL_DT    DATETIME      NULL     COMMENT '로그인 잠금 해제 일시 (5회 실패 시 10분)',
+    USER_NM          VARCHAR(50)   NOT NULL COMMENT '이름',
+    NICK_NM          VARCHAR(50)   NULL     COMMENT '닉네임',
+    PROFILE_IMG_KEY  VARCHAR(300)  NULL     COMMENT '프로필 이미지 R2 객체키',
+    FRIEND_CD        CHAR(8)       NULL     COMMENT '친구 코드 (QR·코드로 친구 찾기, 고정값)',
+    PHONE_SEARCH_YN  CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '휴대전화 번호로 나를 찾기 허용',
+    FRIEND_REQ_LIMIT_DT DATETIME   NULL     COMMENT '친구 요청 제한 종료일시 (관리자 제한, NULL = 제한 없음)',
+    INVITE_ID        CHAR(12)      NULL     COMMENT '가입 시 사용한 초대ID (FK 없음: 순환 참조 방지)',
+    USER_STS_CD      VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '사용자상태 (USER_STS: ACTIVE/INACTIVE, INVITED 사용 중지)',
+    USER_ROLE_CD     VARCHAR(30)   NOT NULL DEFAULT 'USER' COMMENT '사용자권한 (USER_ROLE: USER/ADMIN) — WEB 관리자 화면 접근 기준',
+    USER_TYPE_CD     VARCHAR(30)   NOT NULL DEFAULT 'GENERAL' COMMENT '회원 구분 (USER_TYPE: GENERAL 일반 회원 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처) — 화면 권한 기준',
+    LAST_LOGIN_DT    DATETIME      NULL     COMMENT '최종로그인일시',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부 (탈퇴 시 EMAIL_HASH 재계산 불가 값으로 치환·MOBILE_HASH NULL)',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (USER_ID),
+    UNIQUE KEY UK_USER_01 (EMAIL_HASH),
+    UNIQUE KEY UK_USER_02 (MOBILE_HASH),
+    UNIQUE KEY UK_USER_03 (FRIEND_CD),
+    KEY IX_USER_03 (USER_ROLE_CD, USER_STS_CD),
+    KEY IX_USER_04 (USER_NM),
+    KEY IX_USER_05 (MOBILE_RELEASE_DT),
+    KEY IX_USER_06 (USER_TYPE_CD, USER_STS_CD),
+    CONSTRAINT CK_USER_01 CHECK (USER_ID REGEXP '^[0-9]{15}$')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='사용자(회원) — 이메일·휴대전화 암호화, 비밀번호 Argon2id';
+
+-- ---------------------------------------------------------------------
+-- 04. TB_PGM_MGMT : 프로그램 관리 (FE/BE ID 등록부)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_PGM_MGMT (
+    PGM_ID          VARCHAR(40)   NOT NULL COMMENT '프로그램ID (예: APP_CHT_ROM_LST_010000)',
+    PGM_TYPE_CD     VARCHAR(30)   NOT NULL COMMENT '프로그램유형 (PGM_TYPE: FE/BE)',
+    PGM_NM          VARCHAR(100)  NOT NULL COMMENT '프로그램명',
+    CHANNEL_CD      VARCHAR(30)   NOT NULL COMMENT '채널 (CHANNEL: WEB/APP)',
+    PGM_AREA_CD     VARCHAR(30)   NOT NULL DEFAULT 'USER' COMMENT '영역 (PGM_AREA: USER 일반사용자 / ADMIN 관리자)',
+    LRG_CD          CHAR(3)       NOT NULL COMMENT '대분류',
+    MID_CD          CHAR(3)       NOT NULL COMMENT '중분류',
+    SML_CD          CHAR(3)       NOT NULL COMMENT '소분류',
+    PGM_SEQ         CHAR(6)       NOT NULL COMMENT '일련번호 (Root2+Child2+분기Seq2)',
+    PARENT_PGM_ID   VARCHAR(40)   NULL     COMMENT '상위 프로그램ID',
+    URL_PATH        VARCHAR(200)  NULL     COMMENT 'FE 경로 또는 BE API 경로',
+    DOC_PATH        VARCHAR(300)  NULL     COMMENT '거래별 MD 경로',
+    PGM_STS_CD      VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '상태 (PGM_STS)',
+    REG_USER_ID     VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID     VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PGM_ID, PGM_TYPE_CD),
+    KEY IX_PGM_MGMT_01 (CHANNEL_CD, LRG_CD, PGM_SEQ),
+    KEY IX_PGM_MGMT_02 (CHANNEL_CD, PGM_AREA_CD)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='프로그램 관리';
+
+-- ---------------------------------------------------------------------
+-- 05. TB_NOTICE_MSG : 알림 메시지
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_NOTICE_MSG (
+    NOTICE_ID       CHAR(12)      NOT NULL COMMENT '알림ID (N + 11자리)',
+    RCV_USER_ID     CHAR(15)      NOT NULL COMMENT '수신자ID',
+    NOTICE_TYPE_CD  VARCHAR(30)   NOT NULL COMMENT '알림유형 (NOTICE_TYPE)',
+    NOTICE_TITLE    VARCHAR(200)  NOT NULL COMMENT '알림제목',
+    NOTICE_CN       VARCHAR(1000) NULL     COMMENT '알림내용',
+    LINK_PGM_ID     VARCHAR(40)   NULL     COMMENT '이동할 FE 프로그램ID',
+    REF_ID          VARCHAR(20)   NULL     COMMENT '참조ID (ROOM_ID, TASK_ID 등)',
+    READ_YN         CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '읽음여부',
+    READ_DT         DATETIME      NULL     COMMENT '읽은일시',
+    REG_USER_ID     VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID     VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (NOTICE_ID),
+    KEY IX_NOTICE_MSG_01 (RCV_USER_ID, READ_YN),
+    CONSTRAINT FK_NOTICE_MSG_01 FOREIGN KEY (RCV_USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='알림 메시지';
+
+-- ---------------------------------------------------------------------
+-- 06. TB_MEMBER_GROUP : 회원 그룹 (그룹 마스터 + 그룹-회원 매핑 겸용)
+--     같은 GRP_ID의 행마다 GRP_NM/GRP_TYPE_CD가 반복 저장됩니다.
+--     그룹명 변경 시 해당 GRP_ID의 모든 행을 함께 수정하세요.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_MEMBER_GROUP (
+    GRP_ID          CHAR(10)      NOT NULL COMMENT '그룹ID (G + 9자리)',
+    USER_ID         CHAR(15)      NOT NULL COMMENT '회원ID',
+    GRP_NM          VARCHAR(100)  NOT NULL COMMENT '그룹명',
+    GRP_TYPE_CD     VARCHAR(30)   NOT NULL COMMENT '그룹유형 (GRP_TYPE: COMPANY/FRIEND/CLUB)',
+    GRP_DESC        VARCHAR(500)  NULL     COMMENT '그룹설명',
+    GRP_ROLE_CD     VARCHAR(30)   NOT NULL DEFAULT 'MEMBER' COMMENT '그룹역할 (GRP_ROLE)',
+    MBR_ALIAS_NM    VARCHAR(50)   NULL     COMMENT '그룹 내 표시명 (직함·별칭)',
+    JOIN_STS_CD     VARCHAR(30)   NOT NULL DEFAULT 'ACCEPTED' COMMENT '가입 수락 상태 (JOIN_STS: REQUESTED/ACCEPTED/REJECTED/CANCELED, F-07)',
+    ACCEPT_DT       DATETIME      NULL     COMMENT '본인 수락일시',
+    DEL_YN          CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID     VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID     VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (GRP_ID, USER_ID),
+    KEY IX_MEMBER_GROUP_01 (USER_ID),
+    KEY IX_MEMBER_GROUP_02 (USER_ID, JOIN_STS_CD),
+    CONSTRAINT FK_MEMBER_GROUP_01 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='회원 그룹';
+
+-- ---------------------------------------------------------------------
+-- 07. TB_CHAT_ROOM : 대화방
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_CHAT_ROOM (
+    ROOM_ID         CHAR(10)      NOT NULL COMMENT '대화방ID (R + 9자리)',
+    ROOM_TYPE_CD    VARCHAR(30)   NOT NULL COMMENT '대화방유형 (ROOM_TYPE: DIRECT/GROUP/PARTNER/COMPANY)',
+    ROOM_NM         VARCHAR(100)  NULL     COMMENT '대화방명 (1:1은 NULL, 상대 이름 표시)',
+    DIRECT_KEY      VARCHAR(31)   NULL     COMMENT '1:1 중복방지키 (작은 회원번호_큰 회원번호, 15+1+15)',
+    GRP_ID          CHAR(10)      NULL     COMMENT '그룹에서 개설한 경우 그룹ID',
+    LAST_MSG_ID     CHAR(13)      NULL     COMMENT '최근 메시지ID (FK 없음: 순환 참조 방지)',
+    LAST_MSG_DT     DATETIME      NULL     COMMENT '최근 메시지일시',
+    DEL_YN          CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID     VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID     VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (ROOM_ID),
+    UNIQUE KEY UK_CHAT_ROOM_01 (DIRECT_KEY),
+    KEY IX_CHAT_ROOM_01 (LAST_MSG_DT)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='대화방';
+
+-- ---------------------------------------------------------------------
+-- 08. TB_CHAT_ROOM_MBR : 대화방 참여자
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_CHAT_ROOM_MBR (
+    ROOM_ID           CHAR(10)    NOT NULL COMMENT '대화방ID',
+    USER_ID           CHAR(15)    NOT NULL COMMENT '참여자ID',
+    ROOM_ROLE_CD      VARCHAR(30) NOT NULL DEFAULT 'MEMBER' COMMENT '대화방역할 (ROOM_ROLE)',
+    LAST_READ_MSG_ID  CHAR(13)    NULL     COMMENT '마지막으로 읽은 메시지ID',
+    NOTI_YN           CHAR(1)     NOT NULL DEFAULT 'Y' COMMENT '알림수신여부 (NOTI_LEVEL_CD=OFF이면 N, 호환용)',
+    NOTI_LEVEL_CD     VARCHAR(30) NOT NULL DEFAULT 'ALL' COMMENT '방별 알림 단계 (ROOM_NOTI: ALL/IMPORTANT/OFF, F-11)',
+    JOIN_DT           DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '입장일시',
+    LEAVE_YN          CHAR(1)     NOT NULL DEFAULT 'N' COMMENT '퇴장여부',
+    LEAVE_DT          DATETIME    NULL     COMMENT '퇴장일시',
+    REG_USER_ID       VARCHAR(20) NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20) NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (ROOM_ID, USER_ID),
+    KEY IX_CHAT_ROOM_MBR_01 (USER_ID, LEAVE_YN),
+    CONSTRAINT FK_CHAT_ROOM_MBR_01 FOREIGN KEY (ROOM_ID) REFERENCES TB_CHAT_ROOM (ROOM_ID),
+    CONSTRAINT FK_CHAT_ROOM_MBR_02 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='대화방 참여자';
+
+-- ---------------------------------------------------------------------
+-- 09. TB_TASK_ITEM : 일정·약속·업무
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_TASK_ITEM (
+    TASK_ID           CHAR(10)      NOT NULL COMMENT '업무ID (T + 9자리)',
+    ROOM_ID           CHAR(10)      NOT NULL COMMENT '공유 대화방ID',
+    TEAM_ID           CHAR(10)      NULL     COMMENT '팀ID (NULL = 대화방 전체 일정) — 2026-12-20 추가',
+    TASK_TYPE_CD      VARCHAR(30)   NOT NULL COMMENT '유형 (TASK_TYPE: SCHEDULE/APPOINTMENT/WORK)',
+    TASK_TITLE        VARCHAR(200)  NOT NULL COMMENT '제목',
+    TASK_CN           TEXT          NULL     COMMENT '내용',
+    PLACE_NM          VARCHAR(200)  NULL     COMMENT '장소 (약속)',
+    START_DT          DATETIME      NULL     COMMENT '시작일시',
+    DUE_DT            DATETIME      NOT NULL COMMENT '마감(약속)일시',
+    ALL_DAY_YN        CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '종일 일정 여부 — 2026-12-20 추가',
+    ASSIGNEE_USER_ID  CHAR(15)      NOT NULL COMMENT '대표 담당자ID (여러 명은 TB_TASK_MBR)',
+    TASK_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'PENDING' COMMENT '상태 (TASK_STS)',
+    CHANGED_DUE_DT    DATETIME      NULL     COMMENT '지연 시 변경 예정일시',
+    DONE_DT           DATETIME      NULL     COMMENT '완료일시',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (TASK_ID),
+    KEY IX_TASK_ITEM_01 (ROOM_ID, TASK_STS_CD, DEL_YN),
+    KEY IX_TASK_ITEM_02 (ASSIGNEE_USER_ID, TASK_STS_CD),
+    KEY IX_TASK_ITEM_03 (DUE_DT),
+    KEY IX_TASK_ITEM_04 (ROOM_ID, TEAM_ID, START_DT),
+    CONSTRAINT FK_TASK_ITEM_01 FOREIGN KEY (ROOM_ID) REFERENCES TB_CHAT_ROOM (ROOM_ID),
+    CONSTRAINT FK_TASK_ITEM_02 FOREIGN KEY (ASSIGNEE_USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='일정·약속·업무';
+
+-- ---------------------------------------------------------------------
+-- 10. TB_TASK_STATUS_LOG : 업무 상태 변경 이력 (사유 포함)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_TASK_STATUS_LOG (
+    STS_LOG_ID        CHAR(12)      NOT NULL COMMENT '상태이력ID (S + 11자리)',
+    TASK_ID           CHAR(10)      NOT NULL COMMENT '업무ID',
+    BEFORE_STS_CD     VARCHAR(30)   NOT NULL COMMENT '변경 전 상태',
+    AFTER_STS_CD      VARCHAR(30)   NOT NULL COMMENT '변경 후 상태',
+    REASON_CD         VARCHAR(30)   NULL     COMMENT '사유코드 (STS_REASON) — 지연·미완료 시 필수',
+    REASON_CN         VARCHAR(1000) NULL     COMMENT '사유 상세',
+    CHANGED_DUE_DT    DATETIME      NULL     COMMENT '지연 시 변경 예정일시',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (STS_LOG_ID),
+    KEY IX_TASK_STATUS_LOG_01 (TASK_ID, REG_DT),
+    CONSTRAINT FK_TASK_STATUS_LOG_01 FOREIGN KEY (TASK_ID) REFERENCES TB_TASK_ITEM (TASK_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='업무 상태 변경 이력';
+
+-- ---------------------------------------------------------------------
+-- 11. (삭제 2026-12-20) TB_TASK_FILE — 후속 수정 F-05에서 TB_COMM_FILE(13)로 전환 완료, 개발 DB 생성 전이라 이관 없이 삭제
+-- ---------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------
+-- 12. TB_CHAT_MSG : 대화 메시지 (2026-12-20 추가 — 실시간 대화 저장용)
+--     MSG_ID는 제로패딩이므로 문자열 비교로 순서·안 읽은 수 계산이 가능합니다.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_CHAT_MSG (
+    MSG_ID            CHAR(13)      NOT NULL COMMENT '메시지ID (M + 12자리)',
+    ROOM_ID           CHAR(10)      NOT NULL COMMENT '대화방ID',
+    SEND_USER_ID      CHAR(15)      NOT NULL COMMENT '발신자ID (시스템 메시지는 발신 트리거 사용자)',
+    MSG_TYPE_CD       VARCHAR(30)   NOT NULL DEFAULT 'TEXT' COMMENT '메시지유형 (MSG_TYPE)',
+    MSG_CN            TEXT          NULL     COMMENT '메시지내용',
+    TASK_ID           CHAR(10)      NULL     COMMENT '업무 카드 메시지인 경우 업무ID',
+    FILE_ID           CHAR(12)      NULL     COMMENT '파일 메시지인 경우 파일ID (TB_COMM_FILE, REF_TYPE=CHAT)',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (MSG_ID),
+    KEY IX_CHAT_MSG_01 (ROOM_ID, MSG_ID),
+    CONSTRAINT FK_CHAT_MSG_01 FOREIGN KEY (ROOM_ID) REFERENCES TB_CHAT_ROOM (ROOM_ID),
+    CONSTRAINT FK_CHAT_MSG_02 FOREIGN KEY (SEND_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_CHAT_MSG_03 FOREIGN KEY (TASK_ID) REFERENCES TB_TASK_ITEM (TASK_ID)
+    -- FK_CHAT_MSG_04 (FILE_ID → TB_COMM_FILE)는 TB_COMM_FILE 생성 뒤 ALTER로 추가 (13번 아래)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='대화 메시지';
+
+
+-- =====================================================================
+-- 2026-12-20 확장: 배송(DLV) · 팀 일정 · 공통 파일 (설계서 docs/Design/)
+-- 신규 17종 (13~29). FK 순서상 부모 테이블부터 생성합니다.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 13. TB_COMM_FILE : 공통 파일 (대화·업무 첨부, 15일 보관) — TB_TASK_FILE 대체(전환 완료)
+--     설계: docs/Design/07_FILE_RETENTION.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_COMM_FILE (
+    FILE_ID           CHAR(12)      NOT NULL COMMENT '파일ID (C + 11자리)',
+    REF_TYPE_CD       VARCHAR(30)   NOT NULL COMMENT '참조유형 (FILE_REF_TYPE: CHAT/TASK)',
+    REF_ID            VARCHAR(20)   NOT NULL COMMENT '참조ID (CHAT=ROOM_ID, TASK=TASK_ID)',
+    ROOM_ID           CHAR(10)      NULL     COMMENT '대화방ID (조회·권한 확인용)',
+    STS_LOG_ID        CHAR(12)      NULL     COMMENT '업무 상태이력ID (상태 변경과 함께 올린 증빙)',
+    FILE_TYPE_CD      VARCHAR(30)   NOT NULL COMMENT '파일유형 (FILE_TYPE: IMAGE/DOC)',
+    ORG_FILE_NM       VARCHAR(255)  NOT NULL COMMENT '원본파일명',
+    FILE_EXT          VARCHAR(10)   NOT NULL COMMENT '확장자',
+    R2_OBJECT_KEY     VARCHAR(300)  NOT NULL COMMENT 'R2 객체키 (comm/{REF_TYPE}/{REF_ID}/{FILE_ID}.{ext})',
+    MIME_TYPE         VARCHAR(100)  NOT NULL COMMENT 'MIME 타입',
+    FILE_SIZE         BIGINT        NOT NULL COMMENT '파일크기(byte)',
+    EXPIRE_DT         DATETIME      NOT NULL COMMENT '만료일시 (등록일시 + 15일, 서버 계산)',
+    FILE_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '파일상태 (FILE_STS: ACTIVE/EXPIRED/DELETED)',
+    PURGE_DT          DATETIME      NULL     COMMENT 'R2 객체 삭제 확인일시',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (FILE_ID),
+    UNIQUE KEY UK_COMM_FILE_01 (R2_OBJECT_KEY),
+    KEY IX_COMM_FILE_01 (REF_TYPE_CD, REF_ID, DEL_YN),
+    KEY IX_COMM_FILE_02 (FILE_STS_CD, EXPIRE_DT),
+    KEY IX_COMM_FILE_03 (ROOM_ID, REG_DT),
+    CONSTRAINT FK_COMM_FILE_01 FOREIGN KEY (ROOM_ID) REFERENCES TB_CHAT_ROOM (ROOM_ID),
+    CONSTRAINT FK_COMM_FILE_02 FOREIGN KEY (STS_LOG_ID) REFERENCES TB_TASK_STATUS_LOG (STS_LOG_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='공통 파일 (15일 보관)';
+
+ALTER TABLE TB_CHAT_MSG ADD CONSTRAINT FK_CHAT_MSG_04 FOREIGN KEY (FILE_ID) REFERENCES TB_COMM_FILE (FILE_ID);
+
+-- ---------------------------------------------------------------------
+-- 14. TB_CHAT_ROOM_TEAM : 대화방 팀 — 설계: docs/Design/08_TEAM_SCHEDULE.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_CHAT_ROOM_TEAM (
+    TEAM_ID           CHAR(10)      NOT NULL COMMENT '팀ID (TM + 8자리)',
+    ROOM_ID           CHAR(10)      NOT NULL COMMENT '대화방ID',
+    TEAM_NM           VARCHAR(100)  NOT NULL COMMENT '팀명',
+    TEAM_DESC         VARCHAR(500)  NULL     COMMENT '팀 설명',
+    SORT_ORD          INT           NOT NULL DEFAULT 0 COMMENT '정렬순서',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID (대화방 개설자)',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (TEAM_ID),
+    KEY IX_CHAT_ROOM_TEAM_01 (ROOM_ID, DEL_YN, SORT_ORD),
+    CONSTRAINT FK_CHAT_ROOM_TEAM_01 FOREIGN KEY (ROOM_ID) REFERENCES TB_CHAT_ROOM (ROOM_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='대화방 팀';
+
+-- ---------------------------------------------------------------------
+-- 15. TB_CHAT_ROOM_TEAM_MBR : 대화방 팀원
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_CHAT_ROOM_TEAM_MBR (
+    TEAM_ID           CHAR(10)      NOT NULL COMMENT '팀ID',
+    USER_ID           CHAR(15)      NOT NULL COMMENT '사용자ID (대화방 참여자)',
+    TEAM_ROLE_CD      VARCHAR(30)   NOT NULL DEFAULT 'MEMBER' COMMENT '팀역할 (TEAM_ROLE: LEADER/MEMBER)',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (TEAM_ID, USER_ID),
+    KEY IX_CHAT_ROOM_TEAM_MBR_01 (USER_ID, DEL_YN),
+    CONSTRAINT FK_CHAT_ROOM_TEAM_MBR_01 FOREIGN KEY (TEAM_ID) REFERENCES TB_CHAT_ROOM_TEAM (TEAM_ID),
+    CONSTRAINT FK_CHAT_ROOM_TEAM_MBR_02 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='대화방 팀원';
+
+-- TB_TASK_ITEM.TEAM_ID FK (팀 테이블 생성 후 연결)
+ALTER TABLE TB_TASK_ITEM ADD CONSTRAINT FK_TASK_ITEM_03 FOREIGN KEY (TEAM_ID) REFERENCES TB_CHAT_ROOM_TEAM (TEAM_ID);
+
+-- ---------------------------------------------------------------------
+-- 16. TB_TASK_MBR : 일정별 참석자·담당자 확인·완료
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_TASK_MBR (
+    TASK_ID           CHAR(10)      NOT NULL COMMENT '업무ID',
+    USER_ID           CHAR(15)      NOT NULL COMMENT '참석자·담당자ID',
+    TASK_MBR_ROLE_CD  VARCHAR(30)   NOT NULL COMMENT '역할 (TASK_MBR_ROLE: ATTENDEE/ASSIGNEE)',
+    CONFIRM_STS_CD    VARCHAR(30)   NOT NULL DEFAULT 'WAIT' COMMENT '확인상태 (CONFIRM_STS: WAIT/ACCEPT/DECLINE)',
+    CONFIRM_DT        DATETIME      NULL     COMMENT '확인일시',
+    TASK_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'PENDING' COMMENT '개인별 진행상태 (TASK_STS)',
+    DONE_DT           DATETIME      NULL     COMMENT '완료일시',
+    STS_REASON_CD     VARCHAR(30)   NULL     COMMENT '지연·미완료 사유코드 (STS_REASON)',
+    STS_REASON_CN     VARCHAR(1000) NULL     COMMENT '사유 상세',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (TASK_ID, USER_ID),
+    KEY IX_TASK_MBR_01 (USER_ID, TASK_STS_CD, DEL_YN),
+    CONSTRAINT FK_TASK_MBR_01 FOREIGN KEY (TASK_ID) REFERENCES TB_TASK_ITEM (TASK_ID),
+    CONSTRAINT FK_TASK_MBR_02 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='일정 참석자·담당자';
+
+-- ---------------------------------------------------------------------
+-- 17. TB_DLV_COMPANY : 배송업체 (업체 설정 포함) — 설계: docs/Design/02_DOMAIN_ROLE.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_COMPANY (
+    COMPANY_ID          CHAR(10)      NOT NULL COMMENT '배송업체ID (B + 9자리)',
+    COMPANY_NM          VARCHAR(100)  NOT NULL COMMENT '업체명',
+    BIZ_REG_NO          VARCHAR(20)   NULL     COMMENT '사업자등록번호',
+    TEL_NO              VARCHAR(20)   NULL     COMMENT '대표 전화',
+    ADDR                VARCHAR(300)  NULL     COMMENT '주소',
+    COMPANY_STS_CD      VARCHAR(30)   NOT NULL DEFAULT 'PENDING' COMMENT '업체상태 (COMPANY_STS: PENDING/ACTIVE/SUSPENDED)',
+    CUTOFF_TM           CHAR(5)       NOT NULL DEFAULT '18:00' COMMENT '당일 접수 마감시각 (HH:mm)',
+    AUTO_ACCEPT_YN      CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '자동 접수 여부',
+    GROUP_RADIUS_M      INT           NOT NULL DEFAULT 2000 COMMENT '자동 묶음 합류 반경(m)',
+    GROUP_MAX_BAG       INT           NOT NULL DEFAULT 60 COMMENT '묶음 최대 봉투 수',
+    FILE_RETENTION_DAYS INT           NOT NULL DEFAULT 15 COMMENT '배송 파일 보관 일수 (1~90)',
+    PARSE_LLM_YN        CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT 'AI 문구 분석 사용 여부',
+    ROOM_ID             CHAR(10)      NULL     COMMENT '업체 공지 대화방ID (업체 개설 시 자동 생성)',
+    DEL_YN              CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID         VARCHAR(20)   NOT NULL COMMENT '등록자ID (개설 사장)',
+    REG_DT              DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID         VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT              DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (COMPANY_ID),
+    KEY IX_DLV_COMPANY_01 (COMPANY_STS_CD, DEL_YN),
+    KEY IX_DLV_COMPANY_02 (BIZ_REG_NO),
+    CONSTRAINT FK_DLV_COMPANY_01 FOREIGN KEY (ROOM_ID) REFERENCES TB_CHAT_ROOM (ROOM_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송업체';
+
+-- ---------------------------------------------------------------------
+-- 18. TB_DLV_COMPANY_MBR : 배송업체 구성원 (사장·관리자·기사)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_COMPANY_MBR (
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    USER_ID           CHAR(15)      NOT NULL COMMENT '사용자ID',
+    COMPANY_ROLE_CD   VARCHAR(30)   NOT NULL COMMENT '업체역할 (COMPANY_ROLE: OWNER/MANAGER/DRIVER)',
+    VEHICLE_NO        VARCHAR(20)   NULL     COMMENT '차량번호 (기사)',
+    ACTIVE_YN         CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '활동여부',
+    JOIN_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '합류일시 (초대 등록일시)',
+    JOIN_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACCEPTED' COMMENT '소속 수락 상태 (JOIN_STS, F-10). REQUESTED 동안 ACTIVE_YN=N',
+    ACCEPT_DT         DATETIME      NULL     COMMENT '본인 수락일시',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (COMPANY_ID, USER_ID),
+    KEY IX_DLV_COMPANY_MBR_01 (USER_ID, ACTIVE_YN),
+    KEY IX_DLV_COMPANY_MBR_02 (COMPANY_ID, COMPANY_ROLE_CD, ACTIVE_YN),
+    KEY IX_DLV_COMPANY_MBR_03 (USER_ID, JOIN_STS_CD),
+    CONSTRAINT FK_DLV_COMPANY_MBR_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
+    CONSTRAINT FK_DLV_COMPANY_MBR_02 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송업체 구성원';
+
+-- ---------------------------------------------------------------------
+-- 19. TB_DLV_ZONE : 배송 권역 — 설계: docs/Design/04_DLV_GROUP_DISPATCH.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_ZONE (
+    ZONE_ID           CHAR(10)      NOT NULL COMMENT '권역ID (Z + 9자리)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    ZONE_NM           VARCHAR(100)  NOT NULL COMMENT '권역명',
+    CENTER_LAT        DECIMAL(10,7) NULL     COMMENT '중심 위도',
+    CENTER_LNG        DECIMAL(10,7) NULL     COMMENT '중심 경도',
+    RADIUS_M          INT           NULL     COMMENT '반경(m)',
+    SORT_ORD          INT           NOT NULL DEFAULT 0 COMMENT '정렬순서',
+    USE_YN            CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (ZONE_ID),
+    KEY IX_DLV_ZONE_01 (COMPANY_ID, USE_YN, SORT_ORD),
+    CONSTRAINT FK_DLV_ZONE_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 권역';
+
+-- ---------------------------------------------------------------------
+-- 20. TB_DLV_PARTNER : 거래처 (소매점·도매점, 업체별 레코드)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_PARTNER (
+    PARTNER_ID        CHAR(10)      NOT NULL COMMENT '거래처ID (P + 9자리)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    PARTNER_TYPE_CD   VARCHAR(30)   NOT NULL COMMENT '거래처유형 (PARTNER_TYPE: RETAIL/WHOLESALE)',
+    PARTNER_NM        VARCHAR(100)  NOT NULL COMMENT '거래처명 (상호)',
+    BIZ_REG_NO        VARCHAR(20)   NULL     COMMENT '사업자등록번호 (업체 간 동일 매장 식별)',
+    TEL_NO            VARCHAR(20)   NULL     COMMENT '전화번호',
+    ADDR              VARCHAR(300)  NOT NULL COMMENT '도로명 주소',
+    ADDR_DTL          VARCHAR(200)  NULL     COMMENT '상세 주소 (상가·호수)',
+    LAT               DECIMAL(10,7) NULL     COMMENT '위도 (지오코딩, 실패 시 NULL)',
+    LNG               DECIMAL(10,7) NULL     COMMENT '경도',
+    ZONE_ID           CHAR(10)      NULL     COMMENT '기본 권역ID',
+    ROOM_ID           CHAR(10)      NULL     COMMENT '거래 대화방ID',
+    PARTNER_MEMO      VARCHAR(500)  NULL     COMMENT '메모 (출입 방법 등)',
+    USE_YN            CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PARTNER_ID),
+    KEY IX_DLV_PARTNER_01 (COMPANY_ID, PARTNER_TYPE_CD, DEL_YN),
+    KEY IX_DLV_PARTNER_02 (COMPANY_ID, PARTNER_NM),
+    KEY IX_DLV_PARTNER_03 (COMPANY_ID, ZONE_ID),
+    KEY IX_DLV_PARTNER_04 (ROOM_ID),
+    CONSTRAINT FK_DLV_PARTNER_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
+    CONSTRAINT FK_DLV_PARTNER_02 FOREIGN KEY (ZONE_ID) REFERENCES TB_DLV_ZONE (ZONE_ID),
+    CONSTRAINT FK_DLV_PARTNER_03 FOREIGN KEY (ROOM_ID) REFERENCES TB_CHAT_ROOM (ROOM_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 거래처';
+
+-- ---------------------------------------------------------------------
+-- 21. TB_DLV_PARTNER_ALIAS : 거래처 별칭 (문구 분석 매칭용)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_PARTNER_ALIAS (
+    ALIAS_ID          CHAR(12)      NOT NULL COMMENT '별칭ID (A + 11자리)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    PARTNER_ID        CHAR(10)      NOT NULL COMMENT '거래처ID',
+    ALIAS_NM          VARCHAR(100)  NOT NULL COMMENT '별칭 (예: 동대문A, 강남슈즈)',
+    NORM_ALIAS_NM     VARCHAR(100)  NOT NULL COMMENT '정규화 별칭 (공백 제거·소문자)',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (ALIAS_ID),
+    UNIQUE KEY UK_DLV_PARTNER_ALIAS_01 (COMPANY_ID, NORM_ALIAS_NM, PARTNER_ID),
+    KEY IX_DLV_PARTNER_ALIAS_01 (PARTNER_ID, DEL_YN),
+    CONSTRAINT FK_DLV_PARTNER_ALIAS_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
+    CONSTRAINT FK_DLV_PARTNER_ALIAS_02 FOREIGN KEY (PARTNER_ID) REFERENCES TB_DLV_PARTNER (PARTNER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='거래처 별칭';
+
+-- ---------------------------------------------------------------------
+-- 22. TB_DLV_PARTNER_MBR : 거래처 소속 사용자 (소매점·도매점 직원)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_PARTNER_MBR (
+    PARTNER_ID        CHAR(10)      NOT NULL COMMENT '거래처ID',
+    USER_ID           CHAR(15)      NOT NULL COMMENT '사용자ID',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID (분리 키)',
+    PARTNER_ROLE_CD   VARCHAR(30)   NOT NULL DEFAULT 'STAFF' COMMENT '거래처 역할 (PARTNER_ROLE: OWNER/STAFF)',
+    ACTIVE_YN         CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '활동여부',
+    JOIN_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACCEPTED' COMMENT '소속 수락 상태 (JOIN_STS, F-10). REQUESTED 동안 ACTIVE_YN=N',
+    ACCEPT_DT         DATETIME      NULL     COMMENT '본인 수락일시',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PARTNER_ID, USER_ID),
+    KEY IX_DLV_PARTNER_MBR_01 (USER_ID, ACTIVE_YN),
+    KEY IX_DLV_PARTNER_MBR_02 (COMPANY_ID, USER_ID),
+    KEY IX_DLV_PARTNER_MBR_03 (USER_ID, JOIN_STS_CD),
+    CONSTRAINT FK_DLV_PARTNER_MBR_01 FOREIGN KEY (PARTNER_ID) REFERENCES TB_DLV_PARTNER (PARTNER_ID),
+    CONSTRAINT FK_DLV_PARTNER_MBR_02 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_DLV_PARTNER_MBR_03 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='거래처 소속 사용자';
+
+-- ---------------------------------------------------------------------
+-- 23. TB_DLV_GROUP : 일자별 배송 묶음·기사 배정 — 설계: docs/Design/04_DLV_GROUP_DISPATCH.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_GROUP (
+    DLV_GROUP_ID      CHAR(12)      NOT NULL COMMENT '묶음ID (K + 11자리)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    DLV_DT            DATE          NOT NULL COMMENT '배송일자',
+    GROUP_NM          VARCHAR(100)  NOT NULL COMMENT '묶음명 (기본: 권역명)',
+    ZONE_ID           CHAR(10)      NULL     COMMENT '기준 권역ID',
+    CENTER_LAT        DECIMAL(10,7) NULL     COMMENT '묶음 중심 위도',
+    CENTER_LNG        DECIMAL(10,7) NULL     COMMENT '묶음 중심 경도',
+    DRIVER_USER_ID    CHAR(15)      NULL     COMMENT '배정 기사ID',
+    GROUP_STS_CD      VARCHAR(30)   NOT NULL DEFAULT 'DRAFT' COMMENT '묶음상태 (DLV_GROUP_STS: DRAFT/DISPATCHED/CLOSED)',
+    DISPATCH_DT       DATETIME      NULL     COMMENT '배차 확정일시',
+    SORT_ORD          INT           NOT NULL DEFAULT 0 COMMENT '정렬순서',
+    VERSION_NO        INT           NOT NULL DEFAULT 1 COMMENT '동시 편집 버전',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID (자동 묶음 시 SYSTEM)',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (DLV_GROUP_ID),
+    KEY IX_DLV_GROUP_01 (COMPANY_ID, DLV_DT, DEL_YN),
+    KEY IX_DLV_GROUP_02 (DRIVER_USER_ID, DLV_DT),
+    CONSTRAINT FK_DLV_GROUP_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
+    CONSTRAINT FK_DLV_GROUP_02 FOREIGN KEY (ZONE_ID) REFERENCES TB_DLV_ZONE (ZONE_ID),
+    CONSTRAINT FK_DLV_GROUP_03 FOREIGN KEY (DRIVER_USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 묶음';
+
+-- ---------------------------------------------------------------------
+-- 24. TB_DLV_PARSE_LOG : 문구 분석 이력 — 설계: docs/Design/05_DLV_PARSER.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_PARSE_LOG (
+    PARSE_LOG_ID      CHAR(12)      NOT NULL COMMENT '분석이력ID (X + 11자리)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    ROOM_ID           CHAR(10)      NULL     COMMENT '출처 대화방ID',
+    MSG_ID            CHAR(13)      NULL     COMMENT '출처 메시지ID',
+    SENDER_PARTNER_ID CHAR(10)      NULL     COMMENT '보낸 사람 소속 거래처ID',
+    RAW_TEXT          VARCHAR(2000) NOT NULL COMMENT '원문',
+    PARSE_METHOD_CD   VARCHAR(30)   NOT NULL COMMENT '분석방법 (PARSE_METHOD: RULE/LLM/MANUAL)',
+    PARSER_VER        VARCHAR(20)   NOT NULL COMMENT '규칙 버전',
+    MODEL_ID          VARCHAR(60)   NULL     COMMENT 'AI 모델ID (LLM 사용 시)',
+    RESULT_JSON       JSON          NULL     COMMENT '분석 결과',
+    FINAL_JSON        JSON          NULL     COMMENT '사용자 확정 값',
+    CONFIDENCE        DECIMAL(4,3)  NULL     COMMENT '신뢰도 0~1',
+    ELAPSED_MS        INT           NULL     COMMENT '처리시간(ms)',
+    INPUT_TOKENS      INT           NULL     COMMENT 'AI 입력 토큰',
+    OUTPUT_TOKENS     INT           NULL     COMMENT 'AI 출력 토큰',
+    PARSE_STS_CD      VARCHAR(30)   NOT NULL DEFAULT 'PARSED' COMMENT '분석상태 (PARSE_STS: PARSED/CONFIRMED/REJECTED/FAILED)',
+    ERROR_CN          VARCHAR(1000) NULL     COMMENT '실패 사유',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID (입력자)',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PARSE_LOG_ID),
+    KEY IX_DLV_PARSE_LOG_01 (COMPANY_ID, REG_DT),
+    KEY IX_DLV_PARSE_LOG_02 (ROOM_ID, MSG_ID),
+    KEY IX_DLV_PARSE_LOG_03 (COMPANY_ID, PARSE_STS_CD, PARSE_METHOD_CD),
+    CONSTRAINT FK_DLV_PARSE_LOG_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
+    CONSTRAINT FK_DLV_PARSE_LOG_02 FOREIGN KEY (MSG_ID) REFERENCES TB_CHAT_MSG (MSG_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 문구 분석 이력';
+
+-- ---------------------------------------------------------------------
+-- 25. TB_DLV_REQ : 배송·반품 요청 — 설계: docs/Design/03_DLV_FLOW.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_REQ (
+    DLV_REQ_ID            CHAR(12)      NOT NULL COMMENT '배송요청ID (D + 11자리)',
+    COMPANY_ID            CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    SLIP_NO               CHAR(4)       NOT NULL COMMENT '전표번호 (업체·배송일자별 0001~9999, 표시 MMDD-0000)',
+    DLV_TYPE_CD           VARCHAR(30)   NOT NULL COMMENT '유형 (DLV_TYPE: DELIVERY/RETURN)',
+    DLV_MODE_CD           VARCHAR(30)   NOT NULL COMMENT '방식 (DLV_MODE: IMMEDIATE/RESERVED)',
+    DLV_STS_CD            VARCHAR(30)   NOT NULL DEFAULT 'REQUESTED' COMMENT '상태 (DLV_STS)',
+    FROM_PARTNER_ID       CHAR(10)      NOT NULL COMMENT '출발지 거래처ID',
+    TO_PARTNER_ID         CHAR(10)      NOT NULL COMMENT '도착지 거래처ID',
+    GROUP_BASE_PARTNER_ID CHAR(10)      NOT NULL COMMENT '묶음 기준 거래처ID (소매점)',
+    DLV_DT                DATE          NOT NULL COMMENT '배송일자',
+    HOPE_DT               DATETIME      NULL     COMMENT '예약 희망일시',
+    DLV_GROUP_ID          CHAR(12)      NULL     COMMENT '묶음ID',
+    DRIVER_USER_ID        CHAR(15)      NULL     COMMENT '배정 기사ID',
+    REQ_USER_ID           CHAR(15)      NULL     COMMENT '실제 요청자ID (대리 등록 시 NULL 가능)',
+    ROOM_ID               CHAR(10)      NULL     COMMENT '출처 대화방ID',
+    SRC_MSG_ID            CHAR(13)      NULL     COMMENT '출처 메시지ID',
+    PARSE_LOG_ID          CHAR(12)      NULL     COMMENT '분석이력ID',
+    TOTAL_BAG_QTY         INT           NOT NULL DEFAULT 0 COMMENT '봉투 수량 합계 (비정규화)',
+    REQ_MEMO              VARCHAR(500)  NULL     COMMENT '요청 메모',
+    ACCEPT_DT             DATETIME      NULL     COMMENT '접수일시',
+    ASSIGN_DT             DATETIME      NULL     COMMENT '배차일시',
+    PICKUP_DT             DATETIME      NULL     COMMENT '수거일시',
+    DELIVERED_DT          DATETIME      NULL     COMMENT '배송완료일시',
+    CANCEL_DT             DATETIME      NULL     COMMENT '취소일시',
+    CANCEL_REASON         VARCHAR(500)  NULL     COMMENT '취소 사유',
+    VERSION_NO            INT           NOT NULL DEFAULT 1 COMMENT '동시 변경 버전',
+    DEL_YN                CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID           VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT                DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID           VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT                DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (DLV_REQ_ID),
+    UNIQUE KEY UK_DLV_REQ_01 (COMPANY_ID, DLV_DT, SLIP_NO),
+    KEY IX_DLV_REQ_01 (COMPANY_ID, DLV_DT, DLV_STS_CD),
+    KEY IX_DLV_REQ_02 (COMPANY_ID, GROUP_BASE_PARTNER_ID, DLV_DT),
+    KEY IX_DLV_REQ_03 (COMPANY_ID, FROM_PARTNER_ID, DLV_DT),
+    KEY IX_DLV_REQ_04 (COMPANY_ID, TO_PARTNER_ID, DLV_DT),
+    KEY IX_DLV_REQ_05 (DLV_GROUP_ID),
+    KEY IX_DLV_REQ_06 (DRIVER_USER_ID, DLV_DT, DLV_STS_CD),
+    KEY IX_DLV_REQ_07 (REQ_USER_ID, REG_DT),
+    CONSTRAINT FK_DLV_REQ_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
+    CONSTRAINT FK_DLV_REQ_02 FOREIGN KEY (FROM_PARTNER_ID) REFERENCES TB_DLV_PARTNER (PARTNER_ID),
+    CONSTRAINT FK_DLV_REQ_03 FOREIGN KEY (TO_PARTNER_ID) REFERENCES TB_DLV_PARTNER (PARTNER_ID),
+    CONSTRAINT FK_DLV_REQ_04 FOREIGN KEY (GROUP_BASE_PARTNER_ID) REFERENCES TB_DLV_PARTNER (PARTNER_ID),
+    CONSTRAINT FK_DLV_REQ_05 FOREIGN KEY (DLV_GROUP_ID) REFERENCES TB_DLV_GROUP (DLV_GROUP_ID),
+    CONSTRAINT FK_DLV_REQ_06 FOREIGN KEY (DRIVER_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_DLV_REQ_07 FOREIGN KEY (REQ_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_DLV_REQ_08 FOREIGN KEY (PARSE_LOG_ID) REFERENCES TB_DLV_PARSE_LOG (PARSE_LOG_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송·반품 요청';
+
+-- ---------------------------------------------------------------------
+-- 26. TB_DLV_REQ_ITEM : 요청 품목 (봉투 크기·수량, 종류는 선택)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_REQ_ITEM (
+    DLV_REQ_ID        CHAR(12)      NOT NULL COMMENT '배송요청ID',
+    ITEM_SEQ          INT           NOT NULL COMMENT '품목 순번 (1부터)',
+    BAG_SIZE_CD       VARCHAR(30)   NOT NULL COMMENT '봉투 크기 (BAG_SIZE: L/M/S)',
+    BAG_QTY           INT           NOT NULL COMMENT '수량 (1~999)',
+    PRODUCT_TYPE_CD   VARCHAR(30)   NULL     COMMENT '봉투별 제품 종류 (선택, PRODUCT_TYPE) — 요청 단위 종류는 TB_DLV_REQ_PRODUCT',
+    ITEM_MEMO         VARCHAR(200)  NULL     COMMENT '품목 메모',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (DLV_REQ_ID, ITEM_SEQ),
+    CONSTRAINT FK_DLV_REQ_ITEM_01 FOREIGN KEY (DLV_REQ_ID) REFERENCES TB_DLV_REQ (DLV_REQ_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 요청 품목';
+
+-- ---------------------------------------------------------------------
+-- 27. TB_DLV_STATUS_LOG : 배송 상태·기사 확인 이력
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_STATUS_LOG (
+    DLV_STS_LOG_ID    CHAR(12)      NOT NULL COMMENT '배송상태이력ID (L + 11자리)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    DLV_REQ_ID        CHAR(12)      NOT NULL COMMENT '배송요청ID',
+    BEFORE_STS_CD     VARCHAR(30)   NULL     COMMENT '변경 전 상태 (등록 시 NULL)',
+    AFTER_STS_CD      VARCHAR(30)   NOT NULL COMMENT '변경 후 상태',
+    DLV_GROUP_ID      CHAR(12)      NULL     COMMENT '당시 묶음ID',
+    DRIVER_USER_ID    CHAR(15)      NULL     COMMENT '당시 기사ID',
+    LAT               DECIMAL(10,7) NULL     COMMENT '확인 위치 위도',
+    LNG               DECIMAL(10,7) NULL     COMMENT '확인 위치 경도',
+    DEVICE_DT         DATETIME      NULL     COMMENT '기기 기준 확인일시 (오프라인 재전송)',
+    STS_MEMO          VARCHAR(500)  NULL     COMMENT '메모·취소 사유·회수 메모',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID (수행자)',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (DLV_STS_LOG_ID),
+    KEY IX_DLV_STATUS_LOG_01 (DLV_REQ_ID, REG_DT),
+    KEY IX_DLV_STATUS_LOG_02 (COMPANY_ID, REG_DT),
+    CONSTRAINT FK_DLV_STATUS_LOG_01 FOREIGN KEY (DLV_REQ_ID) REFERENCES TB_DLV_REQ (DLV_REQ_ID),
+    CONSTRAINT FK_DLV_STATUS_LOG_02 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 상태·확인 이력';
+
+-- ---------------------------------------------------------------------
+-- 28. TB_DLV_FILE : 배송 증빙 파일 (업체 설정 보관 기간) — 설계: docs/Design/07_FILE_RETENTION.md
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_FILE (
+    DLV_FILE_ID       CHAR(12)      NOT NULL COMMENT '배송파일ID (E + 11자리)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    DLV_REQ_ID        CHAR(12)      NOT NULL COMMENT '배송요청ID',
+    DLV_STS_LOG_ID    CHAR(12)      NULL     COMMENT '배송상태이력ID (확인과 함께 올린 사진)',
+    DLV_FILE_TYPE_CD  VARCHAR(30)   NOT NULL COMMENT '용도 (DLV_FILE_TYPE: PICKUP_PROOF/DELIVERY_PROOF/RETURN_PHOTO/ETC)',
+    FILE_TYPE_CD      VARCHAR(30)   NOT NULL DEFAULT 'IMAGE' COMMENT '파일유형 (FILE_TYPE)',
+    ORG_FILE_NM       VARCHAR(255)  NOT NULL COMMENT '원본파일명',
+    FILE_EXT          VARCHAR(10)   NOT NULL COMMENT '확장자',
+    R2_OBJECT_KEY     VARCHAR(300)  NOT NULL COMMENT 'R2 객체키 (dlv/{COMPANY_ID}/{YYYYMMDD}/{DLV_FILE_ID}.{ext})',
+    MIME_TYPE         VARCHAR(100)  NOT NULL COMMENT 'MIME 타입',
+    FILE_SIZE         BIGINT        NOT NULL COMMENT '파일크기(byte)',
+    EXPIRE_DT         DATETIME      NOT NULL COMMENT '만료일시 (등록일시 + 업체 FILE_RETENTION_DAYS)',
+    FILE_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '파일상태 (FILE_STS)',
+    PURGE_DT          DATETIME      NULL     COMMENT 'R2 객체 삭제 확인일시',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (DLV_FILE_ID),
+    UNIQUE KEY UK_DLV_FILE_01 (R2_OBJECT_KEY),
+    KEY IX_DLV_FILE_01 (DLV_REQ_ID, DEL_YN),
+    KEY IX_DLV_FILE_02 (FILE_STS_CD, EXPIRE_DT),
+    KEY IX_DLV_FILE_03 (COMPANY_ID, REG_DT),
+    CONSTRAINT FK_DLV_FILE_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
+    CONSTRAINT FK_DLV_FILE_02 FOREIGN KEY (DLV_REQ_ID) REFERENCES TB_DLV_REQ (DLV_REQ_ID),
+    CONSTRAINT FK_DLV_FILE_03 FOREIGN KEY (DLV_STS_LOG_ID) REFERENCES TB_DLV_STATUS_LOG (DLV_STS_LOG_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 증빙 파일';
+
+-- ---------------------------------------------------------------------
+-- 29. TB_DLV_KEYWORD : 약속어 키워드 사전 (COMPANY_ID NULL = 시스템 기본)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_KEYWORD (
+    KEYWORD_ID        CHAR(10)      NOT NULL COMMENT '키워드ID (W + 9자리)',
+    COMPANY_ID        CHAR(10)      NULL     COMMENT '배송업체ID (NULL = 시스템 기본)',
+    KEYWORD_TYPE_CD   VARCHAR(30)   NOT NULL COMMENT '키워드유형 (KEYWORD_TYPE: SIZE/PRODUCT/ACTION/TIME)',
+    KEYWORD           VARCHAR(50)   NOT NULL COMMENT '키워드 (입력 표현)',
+    MAP_VALUE         VARCHAR(30)   NOT NULL COMMENT '해석 값 (예: L, SHOES, RETURN, +1D)',
+    USE_YN            CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (KEYWORD_ID),
+    KEY IX_DLV_KEYWORD_01 (COMPANY_ID, KEYWORD_TYPE_CD, USE_YN),
+    KEY IX_DLV_KEYWORD_02 (KEYWORD),
+    CONSTRAINT FK_DLV_KEYWORD_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='약속어 키워드 사전';
+
+
+-- =====================================================================
+-- 2026-12-20 회원·인증·친구 확장 (30~36) — 설계서 docs/Design/10_AUTH_MEMBER.md, 11_FRIEND_CHAT.md
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 30. TB_AUTH_SMS : 휴대전화 인증번호 발송·확인 — 설계: docs/Design/10_AUTH_MEMBER.md §3
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_AUTH_SMS (
+    SMS_AUTH_ID       CHAR(12)      NOT NULL COMMENT '인증ID (SA + 10자리)',
+    MOBILE_HASH       CHAR(64)      NOT NULL COMMENT '휴대전화 검색 해시 (원문 미저장)',
+    SMS_PURPOSE_CD    VARCHAR(30)   NOT NULL COMMENT '용도 (SMS_PURPOSE: JOIN/FIND_EMAIL/RESET_PWD/CHANGE_MOBILE)',
+    CODE_HASH         CHAR(64)      NOT NULL COMMENT '인증번호 해시 (SHA-256)',
+    EXPIRE_DT         DATETIME      NOT NULL COMMENT '만료일시 (발송 + 3분)',
+    TRY_CNT           INT           NOT NULL DEFAULT 0 COMMENT '입력 시도 횟수 (5회 초과 시 무효)',
+    VERIFY_DT         DATETIME      NULL     COMMENT '인증 성공일시',
+    VERIFY_TOKEN_HASH CHAR(64)      NULL     COMMENT '인증 토큰 해시 (10분 1회용)',
+    USED_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '인증 토큰 사용 여부',
+    REQ_IP_ENC        VARCHAR(256)  NULL     COMMENT '요청 IP 암호문',
+    REQ_IP_HASH       CHAR(64)      NULL     COMMENT '요청 IP 해시 (IP별 발송 한도)',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (SMS_AUTH_ID),
+    KEY IX_AUTH_SMS_01 (MOBILE_HASH, REG_DT),
+    KEY IX_AUTH_SMS_02 (REQ_IP_HASH, REG_DT)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='휴대전화 인증번호';
+
+-- ---------------------------------------------------------------------
+-- 31. TB_USER_AGREE : 약관 동의 이력 — 설계: docs/Design/10_AUTH_MEMBER.md §3
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_USER_AGREE (
+    AGREE_ID          CHAR(12)      NOT NULL COMMENT '동의ID (AG + 10자리)',
+    USER_ID           CHAR(15)      NOT NULL COMMENT '회원번호',
+    AGREE_TYPE_CD     VARCHAR(30)   NOT NULL COMMENT '약관 유형 (AGREE_TYPE: TERMS/PRIVACY/AGE14/MARKETING)',
+    AGREE_VER         VARCHAR(20)   NOT NULL COMMENT '약관 버전 (예: 2026-12-20)',
+    AGREE_YN          CHAR(1)       NOT NULL COMMENT '동의 여부 (선택 약관 철회 시 N 행 추가)',
+    AGREE_DT          DATETIME      NOT NULL COMMENT '동의·철회 일시',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (AGREE_ID),
+    KEY IX_USER_AGREE_01 (USER_ID, AGREE_TYPE_CD, AGREE_DT),
+    CONSTRAINT FK_USER_AGREE_01 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='약관 동의 이력';
+
+-- ---------------------------------------------------------------------
+-- 32. TB_USER_SESSION : 로그인 세션·기기 (1인 최대 4대) — 설계: docs/Design/10_AUTH_MEMBER.md §7
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_USER_SESSION (
+    SESSION_ID        CHAR(14)      NOT NULL COMMENT '세션ID (SS + 12자리)',
+    USER_ID           CHAR(15)      NOT NULL COMMENT '회원번호',
+    DEVICE_TYPE_CD    VARCHAR(30)   NOT NULL COMMENT '기기 유형 (DEVICE_TYPE: PHONE/TABLET/PC)',
+    DEVICE_UUID       VARCHAR(64)   NOT NULL COMMENT '기기 고유값 (앱 설치·브라우저별 생성)',
+    DEVICE_NM         VARCHAR(100)  NULL     COMMENT '기기 이름 (예: iPhone 17)',
+    OS_NM             VARCHAR(50)   NULL     COMMENT '운영체제·브라우저',
+    APP_VER           VARCHAR(20)   NULL     COMMENT '앱 버전',
+    REFRESH_HASH      CHAR(64)      NOT NULL COMMENT '현재 Refresh 토큰 해시',
+    PREV_REFRESH_HASH CHAR(64)      NULL     COMMENT '직전 Refresh 토큰 해시 (재사용 감지)',
+    REFRESH_EXPIRE_DT DATETIME      NOT NULL COMMENT 'Refresh 만료일시 (사용 시 90일 연장)',
+    PUSH_TOKEN        VARCHAR(512)  NULL     COMMENT '푸시 토큰 (FCM·APNs)',
+    LOGIN_DT          DATETIME      NOT NULL COMMENT '로그인일시',
+    LAST_USE_DT       DATETIME      NOT NULL COMMENT '최근 사용일시',
+    LAST_IP_ENC       VARCHAR(256)  NULL     COMMENT '최근 접속 IP 암호문',
+    SESSION_STS_CD    VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '세션 상태 (SESSION_STS: ACTIVE/LOGOUT/REVOKED/EXPIRED)',
+    END_DT            DATETIME      NULL     COMMENT '종료일시',
+    END_REASON        VARCHAR(200)  NULL     COMMENT '종료 사유 (기기 한도·비밀번호 변경·관리자 사유)',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (SESSION_ID),
+    UNIQUE KEY UK_USER_SESSION_01 (REFRESH_HASH),
+    KEY IX_USER_SESSION_01 (USER_ID, SESSION_STS_CD, DEVICE_TYPE_CD),
+    KEY IX_USER_SESSION_02 (USER_ID, DEVICE_UUID),
+    KEY IX_USER_SESSION_03 (REFRESH_EXPIRE_DT),
+    CONSTRAINT FK_USER_SESSION_01 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='로그인 세션·기기';
+
+-- ---------------------------------------------------------------------
+-- 33. TB_USER_PWD_HIST : 비밀번호 변경 이력 (일시·기기) — 설계: docs/Design/10_AUTH_MEMBER.md §6
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_USER_PWD_HIST (
+    PWD_HIST_ID       CHAR(12)      NOT NULL COMMENT '비밀번호이력ID (PH + 10자리)',
+    USER_ID           CHAR(15)      NOT NULL COMMENT '회원번호',
+    PWD_CHG_TYPE_CD   VARCHAR(30)   NOT NULL COMMENT '변경 유형 (PWD_CHG_TYPE: JOIN/CHANGE/RESET/REHASH)',
+    PWD_HASH          VARCHAR(255)  NULL     COMMENT '그 시점 해시 (최근 3개 재사용 금지 검사, 1년 후 NULL)',
+    CHG_DT            DATETIME      NOT NULL COMMENT '변경일시',
+    SESSION_ID        CHAR(14)      NULL     COMMENT '변경한 세션 (재설정은 NULL 가능)',
+    DEVICE_TYPE_CD    VARCHAR(30)   NULL     COMMENT '변경 기기 유형 (DEVICE_TYPE)',
+    DEVICE_NM         VARCHAR(100)  NULL     COMMENT '변경 기기 이름',
+    OS_NM             VARCHAR(50)   NULL     COMMENT '운영체제·브라우저',
+    APP_VER           VARCHAR(20)   NULL     COMMENT '앱 버전',
+    CHG_IP_ENC        VARCHAR(256)  NULL     COMMENT '변경 IP 암호문',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PWD_HIST_ID),
+    KEY IX_USER_PWD_HIST_01 (USER_ID, CHG_DT),
+    CONSTRAINT FK_USER_PWD_HIST_01 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_USER_PWD_HIST_02 FOREIGN KEY (SESSION_ID) REFERENCES TB_USER_SESSION (SESSION_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='비밀번호 변경 이력';
+
+-- ---------------------------------------------------------------------
+-- 34. TB_USER_INVITE : 회원 초대 코드 (받는 사람 번호 미저장) — 설계: docs/Design/10_AUTH_MEMBER.md §8
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_USER_INVITE (
+    INVITE_ID         CHAR(12)      NOT NULL COMMENT '초대ID (IV + 10자리)',
+    INVITE_CD         CHAR(8)       NOT NULL COMMENT '초대 코드 (영문 대문자·숫자 8자리)',
+    INVITER_USER_ID   CHAR(15)      NOT NULL COMMENT '초대한 회원번호',
+    INVITE_TYPE_CD    VARCHAR(30)   NOT NULL COMMENT '초대 유형 (INVITE_TYPE: FRIEND/GROUP/PARTNER/COMPANY)',
+    REF_ID            VARCHAR(20)   NULL     COMMENT '대상 그룹·거래처·업체ID',
+    EXPIRE_DT         DATETIME      NOT NULL COMMENT '만료일시 (발급 + 7일)',
+    INVITE_STS_CD     VARCHAR(30)   NOT NULL DEFAULT 'ISSUED' COMMENT '상태 (INVITE_STS: ISSUED/JOINED/EXPIRED/CANCELED)',
+    JOIN_USER_ID      CHAR(15)      NULL     COMMENT '가입한 회원번호 (1회용 초대)',
+    JOIN_DT           DATETIME      NULL     COMMENT '가입일시',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (INVITE_ID),
+    UNIQUE KEY UK_USER_INVITE_01 (INVITE_CD),
+    KEY IX_USER_INVITE_01 (INVITER_USER_ID, REG_DT),
+    CONSTRAINT FK_USER_INVITE_01 FOREIGN KEY (INVITER_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_USER_INVITE_02 FOREIGN KEY (JOIN_USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='회원 초대';
+
+-- ---------------------------------------------------------------------
+-- 35. TB_USER_FRIEND : 친구 관계 (한 관계 = 두 행) — 설계: docs/Design/11_FRIEND_CHAT.md §2
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_USER_FRIEND (
+    USER_ID           CHAR(15)      NOT NULL COMMENT '회원번호 (나)',
+    FRIEND_USER_ID    CHAR(15)      NOT NULL COMMENT '상대 회원번호',
+    FRIEND_STS_CD     VARCHAR(30)   NOT NULL COMMENT '상태 (FRIEND_STS: REQUESTED/RECEIVED/ACCEPTED/REJECTED/BLOCKED)',
+    FRIEND_SRC_CD     VARCHAR(30)   NOT NULL COMMENT '경로 (FRIEND_SRC: PHONE/EMAIL/INVITE/ROOM/CODE)',
+    REQ_MSG           VARCHAR(50)   NULL     COMMENT '요청 인사말',
+    REQ_DT            DATETIME      NOT NULL COMMENT '요청일시',
+    ACCEPT_DT         DATETIME      NULL     COMMENT '수락일시',
+    FRIEND_NICK_NM    VARCHAR(50)   NULL     COMMENT '내가 붙인 이름',
+    FAVORITE_YN       CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '즐겨찾기',
+    HIDE_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '숨김',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부 (요청 취소·친구 삭제)',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (USER_ID, FRIEND_USER_ID),
+    KEY IX_USER_FRIEND_01 (USER_ID, FRIEND_STS_CD, DEL_YN),
+    KEY IX_USER_FRIEND_02 (FRIEND_USER_ID, FRIEND_STS_CD),
+    CONSTRAINT FK_USER_FRIEND_01 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_USER_FRIEND_02 FOREIGN KEY (FRIEND_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT CK_USER_FRIEND_01 CHECK (USER_ID <> FRIEND_USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='친구 관계';
+
+-- ---------------------------------------------------------------------
+-- 36. TB_DLV_REQ_PRODUCT : 배송 요청 단위 제품 종류 (여러 개) — 설계: docs/Design/05_DLV_PARSER.md §3
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_REQ_PRODUCT (
+    DLV_REQ_ID        CHAR(12)      NOT NULL COMMENT '배송요청ID',
+    PRODUCT_TYPE_CD   VARCHAR(30)   NOT NULL COMMENT '제품 종류 (PRODUCT_TYPE)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID (업체 조건용 비정규화)',
+    SORT_ORD          INT           NOT NULL DEFAULT 1 COMMENT '입력 순서',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (DLV_REQ_ID, PRODUCT_TYPE_CD),
+    KEY IX_DLV_REQ_PRODUCT_01 (COMPANY_ID, PRODUCT_TYPE_CD),
+    CONSTRAINT FK_DLV_REQ_PRODUCT_01 FOREIGN KEY (DLV_REQ_ID) REFERENCES TB_DLV_REQ (DLV_REQ_ID),
+    CONSTRAINT FK_DLV_REQ_PRODUCT_02 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 요청 제품 종류';
+
+-- ---------------------------------------------------------------------
+-- 37. TB_USER_REPORT : 회원 신고 — 설계: docs/Design/11_FRIEND_CHAT.md §5
+--     등록: *_MBR_FRD_LST_030000 / 처리: WEB_MBR_FRD_LST_530000
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_USER_REPORT (
+    REPORT_ID         CHAR(12)      NOT NULL COMMENT '신고ID (RP + 10자리)',
+    REPORTER_USER_ID  CHAR(15)      NOT NULL COMMENT '신고한 회원번호',
+    TARGET_USER_ID    CHAR(15)      NOT NULL COMMENT '신고 대상 회원번호',
+    ROOM_ID           CHAR(10)      NULL     COMMENT '신고한 대화방 (1:1 방 등, 선택)',
+    REPORT_REASON_CD  VARCHAR(30)   NOT NULL COMMENT '신고 사유 (REPORT_REASON: SPAM/ABUSE/FRAUD/ETC)',
+    REPORT_CN         VARCHAR(200)  NULL     COMMENT '신고 내용 (신고자 작성)',
+    REPORT_STS_CD     VARCHAR(30)   NOT NULL DEFAULT 'RECEIVED' COMMENT '처리 상태 (REPORT_STS: RECEIVED/REVIEWED/DISMISSED)',
+    PROC_DT           DATETIME      NULL     COMMENT '처리일시 (처리 관리자는 MOD_USER_ID)',
+    DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (REPORT_ID),
+    KEY IX_USER_REPORT_01 (REPORT_STS_CD, REG_DT),
+    KEY IX_USER_REPORT_02 (TARGET_USER_ID, REG_DT),
+    KEY IX_USER_REPORT_03 (REPORTER_USER_ID, REG_DT),
+    CONSTRAINT FK_USER_REPORT_01 FOREIGN KEY (REPORTER_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_USER_REPORT_02 FOREIGN KEY (TARGET_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_USER_REPORT_03 FOREIGN KEY (ROOM_ID) REFERENCES TB_CHAT_ROOM (ROOM_ID),
+    CONSTRAINT CK_USER_REPORT_01 CHECK (REPORTER_USER_ID <> TARGET_USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='회원 신고';
+
+-- ---------------------------------------------------------------------
+-- 38. TB_PGM_AUTH : 회원 구분별 화면 권한 — 설계: docs/Design/13_SYS_AUTH_SITE.md §3
+--     관리: WEB_SYS_PGM_MNG_510000 / 판정: 공통 인프라 common/auth.js requirePgmAuth (행이 없으면 차단)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_PGM_AUTH (
+    USER_TYPE_CD     VARCHAR(30)   NOT NULL COMMENT '회원 구분 (USER_TYPE)',
+    PGM_ID           VARCHAR(40)   NOT NULL COMMENT '프로그램ID (FE 화면)',
+    PGM_TYPE_CD      VARCHAR(30)   NOT NULL DEFAULT 'FE' COMMENT '프로그램유형 (FE 고정 — TB_PGM_MGMT FK용)',
+    AUTH_EFFECT_CD   VARCHAR(30)   NOT NULL DEFAULT 'ALLOW' COMMENT '권한 효과 (AUTH_EFFECT: ALLOW/DENY)',
+    USE_YN           CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (USER_TYPE_CD, PGM_ID),
+    KEY IX_PGM_AUTH_01 (PGM_ID, PGM_TYPE_CD),
+    CONSTRAINT FK_PGM_AUTH_01 FOREIGN KEY (PGM_ID, PGM_TYPE_CD) REFERENCES TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD),
+    CONSTRAINT CK_PGM_AUTH_01 CHECK (PGM_TYPE_CD = 'FE')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='회원 구분별 화면 권한';
+
+-- ---------------------------------------------------------------------
+-- 39. TB_USER_PGM_AUTH : 회원별 화면 권한 예외 — 설계: docs/Design/13_SYS_AUTH_SITE.md §3
+--     관리: WEB_SYS_PGM_MNG_510100 / 회원별 예외가 구분별 권한보다 우선, 같은 화면에 DENY가 있으면 차단
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_USER_PGM_AUTH (
+    USER_ID          CHAR(15)      NOT NULL COMMENT '회원번호',
+    PGM_ID           VARCHAR(40)   NOT NULL COMMENT '프로그램ID (FE 화면)',
+    PGM_TYPE_CD      VARCHAR(30)   NOT NULL DEFAULT 'FE' COMMENT '프로그램유형 (FE 고정)',
+    AUTH_EFFECT_CD   VARCHAR(30)   NOT NULL COMMENT '권한 효과 (AUTH_EFFECT: ALLOW/DENY)',
+    START_DT         DATETIME      NULL     COMMENT '적용 시작일시 (NULL = 즉시)',
+    END_DT           DATETIME      NULL     COMMENT '적용 종료일시 (NULL = 해제 전까지)',
+    REASON_CN        VARCHAR(500)  NOT NULL COMMENT '지정 사유 (10~500자)',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부 (예외 해제)',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (USER_ID, PGM_ID),
+    KEY IX_USER_PGM_AUTH_01 (PGM_ID, PGM_TYPE_CD),
+    KEY IX_USER_PGM_AUTH_02 (END_DT),
+    CONSTRAINT FK_USER_PGM_AUTH_01 FOREIGN KEY (USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_USER_PGM_AUTH_02 FOREIGN KEY (PGM_ID, PGM_TYPE_CD) REFERENCES TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD),
+    CONSTRAINT CK_USER_PGM_AUTH_01 CHECK (PGM_TYPE_CD = 'FE')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='회원별 화면 권한 예외';
+
+-- ---------------------------------------------------------------------
+-- 40. TB_SITE : 사이트 (공간다원·플랫폼별 가입 웹사이트·외부 서비스) — 설계: docs/Design/13_SYS_AUTH_SITE.md §4
+--     관리: WEB_SYS_SIT_MNG_520000 (USER_ROLE_CD='ADMIN' AND USER_TYPE_CD='STAFF'만)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_SITE (
+    SITE_ID          CHAR(10)      NOT NULL COMMENT '사이트ID (ST + 8자리)',
+    SITE_OWNER_CD    VARCHAR(30)   NOT NULL COMMENT '소유 (SITE_OWNER: GONGGAN 공간다원 / PLATFORM 서비스 플랫폼)',
+    PLATFORM_NM      VARCHAR(50)   NULL     COMMENT '플랫폼명 (예: 미어캣, 하늘꽃송이 — PLATFORM일 때)',
+    SITE_TYPE_CD     VARCHAR(30)   NOT NULL COMMENT '사이트 유형 (SITE_TYPE)',
+    SITE_NM          VARCHAR(100)  NOT NULL COMMENT '사이트명',
+    SITE_URL         VARCHAR(300)  NULL     COMMENT '사이트 주소 (로그인·콘솔 URL)',
+    MGR_USER_ID      CHAR(15)      NULL     COMMENT '담당 직원 회원번호',
+    MEMO_CN          VARCHAR(1000) NULL     COMMENT '메모 (비밀번호·키 등 비밀값 기재 금지)',
+    SORT_ORD         INT           NOT NULL DEFAULT 0 COMMENT '정렬순서',
+    USE_YN           CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (SITE_ID),
+    KEY IX_SITE_01 (SITE_OWNER_CD, SITE_TYPE_CD, SORT_ORD),
+    KEY IX_SITE_02 (SITE_NM),
+    CONSTRAINT FK_SITE_01 FOREIGN KEY (MGR_USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='사이트 (가입 웹사이트·외부 서비스)';
+
+-- ---------------------------------------------------------------------
+-- 41. TB_SITE_KEY : 사이트 계정·키 (ID·비밀번호·API Key·토큰·인증서 등)
+--     비밀값은 common/crypto.js로 AES-256-GCM 암호화(SITE_SECRET_ENC_KEY, 회원 개인정보 키와 분리)한 암호문만 저장
+--     서버 실행용 비밀값(DB 비밀번호·JWT·암호화 키 자체)은 저장하지 않음 — .env/KMS 유지
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_SITE_KEY (
+    SITE_KEY_ID      CHAR(12)      NOT NULL COMMENT '사이트 키ID (SK + 10자리)',
+    SITE_ID          CHAR(10)      NOT NULL COMMENT '사이트ID',
+    KEY_TYPE_CD      VARCHAR(30)   NOT NULL COMMENT '키 유형 (SITE_KEY_TYPE)',
+    KEY_NM           VARCHAR(100)  NOT NULL COMMENT '키 이름 (예: 운영 API Key, 관리자 계정)',
+    LOGIN_ID_ENC     VARCHAR(512)  NULL     COMMENT '로그인 ID 암호문 (AES-256-GCM)',
+    SECRET_ENC       TEXT          NULL     COMMENT '비밀번호·API Key·토큰·인증서 암호문 (AES-256-GCM)',
+    SECRET_TAIL      VARCHAR(8)    NULL     COMMENT '마스킹 표시용 뒤 4자리 (원문 4자리 이하면 NULL)',
+    ENC_KEY_VER      SMALLINT      NOT NULL DEFAULT 1 COMMENT '암호화 키 버전',
+    ENV_VAR_NM       VARCHAR(100)  NULL     COMMENT '대응 .env 변수 이름 (값 아님, 예: SMS_API_KEY)',
+    USE_PLACE_CN     VARCHAR(300)  NULL     COMMENT '사용처 (서버·앱·배치 등)',
+    ISSUE_DT         DATE          NULL     COMMENT '발급일',
+    EXPIRE_DT        DATETIME      NULL     COMMENT '유효기간 만료일시 (NULL = 만료 없음)',
+    ALERT_DAYS       INT           NOT NULL DEFAULT 30 COMMENT '만료 알림 시작 일수 (30·7·1일 전 알림)',
+    LAST_ALERT_DT    DATETIME      NULL     COMMENT '최근 만료 알림 일시 (batch/siteKeyExpireBatch.js)',
+    LAST_ROTATE_DT   DATETIME      NULL     COMMENT '최근 교체 일시',
+    KEY_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '키 상태 (SITE_KEY_STS: ACTIVE/EXPIRED/REVOKED)',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (SITE_KEY_ID),
+    KEY IX_SITE_KEY_01 (SITE_ID, DEL_YN),
+    KEY IX_SITE_KEY_02 (KEY_STS_CD, EXPIRE_DT),
+    CONSTRAINT FK_SITE_KEY_01 FOREIGN KEY (SITE_ID) REFERENCES TB_SITE (SITE_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='사이트 계정·키 (암호문만 저장)';
+
+-- ---------------------------------------------------------------------
+-- 42. TB_SITE_KEY_LOG : 사이트 키 열람·변경 이력 (삭제하지 않음)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_SITE_KEY_LOG (
+    SITE_LOG_ID      CHAR(14)      NOT NULL COMMENT '이력ID (SL + 12자리)',
+    SITE_KEY_ID      CHAR(12)      NULL     COMMENT '사이트 키ID (사이트 단위 이력이면 NULL)',
+    SITE_ID          CHAR(10)      NOT NULL COMMENT '사이트ID',
+    LOG_TYPE_CD      VARCHAR(30)   NOT NULL COMMENT '이력 유형 (SITE_LOG_TYPE: CREATE/UPDATE/VIEW/COPY/ROTATE/DELETE)',
+    REASON_CN        VARCHAR(500)  NULL     COMMENT '사유 (보기·복사·교체·삭제는 필수)',
+    ACCESS_IP_ENC    VARCHAR(512)  NULL     COMMENT '접속 IP 암호문',
+    ACCESS_IP_HASH   CHAR(64)      NULL     COMMENT '접속 IP 검색 해시',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (SITE_LOG_ID),
+    KEY IX_SITE_KEY_LOG_01 (SITE_KEY_ID, REG_DT),
+    KEY IX_SITE_KEY_LOG_02 (SITE_ID, REG_DT),
+    KEY IX_SITE_KEY_LOG_03 (REG_USER_ID, REG_DT),
+    CONSTRAINT FK_SITE_KEY_LOG_01 FOREIGN KEY (SITE_KEY_ID) REFERENCES TB_SITE_KEY (SITE_KEY_ID),
+    CONSTRAINT FK_SITE_KEY_LOG_02 FOREIGN KEY (SITE_ID) REFERENCES TB_SITE (SITE_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='사이트 키 열람·변경 이력';
+
+-- ---------------------------------------------------------------------
+-- 43. TB_HOM_PLATFORM : 공간다원 플랫폼 (홈페이지 노출) — 설계: docs/Design/12_GONGGAN_HOMEPAGE.md §6
+--     관리: WEB_HOM_PLT_LST_510000 / 플랫폼이 늘면 행만 추가 (화면 구조 불변)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_HOM_PLATFORM (
+    PLATFORM_ID      CHAR(10)      NOT NULL COMMENT '플랫폼ID (HP + 8자리)',
+    PLATFORM_NM      VARCHAR(50)   NOT NULL COMMENT '플랫폼명',
+    ICON_NM          VARCHAR(50)   NOT NULL COMMENT '아이콘 이름 (Tabler outline, 예: ti-calendar-event)',
+    SUMMARY_CN       VARCHAR(50)   NOT NULL COMMENT '한 줄 소개',
+    DESC_CN          VARCHAR(1000) NOT NULL COMMENT '설명 (2~3줄)',
+    PLAY_STORE_URL   VARCHAR(300)  NULL     COMMENT 'Google Play 주소 (QR은 화면에서 생성)',
+    WEB_URL          VARCHAR(300)  NULL     COMMENT '웹 서비스 주소',
+    SORT_ORD         INT           NOT NULL DEFAULT 0 COMMENT '노출 순서',
+    DISP_YN          CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '홈페이지 노출 여부',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PLATFORM_ID),
+    KEY IX_HOM_PLATFORM_01 (DISP_YN, DEL_YN, SORT_ORD),
+    UNIQUE KEY UK_HOM_PLATFORM_01 (PLATFORM_NM)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='공간다원 플랫폼 (홈페이지)';
+
+-- ---------------------------------------------------------------------
+-- 44. TB_HOM_VIDEO : 플랫폼별 유튜브 영상 — 관리: WEB_HOM_PLT_DTL_510100 (재생: youtube-nocookie.com 임베드)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_HOM_VIDEO (
+    VIDEO_ID         CHAR(12)      NOT NULL COMMENT '영상ID (HV + 10자리)',
+    PLATFORM_ID      CHAR(10)      NOT NULL COMMENT '플랫폼ID',
+    YOUTUBE_VIDEO_ID VARCHAR(20)   NOT NULL COMMENT '유튜브 영상 ID (11자)',
+    VIDEO_TITLE      VARCHAR(100)  NOT NULL COMMENT '영상 제목',
+    DURATION_SEC     INT           NULL     COMMENT '재생 시간(초)',
+    SORT_ORD         INT           NOT NULL DEFAULT 0 COMMENT '노출 순서',
+    DISP_YN          CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '노출 여부',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (VIDEO_ID),
+    UNIQUE KEY UK_HOM_VIDEO_01 (PLATFORM_ID, YOUTUBE_VIDEO_ID),
+    KEY IX_HOM_VIDEO_01 (PLATFORM_ID, DISP_YN, DEL_YN, SORT_ORD),
+    CONSTRAINT FK_HOM_VIDEO_01 FOREIGN KEY (PLATFORM_ID) REFERENCES TB_HOM_PLATFORM (PLATFORM_ID),
+    CONSTRAINT CK_HOM_VIDEO_01 CHECK (YOUTUBE_VIDEO_ID REGEXP '^[A-Za-z0-9_-]{11}$')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='플랫폼별 유튜브 영상';
+
+-- ---------------------------------------------------------------------
+-- 45. TB_HOM_NOTICE : 홈페이지 공지 (대상: 전체 / 회원 / 직원) — 관리: WEB_HOM_MYP_DSH_520000
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_HOM_NOTICE (
+    HOM_NOTICE_ID    CHAR(12)      NOT NULL COMMENT '홈페이지 공지ID (HN + 10자리)',
+    NOTICE_TARGET_CD VARCHAR(30)   NOT NULL DEFAULT 'ALL' COMMENT '공지 대상 (NOTICE_TARGET: ALL/MEMBER/STAFF)',
+    NOTICE_TITLE     VARCHAR(100)  NOT NULL COMMENT '제목',
+    NOTICE_CN        TEXT          NOT NULL COMMENT '내용',
+    POST_START_DT    DATETIME      NOT NULL COMMENT '게시 시작일시',
+    POST_END_DT      DATETIME      NULL     COMMENT '게시 종료일시 (NULL = 계속)',
+    PIN_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '상단 고정',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (HOM_NOTICE_ID),
+    KEY IX_HOM_NOTICE_01 (NOTICE_TARGET_CD, DEL_YN, POST_START_DT)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='홈페이지 공지';
+
+-- ---------------------------------------------------------------------
+-- 46. TB_HOM_SMS_LOG : 앱 링크 문자 발송 이력 — 번호 원문·암호문 저장 금지 (요청 한도용 해시만)
+--     등록: *_HOM_PLT_LST_010000·*_HOM_PLT_DTL_010100 / 조회: WEB_HOM_STF_DSH_530000
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_HOM_SMS_LOG (
+    HOM_SMS_LOG_ID   CHAR(14)      NOT NULL COMMENT '문자 이력ID (HS + 12자리)',
+    PLATFORM_ID      CHAR(10)      NOT NULL COMMENT '플랫폼ID',
+    CHANNEL_CD       VARCHAR(30)   NOT NULL COMMENT '채널 (CHANNEL: WEB/APP)',
+    MOBILE_HASH      CHAR(64)      NOT NULL COMMENT '휴대전화 검색 해시 (요청 한도 확인용)',
+    REQ_IP_HASH      CHAR(64)      NOT NULL COMMENT '요청 IP 해시',
+    AGREE_YN         CHAR(1)       NOT NULL COMMENT '수신 동의 (Y만 발송)',
+    SEND_STS_CD      VARCHAR(30)   NOT NULL COMMENT '발송 결과 (HOM_SMS_STS: SENT/FAILED/BLOCKED)',
+    FAIL_CD          VARCHAR(30)   NULL     COMMENT '실패·차단 사유 (LIMIT_MOBILE/LIMIT_IP/BOT/DISABLED/PROVIDER 등)',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (HOM_SMS_LOG_ID),
+    KEY IX_HOM_SMS_LOG_01 (MOBILE_HASH, REG_DT),
+    KEY IX_HOM_SMS_LOG_02 (REQ_IP_HASH, REG_DT),
+    KEY IX_HOM_SMS_LOG_03 (PLATFORM_ID, REG_DT),
+    CONSTRAINT FK_HOM_SMS_LOG_01 FOREIGN KEY (PLATFORM_ID) REFERENCES TB_HOM_PLATFORM (PLATFORM_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='앱 링크 문자 발송 이력 (번호 미저장)';
+
+-- =====================================================================
+-- 초기 데이터 (공통 코드)
+-- =====================================================================
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000001', 'USER_STS',    '사용자 상태',       'SYSTEM', 'SYSTEM'),
+('CG000002', 'GRP_TYPE',    '그룹 유형',         'SYSTEM', 'SYSTEM'),
+('CG000003', 'GRP_ROLE',    '그룹 역할',         'SYSTEM', 'SYSTEM'),
+('CG000004', 'ROOM_TYPE',   '대화방 유형',       'SYSTEM', 'SYSTEM'),
+('CG000005', 'ROOM_ROLE',   '대화방 역할',       'SYSTEM', 'SYSTEM'),
+('CG000006', 'MSG_TYPE',    '메시지 유형',       'SYSTEM', 'SYSTEM'),
+('CG000007', 'TASK_TYPE',   '업무 유형',         'SYSTEM', 'SYSTEM'),
+('CG000008', 'TASK_STS',    '업무 상태',         'SYSTEM', 'SYSTEM'),
+('CG000009', 'STS_REASON',  '지연·미완료 사유',  'SYSTEM', 'SYSTEM'),
+('CG000010', 'NOTICE_TYPE', '알림 유형',         'SYSTEM', 'SYSTEM'),
+('CG000011', 'FILE_TYPE',   '파일 유형',         'SYSTEM', 'SYSTEM'),
+('CG000012', 'CHANNEL',     '채널',              'SYSTEM', 'SYSTEM'),
+('CG000013', 'PGM_TYPE',    '프로그램 유형',     'SYSTEM', 'SYSTEM'),
+('CG000014', 'PGM_STS',     '프로그램 상태',     'SYSTEM', 'SYSTEM'),
+('CG000015', 'USER_ROLE',   '사용자 권한',       'SYSTEM', 'SYSTEM'),
+('CG000016', 'PGM_AREA',    '프로그램 영역',     'SYSTEM', 'SYSTEM');
+
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000001', 'CG000001', 'INVITED',           '초대됨',          1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000002', 'CG000001', 'ACTIVE',            '활성',            2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000003', 'CG000001', 'INACTIVE',          '비활성',          3, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000004', 'CG000002', 'COMPANY',           '회사',            1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000005', 'CG000002', 'FRIEND',            '친구',            2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000006', 'CG000002', 'CLUB',              '동호회',          3, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000007', 'CG000003', 'OWNER',             '그룹장',          1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000008', 'CG000003', 'ADMIN',             '관리자',          2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000009', 'CG000003', 'MEMBER',            '회원',            3, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000010', 'CG000004', 'DIRECT',            '1:1 대화',        1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000011', 'CG000004', 'GROUP',             'N:N 대화',        2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000012', 'CG000005', 'OWNER',             '방장',            1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000013', 'CG000005', 'MEMBER',            '참여자',          2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000014', 'CG000006', 'TEXT',              '텍스트',          1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000015', 'CG000006', 'FILE',              '파일',            2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000016', 'CG000006', 'TASK',              '업무 카드',       3, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000017', 'CG000006', 'SYSTEM',            '시스템',          4, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000018', 'CG000007', 'SCHEDULE',          '일정',            1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000019', 'CG000007', 'APPOINTMENT',       '약속',            2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000020', 'CG000007', 'WORK',              '업무',            3, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000021', 'CG000008', 'PENDING',           '대기·진행중',     1, '#3D2B1F', 'SYSTEM', 'SYSTEM'),
+('CD00000022', 'CG000008', 'DONE',              '완료',            2, '#10B981', 'SYSTEM', 'SYSTEM'),
+('CD00000023', 'CG000008', 'DELAYED',           '지연',            3, '#D99B52', 'SYSTEM', 'SYSTEM'),
+('CD00000024', 'CG000008', 'INCOMPLETE',        '미완료',          4, '#FF5A5F', 'SYSTEM', 'SYSTEM'),
+('CD00000025', 'CG000009', 'SCHEDULE_CONFLICT', '일정 충돌',       1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000026', 'CG000009', 'RESOURCE_LACK',     '자원·인력 부족',  2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000027', 'CG000009', 'EXTERNAL',          '외부 요인',       3, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000028', 'CG000009', 'PERSONAL',          '개인 사정',       4, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000029', 'CG000009', 'ETC',               '기타',            5, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000030', 'CG000010', 'CHAT',              '대화',            1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000031', 'CG000010', 'TASK',              '업무',            2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000032', 'CG000010', 'SYSTEM',            '시스템',          3, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000033', 'CG000011', 'IMAGE',             '이미지',          1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000034', 'CG000011', 'DOC',               '문서',            2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000035', 'CG000012', 'WEB',               '웹',              1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000036', 'CG000012', 'APP',               '앱',              2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000037', 'CG000013', 'FE',                '프론트엔드',      1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000038', 'CG000013', 'BE',                '백엔드',          2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000039', 'CG000014', 'ACTIVE',            '사용',            1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000040', 'CG000014', 'DELETED',           '삭제',            2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000041', 'CG000015', 'USER',              '일반 사용자',     1, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000042', 'CG000015', 'ADMIN',             '관리자',          2, NULL,      'SYSTEM', 'SYSTEM'),
+('CD00000043', 'CG000016', 'USER',              '일반 사용자 영역', 1, '01-50',   'SYSTEM', 'SYSTEM'),
+('CD00000044', 'CG000016', 'ADMIN',             '관리자 영역',     2, '51-99',   'SYSTEM', 'SYSTEM');
+
+-- 2026-12-20 확장 공통 코드 (배송·팀 일정·파일) — docs/Design/
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000017', 'COMPANY_ROLE', '배송업체 역할', 'SYSTEM', 'SYSTEM'),
+('CG000018', 'COMPANY_STS', '배송업체 상태', 'SYSTEM', 'SYSTEM'),
+('CG000019', 'PARTNER_TYPE', '거래처 유형', 'SYSTEM', 'SYSTEM'),
+('CG000020', 'PARTNER_ROLE', '거래처 소속 역할', 'SYSTEM', 'SYSTEM'),
+('CG000021', 'DLV_TYPE', '배송 유형', 'SYSTEM', 'SYSTEM'),
+('CG000022', 'DLV_MODE', '배송 요청 방식', 'SYSTEM', 'SYSTEM'),
+('CG000023', 'DLV_STS', '배송 상태', 'SYSTEM', 'SYSTEM'),
+('CG000024', 'BAG_SIZE', '봉투 크기', 'SYSTEM', 'SYSTEM'),
+('CG000025', 'PRODUCT_TYPE', '제품 종류', 'SYSTEM', 'SYSTEM'),
+('CG000026', 'DLV_GROUP_STS', '배송 묶음 상태', 'SYSTEM', 'SYSTEM'),
+('CG000027', 'PARSE_METHOD', '문구 분석 방법', 'SYSTEM', 'SYSTEM'),
+('CG000028', 'PARSE_STS', '문구 분석 상태', 'SYSTEM', 'SYSTEM'),
+('CG000029', 'KEYWORD_TYPE', '약속어 키워드 유형', 'SYSTEM', 'SYSTEM'),
+('CG000030', 'DLV_FILE_TYPE', '배송 파일 용도', 'SYSTEM', 'SYSTEM'),
+('CG000031', 'FILE_STS', '파일 상태', 'SYSTEM', 'SYSTEM'),
+('CG000032', 'FILE_REF_TYPE', '공통 파일 참조 유형', 'SYSTEM', 'SYSTEM'),
+('CG000033', 'TEAM_ROLE', '팀 역할', 'SYSTEM', 'SYSTEM'),
+('CG000034', 'TASK_MBR_ROLE', '일정 참여 역할', 'SYSTEM', 'SYSTEM'),
+('CG000035', 'CONFIRM_STS', '참석 확인 상태', 'SYSTEM', 'SYSTEM'),
+('CG000036', 'DEVICE_TYPE', '로그인 기기 유형', 'SYSTEM', 'SYSTEM'),
+('CG000037', 'PWD_CHG_TYPE', '비밀번호 변경 유형', 'SYSTEM', 'SYSTEM'),
+('CG000038', 'AGREE_TYPE', '약관 유형', 'SYSTEM', 'SYSTEM'),
+('CG000039', 'SMS_PURPOSE', '인증 문자 용도', 'SYSTEM', 'SYSTEM'),
+('CG000040', 'SESSION_STS', '로그인 세션 상태', 'SYSTEM', 'SYSTEM'),
+('CG000041', 'INVITE_TYPE', '초대 유형', 'SYSTEM', 'SYSTEM'),
+('CG000042', 'INVITE_STS', '초대 상태', 'SYSTEM', 'SYSTEM'),
+('CG000043', 'FRIEND_STS', '친구 상태', 'SYSTEM', 'SYSTEM'),
+('CG000044', 'FRIEND_SRC', '친구 경로', 'SYSTEM', 'SYSTEM'),
+('CG000045', 'REPORT_REASON', '신고 사유', 'SYSTEM', 'SYSTEM'),
+('CG000046', 'REPORT_STS', '신고 처리 상태', 'SYSTEM', 'SYSTEM'),
+('CG000047', 'JOIN_STS', '소속 수락 상태 (그룹·업체·거래처)', 'SYSTEM', 'SYSTEM'),
+('CG000048', 'ROOM_NOTI', '방별 알림 단계', 'SYSTEM', 'SYSTEM');
+
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000045', 'CG000010', 'DLV', '배송', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000046', 'CG000006', 'DLV', '배송 카드', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000047', 'CG000014', 'PLANNED', '채번(MD 대기)', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000048', 'CG000017', 'OWNER', '사장', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000049', 'CG000017', 'MANAGER', '관리자', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000050', 'CG000017', 'DRIVER', '기사', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000051', 'CG000018', 'PENDING', '승인 대기', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000052', 'CG000018', 'ACTIVE', '운영', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000053', 'CG000018', 'SUSPENDED', '정지', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000054', 'CG000019', 'RETAIL', '소매점', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000055', 'CG000019', 'WHOLESALE', '도매점', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000056', 'CG000020', 'OWNER', '대표', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000057', 'CG000020', 'STAFF', '직원', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000058', 'CG000021', 'DELIVERY', '배송', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000059', 'CG000021', 'RETURN', '반품', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000060', 'CG000022', 'IMMEDIATE', '실시간', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000061', 'CG000022', 'RESERVED', '예약', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000062', 'CG000023', 'REQUESTED', '요청', 1, '#3D2B1F', 'SYSTEM', 'SYSTEM'),
+('CD00000063', 'CG000023', 'ACCEPTED', '접수', 2, '#3D2B1F', 'SYSTEM', 'SYSTEM'),
+('CD00000064', 'CG000023', 'ASSIGNED', '배차', 3, '#D99B52', 'SYSTEM', 'SYSTEM'),
+('CD00000065', 'CG000023', 'PICKED_UP', '수거', 4, '#D99B52', 'SYSTEM', 'SYSTEM'),
+('CD00000066', 'CG000023', 'DELIVERED', '배송 완료', 5, '#10B981', 'SYSTEM', 'SYSTEM'),
+('CD00000067', 'CG000023', 'CANCELED', '취소', 6, '#FF5A5F', 'SYSTEM', 'SYSTEM'),
+('CD00000068', 'CG000024', 'L', '대', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000069', 'CG000024', 'M', '중', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000070', 'CG000024', 'S', '소', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000071', 'CG000025', 'CLOTHES', '의류', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000072', 'CG000025', 'SHOES', '신발', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000073', 'CG000025', 'BAG', '가방', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000074', 'CG000025', 'ACC', '잡화', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000075', 'CG000025', 'ETC', '기타', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000076', 'CG000026', 'DRAFT', '편성 중', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000077', 'CG000026', 'DISPATCHED', '배차 완료', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000078', 'CG000026', 'CLOSED', '마감', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000079', 'CG000027', 'RULE', '약속어 규칙', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000080', 'CG000027', 'LLM', 'AI 분석', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000081', 'CG000027', 'MANUAL', '직접 입력', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000082', 'CG000028', 'PARSED', '분석됨', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000083', 'CG000028', 'CONFIRMED', '확정', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000084', 'CG000028', 'REJECTED', '거절', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000085', 'CG000028', 'FAILED', '실패', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000086', 'CG000029', 'SIZE', '봉투 크기', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000087', 'CG000029', 'PRODUCT', '제품 종류', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000088', 'CG000029', 'ACTION', '동작', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000089', 'CG000029', 'TIME', '시간', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000090', 'CG000030', 'PICKUP_PROOF', '수거 증빙', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000091', 'CG000030', 'DELIVERY_PROOF', '배송 증빙', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000092', 'CG000030', 'RETURN_PHOTO', '반품 사진', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000093', 'CG000030', 'ETC', '기타', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000094', 'CG000031', 'ACTIVE', '다운로드 가능', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000095', 'CG000031', 'EXPIRED', '보관 기간 만료', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000096', 'CG000031', 'DELETED', '삭제', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000097', 'CG000032', 'CHAT', '대화방 첨부', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000098', 'CG000032', 'TASK', '업무 증빙', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000099', 'CG000033', 'LEADER', '팀장', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000100', 'CG000033', 'MEMBER', '팀원', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000101', 'CG000034', 'ATTENDEE', '참석자', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000102', 'CG000034', 'ASSIGNEE', '담당자', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000103', 'CG000035', 'WAIT', '미확인', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000104', 'CG000035', 'ACCEPT', '참석·수락', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000105', 'CG000035', 'DECLINE', '불참', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000106', 'CG000036', 'PHONE', '휴대전화', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000107', 'CG000036', 'TABLET', '태블릿', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000108', 'CG000036', 'PC', 'PC', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000109', 'CG000037', 'JOIN', '가입', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000110', 'CG000037', 'CHANGE', '본인 변경', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000111', 'CG000037', 'RESET', '재설정', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000112', 'CG000037', 'REHASH', '알고리즘 갱신', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000113', 'CG000038', 'TERMS', '이용약관(필수)', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000114', 'CG000038', 'PRIVACY', '개인정보 수집·이용(필수)', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000115', 'CG000038', 'AGE14', '만 14세 이상(필수)', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000116', 'CG000038', 'MARKETING', '마케팅 수신(선택)', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000117', 'CG000039', 'JOIN', '회원 가입', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000118', 'CG000039', 'FIND_EMAIL', '이메일 찾기', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000119', 'CG000039', 'RESET_PWD', '비밀번호 재설정', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000120', 'CG000039', 'CHANGE_MOBILE', '휴대전화 변경', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000121', 'CG000040', 'ACTIVE', '사용 중', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000122', 'CG000040', 'LOGOUT', '로그아웃', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000123', 'CG000040', 'REVOKED', '강제 종료', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000124', 'CG000040', 'EXPIRED', '만료', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000125', 'CG000041', 'FRIEND', '친구', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000126', 'CG000041', 'GROUP', '회원 그룹', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000127', 'CG000041', 'PARTNER', '거래처 직원', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000128', 'CG000041', 'COMPANY', '업체 구성원', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000129', 'CG000042', 'ISSUED', '발급', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000130', 'CG000042', 'JOINED', '가입 완료', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000131', 'CG000042', 'EXPIRED', '만료', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000132', 'CG000042', 'CANCELED', '취소', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000133', 'CG000043', 'REQUESTED', '요청 보냄', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000134', 'CG000043', 'RECEIVED', '요청 받음', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000135', 'CG000043', 'ACCEPTED', '친구', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000136', 'CG000043', 'REJECTED', '거절', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000137', 'CG000043', 'BLOCKED', '차단', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000138', 'CG000044', 'PHONE', '휴대전화 번호', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000139', 'CG000044', 'EMAIL', '이메일', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000140', 'CG000044', 'INVITE', '초대 가입', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000141', 'CG000044', 'ROOM', '같은 대화방', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000142', 'CG000044', 'CODE', '친구 코드·QR', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000143', 'CG000004', 'PARTNER', '거래처 방', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000144', 'CG000004', 'COMPANY', '업체 공지방', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000145', 'CG000010', 'FRIEND', '친구', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000146', 'CG000010', 'AUTH', '계정·보안', 6, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000147', 'CG000025', 'WOMEN', '여성의류', 6, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000148', 'CG000025', 'MEN', '남성의류', 7, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000149', 'CG000025', 'KIDS', '아동복', 8, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000150', 'CG000045', 'SPAM', '스팸·광고', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000151', 'CG000045', 'ABUSE', '욕설·괴롭힘', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000152', 'CG000045', 'FRAUD', '사기·사칭', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000153', 'CG000045', 'ETC', '기타', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000154', 'CG000046', 'RECEIVED', '접수', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000155', 'CG000046', 'REVIEWED', '처리 완료', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000156', 'CG000046', 'DISMISSED', '기각', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000157', 'CG000047', 'REQUESTED', '수락 대기', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000158', 'CG000047', 'ACCEPTED', '수락', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000159', 'CG000047', 'REJECTED', '거절', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000160', 'CG000047', 'CANCELED', '요청 취소', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000161', 'CG000048', 'ALL', '모두', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000162', 'CG000048', 'IMPORTANT', '배송·멘션만', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000163', 'CG000048', 'OFF', '끔', 3, NULL, 'SYSTEM', 'SYSTEM');
+
+-- 2026-12-21 회원 구분·화면 권한·사이트 관리 공통 코드 (D-24) — docs/Design/13_SYS_AUTH_SITE.md
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000049', 'USER_TYPE', '회원 구분', 'SYSTEM', 'SYSTEM'),
+('CG000050', 'SITE_OWNER', '사이트 소유', 'SYSTEM', 'SYSTEM'),
+('CG000051', 'SITE_TYPE', '사이트 유형', 'SYSTEM', 'SYSTEM'),
+('CG000052', 'SITE_KEY_TYPE', '사이트 키 유형', 'SYSTEM', 'SYSTEM'),
+('CG000053', 'SITE_KEY_STS', '사이트 키 상태', 'SYSTEM', 'SYSTEM'),
+('CG000054', 'SITE_LOG_TYPE', '사이트 키 이력 유형', 'SYSTEM', 'SYSTEM'),
+('CG000055', 'AUTH_EFFECT', '권한 효과', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000164', 'CG000049', 'GENERAL', '일반 회원', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000165', 'CG000049', 'STAFF', '공간다원 직원', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000166', 'CG000049', 'PLATFORM_PARTNER', '플랫폼 거래처', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000167', 'CG000050', 'GONGGAN', '공간다원', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000168', 'CG000050', 'PLATFORM', '서비스 플랫폼', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000169', 'CG000051', 'DEV_PLATFORM', '개발 플랫폼', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000170', 'CG000051', 'CLOUD', '클라우드·호스팅', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000171', 'CG000051', 'DOMAIN', '도메인·DNS', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000172', 'CG000051', 'PAYMENT', '결제', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000173', 'CG000051', 'MESSAGE', '문자·메일', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000174', 'CG000051', 'AI', 'AI·외부 API', 6, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000175', 'CG000051', 'APP_STORE', '앱 스토어', 7, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000176', 'CG000051', 'SAAS', '업무 서비스', 8, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000177', 'CG000051', 'ETC', '기타', 9, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000178', 'CG000052', 'LOGIN_ACCOUNT', '로그인 계정', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000179', 'CG000052', 'API_KEY', 'API Key', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000180', 'CG000052', 'API_SECRET', 'API Secret', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000181', 'CG000052', 'ACCESS_TOKEN', '접근 토큰', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000182', 'CG000052', 'CERT', '인증서', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000183', 'CG000052', 'SSH_KEY', 'SSH 키', 6, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000184', 'CG000052', 'ETC', '기타', 7, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000185', 'CG000053', 'ACTIVE', '사용', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000186', 'CG000053', 'EXPIRED', '만료', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000187', 'CG000053', 'REVOKED', '폐기', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000188', 'CG000054', 'CREATE', '등록', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000189', 'CG000054', 'UPDATE', '수정', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000190', 'CG000054', 'VIEW', '원문 보기', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000191', 'CG000054', 'COPY', '복사', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000192', 'CG000054', 'ROTATE', '교체', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000193', 'CG000054', 'DELETE', '삭제', 6, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000194', 'CG000055', 'ALLOW', '허용', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000195', 'CG000055', 'DENY', '차단', 2, NULL, 'SYSTEM', 'SYSTEM');
+
+-- 2026-12-21 공간다원 홈페이지 공통 코드 (D-25) — docs/Design/12_GONGGAN_HOMEPAGE.md
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000056', 'NOTICE_TARGET', '홈페이지 공지 대상', 'SYSTEM', 'SYSTEM'),
+('CG000057', 'HOM_SMS_STS', '앱 링크 문자 발송 결과', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000196', 'CG000056', 'ALL', '전체', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000197', 'CG000056', 'MEMBER', '회원', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000198', 'CG000056', 'STAFF', '공간다원 직원', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000199', 'CG000057', 'SENT', '발송', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000200', 'CG000057', 'FAILED', '실패', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000201', 'CG000057', 'BLOCKED', '차단 (한도·봇·발송 중지)', 3, NULL, 'SYSTEM', 'SYSTEM');
+
+-- 공간다원 플랫폼 초기 데이터 (Google Play 주소는 운영자가 관리자 화면에서 입력) — docs/Design/12 §2
+INSERT INTO TB_HOM_PLATFORM (PLATFORM_ID, PLATFORM_NM, ICON_NM, SUMMARY_CN, DESC_CN, PLAY_STORE_URL, WEB_URL, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
+('HP00000001', '하늘꽃송이', 'ti-flower', '장례 역경매', '유가족이 장례식장과 장례 방법(무빈소·3일장·4일장)을 입력하면 장례 업체가 역경매로 비용을 제출하고, 유가족이 업체를 선택합니다.', NULL, NULL, 1, 'SYSTEM', 'SYSTEM'),
+('HP00000002', '쓸고딱고', 'ti-spray', '청소 청약', '정기·입주·단기임대숙소·계절 가전 청소를 원하는 일자와 금액으로 올리면 시공사가 청약하고, 별점과 댓글을 보고 확정합니다.', NULL, NULL, 2, 'SYSTEM', 'SYSTEM'),
+('HP00000003', '버스탐스', 'ti-bus', '버스 임대 청약', '출발지·목적지·도착지·일자·출발 시간·일일 임대료를 올리면 버스 기사님이 청약하고 여행을 확정합니다.', NULL, NULL, 3, 'SYSTEM', 'SYSTEM'),
+('HP00000004', '온암공간갤러리', 'ti-palette', '작품 미리 걸기', '알려지지 않은 화가의 작품을 화풍·종류별로 보고, 내 공간 사진에 작품을 미리 걸어 본 뒤 구매합니다. 작은 소품도 살 수 있습니다.', NULL, NULL, 4, 'SYSTEM', 'SYSTEM'),
+('HP00000005', '미어캣', 'ti-calendar-event', '일정·대화 공유', '시·분 단위 일정을 팀·회원·모임 대화방에서 실시간으로 공유하고, 실행 여부와 사진·파일로 확인합니다.', NULL, NULL, 5, 'SYSTEM', 'SYSTEM');
+-- 미가입자 사전 등록 폐지 (docs/Design/10_AUTH_MEMBER.md §3)
+UPDATE TB_COMM_CODE_DTL SET USE_YN = 'N', MOD_USER_ID = 'SYSTEM' WHERE CODE_DTL_ID = 'CD00000001';
+
+-- 약속어 시스템 기본 키워드 (COMPANY_ID NULL) — docs/Design/05_DLV_PARSER.md §4 (W000000027~034: v1.1 추가)
+INSERT INTO TB_DLV_KEYWORD (KEYWORD_ID, COMPANY_ID, KEYWORD_TYPE_CD, KEYWORD, MAP_VALUE, REG_USER_ID, MOD_USER_ID) VALUES
+('W000000001', NULL, 'SIZE', '대', 'L', 'SYSTEM', 'SYSTEM'),
+('W000000002', NULL, 'SIZE', '큰봉', 'L', 'SYSTEM', 'SYSTEM'),
+('W000000003', NULL, 'SIZE', 'L', 'L', 'SYSTEM', 'SYSTEM'),
+('W000000004', NULL, 'SIZE', '중', 'M', 'SYSTEM', 'SYSTEM'),
+('W000000005', NULL, 'SIZE', '중봉', 'M', 'SYSTEM', 'SYSTEM'),
+('W000000006', NULL, 'SIZE', 'M', 'M', 'SYSTEM', 'SYSTEM'),
+('W000000007', NULL, 'SIZE', '소', 'S', 'SYSTEM', 'SYSTEM'),
+('W000000008', NULL, 'SIZE', '작은봉', 'S', 'SYSTEM', 'SYSTEM'),
+('W000000009', NULL, 'SIZE', 'S', 'S', 'SYSTEM', 'SYSTEM'),
+('W000000010', NULL, 'PRODUCT', '옷', 'CLOTHES', 'SYSTEM', 'SYSTEM'),
+('W000000011', NULL, 'PRODUCT', '의류', 'CLOTHES', 'SYSTEM', 'SYSTEM'),
+('W000000012', NULL, 'PRODUCT', '신발', 'SHOES', 'SYSTEM', 'SYSTEM'),
+('W000000013', NULL, 'PRODUCT', '슈즈', 'SHOES', 'SYSTEM', 'SYSTEM'),
+('W000000014', NULL, 'PRODUCT', '구두', 'SHOES', 'SYSTEM', 'SYSTEM'),
+('W000000015', NULL, 'PRODUCT', '가방', 'BAG', 'SYSTEM', 'SYSTEM'),
+('W000000016', NULL, 'PRODUCT', '잡화', 'ACC', 'SYSTEM', 'SYSTEM'),
+('W000000017', NULL, 'PRODUCT', '악세', 'ACC', 'SYSTEM', 'SYSTEM'),
+('W000000018', NULL, 'ACTION', '반품', 'RETURN', 'SYSTEM', 'SYSTEM'),
+('W000000019', NULL, 'ACTION', '리턴', 'RETURN', 'SYSTEM', 'SYSTEM'),
+('W000000020', NULL, 'ACTION', '취소', 'CANCEL', 'SYSTEM', 'SYSTEM'),
+('W000000021', NULL, 'ACTION', '캔슬', 'CANCEL', 'SYSTEM', 'SYSTEM'),
+('W000000022', NULL, 'TIME', '오늘', 'IMMEDIATE', 'SYSTEM', 'SYSTEM'),
+('W000000023', NULL, 'TIME', '지금', 'IMMEDIATE', 'SYSTEM', 'SYSTEM'),
+('W000000024', NULL, 'TIME', '바로', 'IMMEDIATE', 'SYSTEM', 'SYSTEM'),
+('W000000025', NULL, 'TIME', '내일', '+1D', 'SYSTEM', 'SYSTEM'),
+('W000000026', NULL, 'TIME', '모레', '+2D', 'SYSTEM', 'SYSTEM'),
+('W000000027', NULL, 'PRODUCT', '여성의류', 'WOMEN', 'SYSTEM', 'SYSTEM'),
+('W000000028', NULL, 'PRODUCT', '여성', 'WOMEN', 'SYSTEM', 'SYSTEM'),
+('W000000029', NULL, 'PRODUCT', '남성의류', 'MEN', 'SYSTEM', 'SYSTEM'),
+('W000000030', NULL, 'PRODUCT', '남성', 'MEN', 'SYSTEM', 'SYSTEM'),
+('W000000031', NULL, 'PRODUCT', '아동복', 'KIDS', 'SYSTEM', 'SYSTEM'),
+('W000000032', NULL, 'PRODUCT', '아동', 'KIDS', 'SYSTEM', 'SYSTEM'),
+('W000000033', NULL, 'PRODUCT', '키즈', 'KIDS', 'SYSTEM', 'SYSTEM'),
+('W000000034', NULL, 'ACTION', '배송', 'DELIVERY', 'SYSTEM', 'SYSTEM');
+
+-- =====================================================================
+-- 초기 데이터 (프로그램 등록부) — docs/Program/PROGRAM_LIST.md 와 동일하게 유지
+-- =====================================================================
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, REG_USER_ID, MOD_USER_ID) VALUES
+('APP_MBR_GRP_LST_010000', 'FE', '회원 그룹 목록',                    'APP', 'MBR', 'GRP', 'LST', '010000', NULL,                     '/app/mbr/grp/lst/010000',     'docs/APP/APP_MBR_GRP_LST_010000 (회원 그룹 목록).md',                  'SYSTEM', 'SYSTEM'),
+('APP_MBR_GRP_LST_010000', 'BE', '회원 그룹 목록',                    'APP', 'MBR', 'GRP', 'LST', '010000', NULL,                     '/api/app/mbr/grp/lst/010000', 'docs/APP/APP_MBR_GRP_LST_010000 (회원 그룹 목록).md',                  'SYSTEM', 'SYSTEM'),
+('APP_MBR_GRP_REG_010100', 'FE', '회원 및 그룹 등록',                 'APP', 'MBR', 'GRP', 'REG', '010100', 'APP_MBR_GRP_LST_010000', '/app/mbr/grp/reg/010100',     'docs/APP/APP_MBR_GRP_REG_010100 (회원 및 그룹 등록).md',               'SYSTEM', 'SYSTEM'),
+('APP_MBR_GRP_REG_010100', 'BE', '회원 및 그룹 등록',                 'APP', 'MBR', 'GRP', 'REG', '010100', 'APP_MBR_GRP_LST_010000', '/api/app/mbr/grp/reg/010100', 'docs/APP/APP_MBR_GRP_REG_010100 (회원 및 그룹 등록).md',               'SYSTEM', 'SYSTEM'),
+('APP_CHT_ROM_LST_010000', 'FE', '대화방 목록',                       'APP', 'CHT', 'ROM', 'LST', '010000', NULL,                     '/app/cht/rom/lst/010000',     'docs/APP/APP_CHT_ROM_LST_010000 (대화방 목록).md',                     'SYSTEM', 'SYSTEM'),
+('APP_CHT_ROM_LST_010000', 'BE', '대화방 목록',                       'APP', 'CHT', 'ROM', 'LST', '010000', NULL,                     '/api/app/cht/rom/lst/010000', 'docs/APP/APP_CHT_ROM_LST_010000 (대화방 목록).md',                     'SYSTEM', 'SYSTEM'),
+('APP_CHT_ROM_REG_010100', 'FE', '1대1 및 N대N 대화방 개설',          'APP', 'CHT', 'ROM', 'REG', '010100', 'APP_CHT_ROM_LST_010000', '/app/cht/rom/reg/010100',     'docs/APP/APP_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md',        'SYSTEM', 'SYSTEM'),
+('APP_CHT_ROM_REG_010100', 'BE', '1대1 및 N대N 대화방 개설',          'APP', 'CHT', 'ROM', 'REG', '010100', 'APP_CHT_ROM_LST_010000', '/api/app/cht/rom/reg/010100', 'docs/APP/APP_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md',        'SYSTEM', 'SYSTEM'),
+('APP_CHT_ROM_DTL_020000', 'FE', '실시간 대화방 메인',                'APP', 'CHT', 'ROM', 'DTL', '020000', NULL,                     '/app/cht/rom/dtl/020000',     'docs/APP/APP_CHT_ROM_DTL_020000 (실시간 대화방 메인).md',              'SYSTEM', 'SYSTEM'),
+('APP_CHT_ROM_DTL_020000', 'BE', '실시간 대화방 메인',                'APP', 'CHT', 'ROM', 'DTL', '020000', NULL,                     '/api/app/cht/rom/dtl/020000', 'docs/APP/APP_CHT_ROM_DTL_020000 (실시간 대화방 메인).md',              'SYSTEM', 'SYSTEM'),
+('APP_TSK_SHR_REG_010000', 'FE', '일정·약속·업무 공유 등록',          'APP', 'TSK', 'SHR', 'REG', '010000', NULL,                     '/app/tsk/shr/reg/010000',     'docs/APP/APP_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md',        'SYSTEM', 'SYSTEM'),
+('APP_TSK_SHR_REG_010000', 'BE', '일정·약속·업무 공유 등록',          'APP', 'TSK', 'SHR', 'REG', '010000', NULL,                     '/api/app/tsk/shr/reg/010000', 'docs/APP/APP_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md',        'SYSTEM', 'SYSTEM'),
+('APP_TSK_STS_REG_010200', 'FE', '완료·지연·미완료 사유 및 증빙 등록', 'APP', 'TSK', 'STS', 'REG', '010200', 'APP_TSK_SHR_REG_010000', '/app/tsk/sts/reg/010200',     'docs/APP/APP_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
+('APP_TSK_STS_REG_010200', 'BE', '완료·지연·미완료 사유 및 증빙 등록', 'APP', 'TSK', 'STS', 'REG', '010200', 'APP_TSK_SHR_REG_010000', '/api/app/tsk/sts/reg/010200', 'docs/APP/APP_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
+('APP_TSK_STS_DSH_020000', 'FE', '대화방 실시간 현황 대시보드',       'APP', 'TSK', 'STS', 'DSH', '020000', NULL,                     '/app/tsk/sts/dsh/020000',     'docs/APP/APP_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md',     'SYSTEM', 'SYSTEM'),
+('APP_TSK_STS_DSH_020000', 'BE', '대화방 실시간 현황 대시보드',       'APP', 'TSK', 'STS', 'DSH', '020000', NULL,                     '/api/app/tsk/sts/dsh/020000', 'docs/APP/APP_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md',     'SYSTEM', 'SYSTEM');
+
+-- =====================================================================
+-- WEB 프로그램 등록부 (일반 사용자 Root 01~50 / 관리자 Root 51~99) — 2026-12-20 추가
+-- =====================================================================
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, REG_USER_ID, MOD_USER_ID) VALUES
+('WEB_MBR_GRP_LST_010000', 'FE', '회원 그룹 목록', 'WEB', 'USER', 'MBR', 'GRP', 'LST', '010000', NULL, '/web/mbr/grp/lst/010000', 'docs/WEB/WEB_MBR_GRP_LST_010000 (회원 그룹 목록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_GRP_LST_010000', 'BE', '회원 그룹 목록', 'WEB', 'USER', 'MBR', 'GRP', 'LST', '010000', NULL, '/api/web/mbr/grp/lst/010000', 'docs/WEB/WEB_MBR_GRP_LST_010000 (회원 그룹 목록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_GRP_REG_010100', 'FE', '회원 및 그룹 등록', 'WEB', 'USER', 'MBR', 'GRP', 'REG', '010100', 'WEB_MBR_GRP_LST_010000', '/web/mbr/grp/reg/010100', 'docs/WEB/WEB_MBR_GRP_REG_010100 (회원 및 그룹 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_GRP_REG_010100', 'BE', '회원 및 그룹 등록', 'WEB', 'USER', 'MBR', 'GRP', 'REG', '010100', 'WEB_MBR_GRP_LST_010000', '/api/web/mbr/grp/reg/010100', 'docs/WEB/WEB_MBR_GRP_REG_010100 (회원 및 그룹 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_LST_010000', 'FE', '대화방 목록', 'WEB', 'USER', 'CHT', 'ROM', 'LST', '010000', NULL, '/web/cht/rom/lst/010000', 'docs/WEB/WEB_CHT_ROM_LST_010000 (대화방 목록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_LST_010000', 'BE', '대화방 목록', 'WEB', 'USER', 'CHT', 'ROM', 'LST', '010000', NULL, '/api/web/cht/rom/lst/010000', 'docs/WEB/WEB_CHT_ROM_LST_010000 (대화방 목록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_REG_010100', 'FE', '1대1 및 N대N 대화방 개설', 'WEB', 'USER', 'CHT', 'ROM', 'REG', '010100', 'WEB_CHT_ROM_LST_010000', '/web/cht/rom/reg/010100', 'docs/WEB/WEB_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_REG_010100', 'BE', '1대1 및 N대N 대화방 개설', 'WEB', 'USER', 'CHT', 'ROM', 'REG', '010100', 'WEB_CHT_ROM_LST_010000', '/api/web/cht/rom/reg/010100', 'docs/WEB/WEB_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_DTL_020000', 'FE', '실시간 대화방 메인', 'WEB', 'USER', 'CHT', 'ROM', 'DTL', '020000', NULL, '/web/cht/rom/dtl/020000', 'docs/WEB/WEB_CHT_ROM_DTL_020000 (실시간 대화방 메인).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_DTL_020000', 'BE', '실시간 대화방 메인', 'WEB', 'USER', 'CHT', 'ROM', 'DTL', '020000', NULL, '/api/web/cht/rom/dtl/020000', 'docs/WEB/WEB_CHT_ROM_DTL_020000 (실시간 대화방 메인).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_SHR_REG_010000', 'FE', '일정·약속·업무 공유 등록', 'WEB', 'USER', 'TSK', 'SHR', 'REG', '010000', NULL, '/web/tsk/shr/reg/010000', 'docs/WEB/WEB_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_SHR_REG_010000', 'BE', '일정·약속·업무 공유 등록', 'WEB', 'USER', 'TSK', 'SHR', 'REG', '010000', NULL, '/api/web/tsk/shr/reg/010000', 'docs/WEB/WEB_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_STS_REG_010200', 'FE', '완료·지연·미완료 사유 및 증빙 등록', 'WEB', 'USER', 'TSK', 'STS', 'REG', '010200', 'WEB_TSK_SHR_REG_010000', '/web/tsk/sts/reg/010200', 'docs/WEB/WEB_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_STS_REG_010200', 'BE', '완료·지연·미완료 사유 및 증빙 등록', 'WEB', 'USER', 'TSK', 'STS', 'REG', '010200', 'WEB_TSK_SHR_REG_010000', '/api/web/tsk/sts/reg/010200', 'docs/WEB/WEB_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_STS_DSH_020000', 'FE', '대화방 실시간 현황 대시보드', 'WEB', 'USER', 'TSK', 'STS', 'DSH', '020000', NULL, '/web/tsk/sts/dsh/020000', 'docs/WEB/WEB_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_STS_DSH_020000', 'BE', '대화방 실시간 현황 대시보드', 'WEB', 'USER', 'TSK', 'STS', 'DSH', '020000', NULL, '/api/web/tsk/sts/dsh/020000', 'docs/WEB/WEB_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_GRP_LST_510000', 'FE', '전체 그룹·회원 관리 목록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'LST', '510000', NULL, '/web/admin/mbr/grp/lst/510000', 'docs/WEB/WEB_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_GRP_LST_510000', 'BE', '전체 그룹·회원 관리 목록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'LST', '510000', NULL, '/api/web/admin/mbr/grp/lst/510000', 'docs/WEB/WEB_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_GRP_REG_510100', 'FE', '회원·그룹 대리 및 일괄 등록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'REG', '510100', 'WEB_MBR_GRP_LST_510000', '/web/admin/mbr/grp/reg/510100', 'docs/WEB/WEB_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_GRP_REG_510100', 'BE', '회원·그룹 대리 및 일괄 등록', 'WEB', 'ADMIN', 'MBR', 'GRP', 'REG', '510100', 'WEB_MBR_GRP_LST_510000', '/api/web/admin/mbr/grp/reg/510100', 'docs/WEB/WEB_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_LST_510000', 'FE', '전체 대화방 목록', 'WEB', 'ADMIN', 'CHT', 'ROM', 'LST', '510000', NULL, '/web/admin/cht/rom/lst/510000', 'docs/WEB/WEB_CHT_ROM_LST_510000 (전체 대화방 목록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_LST_510000', 'BE', '전체 대화방 목록', 'WEB', 'ADMIN', 'CHT', 'ROM', 'LST', '510000', NULL, '/api/web/admin/cht/rom/lst/510000', 'docs/WEB/WEB_CHT_ROM_LST_510000 (전체 대화방 목록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_REG_510100', 'FE', '그룹 공지 대화방 일괄 개설', 'WEB', 'ADMIN', 'CHT', 'ROM', 'REG', '510100', 'WEB_CHT_ROM_LST_510000', '/web/admin/cht/rom/reg/510100', 'docs/WEB/WEB_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_REG_510100', 'BE', '그룹 공지 대화방 일괄 개설', 'WEB', 'ADMIN', 'CHT', 'ROM', 'REG', '510100', 'WEB_CHT_ROM_LST_510000', '/api/web/admin/cht/rom/reg/510100', 'docs/WEB/WEB_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_DTL_520000', 'FE', '대화방 운영 관리', 'WEB', 'ADMIN', 'CHT', 'ROM', 'DTL', '520000', NULL, '/web/admin/cht/rom/dtl/520000', 'docs/WEB/WEB_CHT_ROM_DTL_520000 (대화방 운영 관리).md', 'SYSTEM', 'SYSTEM'),
+('WEB_CHT_ROM_DTL_520000', 'BE', '대화방 운영 관리', 'WEB', 'ADMIN', 'CHT', 'ROM', 'DTL', '520000', NULL, '/api/web/admin/cht/rom/dtl/520000', 'docs/WEB/WEB_CHT_ROM_DTL_520000 (대화방 운영 관리).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_SHR_REG_510000', 'FE', '관리자 업무 배정 등록', 'WEB', 'ADMIN', 'TSK', 'SHR', 'REG', '510000', NULL, '/web/admin/tsk/shr/reg/510000', 'docs/WEB/WEB_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_SHR_REG_510000', 'BE', '관리자 업무 배정 등록', 'WEB', 'ADMIN', 'TSK', 'SHR', 'REG', '510000', NULL, '/api/web/admin/tsk/shr/reg/510000', 'docs/WEB/WEB_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_STS_REG_510200', 'FE', '업무 상태 이력·증빙 관리', 'WEB', 'ADMIN', 'TSK', 'STS', 'REG', '510200', 'WEB_TSK_SHR_REG_510000', '/web/admin/tsk/sts/reg/510200', 'docs/WEB/WEB_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_STS_REG_510200', 'BE', '업무 상태 이력·증빙 관리', 'WEB', 'ADMIN', 'TSK', 'STS', 'REG', '510200', 'WEB_TSK_SHR_REG_510000', '/api/web/admin/tsk/sts/reg/510200', 'docs/WEB/WEB_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_STS_DSH_520000', 'FE', '전체 업무 현황 대시보드', 'WEB', 'ADMIN', 'TSK', 'STS', 'DSH', '520000', NULL, '/web/admin/tsk/sts/dsh/520000', 'docs/WEB/WEB_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_STS_DSH_520000', 'BE', '전체 업무 현황 대시보드', 'WEB', 'ADMIN', 'TSK', 'STS', 'DSH', '520000', NULL, '/api/web/admin/tsk/sts/dsh/520000', 'docs/WEB/WEB_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md', 'SYSTEM', 'SYSTEM');
+
+-- =====================================================================
+-- 2026-12-20 확장 프로그램 등록부 (APP 14 × 3벌 = 42개, 84행) — 거래별 MD 작성 완료, 상태 ACTIVE
+-- DOC_PATH = 실제 거래별 MD 경로. (PGM_STS_CD = PLANNED는 이후 채번만 하고 MD가 없는 ID에 사용)
+-- =====================================================================
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
+('APP_DLV_PRT_LST_010000', 'FE', '거래처 목록', 'APP', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/app/dlv/prt/lst/010000', 'docs/APP/APP_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_PRT_LST_010000', 'BE', '거래처 목록', 'APP', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/api/app/dlv/prt/lst/010000', 'docs/APP/APP_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_PRT_LST_010000', 'FE', '거래처 목록', 'WEB', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/web/dlv/prt/lst/010000', 'docs/WEB/WEB_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_PRT_LST_010000', 'BE', '거래처 목록', 'WEB', 'USER', 'DLV', 'PRT', 'LST', '010000', NULL, '/api/web/dlv/prt/lst/010000', 'docs/WEB/WEB_DLV_PRT_LST_010000 (거래처 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_PRT_LST_510000', 'FE', '전체 거래처 조회', 'WEB', 'ADMIN', 'DLV', 'PRT', 'LST', '510000', NULL, '/web/admin/dlv/prt/lst/510000', 'docs/WEB/WEB_DLV_PRT_LST_510000 (전체 거래처 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_PRT_LST_510000', 'BE', '전체 거래처 조회', 'WEB', 'ADMIN', 'DLV', 'PRT', 'LST', '510000', NULL, '/api/web/admin/dlv/prt/lst/510000', 'docs/WEB/WEB_DLV_PRT_LST_510000 (전체 거래처 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_PRT_REG_010100', 'FE', '거래처 등록', 'APP', 'USER', 'DLV', 'PRT', 'REG', '010100', 'APP_DLV_PRT_LST_010000', '/app/dlv/prt/reg/010100', 'docs/APP/APP_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_PRT_REG_010100', 'BE', '거래처 등록', 'APP', 'USER', 'DLV', 'PRT', 'REG', '010100', 'APP_DLV_PRT_LST_010000', '/api/app/dlv/prt/reg/010100', 'docs/APP/APP_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_PRT_REG_010100', 'FE', '거래처 등록', 'WEB', 'USER', 'DLV', 'PRT', 'REG', '010100', 'WEB_DLV_PRT_LST_010000', '/web/dlv/prt/reg/010100', 'docs/WEB/WEB_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_PRT_REG_010100', 'BE', '거래처 등록', 'WEB', 'USER', 'DLV', 'PRT', 'REG', '010100', 'WEB_DLV_PRT_LST_010000', '/api/web/dlv/prt/reg/010100', 'docs/WEB/WEB_DLV_PRT_REG_010100 (거래처 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_PRT_REG_510100', 'FE', '거래처 정보 정정', 'WEB', 'ADMIN', 'DLV', 'PRT', 'REG', '510100', 'WEB_DLV_PRT_LST_510000', '/web/admin/dlv/prt/reg/510100', 'docs/WEB/WEB_DLV_PRT_REG_510100 (거래처 정보 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_PRT_REG_510100', 'BE', '거래처 정보 정정', 'WEB', 'ADMIN', 'DLV', 'PRT', 'REG', '510100', 'WEB_DLV_PRT_LST_510000', '/api/web/admin/dlv/prt/reg/510100', 'docs/WEB/WEB_DLV_PRT_REG_510100 (거래처 정보 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_DRV_LST_020000', 'FE', '기사 목록', 'APP', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/app/dlv/drv/lst/020000', 'docs/APP/APP_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_DRV_LST_020000', 'BE', '기사 목록', 'APP', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/api/app/dlv/drv/lst/020000', 'docs/APP/APP_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_DRV_LST_020000', 'FE', '기사 목록', 'WEB', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/web/dlv/drv/lst/020000', 'docs/WEB/WEB_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_DRV_LST_020000', 'BE', '기사 목록', 'WEB', 'USER', 'DLV', 'DRV', 'LST', '020000', NULL, '/api/web/dlv/drv/lst/020000', 'docs/WEB/WEB_DLV_DRV_LST_020000 (기사 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_DRV_LST_520000', 'FE', '전체 기사 조회', 'WEB', 'ADMIN', 'DLV', 'DRV', 'LST', '520000', NULL, '/web/admin/dlv/drv/lst/520000', 'docs/WEB/WEB_DLV_DRV_LST_520000 (전체 기사 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_DRV_LST_520000', 'BE', '전체 기사 조회', 'WEB', 'ADMIN', 'DLV', 'DRV', 'LST', '520000', NULL, '/api/web/admin/dlv/drv/lst/520000', 'docs/WEB/WEB_DLV_DRV_LST_520000 (전체 기사 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_DRV_REG_020100', 'FE', '기사 등록', 'APP', 'USER', 'DLV', 'DRV', 'REG', '020100', 'APP_DLV_DRV_LST_020000', '/app/dlv/drv/reg/020100', 'docs/APP/APP_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_DRV_REG_020100', 'BE', '기사 등록', 'APP', 'USER', 'DLV', 'DRV', 'REG', '020100', 'APP_DLV_DRV_LST_020000', '/api/app/dlv/drv/reg/020100', 'docs/APP/APP_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_DRV_REG_020100', 'FE', '기사 등록', 'WEB', 'USER', 'DLV', 'DRV', 'REG', '020100', 'WEB_DLV_DRV_LST_020000', '/web/dlv/drv/reg/020100', 'docs/WEB/WEB_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_DRV_REG_020100', 'BE', '기사 등록', 'WEB', 'USER', 'DLV', 'DRV', 'REG', '020100', 'WEB_DLV_DRV_LST_020000', '/api/web/dlv/drv/reg/020100', 'docs/WEB/WEB_DLV_DRV_REG_020100 (기사 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_DRV_REG_520100', 'FE', '기사 소속·상태 정정', 'WEB', 'ADMIN', 'DLV', 'DRV', 'REG', '520100', 'WEB_DLV_DRV_LST_520000', '/web/admin/dlv/drv/reg/520100', 'docs/WEB/WEB_DLV_DRV_REG_520100 (기사 소속·상태 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_DRV_REG_520100', 'BE', '기사 소속·상태 정정', 'WEB', 'ADMIN', 'DLV', 'DRV', 'REG', '520100', 'WEB_DLV_DRV_LST_520000', '/api/web/admin/dlv/drv/reg/520100', 'docs/WEB/WEB_DLV_DRV_REG_520100 (기사 소속·상태 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_REQ_LST_030000', 'FE', '배송 요청 통합 목록', 'APP', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/app/dlv/req/lst/030000', 'docs/APP/APP_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_REQ_LST_030000', 'BE', '배송 요청 통합 목록', 'APP', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/api/app/dlv/req/lst/030000', 'docs/APP/APP_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_LST_030000', 'FE', '배송 요청 통합 목록', 'WEB', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/web/dlv/req/lst/030000', 'docs/WEB/WEB_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_LST_030000', 'BE', '배송 요청 통합 목록', 'WEB', 'USER', 'DLV', 'REQ', 'LST', '030000', NULL, '/api/web/dlv/req/lst/030000', 'docs/WEB/WEB_DLV_REQ_LST_030000 (배송 요청 통합 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_LST_530000', 'FE', '전체 배송 요청 조회', 'WEB', 'ADMIN', 'DLV', 'REQ', 'LST', '530000', NULL, '/web/admin/dlv/req/lst/530000', 'docs/WEB/WEB_DLV_REQ_LST_530000 (전체 배송 요청 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_LST_530000', 'BE', '전체 배송 요청 조회', 'WEB', 'ADMIN', 'DLV', 'REQ', 'LST', '530000', NULL, '/api/web/admin/dlv/req/lst/530000', 'docs/WEB/WEB_DLV_REQ_LST_530000 (전체 배송 요청 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_REQ_REG_030100', 'FE', '배송·반품 요청 등록', 'APP', 'USER', 'DLV', 'REQ', 'REG', '030100', 'APP_DLV_REQ_LST_030000', '/app/dlv/req/reg/030100', 'docs/APP/APP_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_REQ_REG_030100', 'BE', '배송·반품 요청 등록', 'APP', 'USER', 'DLV', 'REQ', 'REG', '030100', 'APP_DLV_REQ_LST_030000', '/api/app/dlv/req/reg/030100', 'docs/APP/APP_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_REG_030100', 'FE', '배송·반품 요청 등록', 'WEB', 'USER', 'DLV', 'REQ', 'REG', '030100', 'WEB_DLV_REQ_LST_030000', '/web/dlv/req/reg/030100', 'docs/WEB/WEB_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_REG_030100', 'BE', '배송·반품 요청 등록', 'WEB', 'USER', 'DLV', 'REQ', 'REG', '030100', 'WEB_DLV_REQ_LST_030000', '/api/web/dlv/req/reg/030100', 'docs/WEB/WEB_DLV_REQ_REG_030100 (배송·반품 요청 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_REG_530100', 'FE', '배송 요청 장애 대응 대리 등록', 'WEB', 'ADMIN', 'DLV', 'REQ', 'REG', '530100', 'WEB_DLV_REQ_LST_530000', '/web/admin/dlv/req/reg/530100', 'docs/WEB/WEB_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_REG_530100', 'BE', '배송 요청 장애 대응 대리 등록', 'WEB', 'ADMIN', 'DLV', 'REQ', 'REG', '530100', 'WEB_DLV_REQ_LST_530000', '/api/web/admin/dlv/req/reg/530100', 'docs/WEB/WEB_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_REQ_DTL_030200', 'FE', '배송 요청 상세·취소', 'APP', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'APP_DLV_REQ_LST_030000', '/app/dlv/req/dtl/030200', 'docs/APP/APP_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_REQ_DTL_030200', 'BE', '배송 요청 상세·취소', 'APP', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'APP_DLV_REQ_LST_030000', '/api/app/dlv/req/dtl/030200', 'docs/APP/APP_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_DTL_030200', 'FE', '배송 요청 상세·취소', 'WEB', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'WEB_DLV_REQ_LST_030000', '/web/dlv/req/dtl/030200', 'docs/WEB/WEB_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_DTL_030200', 'BE', '배송 요청 상세·취소', 'WEB', 'USER', 'DLV', 'REQ', 'DTL', '030200', 'WEB_DLV_REQ_LST_030000', '/api/web/dlv/req/dtl/030200', 'docs/WEB/WEB_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_DTL_530200', 'FE', '배송 요청 이력·강제 취소', 'WEB', 'ADMIN', 'DLV', 'REQ', 'DTL', '530200', 'WEB_DLV_REQ_LST_530000', '/web/admin/dlv/req/dtl/530200', 'docs/WEB/WEB_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_REQ_DTL_530200', 'BE', '배송 요청 이력·강제 취소', 'WEB', 'ADMIN', 'DLV', 'REQ', 'DTL', '530200', 'WEB_DLV_REQ_LST_530000', '/api/web/admin/dlv/req/dtl/530200', 'docs/WEB/WEB_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_GRP_MNG_040000', 'FE', '배송 묶음 조정·기사 배정', 'APP', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/app/dlv/grp/mng/040000', 'docs/APP/APP_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_GRP_MNG_040000', 'BE', '배송 묶음 조정·기사 배정', 'APP', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/api/app/dlv/grp/mng/040000', 'docs/APP/APP_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_GRP_MNG_040000', 'FE', '배송 묶음 조정·기사 배정', 'WEB', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/web/dlv/grp/mng/040000', 'docs/WEB/WEB_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_GRP_MNG_040000', 'BE', '배송 묶음 조정·기사 배정', 'WEB', 'USER', 'DLV', 'GRP', 'MNG', '040000', NULL, '/api/web/dlv/grp/mng/040000', 'docs/WEB/WEB_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_GRP_MNG_540000', 'FE', '전체 묶음·배차 현황', 'WEB', 'ADMIN', 'DLV', 'GRP', 'MNG', '540000', NULL, '/web/admin/dlv/grp/mng/540000', 'docs/WEB/WEB_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_GRP_MNG_540000', 'BE', '전체 묶음·배차 현황', 'WEB', 'ADMIN', 'DLV', 'GRP', 'MNG', '540000', NULL, '/api/web/admin/dlv/grp/mng/540000', 'docs/WEB/WEB_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_STS_DSH_050000', 'FE', '당일 실시간 배송 현황', 'APP', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/app/dlv/sts/dsh/050000', 'docs/APP/APP_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_STS_DSH_050000', 'BE', '당일 실시간 배송 현황', 'APP', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/api/app/dlv/sts/dsh/050000', 'docs/APP/APP_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_STS_DSH_050000', 'FE', '당일 실시간 배송 현황', 'WEB', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/web/dlv/sts/dsh/050000', 'docs/WEB/WEB_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_STS_DSH_050000', 'BE', '당일 실시간 배송 현황', 'WEB', 'USER', 'DLV', 'STS', 'DSH', '050000', NULL, '/api/web/dlv/sts/dsh/050000', 'docs/WEB/WEB_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_STS_DSH_550000', 'FE', '전체 업체 배송 현황 대시보드', 'WEB', 'ADMIN', 'DLV', 'STS', 'DSH', '550000', NULL, '/web/admin/dlv/sts/dsh/550000', 'docs/WEB/WEB_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_STS_DSH_550000', 'BE', '전체 업체 배송 현황 대시보드', 'WEB', 'ADMIN', 'DLV', 'STS', 'DSH', '550000', NULL, '/api/web/admin/dlv/sts/dsh/550000', 'docs/WEB/WEB_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_WRK_LST_060000', 'FE', '기사 배차 목록', 'APP', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/app/dlv/wrk/lst/060000', 'docs/APP/APP_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_WRK_LST_060000', 'BE', '기사 배차 목록', 'APP', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/api/app/dlv/wrk/lst/060000', 'docs/APP/APP_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_WRK_LST_060000', 'FE', '기사 배차 목록', 'WEB', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/web/dlv/wrk/lst/060000', 'docs/WEB/WEB_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_WRK_LST_060000', 'BE', '기사 배차 목록', 'WEB', 'USER', 'DLV', 'WRK', 'LST', '060000', NULL, '/api/web/dlv/wrk/lst/060000', 'docs/WEB/WEB_DLV_WRK_LST_060000 (기사 배차 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_WRK_LST_560000', 'FE', '기사 처리 이력 조회', 'WEB', 'ADMIN', 'DLV', 'WRK', 'LST', '560000', NULL, '/web/admin/dlv/wrk/lst/560000', 'docs/WEB/WEB_DLV_WRK_LST_560000 (기사 처리 이력 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_WRK_LST_560000', 'BE', '기사 처리 이력 조회', 'WEB', 'ADMIN', 'DLV', 'WRK', 'LST', '560000', NULL, '/api/web/admin/dlv/wrk/lst/560000', 'docs/WEB/WEB_DLV_WRK_LST_560000 (기사 처리 이력 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_WRK_REG_060100', 'FE', '수거·배송 확인 등록', 'APP', 'USER', 'DLV', 'WRK', 'REG', '060100', 'APP_DLV_WRK_LST_060000', '/app/dlv/wrk/reg/060100', 'docs/APP/APP_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_WRK_REG_060100', 'BE', '수거·배송 확인 등록', 'APP', 'USER', 'DLV', 'WRK', 'REG', '060100', 'APP_DLV_WRK_LST_060000', '/api/app/dlv/wrk/reg/060100', 'docs/APP/APP_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_WRK_REG_060100', 'FE', '수거·배송 확인 등록', 'WEB', 'USER', 'DLV', 'WRK', 'REG', '060100', 'WEB_DLV_WRK_LST_060000', '/web/dlv/wrk/reg/060100', 'docs/WEB/WEB_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_WRK_REG_060100', 'BE', '수거·배송 확인 등록', 'WEB', 'USER', 'DLV', 'WRK', 'REG', '060100', 'WEB_DLV_WRK_LST_060000', '/api/web/dlv/wrk/reg/060100', 'docs/WEB/WEB_DLV_WRK_REG_060100 (수거·배송 확인 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_WRK_REG_560100', 'FE', '기사 확인 정정', 'WEB', 'ADMIN', 'DLV', 'WRK', 'REG', '560100', 'WEB_DLV_WRK_LST_560000', '/web/admin/dlv/wrk/reg/560100', 'docs/WEB/WEB_DLV_WRK_REG_560100 (기사 확인 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_WRK_REG_560100', 'BE', '기사 확인 정정', 'WEB', 'ADMIN', 'DLV', 'WRK', 'REG', '560100', 'WEB_DLV_WRK_LST_560000', '/api/web/admin/dlv/wrk/reg/560100', 'docs/WEB/WEB_DLV_WRK_REG_560100 (기사 확인 정정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_CMP_REG_070000', 'FE', '배송업체 개설·설정', 'APP', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/app/dlv/cmp/reg/070000', 'docs/APP/APP_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_DLV_CMP_REG_070000', 'BE', '배송업체 개설·설정', 'APP', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/api/app/dlv/cmp/reg/070000', 'docs/APP/APP_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_CMP_REG_070000', 'FE', '배송업체 개설·설정', 'WEB', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/web/dlv/cmp/reg/070000', 'docs/WEB/WEB_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_CMP_REG_070000', 'BE', '배송업체 개설·설정', 'WEB', 'USER', 'DLV', 'CMP', 'REG', '070000', NULL, '/api/web/dlv/cmp/reg/070000', 'docs/WEB/WEB_DLV_CMP_REG_070000 (배송업체 개설·설정).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_CMP_REG_570000', 'FE', '배송업체 승인·정지 관리', 'WEB', 'ADMIN', 'DLV', 'CMP', 'REG', '570000', NULL, '/web/admin/dlv/cmp/reg/570000', 'docs/WEB/WEB_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_DLV_CMP_REG_570000', 'BE', '배송업체 승인·정지 관리', 'WEB', 'ADMIN', 'DLV', 'CMP', 'REG', '570000', NULL, '/api/web/admin/dlv/cmp/reg/570000', 'docs/WEB/WEB_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_TSK_TEM_REG_030000', 'FE', '대화방 팀 등록', 'APP', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/app/tsk/tem/reg/030000', 'docs/APP/APP_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_TSK_TEM_REG_030000', 'BE', '대화방 팀 등록', 'APP', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/api/app/tsk/tem/reg/030000', 'docs/APP/APP_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_TEM_REG_030000', 'FE', '대화방 팀 등록', 'WEB', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/web/tsk/tem/reg/030000', 'docs/WEB/WEB_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_TEM_REG_030000', 'BE', '대화방 팀 등록', 'WEB', 'USER', 'TSK', 'TEM', 'REG', '030000', NULL, '/api/web/tsk/tem/reg/030000', 'docs/WEB/WEB_TSK_TEM_REG_030000 (대화방 팀 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_TEM_REG_530000', 'FE', '전체 팀 관리', 'WEB', 'ADMIN', 'TSK', 'TEM', 'REG', '530000', NULL, '/web/admin/tsk/tem/reg/530000', 'docs/WEB/WEB_TSK_TEM_REG_530000 (전체 팀 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_TEM_REG_530000', 'BE', '전체 팀 관리', 'WEB', 'ADMIN', 'TSK', 'TEM', 'REG', '530000', NULL, '/api/web/admin/tsk/tem/reg/530000', 'docs/WEB/WEB_TSK_TEM_REG_530000 (전체 팀 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_TSK_CAL_LST_040000', 'FE', '팀 일정 달력', 'APP', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/app/tsk/cal/lst/040000', 'docs/APP/APP_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_TSK_CAL_LST_040000', 'BE', '팀 일정 달력', 'APP', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/api/app/tsk/cal/lst/040000', 'docs/APP/APP_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_CAL_LST_040000', 'FE', '팀 일정 달력', 'WEB', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/web/tsk/cal/lst/040000', 'docs/WEB/WEB_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_CAL_LST_040000', 'BE', '팀 일정 달력', 'WEB', 'USER', 'TSK', 'CAL', 'LST', '040000', NULL, '/api/web/tsk/cal/lst/040000', 'docs/WEB/WEB_TSK_CAL_LST_040000 (팀 일정 달력).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_CAL_LST_540000', 'FE', '전체 팀 일정 현황', 'WEB', 'ADMIN', 'TSK', 'CAL', 'LST', '540000', NULL, '/web/admin/tsk/cal/lst/540000', 'docs/WEB/WEB_TSK_CAL_LST_540000 (전체 팀 일정 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_TSK_CAL_LST_540000', 'BE', '전체 팀 일정 현황', 'WEB', 'ADMIN', 'TSK', 'CAL', 'LST', '540000', NULL, '/api/web/admin/tsk/cal/lst/540000', 'docs/WEB/WEB_TSK_CAL_LST_540000 (전체 팀 일정 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+
+-- =====================================================================
+-- 회원·인증·친구 확장 프로그램 등록부 (21개 × FE/BE = 42행, 2026-12-20) — 채번 완료, 거래별 MD 대기
+-- DOC_PATH = 거래별 MD 경로 (2026-12-20 MD 작성 완료 → PGM_STS_CD = ACTIVE)
+-- =====================================================================
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
+('APP_AUT_SGN_REG_010000', 'FE', '회원 가입', 'APP', 'USER', 'AUT', 'SGN', 'REG', '010000', NULL, '/app/aut/sgn/reg/010000', 'docs/APP/APP_AUT_SGN_REG_010000 (회원 가입).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_AUT_SGN_REG_010000', 'BE', '회원 가입', 'APP', 'USER', 'AUT', 'SGN', 'REG', '010000', NULL, '/api/app/aut/sgn/reg/010000', 'docs/APP/APP_AUT_SGN_REG_010000 (회원 가입).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_SGN_REG_010000', 'FE', '회원 가입', 'WEB', 'USER', 'AUT', 'SGN', 'REG', '010000', NULL, '/web/aut/sgn/reg/010000', 'docs/WEB/WEB_AUT_SGN_REG_010000 (회원 가입).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_SGN_REG_010000', 'BE', '회원 가입', 'WEB', 'USER', 'AUT', 'SGN', 'REG', '010000', NULL, '/api/web/aut/sgn/reg/010000', 'docs/WEB/WEB_AUT_SGN_REG_010000 (회원 가입).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_SGN_REG_510000', 'FE', '가입·인증 현황', 'WEB', 'ADMIN', 'AUT', 'SGN', 'REG', '510000', NULL, '/web/admin/aut/sgn/reg/510000', 'docs/WEB/WEB_AUT_SGN_REG_510000 (가입·인증 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_SGN_REG_510000', 'BE', '가입·인증 현황', 'WEB', 'ADMIN', 'AUT', 'SGN', 'REG', '510000', NULL, '/api/web/admin/aut/sgn/reg/510000', 'docs/WEB/WEB_AUT_SGN_REG_510000 (가입·인증 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_AUT_LGN_DTL_020000', 'FE', '로그인', 'APP', 'USER', 'AUT', 'LGN', 'DTL', '020000', NULL, '/app/aut/lgn/dtl/020000', 'docs/APP/APP_AUT_LGN_DTL_020000 (로그인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_AUT_LGN_DTL_020000', 'BE', '로그인', 'APP', 'USER', 'AUT', 'LGN', 'DTL', '020000', NULL, '/api/app/aut/lgn/dtl/020000', 'docs/APP/APP_AUT_LGN_DTL_020000 (로그인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_LGN_DTL_020000', 'FE', '로그인', 'WEB', 'USER', 'AUT', 'LGN', 'DTL', '020000', NULL, '/web/aut/lgn/dtl/020000', 'docs/WEB/WEB_AUT_LGN_DTL_020000 (로그인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_LGN_DTL_020000', 'BE', '로그인', 'WEB', 'USER', 'AUT', 'LGN', 'DTL', '020000', NULL, '/api/web/aut/lgn/dtl/020000', 'docs/WEB/WEB_AUT_LGN_DTL_020000 (로그인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_LGN_DTL_520000', 'FE', '로그인 이력 조회·잠금 해제', 'WEB', 'ADMIN', 'AUT', 'LGN', 'DTL', '520000', NULL, '/web/admin/aut/lgn/dtl/520000', 'docs/WEB/WEB_AUT_LGN_DTL_520000 (로그인 이력 조회·잠금 해제).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_LGN_DTL_520000', 'BE', '로그인 이력 조회·잠금 해제', 'WEB', 'ADMIN', 'AUT', 'LGN', 'DTL', '520000', NULL, '/api/web/admin/aut/lgn/dtl/520000', 'docs/WEB/WEB_AUT_LGN_DTL_520000 (로그인 이력 조회·잠금 해제).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_AUT_LGN_UPD_020100', 'FE', '이메일 찾기·비밀번호 변경', 'APP', 'USER', 'AUT', 'LGN', 'UPD', '020100', 'APP_AUT_LGN_DTL_020000', '/app/aut/lgn/upd/020100', 'docs/APP/APP_AUT_LGN_UPD_020100 (이메일 찾기·비밀번호 변경).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_AUT_LGN_UPD_020100', 'BE', '이메일 찾기·비밀번호 변경', 'APP', 'USER', 'AUT', 'LGN', 'UPD', '020100', 'APP_AUT_LGN_DTL_020000', '/api/app/aut/lgn/upd/020100', 'docs/APP/APP_AUT_LGN_UPD_020100 (이메일 찾기·비밀번호 변경).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_LGN_UPD_020100', 'FE', '이메일 찾기·비밀번호 변경', 'WEB', 'USER', 'AUT', 'LGN', 'UPD', '020100', 'WEB_AUT_LGN_DTL_020000', '/web/aut/lgn/upd/020100', 'docs/WEB/WEB_AUT_LGN_UPD_020100 (이메일 찾기·비밀번호 변경).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_LGN_UPD_020100', 'BE', '이메일 찾기·비밀번호 변경', 'WEB', 'USER', 'AUT', 'LGN', 'UPD', '020100', 'WEB_AUT_LGN_DTL_020000', '/api/web/aut/lgn/upd/020100', 'docs/WEB/WEB_AUT_LGN_UPD_020100 (이메일 찾기·비밀번호 변경).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_LGN_UPD_520100', 'FE', '비밀번호 변경 이력 조회', 'WEB', 'ADMIN', 'AUT', 'LGN', 'UPD', '520100', 'WEB_AUT_LGN_DTL_520000', '/web/admin/aut/lgn/upd/520100', 'docs/WEB/WEB_AUT_LGN_UPD_520100 (비밀번호 변경 이력 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_LGN_UPD_520100', 'BE', '비밀번호 변경 이력 조회', 'WEB', 'ADMIN', 'AUT', 'LGN', 'UPD', '520100', 'WEB_AUT_LGN_DTL_520000', '/api/web/admin/aut/lgn/upd/520100', 'docs/WEB/WEB_AUT_LGN_UPD_520100 (비밀번호 변경 이력 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_AUT_DEV_LST_030000', 'FE', '로그인 기기 관리', 'APP', 'USER', 'AUT', 'DEV', 'LST', '030000', NULL, '/app/aut/dev/lst/030000', 'docs/APP/APP_AUT_DEV_LST_030000 (로그인 기기 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_AUT_DEV_LST_030000', 'BE', '로그인 기기 관리', 'APP', 'USER', 'AUT', 'DEV', 'LST', '030000', NULL, '/api/app/aut/dev/lst/030000', 'docs/APP/APP_AUT_DEV_LST_030000 (로그인 기기 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_DEV_LST_030000', 'FE', '로그인 기기 관리', 'WEB', 'USER', 'AUT', 'DEV', 'LST', '030000', NULL, '/web/aut/dev/lst/030000', 'docs/WEB/WEB_AUT_DEV_LST_030000 (로그인 기기 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_DEV_LST_030000', 'BE', '로그인 기기 관리', 'WEB', 'USER', 'AUT', 'DEV', 'LST', '030000', NULL, '/api/web/aut/dev/lst/030000', 'docs/WEB/WEB_AUT_DEV_LST_030000 (로그인 기기 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_DEV_LST_530000', 'FE', '회원 기기 조회·강제 로그아웃', 'WEB', 'ADMIN', 'AUT', 'DEV', 'LST', '530000', NULL, '/web/admin/aut/dev/lst/530000', 'docs/WEB/WEB_AUT_DEV_LST_530000 (회원 기기 조회·강제 로그아웃).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_AUT_DEV_LST_530000', 'BE', '회원 기기 조회·강제 로그아웃', 'WEB', 'ADMIN', 'AUT', 'DEV', 'LST', '530000', NULL, '/api/web/admin/aut/dev/lst/530000', 'docs/WEB/WEB_AUT_DEV_LST_530000 (회원 기기 조회·강제 로그아웃).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_MBR_INV_REG_020000', 'FE', '회원 초대', 'APP', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/app/mbr/inv/reg/020000', 'docs/APP/APP_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_MBR_INV_REG_020000', 'BE', '회원 초대', 'APP', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/api/app/mbr/inv/reg/020000', 'docs/APP/APP_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_INV_REG_020000', 'FE', '회원 초대', 'WEB', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/web/mbr/inv/reg/020000', 'docs/WEB/WEB_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_INV_REG_020000', 'BE', '회원 초대', 'WEB', 'USER', 'MBR', 'INV', 'REG', '020000', NULL, '/api/web/mbr/inv/reg/020000', 'docs/WEB/WEB_MBR_INV_REG_020000 (회원 초대).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_INV_REG_520000', 'FE', '초대 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'REG', '520000', NULL, '/web/admin/mbr/inv/reg/520000', 'docs/WEB/WEB_MBR_INV_REG_520000 (초대 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_INV_REG_520000', 'BE', '초대 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'REG', '520000', NULL, '/api/web/admin/mbr/inv/reg/520000', 'docs/WEB/WEB_MBR_INV_REG_520000 (초대 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_MBR_FRD_LST_030000', 'FE', '친구 목록', 'APP', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/app/mbr/frd/lst/030000', 'docs/APP/APP_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_MBR_FRD_LST_030000', 'BE', '친구 목록', 'APP', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/api/app/mbr/frd/lst/030000', 'docs/APP/APP_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_FRD_LST_030000', 'FE', '친구 목록', 'WEB', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/web/mbr/frd/lst/030000', 'docs/WEB/WEB_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_FRD_LST_030000', 'BE', '친구 목록', 'WEB', 'USER', 'MBR', 'FRD', 'LST', '030000', NULL, '/api/web/mbr/frd/lst/030000', 'docs/WEB/WEB_MBR_FRD_LST_030000 (친구 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_FRD_LST_530000', 'FE', '친구 요청·신고 현황', 'WEB', 'ADMIN', 'MBR', 'FRD', 'LST', '530000', NULL, '/web/admin/mbr/frd/lst/530000', 'docs/WEB/WEB_MBR_FRD_LST_530000 (친구 요청·신고 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_FRD_LST_530000', 'BE', '친구 요청·신고 현황', 'WEB', 'ADMIN', 'MBR', 'FRD', 'LST', '530000', NULL, '/api/web/admin/mbr/frd/lst/530000', 'docs/WEB/WEB_MBR_FRD_LST_530000 (친구 요청·신고 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_MBR_FRD_REG_030100', 'FE', '친구 찾기·요청', 'APP', 'USER', 'MBR', 'FRD', 'REG', '030100', 'APP_MBR_FRD_LST_030000', '/app/mbr/frd/reg/030100', 'docs/APP/APP_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_MBR_FRD_REG_030100', 'BE', '친구 찾기·요청', 'APP', 'USER', 'MBR', 'FRD', 'REG', '030100', 'APP_MBR_FRD_LST_030000', '/api/app/mbr/frd/reg/030100', 'docs/APP/APP_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_FRD_REG_030100', 'FE', '친구 찾기·요청', 'WEB', 'USER', 'MBR', 'FRD', 'REG', '030100', 'WEB_MBR_FRD_LST_030000', '/web/mbr/frd/reg/030100', 'docs/WEB/WEB_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_FRD_REG_030100', 'BE', '친구 찾기·요청', 'WEB', 'USER', 'MBR', 'FRD', 'REG', '030100', 'WEB_MBR_FRD_LST_030000', '/api/web/mbr/frd/reg/030100', 'docs/WEB/WEB_MBR_FRD_REG_030100 (친구 찾기·요청).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_FRD_REG_530100', 'FE', '친구 요청 제한 관리', 'WEB', 'ADMIN', 'MBR', 'FRD', 'REG', '530100', 'WEB_MBR_FRD_LST_530000', '/web/admin/mbr/frd/reg/530100', 'docs/WEB/WEB_MBR_FRD_REG_530100 (친구 요청 제한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_FRD_REG_530100', 'BE', '친구 요청 제한 관리', 'WEB', 'ADMIN', 'MBR', 'FRD', 'REG', '530100', 'WEB_MBR_FRD_LST_530000', '/api/web/admin/mbr/frd/reg/530100', 'docs/WEB/WEB_MBR_FRD_REG_530100 (친구 요청 제한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_MBR_INV_LST_020100', 'FE', '받은 초대·소속 수락', 'APP', 'USER', 'MBR', 'INV', 'LST', '020100', 'APP_MBR_INV_REG_020000', '/app/mbr/inv/lst/020100', 'docs/APP/APP_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_MBR_INV_LST_020100', 'BE', '받은 초대·소속 수락', 'APP', 'USER', 'MBR', 'INV', 'LST', '020100', 'APP_MBR_INV_REG_020000', '/api/app/mbr/inv/lst/020100', 'docs/APP/APP_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_INV_LST_020100', 'FE', '받은 초대·소속 수락', 'WEB', 'USER', 'MBR', 'INV', 'LST', '020100', 'WEB_MBR_INV_REG_020000', '/web/mbr/inv/lst/020100', 'docs/WEB/WEB_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_INV_LST_020100', 'BE', '받은 초대·소속 수락', 'WEB', 'USER', 'MBR', 'INV', 'LST', '020100', 'WEB_MBR_INV_REG_020000', '/api/web/mbr/inv/lst/020100', 'docs/WEB/WEB_MBR_INV_LST_020100 (받은 초대·소속 수락).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_INV_LST_520100', 'FE', '소속 수락 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'LST', '520100', 'WEB_MBR_INV_REG_520000', '/web/admin/mbr/inv/lst/520100', 'docs/WEB/WEB_MBR_INV_LST_520100 (소속 수락 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_MBR_INV_LST_520100', 'BE', '소속 수락 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'LST', '520100', 'WEB_MBR_INV_REG_520000', '/api/web/admin/mbr/inv/lst/520100', 'docs/WEB/WEB_MBR_INV_LST_520100 (소속 수락 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+
+-- =====================================================================
+-- 2026-12-21 시스템 관리(SYS) 프로그램 등록부 (관리자 전용 3개 × FE/BE = 6행, 거래별 MD 작성 → ACTIVE) — docs/Design/13
+-- =====================================================================
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
+('WEB_SYS_PGM_MNG_510000', 'FE', '회원 구분별 화면 권한 관리', 'WEB', 'ADMIN', 'SYS', 'PGM', 'MNG', '510000', NULL, '/web/admin/sys/pgm/mng/510000', 'docs/WEB/WEB_SYS_PGM_MNG_510000 (회원 구분별 화면 권한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_SYS_PGM_MNG_510000', 'BE', '회원 구분별 화면 권한 관리', 'WEB', 'ADMIN', 'SYS', 'PGM', 'MNG', '510000', NULL, '/api/web/admin/sys/pgm/mng/510000', 'docs/WEB/WEB_SYS_PGM_MNG_510000 (회원 구분별 화면 권한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_SYS_PGM_MNG_510100', 'FE', '회원별 권한 예외 관리', 'WEB', 'ADMIN', 'SYS', 'PGM', 'MNG', '510100', 'WEB_SYS_PGM_MNG_510000', '/web/admin/sys/pgm/mng/510100', 'docs/WEB/WEB_SYS_PGM_MNG_510100 (회원별 권한 예외 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_SYS_PGM_MNG_510100', 'BE', '회원별 권한 예외 관리', 'WEB', 'ADMIN', 'SYS', 'PGM', 'MNG', '510100', 'WEB_SYS_PGM_MNG_510000', '/api/web/admin/sys/pgm/mng/510100', 'docs/WEB/WEB_SYS_PGM_MNG_510100 (회원별 권한 예외 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_SYS_SIT_MNG_520000', 'FE', '사이트·키 관리', 'WEB', 'ADMIN', 'SYS', 'SIT', 'MNG', '520000', NULL, '/web/admin/sys/sit/mng/520000', 'docs/WEB/WEB_SYS_SIT_MNG_520000 (사이트·키 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_SYS_SIT_MNG_520000', 'BE', '사이트·키 관리', 'WEB', 'ADMIN', 'SYS', 'SIT', 'MNG', '520000', NULL, '/api/web/admin/sys/sit/mng/520000', 'docs/WEB/WEB_SYS_SIT_MNG_520000 (사이트·키 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+
+-- =====================================================================
+-- 2026-12-21 공간다원 홈페이지(HOM) 프로그램 등록부 (APP 4 × 3벌 = 12개, 24행) — 거래별 MD 작성 완료(ACTIVE, D-25) — docs/Design/12
+-- =====================================================================
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
+('APP_HOM_PLT_LST_010000', 'FE', '공간다원 홈', 'APP', 'USER', 'HOM', 'PLT', 'LST', '010000', NULL, '/app/hom/plt/lst/010000', 'docs/APP/APP_HOM_PLT_LST_010000 (공간다원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_HOM_PLT_LST_010000', 'BE', '공간다원 홈', 'APP', 'USER', 'HOM', 'PLT', 'LST', '010000', NULL, '/api/app/hom/plt/lst/010000', 'docs/APP/APP_HOM_PLT_LST_010000 (공간다원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_PLT_LST_010000', 'FE', '공간다원 홈', 'WEB', 'USER', 'HOM', 'PLT', 'LST', '010000', NULL, '/web/hom/plt/lst/010000', 'docs/WEB/WEB_HOM_PLT_LST_010000 (공간다원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_PLT_LST_010000', 'BE', '공간다원 홈', 'WEB', 'USER', 'HOM', 'PLT', 'LST', '010000', NULL, '/api/web/hom/plt/lst/010000', 'docs/WEB/WEB_HOM_PLT_LST_010000 (공간다원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_PLT_LST_510000', 'FE', '홈페이지 플랫폼 노출 관리', 'WEB', 'ADMIN', 'HOM', 'PLT', 'LST', '510000', NULL, '/web/admin/hom/plt/lst/510000', 'docs/WEB/WEB_HOM_PLT_LST_510000 (홈페이지 플랫폼 노출 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_PLT_LST_510000', 'BE', '홈페이지 플랫폼 노출 관리', 'WEB', 'ADMIN', 'HOM', 'PLT', 'LST', '510000', NULL, '/api/web/admin/hom/plt/lst/510000', 'docs/WEB/WEB_HOM_PLT_LST_510000 (홈페이지 플랫폼 노출 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_HOM_PLT_DTL_010100', 'FE', '플랫폼 상세', 'APP', 'USER', 'HOM', 'PLT', 'DTL', '010100', 'APP_HOM_PLT_LST_010000', '/app/hom/plt/dtl/010100', 'docs/APP/APP_HOM_PLT_DTL_010100 (플랫폼 상세).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_HOM_PLT_DTL_010100', 'BE', '플랫폼 상세', 'APP', 'USER', 'HOM', 'PLT', 'DTL', '010100', 'APP_HOM_PLT_LST_010000', '/api/app/hom/plt/dtl/010100', 'docs/APP/APP_HOM_PLT_DTL_010100 (플랫폼 상세).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_PLT_DTL_010100', 'FE', '플랫폼 상세', 'WEB', 'USER', 'HOM', 'PLT', 'DTL', '010100', 'WEB_HOM_PLT_LST_010000', '/web/hom/plt/dtl/010100', 'docs/WEB/WEB_HOM_PLT_DTL_010100 (플랫폼 상세).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_PLT_DTL_010100', 'BE', '플랫폼 상세', 'WEB', 'USER', 'HOM', 'PLT', 'DTL', '010100', 'WEB_HOM_PLT_LST_010000', '/api/web/hom/plt/dtl/010100', 'docs/WEB/WEB_HOM_PLT_DTL_010100 (플랫폼 상세).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_PLT_DTL_510100', 'FE', '플랫폼 영상 관리', 'WEB', 'ADMIN', 'HOM', 'PLT', 'DTL', '510100', 'WEB_HOM_PLT_LST_510000', '/web/admin/hom/plt/dtl/510100', 'docs/WEB/WEB_HOM_PLT_DTL_510100 (플랫폼 영상 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_PLT_DTL_510100', 'BE', '플랫폼 영상 관리', 'WEB', 'ADMIN', 'HOM', 'PLT', 'DTL', '510100', 'WEB_HOM_PLT_LST_510000', '/api/web/admin/hom/plt/dtl/510100', 'docs/WEB/WEB_HOM_PLT_DTL_510100 (플랫폼 영상 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_HOM_MYP_DSH_020000', 'FE', '회원 홈', 'APP', 'USER', 'HOM', 'MYP', 'DSH', '020000', NULL, '/app/hom/myp/dsh/020000', 'docs/APP/APP_HOM_MYP_DSH_020000 (회원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_HOM_MYP_DSH_020000', 'BE', '회원 홈', 'APP', 'USER', 'HOM', 'MYP', 'DSH', '020000', NULL, '/api/app/hom/myp/dsh/020000', 'docs/APP/APP_HOM_MYP_DSH_020000 (회원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_MYP_DSH_020000', 'FE', '회원 홈', 'WEB', 'USER', 'HOM', 'MYP', 'DSH', '020000', NULL, '/web/hom/myp/dsh/020000', 'docs/WEB/WEB_HOM_MYP_DSH_020000 (회원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_MYP_DSH_020000', 'BE', '회원 홈', 'WEB', 'USER', 'HOM', 'MYP', 'DSH', '020000', NULL, '/api/web/hom/myp/dsh/020000', 'docs/WEB/WEB_HOM_MYP_DSH_020000 (회원 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_MYP_DSH_520000', 'FE', '홈페이지 공지 관리', 'WEB', 'ADMIN', 'HOM', 'MYP', 'DSH', '520000', NULL, '/web/admin/hom/myp/dsh/520000', 'docs/WEB/WEB_HOM_MYP_DSH_520000 (홈페이지 공지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_MYP_DSH_520000', 'BE', '홈페이지 공지 관리', 'WEB', 'ADMIN', 'HOM', 'MYP', 'DSH', '520000', NULL, '/api/web/admin/hom/myp/dsh/520000', 'docs/WEB/WEB_HOM_MYP_DSH_520000 (홈페이지 공지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_HOM_STF_DSH_030000', 'FE', '직원 전용 홈', 'APP', 'USER', 'HOM', 'STF', 'DSH', '030000', NULL, '/app/hom/stf/dsh/030000', 'docs/APP/APP_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('APP_HOM_STF_DSH_030000', 'BE', '직원 전용 홈', 'APP', 'USER', 'HOM', 'STF', 'DSH', '030000', NULL, '/api/app/hom/stf/dsh/030000', 'docs/APP/APP_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_STF_DSH_030000', 'FE', '직원 전용 홈', 'WEB', 'USER', 'HOM', 'STF', 'DSH', '030000', NULL, '/web/hom/stf/dsh/030000', 'docs/WEB/WEB_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_STF_DSH_030000', 'BE', '직원 전용 홈', 'WEB', 'USER', 'HOM', 'STF', 'DSH', '030000', NULL, '/api/web/hom/stf/dsh/030000', 'docs/WEB/WEB_HOM_STF_DSH_030000 (직원 전용 홈).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_STF_DSH_530000', 'FE', '앱 링크 문자 발송 현황', 'WEB', 'ADMIN', 'HOM', 'STF', 'DSH', '530000', NULL, '/web/admin/hom/stf/dsh/530000', 'docs/WEB/WEB_HOM_STF_DSH_530000 (앱 링크 문자 발송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('WEB_HOM_STF_DSH_530000', 'BE', '앱 링크 문자 발송 현황', 'WEB', 'ADMIN', 'HOM', 'STF', 'DSH', '530000', NULL, '/api/web/admin/hom/stf/dsh/530000', 'docs/WEB/WEB_HOM_STF_DSH_530000 (앱 링크 문자 발송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+
+-- =====================================================================
+-- 2026-12-21 회원 구분별 초기 화면 권한 (TB_PGM_AUTH) — docs/Design/13_SYS_AUTH_SITE.md §3
+--   ① 일반 사용자 영역 화면(직원 전용 STF 제외): 3개 구분 모두 허용 → 도입 시 기존 화면이 막히지 않음
+--   ② 관리자 영역 화면 + 직원 전용 화면: STAFF만 허용 (관리자 화면은 requireAdmin을 함께 적용)
+--   이후 화면을 채번하면 같은 규칙으로 행을 추가합니다.
+-- =====================================================================
+INSERT INTO TB_PGM_AUTH (USER_TYPE_CD, PGM_ID, PGM_TYPE_CD, AUTH_EFFECT_CD, REG_USER_ID, MOD_USER_ID)
+SELECT T.USER_TYPE_CD, P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
+  FROM TB_PGM_MGMT P
+ CROSS JOIN (SELECT 'GENERAL' AS USER_TYPE_CD UNION ALL SELECT 'STAFF' UNION ALL SELECT 'PLATFORM_PARTNER') T
+ WHERE P.PGM_TYPE_CD = 'FE' AND P.PGM_AREA_CD = 'USER' AND P.MID_CD <> 'STF';
+INSERT INTO TB_PGM_AUTH (USER_TYPE_CD, PGM_ID, PGM_TYPE_CD, AUTH_EFFECT_CD, REG_USER_ID, MOD_USER_ID)
+SELECT 'STAFF', P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
+  FROM TB_PGM_MGMT P
+ WHERE P.PGM_TYPE_CD = 'FE' AND (P.PGM_AREA_CD = 'ADMIN' OR P.MID_CD = 'STF');
+
+-- =====================================================================
+-- 이미 테이블을 만든 DB에 적용할 변경분 (최초 설치 시에는 실행하지 마세요)
+-- =====================================================================
+-- ALTER TABLE TB_USER     ADD COLUMN USER_ROLE_CD VARCHAR(30) NOT NULL DEFAULT 'USER' COMMENT '사용자권한 (USER_ROLE: USER/ADMIN)' AFTER USER_STS_CD;
+-- ALTER TABLE TB_USER     ADD KEY IX_USER_03 (USER_ROLE_CD, USER_STS_CD);
+-- ALTER TABLE TB_PGM_MGMT ADD COLUMN PGM_AREA_CD VARCHAR(30) NOT NULL DEFAULT 'USER' COMMENT '영역 (PGM_AREA: USER/ADMIN)' AFTER CHANNEL_CD;
+-- ALTER TABLE TB_PGM_MGMT ADD KEY IX_PGM_MGMT_02 (CHANNEL_CD, PGM_AREA_CD);
+-- [2026-12-20 확장] 아래 ALTER 실행 후, 이 파일의 13~29번 CREATE 문과 확장 INSERT 문을 실행하세요.
+-- ALTER TABLE TB_TASK_ITEM ADD COLUMN TEAM_ID CHAR(10) NULL COMMENT '팀ID (NULL = 대화방 전체 일정)' AFTER ROOM_ID;
+-- ALTER TABLE TB_TASK_ITEM ADD COLUMN ALL_DAY_YN CHAR(1) NOT NULL DEFAULT 'N' COMMENT '종일 일정 여부' AFTER DUE_DT;
+-- ALTER TABLE TB_TASK_ITEM ADD KEY IX_TASK_ITEM_04 (ROOM_ID, TEAM_ID, START_DT);
+-- [2026-12-20 회원·인증·친구 확장] 회원번호 형식(U + 9자리 → 숫자 15자리)과 TB_USER 개인정보 컬럼이 바뀌므로
+--   운영 데이터가 있는 DB는 ALTER가 아니라 이관 스크립트로 전환합니다(별도 승인). 순서:
+--   ① 회원 참조 FK 해제 → ② TB_USER.USER_ID 및 회원 참조 컬럼 13개 CHAR(15) 변경, 기존 'U000000001' → '000000000000001' 변환
+--   ③ EMAIL·MOBILE_NO를 common/crypto.js로 암호화해 *_ENC·*_HASH에 저장 → 원문 컬럼·LOGIN_ID 삭제 → ④ FK 재생성
+--   ⑤ TB_CHAT_ROOM.DIRECT_KEY VARCHAR(31) 재계산, TB_DLV_COMPANY.ROOM_ID, TB_DLV_REQ.SLIP_NO(기존 행은 일자별 순번 부여) 추가
+--   ⑥ 30~36번 CREATE 문과 확장 INSERT 문 실행
+-- [2026-12-20 회원·인증·친구 MD 작성] 이관 후 아래 ALTER와 37번 CREATE, 코드 CG000045~046·CD00000150~156 INSERT 실행
+-- ALTER TABLE TB_USER ADD COLUMN MOBILE_RELEASE_DT DATETIME NULL COMMENT '휴대전화 번호 해제일시' AFTER MOBILE_VERIFY_DT;
+-- ALTER TABLE TB_USER ADD COLUMN FRIEND_REQ_LIMIT_DT DATETIME NULL COMMENT '친구 요청 제한 종료일시' AFTER PHONE_SEARCH_YN;
+-- ALTER TABLE TB_USER ADD KEY IX_USER_05 (MOBILE_RELEASE_DT);
+-- UPDATE TB_PGM_MGMT SET PGM_STS_CD = 'ACTIVE', MOD_USER_ID = 'SYSTEM' WHERE LRG_CD IN ('AUT', 'MBR') AND MID_CD IN ('SGN', 'LGN', 'DEV', 'INV', 'FRD');
+-- [2026-12-20 후속 수정 F-07~F-13] 아래 ALTER 실행 후 코드 CG000047~048·CD00000157~163, 프로그램 MBR_INV_LST 6행 INSERT 실행
+--   (기존 소속 행은 DEFAULT 'ACCEPTED'로 수락 처리됨, ACCEPT_DT는 REG_DT로 채움)
+-- ALTER TABLE TB_MEMBER_GROUP    ADD COLUMN JOIN_STS_CD VARCHAR(30) NOT NULL DEFAULT 'ACCEPTED' COMMENT '가입 수락 상태' AFTER MBR_ALIAS_NM, ADD COLUMN ACCEPT_DT DATETIME NULL COMMENT '본인 수락일시' AFTER JOIN_STS_CD, ADD KEY IX_MEMBER_GROUP_02 (USER_ID, JOIN_STS_CD);
+-- ALTER TABLE TB_DLV_COMPANY_MBR ADD COLUMN JOIN_STS_CD VARCHAR(30) NOT NULL DEFAULT 'ACCEPTED' COMMENT '소속 수락 상태' AFTER JOIN_DT, ADD COLUMN ACCEPT_DT DATETIME NULL COMMENT '본인 수락일시' AFTER JOIN_STS_CD, ADD KEY IX_DLV_COMPANY_MBR_03 (USER_ID, JOIN_STS_CD);
+-- ALTER TABLE TB_DLV_PARTNER_MBR ADD COLUMN JOIN_STS_CD VARCHAR(30) NOT NULL DEFAULT 'ACCEPTED' COMMENT '소속 수락 상태' AFTER ACTIVE_YN, ADD COLUMN ACCEPT_DT DATETIME NULL COMMENT '본인 수락일시' AFTER JOIN_STS_CD, ADD KEY IX_DLV_PARTNER_MBR_03 (USER_ID, JOIN_STS_CD);
+-- ALTER TABLE TB_CHAT_ROOM_MBR   ADD COLUMN NOTI_LEVEL_CD VARCHAR(30) NOT NULL DEFAULT 'ALL' COMMENT '방별 알림 단계' AFTER NOTI_YN;
+-- UPDATE TB_CHAT_ROOM_MBR SET NOTI_LEVEL_CD = 'OFF', MOD_USER_ID = 'SYSTEM' WHERE NOTI_YN = 'N';
+-- UPDATE TB_MEMBER_GROUP SET ACCEPT_DT = REG_DT, MOD_USER_ID = 'SYSTEM' WHERE ACCEPT_DT IS NULL;  (TB_DLV_COMPANY_MBR·TB_DLV_PARTNER_MBR 동일)
+
+-- [2026-12-21 회원 구분·화면 권한·사이트 관리 (D-24)] 아래 ALTER 실행 후 38~42번 CREATE, 코드 CG000049~055·CD00000164~195,
+--   프로그램 SYS 6행·HOM 24행, TB_PGM_AUTH 초기 권한 INSERT 실행 (기존 회원은 DEFAULT 'GENERAL', 직원은 운영자가 STAFF로 지정)
+-- ALTER TABLE TB_USER ADD COLUMN USER_TYPE_CD VARCHAR(30) NOT NULL DEFAULT 'GENERAL' COMMENT '회원 구분 (USER_TYPE)' AFTER USER_ROLE_CD;
+-- ALTER TABLE TB_USER ADD KEY IX_USER_06 (USER_TYPE_CD, USER_STS_CD);
+
+-- [2026-12-21 공간다원 홈페이지 (D-25)] 43~46번 CREATE, 코드 CG000056~057·CD00000196~201, 플랫폼 초기 데이터 INSERT 실행 후
+-- UPDATE TB_PGM_MGMT SET PGM_STS_CD = 'ACTIVE', MOD_USER_ID = 'SYSTEM' WHERE LRG_CD = 'HOM';  (DOC_PATH는 위 INSERT와 같게)
+
+-- =====================================================================
+-- 최초 관리자 지정 (운영자가 직접 실행 — 회원가입 후 해당 USER_ID로 변경)
+-- =====================================================================
+-- UPDATE TB_USER SET USER_ROLE_CD = 'ADMIN', USER_TYPE_CD = 'STAFF', MOD_USER_ID = 'SYSTEM' WHERE USER_ID = '000000000000001';
+--   (관리자 화면·사이트 관리는 USER_ROLE_CD = 'ADMIN' AND USER_TYPE_CD = 'STAFF' 회원만 사용)

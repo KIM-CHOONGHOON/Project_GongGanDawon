@@ -1,0 +1,183 @@
+# docs/WEB — WEB 채널 거래별 명세
+
+> WEB 화면은 **일반 사용자 영역**과 **관리자 영역**으로 나누어 개발합니다.
+> 모든 APP 거래에는 대응하는 WEB 일반 사용자 화면과 WEB 관리자 화면이 있습니다.
+> 등록부 원본: `docs/Program/PROGRAM_LIST.md` §3, §4.2, §4.3 / 최종 수정: 2026-12-20
+
+## 1. 영역 구분 규칙 (A안 — Root 번호 +50)
+
+| 영역 | Root 범위 | `PGM_AREA_CD` | 화면 경로 | API 경로 | 접근 권한 |
+|---|---|---|---|---|---|
+| 일반 사용자 | `01` ~ `50` | `USER` | `/web/{대}/{중}/{소}/{일련번호}` | `/api/web/...` | 로그인 사용자 (관리자 포함) |
+| 관리자 | `51` ~ `99` | `ADMIN` | `/web/admin/{대}/{중}/{소}/{일련번호}` | `/api/web/admin/...` | `TB_USER.USER_ROLE_CD = 'ADMIN'` |
+
+- WEB 일반 사용자 화면은 대응 APP 화면과 **같은 분류·일련번호**를 씁니다. 예: `APP_CHT_ROM_LST_010000` → `WEB_CHT_ROM_LST_010000`
+- WEB 관리자 화면은 **Root에 50을 더합니다.** 예: `WEB_CHT_ROM_LST_010000` → `WEB_CHT_ROM_LST_510000`, `WEB_CHT_ROM_DTL_020000` → `WEB_CHT_ROM_DTL_520000`
+- APP·WEB 일반 사용자·WEB 관리자는 **BE를 공유하지 않습니다**(격리 원칙). 기능이 같아도 ID마다 별도 Route·Service·Query를 둡니다.
+
+## 2. 파일명 규칙
+
+```
+{FE_ID} ({화면명}).md
+예) WEB_CHT_ROM_LST_010000 (대화방 목록).md
+    WEB_CHT_ROM_LST_510000 (전체 대화방 목록).md
+```
+
+필수 섹션: 1. 화면 개요 / 2. ID 매핑 / 3. 입출력 스펙 / 4. 연관 테이블 / 5. 소켓 이벤트·R2 처리 / 6. 수정·삭제 이력
+
+## 3. WEB 일반 사용자 화면 (8개)
+
+| FE ID | 화면명 | 대응 APP | 문서 | 상태 |
+|---|---|---|---|---|
+| `WEB_MBR_GRP_LST_010000` | 회원 그룹 목록 | `APP_MBR_GRP_LST_010000` | [문서](<WEB_MBR_GRP_LST_010000 (회원 그룹 목록).md>) | 설계 |
+| `WEB_MBR_GRP_REG_010100` | 회원 및 그룹 등록 | `APP_MBR_GRP_REG_010100` | [문서](<WEB_MBR_GRP_REG_010100 (회원 및 그룹 등록).md>) | 설계 |
+| `WEB_CHT_ROM_LST_010000` | 대화방 목록 | `APP_CHT_ROM_LST_010000` | [문서](<WEB_CHT_ROM_LST_010000 (대화방 목록).md>) | 설계 |
+| `WEB_CHT_ROM_REG_010100` | 1대1 및 N대N 대화방 개설 | `APP_CHT_ROM_REG_010100` | [문서](<WEB_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md>) | 설계 |
+| `WEB_CHT_ROM_DTL_020000` | 실시간 대화방 메인 | `APP_CHT_ROM_DTL_020000` | [문서](<WEB_CHT_ROM_DTL_020000 (실시간 대화방 메인).md>) | 설계 |
+| `WEB_TSK_SHR_REG_010000` | 일정·약속·업무 공유 등록 | `APP_TSK_SHR_REG_010000` | [문서](<WEB_TSK_SHR_REG_010000 (일정·약속·업무 공유 등록).md>) | 설계 |
+| `WEB_TSK_STS_REG_010200` | 완료·지연·미완료 사유 및 증빙 등록 | `APP_TSK_STS_REG_010200` | [문서](<WEB_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md>) | 설계 |
+| `WEB_TSK_STS_DSH_020000` | 대화방 실시간 현황 대시보드 | `APP_TSK_STS_DSH_020000` | [문서](<WEB_TSK_STS_DSH_020000 (대화방 실시간 현황 대시보드).md>) | 설계 |
+
+## 4. WEB 관리자 화면 (8개)
+
+| FE ID | 화면명 | 대응 일반 사용자 | 핵심 기능 | 문서 | 상태 |
+|---|---|---|---|---|---|
+| `WEB_MBR_GRP_LST_510000` | 전체 그룹·회원 관리 목록 | `WEB_MBR_GRP_LST_010000` | 전체 그룹·회원 검색 (개인정보 마스킹) | [문서](<WEB_MBR_GRP_LST_510000 (전체 그룹·회원 관리 목록).md>) | 설계 |
+| `WEB_MBR_GRP_REG_510100` | 회원·그룹 대리 및 일괄 등록 | `WEB_MBR_GRP_REG_010100` | 대리·엑셀 일괄 등록, 상태·권한 변경, 그룹 수정 | [문서](<WEB_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md>) | 설계 |
+| `WEB_CHT_ROM_LST_510000` | 전체 대화방 목록 | `WEB_CHT_ROM_LST_010000` | 대화방 운영 현황 (본문 비노출) | [문서](<WEB_CHT_ROM_LST_510000 (전체 대화방 목록).md>) | 설계 |
+| `WEB_CHT_ROM_REG_510100` | 그룹 공지 대화방 일괄 개설 | `WEB_CHT_ROM_REG_010100` | 그룹별 N:N 공지방 일괄 개설 | [문서](<WEB_CHT_ROM_REG_510100 (그룹 공지 대화방 일괄 개설).md>) | 설계 |
+| `WEB_CHT_ROM_DTL_520000` | 대화방 운영 관리 | `WEB_CHT_ROM_DTL_020000` | 메타정보 조회, 종료·강제 퇴장 | [문서](<WEB_CHT_ROM_DTL_520000 (대화방 운영 관리).md>) | 설계 |
+| `WEB_TSK_SHR_REG_510000` | 관리자 업무 배정 등록 | `WEB_TSK_SHR_REG_010000` | 담당자별 업무 일괄 배정 | [문서](<WEB_TSK_SHR_REG_510000 (관리자 업무 배정 등록).md>) | 설계 |
+| `WEB_TSK_STS_REG_510200` | 업무 상태 이력·증빙 관리 | `WEB_TSK_STS_REG_010200` | 전체 업무·이력 조회, 증빙 삭제 | [문서](<WEB_TSK_STS_REG_510200 (업무 상태 이력·증빙 관리).md>) | 설계 |
+| `WEB_TSK_STS_DSH_520000` | 전체 업무 현황 대시보드 | `WEB_TSK_STS_DSH_020000` | 전체 집계, 주의 대화방·담당자 | [문서](<WEB_TSK_STS_DSH_520000 (전체 업무 현황 대시보드).md>) | 설계 |
+
+## 5. 관리자 영역 공통 규칙
+
+| 항목 | 규칙 |
+|---|---|
+| 권한 검사 | 모든 `/api/web/admin/*` 경로는 공통 `requireAdmin` 미들웨어를 적용합니다. JWT의 권한과 DB의 `USER_ROLE_CD`·`USER_STS_CD`를 다시 확인합니다. FE에서도 관리자 메뉴를 숨기지만, 실제 차단은 BE가 합니다. |
+| 변경 사유 | 상태·권한 변경, 그룹 제외, 대화방 종료·강제 퇴장, 증빙 삭제는 **사유 10~500자 필수**입니다. 사유는 대상자 알림(`TB_NOTICE_MSG`)으로 남기고, 변경 행의 `MOD_USER_ID`에 관리자ID를 기록합니다. |
+| 개인정보 | 휴대전화·이메일은 마스킹해 표시합니다. **대화 메시지 본문은 관리자 화면에서 조회하지 않습니다.** |
+| 소켓 | 관리자 화면은 대화방 소켓 채널에 입장하지 않습니다. 실시간 반영이 필요한 화면은 폴링(대시보드 60초)을 씁니다. |
+| 레이아웃 | 좌측 사이드바(회원 관리 / 대화방 관리 / 업무 관리 / 현황) + 상단 바(관리자 배지). `DESIGN_SYSTEM.md` §7.2 참조 |
+| 자기 보호 | 관리자는 자기 권한을 낮출 수 없고, 마지막 관리자의 권한은 해제할 수 없습니다. |
+
+## 6. 일반 사용자 영역 공통 규칙
+
+| 항목 | 규칙 |
+|---|---|
+| 기능 | 대응 APP 화면과 입출력·소켓 이벤트가 같습니다. 레이아웃만 PC에 맞춥니다(`DESIGN_SYSTEM.md` §7.1). |
+| 실시간 | APP과 같은 소켓 채널(`room:{ROOM_ID}`, `user:{USER_ID}`)을 쓰므로 APP에서 보낸 메시지·상태 변경이 WEB에 바로 반영되고, 반대 방향도 마찬가지입니다. |
+| 대화 화면 | 대화방 목록(`010000`)과 대화방 메인(`020000`)은 라우터 중첩 경로로 한 화면에 표시하며, 코드는 import하지 않습니다. |
+
+## 7. 후속 수정 필요 사항 (연관 ID — 별도 수정 요청으로 처리)
+
+| 원인 화면 | 영향 ID | 필요한 수정 |
+|---|---|---|
+| `WEB_CHT_ROM_DTL_520000` (대화방 종료·강제 퇴장) | `APP_CHT_ROM_LST_010000`, `APP_CHT_ROM_DTL_020000`, `WEB_CHT_ROM_LST_010000`, `WEB_CHT_ROM_DTL_020000` | 신규 이벤트 `room:closed`·`room:member-left` 수신 처리, 참여 확인 Query(`_000001`)에 대화방 `DEL_YN='N'` 조건 추가 — **2026-12-20 반영 완료 (F-05·F-06)** |
+| `WEB_TSK_STS_REG_510200` (증빙 삭제) | `APP_TSK_STS_REG_010200`, `WEB_TSK_STS_REG_010200`, 두 DTL 화면 | (선택) `task:file-deleted` 이벤트로 썸네일 즉시 제거 — **2026-12-20 반영 완료 (F-05·F-06)** |
+| 공통 인증 | `backend/src/common/auth.js` (공통 인프라) | `requireAdmin` 미들웨어, `INACTIVE` 사용자 차단 |
+| 배송·팀 일정·파일 보관 확장 (2026-12-20) | 대화방 메인·업무 등록·상태 등록·현황 화면 | 후속 수정 F-01~F-06 — 2026-12-20 반영 완료 (`docs/Design/09_EXTENSION_ROADMAP.md` §4) |
+
+## 8. 2026-12-20 확장 화면 (거래별 MD 작성 완료)
+
+> 설계서: `docs/Design/`. 배송업체 사장·관리자·기사 화면은 **일반 사용자 영역**(업체 역할 권한 `requireCompanyRole`)에 있고, 관리자 영역은 서비스 운영자용입니다.
+
+### 8.1 WEB 일반 사용자 (14개)
+
+| FE ID | 화면명 | 대응 APP | 주 사용자 | 문서 | 상태 |
+|---|---|---|---|---|---|
+| `WEB_DLV_PRT_LST_010000` | 거래처 목록 | `APP_DLV_PRT_LST_010000` | 업체 사장·관리자 | [문서](<WEB_DLV_PRT_LST_010000 (거래처 목록).md>) | 설계 |
+| `WEB_DLV_PRT_REG_010100` | 거래처 등록 | `APP_DLV_PRT_REG_010100` | 업체 사장·관리자 | [문서](<WEB_DLV_PRT_REG_010100 (거래처 등록).md>) | 설계 |
+| `WEB_DLV_DRV_LST_020000` | 기사 목록 | `APP_DLV_DRV_LST_020000` | 업체 사장·관리자 | [문서](<WEB_DLV_DRV_LST_020000 (기사 목록).md>) | 설계 |
+| `WEB_DLV_DRV_REG_020100` | 기사 등록 | `APP_DLV_DRV_REG_020100` | 업체 사장·관리자 | [문서](<WEB_DLV_DRV_REG_020100 (기사 등록).md>) | 설계 |
+| `WEB_DLV_REQ_LST_030000` | 배송 요청 통합 목록 | `APP_DLV_REQ_LST_030000` | 업체 사장·관리자 | [문서](<WEB_DLV_REQ_LST_030000 (배송 요청 통합 목록).md>) | 설계 |
+| `WEB_DLV_REQ_REG_030100` | 배송·반품 요청 등록 | `APP_DLV_REQ_REG_030100` | 소매점·도매점 (관리자 대리) | [문서](<WEB_DLV_REQ_REG_030100 (배송·반품 요청 등록).md>) | 설계 |
+| `WEB_DLV_REQ_DTL_030200` | 배송 요청 상세·취소 | `APP_DLV_REQ_DTL_030200` | 요청자·업체 관리자 | [문서](<WEB_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md>) | 설계 |
+| `WEB_DLV_GRP_MNG_040000` | 배송 묶음 조정·기사 배정 | `APP_DLV_GRP_MNG_040000` | 업체 사장·관리자 | [문서](<WEB_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md>) | 설계 |
+| `WEB_DLV_STS_DSH_050000` | 당일 실시간 배송 현황 | `APP_DLV_STS_DSH_050000` | 업체 사장·관리자 | [문서](<WEB_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md>) | 설계 |
+| `WEB_DLV_WRK_LST_060000` | 기사 배차 목록 | `APP_DLV_WRK_LST_060000` | 기사 | [문서](<WEB_DLV_WRK_LST_060000 (기사 배차 목록).md>) | 설계 |
+| `WEB_DLV_WRK_REG_060100` | 수거·배송 확인 등록 | `APP_DLV_WRK_REG_060100` | 기사 | [문서](<WEB_DLV_WRK_REG_060100 (수거·배송 확인 등록).md>) | 설계 |
+| `WEB_DLV_CMP_REG_070000` | 배송업체 개설·설정 | `APP_DLV_CMP_REG_070000` | 업체 사장 | [문서](<WEB_DLV_CMP_REG_070000 (배송업체 개설·설정).md>) | 설계 |
+| `WEB_TSK_TEM_REG_030000` | 대화방 팀 등록 | `APP_TSK_TEM_REG_030000` | 대화방 개설자 | [문서](<WEB_TSK_TEM_REG_030000 (대화방 팀 등록).md>) | 설계 |
+| `WEB_TSK_CAL_LST_040000` | 팀 일정 달력 | `APP_TSK_CAL_LST_040000` | 대화방 참여자 | [문서](<WEB_TSK_CAL_LST_040000 (팀 일정 달력).md>) | 설계 |
+
+### 8.2 WEB 관리자 (14개)
+
+| FE ID | 화면명 | 대응 WEB 일반 사용자 | 문서 | 상태 |
+|---|---|---|---|---|
+| `WEB_DLV_PRT_LST_510000` | 전체 거래처 조회 | `WEB_DLV_PRT_LST_010000` | [문서](<WEB_DLV_PRT_LST_510000 (전체 거래처 조회).md>) | 설계 |
+| `WEB_DLV_PRT_REG_510100` | 거래처 정보 정정 | `WEB_DLV_PRT_REG_010100` | [문서](<WEB_DLV_PRT_REG_510100 (거래처 정보 정정).md>) | 설계 |
+| `WEB_DLV_DRV_LST_520000` | 전체 기사 조회 | `WEB_DLV_DRV_LST_020000` | [문서](<WEB_DLV_DRV_LST_520000 (전체 기사 조회).md>) | 설계 |
+| `WEB_DLV_DRV_REG_520100` | 기사 소속·상태 정정 | `WEB_DLV_DRV_REG_020100` | [문서](<WEB_DLV_DRV_REG_520100 (기사 소속·상태 정정).md>) | 설계 |
+| `WEB_DLV_REQ_LST_530000` | 전체 배송 요청 조회 | `WEB_DLV_REQ_LST_030000` | [문서](<WEB_DLV_REQ_LST_530000 (전체 배송 요청 조회).md>) | 설계 |
+| `WEB_DLV_REQ_REG_530100` | 배송 요청 장애 대응 대리 등록 | `WEB_DLV_REQ_REG_030100` | [문서](<WEB_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md>) | 설계 |
+| `WEB_DLV_REQ_DTL_530200` | 배송 요청 이력·강제 취소 | `WEB_DLV_REQ_DTL_030200` | [문서](<WEB_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md>) | 설계 |
+| `WEB_DLV_GRP_MNG_540000` | 전체 묶음·배차 현황 | `WEB_DLV_GRP_MNG_040000` | [문서](<WEB_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md>) | 설계 |
+| `WEB_DLV_STS_DSH_550000` | 전체 업체 배송 현황 대시보드 | `WEB_DLV_STS_DSH_050000` | [문서](<WEB_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md>) | 설계 |
+| `WEB_DLV_WRK_LST_560000` | 기사 처리 이력 조회 | `WEB_DLV_WRK_LST_060000` | [문서](<WEB_DLV_WRK_LST_560000 (기사 처리 이력 조회).md>) | 설계 |
+| `WEB_DLV_WRK_REG_560100` | 기사 확인 정정 | `WEB_DLV_WRK_REG_060100` | [문서](<WEB_DLV_WRK_REG_560100 (기사 확인 정정).md>) | 설계 |
+| `WEB_DLV_CMP_REG_570000` | 배송업체 승인·정지 관리 | `WEB_DLV_CMP_REG_070000` | [문서](<WEB_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md>) | 설계 |
+| `WEB_TSK_TEM_REG_530000` | 전체 팀 관리 | `WEB_TSK_TEM_REG_030000` | [문서](<WEB_TSK_TEM_REG_530000 (전체 팀 관리).md>) | 설계 |
+| `WEB_TSK_CAL_LST_540000` | 전체 팀 일정 현황 | `WEB_TSK_CAL_LST_040000` | [문서](<WEB_TSK_CAL_LST_540000 (전체 팀 일정 현황).md>) | 설계 |
+
+## 9. 2026-12-20 회원·인증·친구 확장 화면 (거래별 MD 작성 완료)
+
+> 설계서: `docs/Design/10_AUTH_MEMBER.md`, `11_FRIEND_CHAT.md`. 가입·로그인·찾기 API는 로그인 전 공개 API(요청 한도 적용)이고, 관리자 화면은 비밀번호·친구 목록을 조회하지 않습니다.
+
+### 9.1 WEB 일반 사용자 (8개)
+
+| FE ID | 화면명 | 대응 APP | 문서 | 상태 |
+|---|---|---|---|---|
+| `WEB_AUT_SGN_REG_010000` | 회원 가입 | `APP_AUT_SGN_REG_010000` | [문서](<WEB_AUT_SGN_REG_010000 (회원 가입).md>) | 설계 |
+| `WEB_AUT_LGN_DTL_020000` | 로그인 | `APP_AUT_LGN_DTL_020000` | [문서](<WEB_AUT_LGN_DTL_020000 (로그인).md>) | 설계 |
+| `WEB_AUT_LGN_UPD_020100` | 이메일 찾기·비밀번호 변경 | `APP_AUT_LGN_UPD_020100` | [문서](<WEB_AUT_LGN_UPD_020100 (이메일 찾기·비밀번호 변경).md>) | 설계 |
+| `WEB_AUT_DEV_LST_030000` | 로그인 기기 관리 | `APP_AUT_DEV_LST_030000` | [문서](<WEB_AUT_DEV_LST_030000 (로그인 기기 관리).md>) | 설계 |
+| `WEB_MBR_INV_REG_020000` | 회원 초대 | `APP_MBR_INV_REG_020000` | [문서](<WEB_MBR_INV_REG_020000 (회원 초대).md>) | 설계 |
+| `WEB_MBR_FRD_LST_030000` | 친구 목록 | `APP_MBR_FRD_LST_030000` | [문서](<WEB_MBR_FRD_LST_030000 (친구 목록).md>) | 설계 |
+| `WEB_MBR_FRD_REG_030100` | 친구 찾기·요청 | `APP_MBR_FRD_REG_030100` | [문서](<WEB_MBR_FRD_REG_030100 (친구 찾기·요청).md>) | 설계 |
+| `WEB_MBR_INV_LST_020100` | 받은 초대·소속 수락 | `APP_MBR_INV_LST_020100` | [문서](<WEB_MBR_INV_LST_020100 (받은 초대·소속 수락).md>) | 설계 |
+
+### 9.2 WEB 관리자 (8개)
+
+| FE ID | 화면명 | 대응 WEB 일반 사용자 | 문서 | 상태 |
+|---|---|---|---|---|
+| `WEB_AUT_SGN_REG_510000` | 가입·인증 현황 | `WEB_AUT_SGN_REG_010000` | [문서](<WEB_AUT_SGN_REG_510000 (가입·인증 현황).md>) | 설계 |
+| `WEB_AUT_LGN_DTL_520000` | 로그인 이력 조회·잠금 해제 | `WEB_AUT_LGN_DTL_020000` | [문서](<WEB_AUT_LGN_DTL_520000 (로그인 이력 조회·잠금 해제).md>) | 설계 |
+| `WEB_AUT_LGN_UPD_520100` | 비밀번호 변경 이력 조회 | `WEB_AUT_LGN_UPD_020100` | [문서](<WEB_AUT_LGN_UPD_520100 (비밀번호 변경 이력 조회).md>) | 설계 |
+| `WEB_AUT_DEV_LST_530000` | 회원 기기 조회·강제 로그아웃 | `WEB_AUT_DEV_LST_030000` | [문서](<WEB_AUT_DEV_LST_530000 (회원 기기 조회·강제 로그아웃).md>) | 설계 |
+| `WEB_MBR_INV_REG_520000` | 초대 현황 | `WEB_MBR_INV_REG_020000` | [문서](<WEB_MBR_INV_REG_520000 (초대 현황).md>) | 설계 |
+| `WEB_MBR_FRD_LST_530000` | 친구 요청·신고 현황 | `WEB_MBR_FRD_LST_030000` | [문서](<WEB_MBR_FRD_LST_530000 (친구 요청·신고 현황).md>) | 설계 |
+| `WEB_MBR_FRD_REG_530100` | 친구 요청 제한 관리 | `WEB_MBR_FRD_REG_030100` | [문서](<WEB_MBR_FRD_REG_530100 (친구 요청 제한 관리).md>) | 설계 |
+| `WEB_MBR_INV_LST_520100` | 소속 수락 현황 | `WEB_MBR_INV_LST_020100` | [문서](<WEB_MBR_INV_LST_520100 (소속 수락 현황).md>) | 설계 |
+
+### 9.3 공통 레이아웃 메뉴 (F-12, 2026-12-20)
+
+| 레이아웃 | 메뉴 |
+|---|---|
+| `WebUserLayout` 헤더 | 친구 · 대화 · 일정 · 배송(업체·거래처 소속일 때만) · 알림(받은 초대 포함) · 프로필 |
+| `AppLayout` 하단 탭 | 친구 / 대화 / 일정 / 배송(소속일 때만). 친구 탭 배지 = 받은 친구 요청 + 수락 대기 소속 요청 |
+| `WebAdminLayout` 사이드바 | `DESIGN_SYSTEM.md` §7.2 — 회원 관리(인증·초대·소속 수락·친구 하위 메뉴 포함) · 대화방 관리 · 업무 관리 · 배송 관리 · 홈페이지 관리 · 시스템 관리 · 현황 |
+
+- 레이아웃은 공통 인프라이므로 거래별 MD가 없고, 구현 시 이 표를 따릅니다.
+
+## 10. 2026-12-21 시스템 관리 (`SYS`, 관리자 전용 — 거래별 MD 작성 완료)
+
+> 설계: `docs/Design/13_SYS_AUTH_SITE.md` (D-24). APP·WEB 일반 사용자 대응 화면이 없습니다. 접근: `requireAdmin` + `requirePgmAuth` + `USER_TYPE_CD='STAFF'`.
+
+| FE ID | 화면명 | 거래별 MD |
+|---|---|---|
+| `WEB_SYS_PGM_MNG_510000` | 회원 구분별 화면 권한 관리 | `WEB_SYS_PGM_MNG_510000 (회원 구분별 화면 권한 관리).md` |
+| `WEB_SYS_PGM_MNG_510100` | 회원별 권한 예외 관리 | `WEB_SYS_PGM_MNG_510100 (회원별 권한 예외 관리).md` |
+| `WEB_SYS_SIT_MNG_520000` | 사이트·키 관리 | `WEB_SYS_SIT_MNG_520000 (사이트·키 관리).md` |
+
+## 11. 2026-12-21 공간다원 홈페이지 (`HOM` — 거래별 MD 작성 완료, D-25)
+
+> 설계: `docs/Design/12_GONGGAN_HOMEPAGE.md` (D-23). `gonggandawon.kr/`의 첫 화면이 `WEB_HOM_PLT_LST_010000`입니다.
+
+| WEB 일반 사용자 | 화면명 | WEB 관리자 | 화면명 |
+|---|---|---|---|
+| `WEB_HOM_PLT_LST_010000` | 공간다원 홈 | `WEB_HOM_PLT_LST_510000` | 홈페이지 플랫폼 노출 관리 |
+| `WEB_HOM_PLT_DTL_010100` | 플랫폼 상세 | `WEB_HOM_PLT_DTL_510100` | 플랫폼 영상 관리 |
+| `WEB_HOM_MYP_DSH_020000` | 회원 홈 | `WEB_HOM_MYP_DSH_520000` | 홈페이지 공지 관리 |
+| `WEB_HOM_STF_DSH_030000` | 직원 전용 홈 | `WEB_HOM_STF_DSH_530000` | 앱 링크 문자 발송 현황 |

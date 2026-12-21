@@ -1,0 +1,338 @@
+# PROJECT_GUIDE — 미어캣(Meerkat) 프로젝트 공통 가이드
+
+> **원본 문서**입니다. `CLAUDE.md`, `.claude/rules/*.md`, `.cursor/rules/*.mdc`는 이 문서의 요약본입니다.
+> 최초 작성: 2026-12-20 / 소유: 공간다원(GongGnDawon)
+
+---
+
+## 0. 회사·플랫폼 개요 (2026-12-21, 설계: `docs/Design/12_GONGGAN_HOMEPAGE.md`)
+
+| 항목 | 내용 |
+|---|---|
+| 회사 | **공간다원** — 웹·앱 플랫폼을 개발·배포하는 플랫폼 회사 |
+| 플랫폼 | **하늘꽃송이**(장례 역경매) · **쓸고딱고**(청소 청약) · **버스탐스**(버스 임대 청약) · **온암공간갤러리**(작품 미리 걸기·구매) · **미어캣**(일정·대화 공유). 계속 늘어날 수 있음 |
+| 이 프로젝트 | 미어캣 서비스 + **공간다원 홈페이지**(대분류 `HOM`: 플랫폼 홍보, 유튜브 영상, Google Play QR·링크, 앱 링크 문자 받기, 직원 전용 / 그 외 회원 기능 분리) |
+| 도메인 | `gonggandawon.kr` 본 주소, `meerkat.kr`은 301로 `gonggandawon.kr` 연결, 미어캣 서비스는 `app.meerkat.kr`·`api.meerkat.kr` (§8.5) |
+
+## 1. 서비스 개요
+
+**미어캣(Meerkat)** 은 무리 지어 서로를 망봐 주는 미어캣처럼, 함께 일하고 약속하는 사람들이 **서로의 진행 상황을 실시간으로 지켜봐 주는** 대화·업무 공유 서비스입니다.
+
+| 기능 | 설명 |
+|---|---|
+| 회원·그룹 관리 | 회사 직원, 친구, 동호회 회원을 등록하고 그룹(회사/친구/동호회)으로 묶음 |
+| 대화방 | 1:1 대화방, N:N 그룹 대화방 개설 및 실시간 대화(Socket.IO) |
+| 일정·약속·업무 공유 | 대화방 안에서 일정·약속·업무를 등록하고 담당자 지정 |
+| 상태·사유·증빙 | 완료 / 지연 / 미완료 상태와 사유, 사진·파일(Cloudflare R2)을 실시간 공유 |
+| 현황 요약 바 | 대화방 상단에 완료·지연·미완료·대기 건수를 고정 표시 |
+| 대시보드 | 대화방별 실시간 업무 현황 집계 |
+| **배송 요청·배차** (2026-12-20) | 소매점·도매상의 배송·반품 요청(예약·실시간, 취소)을 배송업체 관리자에게 모으고, 소매점 주소 권역별로 자동 묶음 → 관리자 조정 → 기사 배정 |
+| **약속어·대화형 입력** (2026-12-20) | `동대문A>강남슈즈 대2 신발` 같은 약속어나 일상 대화를 분석(규칙 + Claude API)해 출발·도착·봉투 크기·수량·종류를 추출, 확인 카드로 확정 |
+| **기사 확인·실시간 현황** (2026-12-20) | 기사의 수거·배송 확인, 당일 요청·수거(대·중·소)·배송 완료(대·중·소) 실시간 집계 |
+| **팀 일정** (2026-12-20) | 대화방 개설자가 만든 팀별·일자별·시간대별 일정, 참석자·담당자별 확인·완료·증빙 |
+| **파일 보관** (2026-12-20) | 대화 내용은 계속 보존, 업로드 파일·사진은 15일 보관 후 다운로드 불가 |
+| **회원 가입·로그인** (2026-12-20) | 이메일 = ID, 휴대전화 인증 후 번호 등록, 회원번호는 내부 15자리 일련번호, 1인 최대 4대(휴대전화 2·태블릿 1·PC 1) 항상 로그인 유지 |
+| **개인정보 암호화** (2026-12-20) | 이메일·휴대전화 AES-256-GCM + 검색 해시, 비밀번호 Argon2id, 비밀번호 변경 이력(일시·기기) |
+| **초대·친구** (2026-12-20) | 회원이 자기 휴대폰 문자로 초대 코드 공유, **서로 친구로 허락한 회원끼리만** 개인 대화방 개설·대화 |
+
+### 1.2 배송·팀 일정 확장 (2026-12-20) — 설계서 `docs/Design/`
+
+| 항목 | 요약 | 설계 문서 |
+|---|---|---|
+| 대상 사용자 | 배송업체 사장·관리자·기사, 소매점·도매점(거래처) 소속 사용자 | `docs/Design/01_OVERVIEW.md` |
+| 업체 단위 분리 | 모든 배송 데이터에 `COMPANY_ID`. 사용자는 여러 업체·거래처에 속할 수 있음 | `02_DOMAIN_ROLE.md` |
+| 화면 위치 | **배송업체 관리자 화면 = APP + WEB 일반 사용자 영역** + 업체 역할 권한(`requireCompanyRole`). WEB 관리자 영역은 **서비스 운영자 전용** | `02_DOMAIN_ROLE.md` §5 |
+| 상태 흐름 | 요청 → 접수 → 배차 → 수거 → 배송 완료 / 취소(반품 취소) | `03_DLV_FLOW.md` |
+| 묶음·배차 | 권역 + 거리 기반 자동 묶음 → 관리자 조정 → 기사 배정, 버전 충돌 방지 | `04_DLV_GROUP_DISPATCH.md` |
+| 문구 분석 | 약속어 규칙 우선 → Claude API(`claude-opus-5-5`, 구조화 출력) 보조 → 사용자 확정 후 등록 | `05_DLV_PARSER.md` |
+| 실시간 | `company:{COMPANY_ID}` 채널, `dlv:*` 이벤트, 당일 현황 집계 | `06_REALTIME_DASHBOARD.md` |
+| 파일 | 공통 파일 `TB_COMM_FILE`(15일) + 배송 파일 `TB_DLV_FILE`(업체 설정). `TB_TASK_FILE`은 2026-12-20 삭제(전환 완료) | `07_FILE_RETENTION.md` |
+| 팀 일정 | `TB_CHAT_ROOM_TEAM`, `TB_TASK_MBR`, 달력(월·주·일) | `08_TEAM_SCHEDULE.md` |
+| 화면 | APP 14개 × 3벌 = **42개** 채번 (`PROGRAM_LIST.md` §4.4~4.6) | `09_EXTENSION_ROADMAP.md` |
+| 기존 화면 영향 | 대화방 메인·업무 등록·상태 등록·현황 화면 후속 수정 F-01~F-06 — 2026-12-20 거래별 MD 반영 완료(13개, 결정 D-22) | `09_EXTENSION_ROADMAP.md` §4 |
+| 회원·인증 (2026-12-20) | 가입(SMS 인증·약관), 로그인·기기 한도·Refresh 교체, 암호화, 비밀번호 이력, 초대 코드 | `10_AUTH_MEMBER.md` |
+| 친구·대화방 단순화 (2026-12-20) | 친구 허락 규칙, 개인 방(친구 필요) / 업무 방(소속 근거) 구분, 탭 4개·`+` 메뉴 3개 | `11_FRIEND_CHAT.md` |
+| 약속어 v1.1 (2026-12-20) | `[번호.] 출발>도착>수량>종류 [@일시] [#메모]`, 전표번호 취소 `2.0015` | `05_DLV_PARSER.md` §3 |
+| 회원·인증·친구 화면 | APP 7개 × 3벌 = **21개**, 거래별 MD 작성 완료(Query 214개, `PROGRAM_LIST.md` §4.7~4.9·§5.8~5.10·§6.8~6.10) | `09_EXTENSION_ROADMAP.md` §4.1 |
+| 소속 본인 수락 (2026-12-20, D-21) | 그룹·업체 구성원·거래처 직원은 `REQUESTED` → 본인이 **받은 초대·소속 수락**(`*_MBR_INV_LST_020100`, 3벌 신규)에서 수락해야 확정, 수락 시 업무 방 자동 참여. 후속 수정 F-07~F-13 반영(기존 44개) | `docs/Design/README.md` D-21 |
+
+### 1.1 마스코트 & 아이콘
+
+- 마스코트 가칭: **캣톡이 / 미어 / 알리미어** (최종 확정 전)
+- 앱 아이콘 **A안 — 망보는 파수꾼형**: 두 발로 꼿꼿이 서서 먼 곳을 바라보는 미어캣. 아이콘 **우측 상단에 알림 배지 공간**을 확보합니다.
+- 상태별 표정(망보기 / 축하 / 걱정 / 시무룩 / 알리미어)은 `DESIGN_SYSTEM.md` §5 참조
+
+---
+
+## 2. 기술 스택
+
+| 영역 | 기술 |
+|---|---|
+| Frontend | React — APP: 모바일 화면(반응형 PWA 우선, 네이티브 래핑 방식은 추후 결정) / WEB: PC 화면, **일반 사용자 영역**과 **관리자 영역**으로 구분 |
+| Backend | Node.js, Express (REST API), Socket.IO (실시간) |
+| Database | MySQL 8.0 / MariaDB 10.6 이상, InnoDB, utf8mb4 |
+| File Storage | Cloudflare R2 (S3 호환 API, Presigned URL) |
+| 인증 | JWT (Access/Refresh) |
+| 디자인 | Pretendard, 고정 컬러 토큰, Stitch AI 시안 |
+
+---
+
+## 3. 폴더 구조 (계획)
+
+```
+Project_Meerkat/
+├─ CLAUDE.md                     # Claude Code 마스터 지침 (자동 로드)
+├─ PROJECT_GUIDE.md              # 이 문서 (원본)
+├─ DESIGN_SYSTEM.md              # 디자인 시스템 (원본)
+├─ .claude/rules/                # Claude Code 규칙 (요약본)
+├─ .cursor/rules/                # Cursor 규칙 (요약본)
+├─ .gitignore                    # .env·node_modules 등 커밋 제외
+├─ tools/                        # 문서 검증 도구: verify_all.py(MD↔등록부↔DDL 교차 검증), dbcheck.sh(임시 MariaDB DDL 적재)
+├─ docs/
+│  ├─ PROMPT_TEMPLATES.md
+│  ├─ Design/                    # 확장 설계서 (배송·팀 일정·파일 보관) — 원본
+│  ├─ Table/                     # TABLE_LIST.md, CREATE_TABLES.sql
+│  ├─ Program/                   # PROGRAM_LIST.md
+│  ├─ WEB/                       # WEB 거래별 MD (일반 사용자 + 관리자)
+│  └─ APP/                       # APP 거래별 MD
+├─ frontend/                     # (예정) React
+│  └─ src/
+│     ├─ pages/app/{대}/{FE_ID}.jsx
+│     ├─ pages/web/user/{대}/{FE_ID}.jsx     # WEB 일반 사용자 (Root 01~50)
+│     ├─ pages/web/admin/{대}/{FE_ID}.jsx    # WEB 관리자 (Root 51~99)
+│     ├─ api/{FE_ID}.api.js
+│     ├─ router/                 # 라우트 설정 (공통 인프라, 관리자 경로 가드 포함)
+│     ├─ layouts/                # WebUserLayout, WebAdminLayout, AppLayout (공통 인프라)
+│     ├─ components/common/      # 공통 UI (버튼, 카드, 상태 배지, 요약 바, 표, 페이지네이션)
+│     ├─ socket/socketClient.js  # 공통 소켓 클라이언트
+│     └─ styles/tokens.css       # 디자인 토큰
+└─ backend/                      # (예정) Node.js
+   └─ src/
+      ├─ routes/app/{대}/Route_{BE_ID}.js
+      ├─ routes/web/user/{대}/Route_{BE_ID}.js
+      ├─ routes/web/admin/{대}/Route_{BE_ID}.js
+      ├─ services/{app|web/user|web/admin}/{대}/Service_{BE_ID}.js
+      ├─ queries/{app|web/user|web/admin}/{대}/Query_{BE_ID}.js
+      ├─ common/                 # db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
+      │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
+      │  ├─ geo/geocoder.js      # 주소 → 좌표 어댑터 (공급자 교체 가능)
+      │  └─ ai/dlvParser.js      # 배송 문구 AI 분석 어댑터 (Claude API)
+      ├─ batch/fileExpireBatch.js # 파일 15일 만료 배치 (공통 인프라)
+      ├─ batch/authCleanupBatch.js # 인증번호·만료 세션·비밀번호 이력 보관 기간 정리
+      ├─ batch/siteKeyExpireBatch.js # 사이트 키 만료 알림·만료 처리 (매일)
+      ├─ common/botGuard.js      # 공개 API 봇 확인 (Cloudflare Turnstile, 홈페이지 문자 받기)
+      ├─ r2/r2Client.js
+      └─ socket/socketServer.js
+```
+
+**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 업무 로직은 공통 모듈에 넣지 않습니다.
+
+---
+
+## 4. 거버넌스 — 선(先) 분석 → 승인 후 실행
+
+1. **1단계(분석)**: 생성·수정·삭제할 파일 목록, ID 매핑, 영향도, 누락·주의사항을 표로 보고하고, 마지막 줄에 승인 대기 문구를 출력합니다. 이 단계에서는 파일을 바꾸지 않습니다.
+2. **2단계(실행)**: 사용자가 승인 문구(예: `프롬프트를 실행해줘`)를 입력하면 승인된 범위만 실행합니다.
+3. **3단계(보고)**: 변경 파일 경로 전체, 갱신 ID, 미처리 항목을 보고합니다.
+
+---
+
+### 4.1 저장소·다른 PC에서 이어가기 (2026-12-21)
+
+| 항목 | 내용 |
+|---|---|
+| 원격 저장소 | GitHub `KIM-CHOONGHOON/project_Meerkat` (**Private**), 기본 브랜치 `main` |
+| 커밋 작성자 | 이 저장소에만 `user.email`을 GitHub 계정 이메일로 설정(`git config --local`) |
+| 처음 받기 | `git clone https://github.com/KIM-CHOONGHOON/project_Meerkat.git` → Claude Code로 폴더 열기 (`CLAUDE.md` 자동 로드) |
+| 작업 시작 / 종료 | 시작 전 `git pull`, 끝나면 `git add . && git commit -m "내용" && git push` |
+| 비밀 값 | `.env`는 `.gitignore`로 제외 — 각 PC에 따로 두고 커밋하지 않음 |
+| 검증 | `python3 tools/verify_all.py`(교차 검증), `bash tools/dbcheck.sh`(MariaDB 필요: `brew install mariadb`) |
+| 대화 기록 | Claude Code 대화는 PC마다 따로 저장됨. 결정·진행 상태는 문서(`docs/Design/README.md` 결정 사항, §10 미결 사항)로 이어감 |
+
+## 5. ID 채번 규칙
+
+### 5.1 형식
+
+| 구분 | 형식 | 예 |
+|---|---|---|
+| FrontEnd ID | `WEB_{대3}_{중3}_{소3}_{일련번호6}` / `APP_{대3}_{중3}_{소3}_{일련번호6}` | `APP_CHT_ROM_LST_010000` |
+| BackEnd ID | FE와 동일 체계 (대표 API = FE ID와 같은 문자열) | `APP_CHT_ROM_LST_010000` |
+| Route | `Route_{BE_ID}` | `Route_APP_CHT_ROM_LST_010000` |
+| Service | `Service_{BE_ID}` | `Service_APP_CHT_ROM_LST_010000` |
+| Query | `Query_{BE_ID}_{000001~}` | `Query_APP_CHT_ROM_LST_010000_000001` |
+
+### 5.2 일련번호 6자리 = Root(2) + Child(2) + 분기Seq(2)
+
+- 일련번호는 **대분류 단위**로 관리합니다 (예: `TSK` 대분류 안에서 `SHR`·`STS` 중분류가 Root/Child 관계를 가질 수 있음).
+- `010000` Root 01 / `010100` Root 01의 Child 01 / `010101` 그 화면의 분기 01 / `020000` Root 02
+- 삭제된 ID는 재사용하지 않습니다.
+
+### 5.3 WEB 영역 구분 (A안 — Root 번호 +50)
+
+| 영역 | Root 범위 | `PGM_AREA_CD` | 화면 경로 | API 경로 | 접근 권한 |
+|---|---|---|---|---|---|
+| WEB 일반 사용자 | `01` ~ `50` | `USER` | `/web/...` | `/api/web/...` | 로그인 사용자 |
+| WEB 관리자 | `51` ~ `99` | `ADMIN` | `/web/admin/...` | `/api/web/admin/...` | `USER_ROLE_CD = 'ADMIN'` |
+
+- **모든 APP 거래는 WEB 일반 사용자 화면과 WEB 관리자 화면을 함께 가집니다.** 신규 APP 화면을 채번할 때 두 WEB ID도 같은 요청에서 채번합니다.
+- WEB 일반 사용자 = APP과 같은 대/중/소·일련번호 (`APP_CHT_ROM_LST_010000` → `WEB_CHT_ROM_LST_010000`)
+- WEB 관리자 = 일반 사용자 Root + 50 (`WEB_CHT_ROM_LST_010000` → `WEB_CHT_ROM_LST_510000`)
+- APP에 대응 화면이 없는 관리자 전용 화면은 해당 대분류의 관리자 범위(51~99)에서 다음 Root를 채번합니다.
+- APP / WEB 일반 사용자 / WEB 관리자는 BE를 공유하지 않습니다(각자 Route·Service·Query).
+
+### 5.4 분류 코드 사전
+
+| 대분류 | 의미 | 중분류 | 의미 | 소분류 | 의미 |
+|---|---|---|---|---|---|
+| `MBR` | 회원 | `GRP` | 그룹 | `LST` | 목록 |
+| `CHT` | 대화 | `ROM` | 대화방 | `REG` | 등록 |
+| `TSK` | 일정·약속·업무 | `SHR` | 공유 | `DTL` | 상세 |
+| `SYS` | 시스템 (2026-12-21, 관리자 전용) | `STS` | 상태 | `DSH` | 대시보드 |
+| `AUT` | 인증 (2026-12-20) | `LGN` | 로그인 | `UPD` / `DEL` / `POP` | 수정 / 삭제 / 팝업 |
+| `DLV` | 배송 (2026-12-20) | `PRT` | 거래처 | `MNG` | 관리(조정·배정 등 복합 편집) |
+|  |  | `DRV` | 기사 |  |  |
+|  |  | `REQ` | 배송 요청 |  |  |
+|  |  | `WRK` | 기사 업무 |  |  |
+|  |  | `CMP` | 배송업체 |  |  |
+|  |  | `TEM` | 팀 (`TSK`) |  |  |
+|  |  | `CAL` | 달력 (`TSK`) |  |  |
+|  |  | `SGN` | 회원 가입 (`AUT`) |  |  |
+|  |  | `DEV` | 로그인 기기 (`AUT`) |  |  |
+|  |  | `INV` | 초대 (`MBR`) |  |  |
+|  |  | `FRD` | 친구 (`MBR`) |  |  |
+| `HOM` | 공간다원 홈페이지 (2026-12-21) | `PGM` | 프로그램 권한 (`SYS`) |  |  |
+|  |  | `SIT` | 사이트 (`SYS`) |  |  |
+|  |  | `PLT` | 플랫폼 소개 (`HOM`) |  |  |
+|  |  | `MYP` | 회원 홈 (`HOM`) |  |  |
+|  |  | `STF` | 직원 전용 (`HOM`) |  |  |
+
+- `DLV`는 기존 중분류 `GRP`(묶음)·`STS`(현황)도 함께 씁니다. 중분류 코드의 의미는 대분류 문맥으로 구분합니다(`MBR_GRP` = 회원 그룹, `DLV_GRP` = 배송 묶음).
+
+새 분류 코드가 필요하면 이 표에 먼저 추가한 뒤 채번합니다.
+
+---
+
+## 6. 격리 원칙 & 요청 유형별 처리
+
+| 유형 | 처리 |
+|---|---|
+| 신규 | 신규 ID 채번 → `PROGRAM_LIST.md` 등록 → 거래별 MD 작성 → 코드 작성 |
+| 수정 | 연관 FE/BE/Route/Service/Query 소스를 먼저 읽고 분석 → 갱신 → MD 수정 이력 기록 |
+| 삭제 | 연관 ID 전수 조사 + 영향도 분석 → 승인 → 삭제 → `PROGRAM_LIST.md` 상태 `삭제` 표기, MD 삭제 이력 기록 |
+
+- 다른 ID 영역 간 코드 공유와 임의 수정을 금지합니다.
+
+---
+
+## 7. 공통 API 규약
+
+- URL: `/api/app/{대}/{중}/{소}/{일련번호}`, `/api/web/{대}/{중}/{소}/{일련번호}`, 관리자 `/api/web/admin/{대}/{중}/{소}/{일련번호}` (소문자)
+- 인증: 모든 API `requireAuth`(JWT + 세션 `ACTIVE` + `USER_STS_CD='ACTIVE'` 확인), 관리자 API는 추가로 `requireAdmin`(DB의 `USER_ROLE_CD='ADMIN'` 재확인). 예외: 가입·로그인·찾기 API(`AUT`)는 공개 + 요청 한도
+- 토큰: Access JWT 30분, Refresh 90일(사용 시 교체·연장, 재사용 감지 시 세션 종료). 1인 최대 4대(휴대전화 2·태블릿 1·PC 1)
+- 응답: `{ "success": boolean, "code": "0000", "message": string, "data": object }`
+- 공통 코드: `0000` 성공 / `4000` 입력 오류 / `4010` 인증 실패 / `4030` 권한 없음 / `4040` 데이터 없음 / `4090` 중복 / `5000` 서버 오류
+- 날짜 형식: `YYYY-MM-DD HH:mm:ss` (KST)
+- 배송 API: 요청 헤더 `X-Company-Id`(현재 업체) + `requireCompanyRole(roles)` 또는 `requirePartnerMember`. 모든 배송 Query는 검증된 `COMPANY_ID`로 조건을 겁니다.
+- 동시 변경: 배송 요청·묶음 변경 API는 `versionNo`를 받아 다르면 `4090` + 최신 상태를 반환합니다.
+- 화면 권한(2026-12-21, D-24): 모든 Route는 자기 FE 화면 ID로 `requirePgmAuth(pgmId)`를 적용합니다(공개 `AUT`·`HOM` 홈·상세 제외). 판정은 회원별 예외 + 회원 구분 권한, **DENY 우선, 행이 없으면 차단**(`4030`). 업무 규칙(업체 역할·친구·소속 수락)은 Service가 그대로 확인합니다. 관리자 API는 `requireAdmin` + `USER_TYPE_CD='STAFF'`.
+
+## 8. 실시간(Socket.IO) 규약
+
+- 이벤트: `{도메인}:{동작}` / 방: `room:{ROOM_ID}` / 개인 채널: `user:{USER_ID}`
+- DB 저장 성공 후 emit. 연결 시 JWT 검증, 입장 시 참여자 검증
+
+- 관리자 화면은 대화방 소켓 채널에 입장하지 않습니다. 실시간 갱신이 필요하면 폴링을 씁니다.
+- 업체 채널 `company:{COMPANY_ID}`: 배송업체 사장·관리자만 입장. 이벤트 `dlv:requested`·`dlv:status`·`dlv:canceled`·`dlv:assigned`·`dlv:group-updated`·`dlv:stats`(1초 디바운스)·`dlv:parse-card`
+- 팀 일정 이벤트(대화방 채널): `team:updated`, `task:member-status`
+- 권한 이벤트(2026-12-21): `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`) — 공통 레이아웃이 받아 토큰 갱신으로 허용 화면 목록을 다시 받음
+- 인증·친구 이벤트: `auth:logout`(채널 `session:{SESSION_ID}`, 강제 로그아웃·비밀번호 변경), `friend:requested`·`friend:accepted`·`friend:removed`(채널 `user:{USER_ID}`)
+
+## 8.2 파일 보관 원칙 (2026-12-20)
+
+| 항목 | 원칙 |
+|---|---|
+| 대화 내용 | 메시지 본문은 삭제하지 않고 계속 조회 가능 |
+| 대화·업무 파일 | `TB_COMM_FILE`, 업로드 후 **15일** 보관. 이후 `EXPIRED`로 바뀌고 다운로드 불가 |
+| 배송 파일 | `TB_DLV_FILE`, 업체 설정 보관 일수(기본 15일, 1~90일) |
+| 만료 처리 | 다운로드 전 만료 확인 + 매시 만료 배치 + R2 수명 주기 규칙(`comm/` 16일) |
+| 기존 테이블 | `TB_TASK_FILE`은 2026-12-20 삭제(F-05). 업무 증빙·대화 첨부는 `TB_COMM_FILE` |
+
+## 8.3 회원·개인정보 보호 원칙 (2026-12-20, 설계: `docs/Design/10_AUTH_MEMBER.md`)
+
+| 항목 | 원칙 |
+|---|---|
+| 회원번호 | `TB_USER.USER_ID` = 숫자 15자리, 왼쪽 0 패딩, `000000000000001`부터. 회원 참조 컬럼은 모두 `CHAR(15)`. 화면에 노출하지 않음 |
+| 암호화 | 이메일·휴대전화·IP는 AES-256-GCM(`*_ENC`) + HMAC-SHA256 검색 해시(`*_HASH`). 비밀번호는 Argon2id. 처리는 공통 인프라 `common/crypto.js`에서만 |
+| 중복 판단 | `EMAIL_HASH`·`MOBILE_HASH` 유니크. 전화·이메일 검색은 전체 값 일치만 가능 |
+| 표시·로그 | 본인 외 화면은 마스킹. 로그에 이메일·전화·비밀번호를 남기지 않음 |
+| 비밀번호 이력 | `TB_USER_PWD_HIST`(일시·유형·기기·IP 암호문). 최근 3개 재사용 금지, 변경 시 다른 기기 로그아웃 + 안내 |
+| 초대 | 회원 휴대폰 문자앱으로 직접 발송. 서버 대량 발송·받는 사람 번호 저장 금지 |
+| 인증 문자 | 문자 발송 업체 **알리고**. 공통 어댑터 `common/sms/smsSender.js`로만 발송, 발신번호 사전 등록, 휴대전화 번호 처리 위탁 고지 (`10_AUTH_MEMBER.md` §3.1) |
+| 친구 찾기·신고 | 연락처는 정규화 번호를 TLS로 받아 서버 메모리에서만 해시 비교(저장·로그 금지). 신고 `TB_USER_REPORT`, 관리자 요청 제한 `TB_USER.FRIEND_REQ_LIMIT_DT` |
+| 친구 규칙 | 개인 대화방(1:1·회원이 만드는 그룹방)은 서로 친구(`ACCEPTED`)일 때만 개설·초대·1:1 발신. 업무 방(거래처 방·업체 공지방·회원 그룹 방)은 본인이 수락한 소속이 근거 (`11_FRIEND_CHAT.md`) |
+| 관리자 | 비밀번호 조회·지정 불가(잠금 해제만), 친구 목록 미조회(건수·신고만) |
+
+## 8.4 회원 구분·사이트 관리 원칙 (2026-12-21, 설계: `docs/Design/13_SYS_AUTH_SITE.md`)
+
+| 항목 | 원칙 |
+|---|---|
+| 회원 구분 | `TB_USER.USER_TYPE_CD`: `GENERAL` 일반 회원 / `STAFF` 공간다원 직원 / `PLATFORM_PARTNER` 플랫폼 거래처. `USER_ROLE_CD`(USER/ADMIN)와 별개 |
+| 화면 권한 | `TB_PGM_AUTH`(구분별) + `TB_USER_PGM_AUTH`(회원별 예외·기간). 로그인·갱신 응답 `pgmAuth[]`로 메뉴 구성, 서버는 `requirePgmAuth`로 재확인 |
+| 관리자 | 관리자 화면·사이트 관리는 `ADMIN` + `STAFF`만. 직원의 `WEB_SYS_*` 권한은 차단 불가, 마지막 직원 관리자 구분 변경 금지 |
+| 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, 사이트 전용 키 `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력, 30초 표시. 로그·알림·소켓·URL에 비밀값 금지 |
+| 범위 | 서버 실행용 비밀값(DB·JWT·암호화 키)은 등록하지 않고 `.env`/KMS 유지, 대응 변수 **이름**만 기록 |
+| 만료 | `batch/siteKeyExpireBatch.js`(공통 인프라)가 매일 만료 30·7·1일 전 알림, 만료 시 `EXPIRED` |
+
+## 8.5 도메인 (2026-12-21, 결정 D-23)
+
+| 주소 | 동작 |
+|---|---|
+| `gonggandawon.kr` | 공간다원 홈페이지 본 주소 (`WEB_HOM_PLT_LST_010000`) |
+| `www.gonggandawon.kr`, `meerkat.kr`, `www.meerkat.kr` | 301 → `https://gonggandawon.kr` (경로·쿼리 유지, HTTPS 강제) |
+| `app.meerkat.kr` / `api.meerkat.kr` | 미어캣 WEB 화면 / API·Socket.IO (이동 대상 제외) |
+
+## 8.1 관리자 운영 원칙
+
+| 항목 | 원칙 |
+|---|---|
+| 개인정보 | 관리자 화면은 **대화 메시지 본문을 조회하지 않습니다**(건수·일시만). 휴대전화·이메일은 마스킹합니다. |
+| 변경 사유 | 관리자 변경 작업(상태·권한 변경, 그룹 제외, 대화방 종료·강제 퇴장, 증빙 삭제)은 사유 10~500자 필수입니다. 사유는 대상자 알림으로 기록하고, 변경 행의 `MOD_USER_ID`에 관리자ID를 남깁니다. |
+| 대리 작업 범위 | 관리자는 1:1 대화방을 대신 만들지 않고, 업무 상태를 대신 바꾸지 않습니다. |
+| 자기 보호 | 자기 권한 해제 금지, 마지막 관리자 권한 해제 금지 |
+| 최초 관리자 | `CREATE_TABLES.sql` 하단 주석의 UPDATE 문으로 운영자가 직접 지정 |
+
+## 9. 환경 변수 (`.env`, 커밋 금지)
+
+| 변수 | 용도 |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | DB 접속 |
+| `JWT_SECRET`, `JWT_REFRESH_SECRET` | 인증 |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare R2 |
+| `CORS_ORIGIN`, `PORT` | 서버 설정 |
+| `GEO_PROVIDER`, `GEO_API_KEY` | 주소 → 좌표 변환 (예: 카카오 로컬) |
+| `ANTHROPIC_API_KEY`, `DLV_PARSER_MODEL` | 배송 문구 AI 분석 (기본 모델 `claude-opus-5-5`) |
+| `USER_DATA_ENC_KEY`, `USER_DATA_HASH_KEY`, `PWD_PEPPER` | 개인정보 암호화 키·검색 해시 키·비밀번호 페퍼 (운영은 KMS 보관 권장) |
+| `SMS_PROVIDER`(=`ALIGO`), `SMS_API_KEY`, `SMS_USER_ID`, `SMS_SENDER_NO` | 휴대전화 인증번호·앱 링크 문자 발송 (알리고 API 키·계정 ID·사전 등록 발신번호) |
+| `HOM_SMS_ENABLED` | 홈페이지 앱 링크 문자 발송 여부 (기본 `false`, 법무 확인 후 `true`) |
+| `TURNSTILE_SECRET_KEY` | 홈페이지 공개 API 봇 확인 (Cloudflare Turnstile, `common/botGuard.js`) |
+| `SITE_SECRET_ENC_KEY` | 사이트·키 관리 비밀값 암호화 키 (회원 개인정보 키와 분리, 운영은 KMS 보관 + 별도 백업 필수 — 잃으면 복구 불가) |
+
+## 10. 미결 사항
+
+| 항목 | 상태 |
+|---|---|
+| 로그인·회원가입 화면 ID (`AUT` 대분류) | 2026-12-20 채번·거래별 MD 작성 완료 — `AUT` 12개 + `MBR` 초대·친구 9개 = 21개, Query 214개 (`PROGRAM_LIST.md` §4.7~4.9) |
+| WEB 일반 사용자·관리자 화면 | 2026-12-20 정의 완료 (각 8개, `docs/WEB/README.md`) |
+| 관리자 전용 운영 화면 | 2026-12-21 `SYS` 신설: 회원 구분별 화면 권한·회원별 권한 예외·사이트·키 관리 3개 MD 작성(Query 29개). 공통 코드·알림 관리 화면은 미채번 |
+| 공간다원 홈페이지 (`HOM`) | 2026-12-21 12개 거래별 MD·테이블 4종 작성 완료(D-25, Query 74개, 합계 948개). 남은 것: 앱 링크 문자 문구 법무 확인 후 `HOM_SMS_ENABLED` 켜기, Turnstile 등록, App Store 배포 여부, DNS·리다이렉트 설정(운영자), `common/botGuard.js` 구현 |
+| 회원 구분·화면 권한 공통 인프라 | `requirePgmAuth`·권한 캐시, `common/crypto.js` 사이트 전용 함수, `usertype:*` 소켓 채널, `batch/siteKeyExpireBatch.js` — 코드 작성 시 구현 |
+| 대화방 종료·퇴장 이벤트 반영 | APP·WEB 일반 사용자 대화 화면 후속 수정 필요 (`docs/WEB/README.md` §7) |
+| 관리자 작업 전용 감사 테이블 | 미정 (현재 `MOD_USER_ID` + 알림으로 기록) |
+| 마스코트 최종 이름 | 가칭 3종 중 선택 필요 |
+| APP 네이티브 래핑 방식 | 미정 (PWA 우선) |
+| 배송·팀 일정 거래별 MD 42개 | 2026-12-20 작성 완료 (Query 355개, `PROGRAM_LIST.md` §5.5~5.7·§6.5~6.7). 남은 것: `requireCompanyRole` 승인 대기 업체 예외 옵션, 관리자 사이드바 "배송 관리" 메뉴(공통 인프라) |
+| 기존 ID 후속 수정 F-01~F-06 | 2026-12-20 거래별 MD 반영 완료(13개, Query 합계 841개), `TB_TASK_FILE` 삭제. 남은 것: 공통 인프라 구현(`fileExpireBatch.js`, R2 수명 주기, `common/ai/dlvParser.js`) |
+| 지오코딩 공급자, AI 분석 비용 상한, 거래처 셀프 가입 | 미정 (`docs/Design/09_EXTENSION_ROADMAP.md` §5) |
+| 회원·친구 후속 수정 F-07~F-13 | 2026-12-20 거래별 MD 반영 완료(기존 44개 수정 + 신규 3개, Query 합계 779개). F-14 소속 수락 조건 보완도 반영 완료(18개). 남은 것: F-01~F-06 (`09_EXTENSION_ROADMAP.md` §4) |
+| 문자 발송·운영 DB 이관 | 문자 발송 업체 알리고 확정(발신번호·서버 IP 등록, 처리 위탁 고지 남음). 회원번호·암호화 컬럼 이관 스크립트 (별도 승인) |
+| 메일 발송·회원 탈퇴 | 비밀번호 변경·번호 해제 안내 메일 어댑터 미정(현재 알림·푸시), 회원 탈퇴 화면 미채번 |
