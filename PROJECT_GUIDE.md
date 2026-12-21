@@ -77,7 +77,7 @@
 
 ---
 
-## 3. 폴더 구조 (계획)
+## 3. 폴더 구조 (2026-12-21 폴더 생성, 코드 작성 예정)
 
 ```
 Project_Meerkat/
@@ -99,7 +99,7 @@ Project_Meerkat/
 │  └─ App/                       # App 거래별 MD
 │     ├─ Dawon/                  # A_Dawon_*
 │     └─ MeerKat/                # A_MeerKat_*
-├─ Web/                          # (예정) React Web — 화면(FE)만
+├─ Web/                          # React Web — 화면(FE)만 (폴더 생성 2026-12-21, 코드 예정)
 │  ├─ Dawon/                     # 공간다원 Web (홈페이지·가입·로그인·시스템 관리)
 │  │  ├─ src/
 │  │  │  ├─ pages/user/{대}/{FE_ID}.jsx     # Web 일반 사용자 (Root 01~50)
@@ -112,10 +112,10 @@ Project_Meerkat/
 │  │  │  └─ styles/tokens.css    # 디자인 토큰 (DESIGN_SYSTEM.md §1)
 │  │  └─ public/brand/           # 공간다원 로고 웹용 가공본·파비콘 (원본은 저장소 밖, DESIGN_SYSTEM.md §5.1)
 │  └─ MeerKat/                   # 미어캣 Web (대화·업무·배송·회원) — 구조는 Dawon과 같음
-├─ App/                          # (예정) React App — 화면(FE)만
+├─ App/                          # React App — 화면(FE)만 (폴더 생성 2026-12-21, 코드 예정)
 │  ├─ Dawon/                     # 공간다원 App: src/pages/{대}/{FE_ID}.jsx, src/api, router, layouts(AppLayout), components/common, socket, styles
 │  └─ MeerKat/                   # 미어캣 App — 구조는 Dawon과 같음
-└─ backend/                      # (예정) Node.js 서버 1개 — 모든 Router·Service·Query
+└─ backend/                      # Node.js 서버 1개 — 모든 Router·Service·Query (폴더 생성 2026-12-21, 코드 예정)
    └─ src/
       ├─ routes/app/{dawon|meerkat}/{대}/Route_{BE_ID}.js
       ├─ routes/web/user/{dawon|meerkat}/{대}/Route_{BE_ID}.js
@@ -133,6 +133,8 @@ Project_Meerkat/
       ├─ r2/r2Client.js
       └─ socket/socketServer.js
 ```
+
+**빈 폴더 유지 (2026-12-21)**: `Web/`·`App/`·`backend/` 아래 대분류·공통 인프라 끝 폴더 110개를 미리 만들고, git이 빈 폴더를 기록하도록 빈 `.gitkeep` 파일을 두었습니다. 대분류 폴더 이름은 소문자(`pages/dlv/`, `routes/app/meerkat/dlv/`)이고, `sys`는 Web 관리자에만 있습니다. 폴더에 코드 파일이 들어가면 그 폴더의 `.gitkeep`은 지웁니다. 생성 순서: 폴더 → Frontend 골격 → Backend 골격.
 
 **격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `public/brand/`, `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 프론트엔드 공통 인프라는 앱 4개(`Web/Dawon`·`Web/MeerKat`·`App/Dawon`·`App/MeerKat`)가 각자 `src/`에 두고, 같은 앱 안에서만 공유합니다(디자인 토큰 값의 원본은 `DESIGN_SYSTEM.md`). 업무 로직은 공통 모듈에 넣지 않습니다.
 
