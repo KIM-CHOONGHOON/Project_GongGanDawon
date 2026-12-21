@@ -1,0 +1,53 @@
+/*
+ * 디자인 토큰 — 공간다원 Web (Web/Dawon) 공통 인프라
+ * 값의 원본: DESIGN_SYSTEM.md §1 (앱 4개가 같은 값을 씁니다). 원본이 바뀌면 이 파일을 맞춰 고칩니다.
+ * 색은 아래 7가지만 씁니다. 투명도 변형은 color-mix 로 이 7가지에서만 만듭니다.
+ */
+:root {
+  /* 고정 7색 */
+  --color-primary: #D99B52;
+  --color-text: #3D2B1F;
+  --color-alert: #FF5A5F;
+  --color-success: #10B981;
+  --color-bg: #FFF8EE;
+  --color-card: #FFFFFF;
+  --color-border: #F0E4D4;
+
+  /* 투명도 변형 (보조 텍스트 60%, 비활성 40%, 칩 배경 10%) */
+  --color-text-60: color-mix(in srgb, var(--color-text) 60%, transparent);
+  --color-text-40: color-mix(in srgb, var(--color-text) 40%, transparent);
+  --color-text-10: color-mix(in srgb, var(--color-text) 10%, transparent);
+  --color-primary-10: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  --color-alert-10: color-mix(in srgb, var(--color-alert) 10%, transparent);
+  --color-success-10: color-mix(in srgb, var(--color-success) 10%, transparent);
+  --color-dim: color-mix(in srgb, var(--color-text) 40%, transparent);
+  --shadow-modal: 0 8px 24px color-mix(in srgb, var(--color-text) 12%, transparent);
+
+  /* 글꼴 */
+  --font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-h1: 700 20px/28px var(--font-family);
+  --font-h2: 700 18px/26px var(--font-family);
+  --font-body: 400 15px/22px var(--font-family);
+  --font-body-strong: 600 15px/22px var(--font-family);
+  --font-caption: 400 13px/18px var(--font-family);
+  --font-micro: 600 11px/14px var(--font-family);
+
+  /* 모서리·간격 */
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-bubble: 18px;
+  --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+
+  /* WEB 레이아웃 (DESIGN_SYSTEM.md §5.1·§7·§8) */
+  --header-height: 64px;
+  --logo-height-page: 32px;
+  --logo-height-modal: 24px;
+  --sidebar-width: 240px;
+  --slide-panel-width: 480px;
+  --content-max-width: 1200px;
+  --min-page-width: 1024px;
+  --touch-min: 44px;
+  --button-height: 48px;
+  --field-height-admin: 40px;
+}

@@ -9,9 +9,9 @@
   - APP: `App/{Dawon|MeerKat}/src/pages/{대}/{FE_ID}.jsx`
   - WEB 일반 사용자: `Web/{Dawon|MeerKat}/src/pages/user/{대}/{FE_ID}.jsx`
   - WEB 관리자: `Web/{Dawon|MeerKat}/src/pages/admin/{대}/{FE_ID}.jsx` (`WebAdminLayout` + 라우터 관리자 가드)
-- 공통 인프라(`router/`, `layouts/`, `components/common/`, `socket/`, `styles/`, `public/brand/`)는 앱마다 자기 `src/`(로고는 `public/`)에 두고 그 앱 안에서만 공유합니다.
+- 공통 인프라(`router/`, `layouts/`, `components/common/`, `socket/`, `styles/`, `api/http.js`, `public/brand/`)는 앱마다 자기 `src/`(로고는 `public/`)에 두고 그 앱 안에서만 공유합니다.
 - 컴포넌트 이름과 파일명은 FE ID를 그대로 사용합니다.
-- API 호출은 해당 화면 파일 또는 같은 ID의 `api/{FE_ID}.api.js`에서만 합니다(다른 화면의 api 파일 import 금지).
+- API 호출은 해당 화면 파일 또는 같은 ID의 `api/{FE_ID}.api.js`에서만 합니다(다른 화면의 api 파일 import 금지). 공통 요청 처리(응답 형식·오류 코드·토큰 첨부)는 공통 인프라 `api/http.js`만 씁니다.
 - 색상·폰트는 각 앱 `src/styles/tokens.css`의 CSS 변수만 사용합니다(하드코딩 금지, 값의 원본은 `DESIGN_SYSTEM.md` §1).
 - 소켓 연결은 공통 `socketClient` 하나를 사용하고, 이벤트 구독·해제는 화면의 `useEffect` 안에서 처리합니다.
 

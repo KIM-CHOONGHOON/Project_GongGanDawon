@@ -78,7 +78,7 @@
 
 **처리 순서 (Service)**
 1. `_000003` 중복 확인(사용 중이면 `4090`, 삭제 행이면 복원)
-2. `PLATFORM_ID` 채번(`common/idGenerator.js`) → `_000004` (순서는 마지막)
+2. `PLATFORM_ID` 채번(`common/idGenerator.js`) → 로고 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` 생성(없으면, D-28) → `_000004` (순서는 마지막, `LOGO_SAVE_PATH`에 폴더 위치 입력)
 
 ### 3.3 `PUT /api/web/admin/dawon/hom/plt/lst/510000` — 플랫폼 수정
 
@@ -111,7 +111,7 @@
 
 | 테이블 | 사용 | 비고 |
 |---|---|---|
-| `TB_HOM_PLATFORM` | SELECT, INSERT, UPDATE |  |
+| `TB_HOM_PLATFORM` | SELECT, INSERT, UPDATE | 등록 시 `LOGO_SAVE_PATH` 입력·로고 폴더 생성(D-28). 로고 원본 파일명·확장자·저장 파일명은 로고 업로드 API 채번 전까지 이 화면에서 입력하지 않음(파일을 폴더에 두고 SQL로 입력). QR 저장 파일 컬럼 4개(D-27)는 QR 업로드 API 채번 전까지 이 화면에서 입력하지 않음 — 파일을 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`에 두고 SQL로 입력 |
 | `TB_HOM_VIDEO` | SELECT, UPDATE | 영상 수·일괄 숨김 |
 | `TB_HOM_SMS_LOG` | SELECT | 최근 30일 건수 |
 
@@ -131,3 +131,5 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_Dawon_HOM_PLT_LST_010000` 기준, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_PLT_LST_510000` → `W_Dawon_HOM_PLT_LST_510000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2026-12-21 | 수정 | 플랫폼 QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개(`QR_SAVE_PATH`·`QR_ORG_FILE_NM`·`QR_FILE_EXT`·`QR_SAVE_FILE_NM`) 반영, QR 표시 규칙 변경 (API·Query 순번 변경 없음) | Claude Code |
+| 2026-12-21 | 수정 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개(`LOGO_SAVE_PATH`·`LOGO_ORG_FILE_NM`·`LOGO_FILE_EXT`·`LOGO_SAVE_FILE_NM`) 반영, 로고 표시 규칙 추가 (API·Query 순번 변경 없음) | Claude Code |

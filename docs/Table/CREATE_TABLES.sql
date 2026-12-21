@@ -22,6 +22,11 @@
 -- 2026-12-21 ID 채번 체계 변경(D-26): 프로그램ID를 {W|A}_{Dawon|MeerKat}_대_중_소_일련번호로 다시 채번(210행, 일련번호 유지),
 --                  URL_PATH에 제품(dawon/meerkat), DOC_PATH를 docs/{App|Web}/{Dawon|MeerKat}/로 변경,
 --                  TB_PGM_MGMT.SVC_CD(제품) 추가, 공통 코드 SVC(1그룹·2건, CG000058·CD00000202~203)
+-- 2026-12-21 플랫폼 QR 저장 파일(D-27): TB_HOM_PLATFORM에 QR_SAVE_PATH·QR_ORG_FILE_NM·QR_FILE_EXT·QR_SAVE_FILE_NM,
+--                  CK_HOM_PLATFORM_01(확장자) 추가 — 개발 DB는 DROP 후 CREATE + 플랫폼 5행 재등록 (45종 유지)
+-- 2026-12-21 플랫폼 로고 저장 파일(D-28): TB_HOM_PLATFORM에 LOGO_SAVE_PATH·LOGO_ORG_FILE_NM·LOGO_FILE_EXT·LOGO_SAVE_FILE_NM,
+--                  CK_HOM_PLATFORM_02(확장자) 추가, 초기 5행 LOGO_SAVE_PATH = 플랫폼별 폴더 — 개발 DB는 DROP 후 CREATE (45종 유지)
+-- 2026-12-21 플랫폼 데이터: HP00000003 버스탐스 → '버스탐스 (BUSTAAMS)', Google Play 주소·로고·QR 저장 파일 입력 (플랫폼 초기 데이터 아래 UPDATE)
 -- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
 -- =====================================================================
 
@@ -1116,14 +1121,26 @@ CREATE TABLE IF NOT EXISTS TB_SITE_KEY_LOG (
 -- ---------------------------------------------------------------------
 -- 43. TB_HOM_PLATFORM : 공간다원 플랫폼 (홈페이지 노출) — 설계: docs/Design/12_GONGGAN_HOMEPAGE.md §6
 --     관리: W_Dawon_HOM_PLT_LST_510000 / 플랫폼이 늘면 행만 추가 (화면 구조 불변)
+--     QR 저장 파일(D-27): 저장 폴더 C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code (PROJECT_GUIDE.md §8.6),
+--     저장 파일명 {PLATFORM_ID}_QR.{확장자}. 파일이 없으면 화면이 PLAY_STORE_URL로 QR을 그림
+--     로고 저장 파일(D-28): 플랫폼별 폴더 C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID} — 플랫폼 등록 시 서버가 폴더 생성,
+--     로고 갱신 시 같은 폴더·같은 저장 파일명 {PLATFORM_ID}_LOGO.{확장자}로 교체. 파일이 없으면 화면은 ICON_NM(Tabler 아이콘) 표시
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS TB_HOM_PLATFORM (
     PLATFORM_ID      CHAR(10)      NOT NULL COMMENT '플랫폼ID (HP + 8자리)',
     PLATFORM_NM      VARCHAR(50)   NOT NULL COMMENT '플랫폼명',
-    ICON_NM          VARCHAR(50)   NOT NULL COMMENT '아이콘 이름 (Tabler outline, 예: ti-calendar-event)',
+    ICON_NM          VARCHAR(50)   NOT NULL COMMENT '아이콘 이름 (Tabler outline, 예: ti-calendar-event, 로고 파일이 없을 때 표시)',
+    LOGO_SAVE_PATH   VARCHAR(300)  NULL     COMMENT '로고 파일 저장 폴더 위치 (예: C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000001)',
+    LOGO_ORG_FILE_NM VARCHAR(255)  NULL     COMMENT '로고 원본 파일명 (확장자 제외)',
+    LOGO_FILE_EXT    VARCHAR(10)   NULL     COMMENT '로고 원본 확장자 (png/jpg/jpeg/webp/svg, 소문자)',
+    LOGO_SAVE_FILE_NM VARCHAR(100) NULL     COMMENT '로고 저장 파일명 ({PLATFORM_ID}_LOGO.{확장자})',
     SUMMARY_CN       VARCHAR(50)   NOT NULL COMMENT '한 줄 소개',
     DESC_CN          VARCHAR(1000) NOT NULL COMMENT '설명 (2~3줄)',
-    PLAY_STORE_URL   VARCHAR(300)  NULL     COMMENT 'Google Play 주소 (QR은 화면에서 생성)',
+    PLAY_STORE_URL   VARCHAR(300)  NULL     COMMENT 'Google Play 주소 (QR 저장 파일이 없으면 이 주소로 화면에서 QR 생성)',
+    QR_SAVE_PATH     VARCHAR(300)  NULL     COMMENT 'QR 파일 저장 폴더 위치 (예: C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\QR_Code)',
+    QR_ORG_FILE_NM   VARCHAR(255)  NULL     COMMENT 'QR 원본 파일명 (확장자 제외)',
+    QR_FILE_EXT      VARCHAR(10)   NULL     COMMENT 'QR 원본 확장자 (png/jpg/jpeg/webp/svg, 소문자)',
+    QR_SAVE_FILE_NM  VARCHAR(100)  NULL     COMMENT 'QR 저장 파일명 ({PLATFORM_ID}_QR.{확장자})',
     WEB_URL          VARCHAR(300)  NULL     COMMENT '웹 서비스 주소',
     SORT_ORD         INT           NOT NULL DEFAULT 0 COMMENT '노출 순서',
     DISP_YN          CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '홈페이지 노출 여부',
@@ -1134,7 +1151,9 @@ CREATE TABLE IF NOT EXISTS TB_HOM_PLATFORM (
     MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
     PRIMARY KEY (PLATFORM_ID),
     KEY IX_HOM_PLATFORM_01 (DISP_YN, DEL_YN, SORT_ORD),
-    UNIQUE KEY UK_HOM_PLATFORM_01 (PLATFORM_NM)
+    UNIQUE KEY UK_HOM_PLATFORM_01 (PLATFORM_NM),
+    CONSTRAINT CK_HOM_PLATFORM_01 CHECK (QR_FILE_EXT IS NULL OR QR_FILE_EXT IN ('png', 'jpg', 'jpeg', 'webp', 'svg')),
+    CONSTRAINT CK_HOM_PLATFORM_02 CHECK (LOGO_FILE_EXT IS NULL OR LOGO_FILE_EXT IN ('png', 'jpg', 'jpeg', 'webp', 'svg'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='공간다원 플랫폼 (홈페이지)';
 
 -- ---------------------------------------------------------------------
@@ -1490,12 +1509,22 @@ INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD
 ('CD00000203', 'CG000058', 'MEERKAT', '미어캣 (CHT·TSK·DLV·MBR)', 2, 'MeerKat', 'SYSTEM', 'SYSTEM');
 
 -- 공간다원 플랫폼 초기 데이터 (Google Play 주소는 운영자가 관리자 화면에서 입력) — docs/Design/12 §2
-INSERT INTO TB_HOM_PLATFORM (PLATFORM_ID, PLATFORM_NM, ICON_NM, SUMMARY_CN, DESC_CN, PLAY_STORE_URL, WEB_URL, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
-('HP00000001', '하늘꽃송이', 'ti-flower', '장례 역경매', '유가족이 장례식장과 장례 방법(무빈소·3일장·4일장)을 입력하면 장례 업체가 역경매로 비용을 제출하고, 유가족이 업체를 선택합니다.', NULL, NULL, 1, 'SYSTEM', 'SYSTEM'),
-('HP00000002', '쓸고딱고', 'ti-spray', '청소 청약', '정기·입주·단기임대숙소·계절 가전 청소를 원하는 일자와 금액으로 올리면 시공사가 청약하고, 별점과 댓글을 보고 확정합니다.', NULL, NULL, 2, 'SYSTEM', 'SYSTEM'),
-('HP00000003', '버스탐스', 'ti-bus', '버스 임대 청약', '출발지·목적지·도착지·일자·출발 시간·일일 임대료를 올리면 버스 기사님이 청약하고 여행을 확정합니다.', NULL, NULL, 3, 'SYSTEM', 'SYSTEM'),
-('HP00000004', '온암공간갤러리', 'ti-palette', '작품 미리 걸기', '알려지지 않은 화가의 작품을 화풍·종류별로 보고, 내 공간 사진에 작품을 미리 걸어 본 뒤 구매합니다. 작은 소품도 살 수 있습니다.', NULL, NULL, 4, 'SYSTEM', 'SYSTEM'),
-('HP00000005', '미어캣', 'ti-calendar-event', '일정·대화 공유', '시·분 단위 일정을 팀·회원·모임 대화방에서 실시간으로 공유하고, 실행 여부와 사진·파일로 확인합니다.', NULL, NULL, 5, 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_HOM_PLATFORM (PLATFORM_ID, PLATFORM_NM, ICON_NM, LOGO_SAVE_PATH, SUMMARY_CN, DESC_CN, PLAY_STORE_URL, WEB_URL, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
+('HP00000001', '하늘꽃송이', 'ti-flower', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000001', '장례 역경매', '유가족이 장례식장과 장례 방법(무빈소·3일장·4일장)을 입력하면 장례 업체가 역경매로 비용을 제출하고, 유가족이 업체를 선택합니다.', NULL, NULL, 1, 'SYSTEM', 'SYSTEM'),
+('HP00000002', '쓸고딱고', 'ti-spray', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000002', '청소 청약', '정기·입주·단기임대숙소·계절 가전 청소를 원하는 일자와 금액으로 올리면 시공사가 청약하고, 별점과 댓글을 보고 확정합니다.', NULL, NULL, 2, 'SYSTEM', 'SYSTEM'),
+('HP00000003', '버스탐스', 'ti-bus', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000003', '버스 임대 청약', '출발지·목적지·도착지·일자·출발 시간·일일 임대료를 올리면 버스 기사님이 청약하고 여행을 확정합니다.', NULL, NULL, 3, 'SYSTEM', 'SYSTEM'),
+('HP00000004', '온암공간갤러리', 'ti-palette', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000004', '작품 미리 걸기', '알려지지 않은 화가의 작품을 화풍·종류별로 보고, 내 공간 사진에 작품을 미리 걸어 본 뒤 구매합니다. 작은 소품도 살 수 있습니다.', NULL, NULL, 4, 'SYSTEM', 'SYSTEM'),
+('HP00000005', '미어캣', 'ti-calendar-event', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000005', '일정·대화 공유', '시·분 단위 일정을 팀·회원·모임 대화방에서 실시간으로 공유하고, 실행 여부와 사진·파일로 확인합니다.', NULL, NULL, 5, 'SYSTEM', 'SYSTEM');
+-- 플랫폼 운영 데이터 (2026-12-21): 버스탐스 이름·Google Play 주소·로고·QR 저장 파일
+--   파일: Platform\Logo\HP00000003\HP00000003_LOGO.png (원본 버스탐스_로고_가로형_Desktop.png), Article\QR_Code\HP00000003_QR.png (원본 버스탐스_회원가입_QR.png)
+UPDATE TB_HOM_PLATFORM
+   SET PLATFORM_NM = '버스탐스 (BUSTAAMS)',
+       PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.bustaams.app&pcampaignid=web_share',
+       LOGO_ORG_FILE_NM = '버스탐스_로고_가로형_Desktop', LOGO_FILE_EXT = 'png', LOGO_SAVE_FILE_NM = 'HP00000003_LOGO.png',
+       QR_SAVE_PATH = 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\QR_Code',
+       QR_ORG_FILE_NM = '버스탐스_회원가입_QR', QR_FILE_EXT = 'png', QR_SAVE_FILE_NM = 'HP00000003_QR.png',
+       MOD_USER_ID = 'SYSTEM'
+ WHERE PLATFORM_ID = 'HP00000003';
 -- 미가입자 사전 등록 폐지 (docs/Design/10_AUTH_MEMBER.md §3)
 UPDATE TB_COMM_CODE_DTL SET USE_YN = 'N', MOD_USER_ID = 'SYSTEM' WHERE CODE_DTL_ID = 'CD00000001';
 

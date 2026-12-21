@@ -1,0 +1,9 @@
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: var(--touch-min); padding: 0 var(--space-4);
+  border-radius: var(--radius-pill); border: 1px solid var(--color-border);
+  background: var(--color-card); color: var(--color-text);
+  font: var(--font-body-strong); cursor: pointer; white-space: nowrap;
+}
+.chip:hover { border-color: var(--color-primary); }
+.selected { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-card); }

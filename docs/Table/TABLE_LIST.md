@@ -69,7 +69,7 @@
 
 | No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
 |---|---|---|---|---|---|---|
-| 43 | `TB_HOM_PLATFORM` | 공간다원 플랫폼 (홈페이지 노출, 플랫폼명 유니크) | `PLATFORM_ID` | `HP` + 8자리 (`HP00000001`) | – | 12 |
+| 43 | `TB_HOM_PLATFORM` | 공간다원 플랫폼 (홈페이지 노출, 플랫폼명 유니크, 로고·QR 저장 파일 정보) | `PLATFORM_ID` | `HP` + 8자리 (`HP00000001`) | – | 12 |
 | 44 | `TB_HOM_VIDEO` | 플랫폼별 유튜브 영상 (플랫폼·영상 ID 유니크) | `VIDEO_ID` | `HV` + 10자리 (`HV0000000001`) | HOM_PLATFORM | 12 |
 | 45 | `TB_HOM_NOTICE` | 홈페이지 공지 (전체 / 회원 / 직원) | `HOM_NOTICE_ID` | `HN` + 10자리 (`HN0000000001`) | – | 12 |
 | 46 | `TB_HOM_SMS_LOG` | 앱 링크 문자 발송 이력 (**번호 미저장**, 해시만) | `HOM_SMS_LOG_ID` | `HS` + 12자리 (`HS000000000001`) | HOM_PLATFORM | 12 |
@@ -92,6 +92,8 @@
 | `TB_PGM_MGMT` (D-26, 2026-12-21) | `SVC_CD`(제품: `DAWON` 공간다원 / `MEERKAT` 미어캣, 기본 `MEERKAT`), `IX_PGM_MGMT_03`, `CK_PGM_MGMT_01`. 프로그램ID 210행을 새 채번 체계로 다시 등록(일련번호 유지), `URL_PATH`에 제품, `DOC_PATH`는 `docs/{App\|Web}/{Dawon\|MeerKat}/` |
 | `TB_DLV_COMPANY_MBR`·`TB_DLV_PARTNER_MBR` (F-10) | `JOIN_STS_CD`·`ACCEPT_DT`, `IX_*_03`. `REQUESTED` 동안 `ACTIVE_YN='N'` → 수락 시 `ACCEPTED` + `ACTIVE_YN='Y'` |
 | `TB_CHAT_ROOM_MBR` (F-11) | `NOTI_LEVEL_CD`(방별 알림 `ALL`/`IMPORTANT`/`OFF`). `NOTI_YN`은 호환용(`OFF`이면 `N`) |
+| `TB_HOM_PLATFORM` (D-28, 2026-12-21) | 로고 저장 파일 컬럼 `LOGO_SAVE_PATH`(저장 폴더 위치)·`LOGO_ORG_FILE_NM`(원본 파일명, 확장자 제외)·`LOGO_FILE_EXT`(원본 확장자)·`LOGO_SAVE_FILE_NM`(저장 파일명 `{PLATFORM_ID}_LOGO.{확장자}`), `CK_HOM_PLATFORM_02`(확장자). 저장 폴더는 플랫폼별 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` — 플랫폼 등록 시 폴더 생성, 로고 갱신 시 같은 폴더·파일명으로 교체. 초기 5행은 `LOGO_SAVE_PATH`만 입력(폴더 생성 완료). 개발 DB는 DROP 후 CREATE |
+| `TB_HOM_PLATFORM` (D-27, 2026-12-21) | QR 저장 파일 컬럼 `QR_SAVE_PATH`(저장 폴더 위치)·`QR_ORG_FILE_NM`(원본 파일명, 확장자 제외)·`QR_FILE_EXT`(원본 확장자)·`QR_SAVE_FILE_NM`(저장 파일명 `{PLATFORM_ID}_QR.{확장자}`), `CK_HOM_PLATFORM_01`(확장자 png·jpg·jpeg·webp·svg). 저장 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`. 개발 DB는 DROP 후 CREATE, 플랫폼 5행 재등록 |
 | `TB_USER` (D-24, 2026-12-21) | `USER_TYPE_CD`(기본 `GENERAL`, `USER_TYPE`: GENERAL 일반 회원 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처), `IX_USER_06`. 화면 권한(`TB_PGM_AUTH`) 판정 기준, 관리자 화면은 `ADMIN` + `STAFF` |
 
 ## 2. 공통 컬럼 규칙
@@ -262,7 +264,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 운영 DB 전환 | 회원번호·개인정보 컬럼 변경은 이관 스크립트로 진행 (`CREATE_TABLES.sql` 하단 주석, 별도 승인) |
 | 회원 구분·화면 권한 | `TB_USER.USER_TYPE_CD`로 회원을 나누고, 화면 권한은 `TB_PGM_AUTH`(구분별) + `TB_USER_PGM_AUTH`(회원별 예외, 기간). 판정: DENY가 하나라도 있으면 차단 → ALLOW가 있으면 허용 → 행이 없으면 차단. 판정은 공통 인프라 `requirePgmAuth`(캐시 + 버전) |
 | 사이트·키 보호 | `TB_SITE_KEY`는 `LOGIN_ID_ENC`·`SECRET_ENC` 암호문만 저장(AES-256-GCM, 사이트 전용 키 `SITE_SECRET_ENC_KEY`). 목록은 `SECRET_TAIL` 마스킹, 원문 보기는 사유 + 비밀번호 재확인 + `TB_SITE_KEY_LOG`. 서버 실행용 비밀값은 저장하지 않고 `ENV_VAR_NM`(변수 이름)만 기록 |
-| 홈페이지 데이터 | 플랫폼·영상·공지는 행만 추가하면 화면이 늘어나는 구조. 아이콘은 Tabler 아이콘 이름, QR은 화면에서 생성, 영상은 유튜브 영상 ID(11자, CHECK). 앱 링크 문자 이력은 번호 원문·암호문 없이 `MOBILE_HASH`·`REQ_IP_HASH`만(요청 한도 확인용) |
+| 홈페이지 데이터 | 플랫폼·영상·공지는 행만 추가하면 화면이 늘어나는 구조. 로고는 플랫폼별 폴더의 저장 파일을 우선 쓰고 없으면 Tabler 아이콘(`ICON_NM`, D-28), QR은 저장 파일(`QR_SAVE_PATH` + `QR_SAVE_FILE_NM`, 서버가 읽어 전달)을 우선 쓰고 없으면 `PLAY_STORE_URL`로 화면에서 생성(D-27), 영상은 유튜브 영상 ID(11자, CHECK). 앱 링크 문자 이력은 번호 원문·암호문 없이 `MOBILE_HASH`·`REQ_IP_HASH`만(요청 한도 확인용) |
 
 ## 6. 변경 이력
 
@@ -276,5 +278,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-20 | 후속 수정 F-01~F-06: `TB_TASK_FILE` 삭제(36종), `TB_CHAT_MSG.FILE_ID` FK → `TB_COMM_FILE` | Claude Code |
 | 2026-12-21 | 회원 구분·화면 권한·사이트 관리(D-24): `TB_USER.USER_TYPE_CD`, 신규 5종(38~42) → 41종, 공통 코드 7그룹·32건, 프로그램 SYS 6행(ACTIVE)·HOM 24행(PLANNED), 초기 화면 권한 | Claude Code |
 | 2026-12-21 | 공간다원 홈페이지(D-25): 신규 4종(43~46) → 45종, 공통 코드 2그룹·6건, 플랫폼 5종 초기 데이터, `HOM` 프로그램 24행 PLANNED → ACTIVE | Claude Code |
+| 2026-12-21 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개·`CK_HOM_PLATFORM_02` 추가, 플랫폼별 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` (45종 유지) | Claude Code |
+| 2026-12-21 | 플랫폼 QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개·`CK_HOM_PLATFORM_01` 추가, 저장 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code` (45종 유지) | Claude Code |
 | 2026-12-21 | ID 채번 체계 변경(D-26): `TB_PGM_MGMT.SVC_CD`·`IX_PGM_MGMT_03`·`CK_PGM_MGMT_01` 추가, 공통 코드 `SVC` 1그룹·2건, 프로그램 210행 새 ID·URL·문서 경로로 변경 (45종 유지) | Claude Code |
 | 2026-12-20 | 배송·팀 일정·공통 파일 확장 17종 추가(29종), `TB_TASK_ITEM` 컬럼 2개 추가, `TB_TASK_FILE` DEPRECATED, 공통 코드 19그룹·61건 추가, 키워드 26건, 신규 프로그램 84행(PLANNED) 등록 | Claude Code |

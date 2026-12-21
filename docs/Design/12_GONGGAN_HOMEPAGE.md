@@ -31,7 +31,7 @@
 |---|---|---|
 | 플랫폼 홍보 | 히어로 + 플랫폼 설명 카드(아이콘·이름·한 줄 소개·설명·Google Play 배지) | `*_HOM_PLT_LST_010000` |
 | 유튜브 영상 | 플레이어 1개 + 플랫폼 필터 칩 + 영상 목록(재생 중 행 강조) | `*_HOM_PLT_LST_010000`, 상세 `*_HOM_PLT_DTL_010100` |
-| 앱 설치 QR·링크 | Google Play 링크와 QR 코드(데스크톱), 모바일은 "Google Play에서 받기" 버튼 | 홈·상세 |
+| 앱 설치 QR·링크 | Google Play 링크와 QR 코드(데스크톱), 모바일은 "Google Play에서 받기" 버튼. QR은 저장 파일(`C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`)을 우선 쓰고, 없으면 Google Play 주소로 화면에서 생성(D-27) | 홈·상세 |
 | 앱 링크 문자 받기 | 방문자가 **본인 휴대전화 번호** + 수신 동의 → 알리고(`common/sms/smsSender.js`)로 설치 링크 1건 발송 | 홈·상세 |
 | 로그인 | 기존 `*_AUT_LGN_DTL_020000` 사용. 응답의 회원 구분(`userTypeCd`)·허용 화면(`pgmAuth[]`)으로 메뉴 구성 | – |
 | 회원 홈 | 로그인한 일반 회원·플랫폼 거래처: 내가 쓰는 플랫폼, 공지 | `*_HOM_MYP_DSH_020000` |
@@ -89,7 +89,7 @@
 
 | 테이블 | PK | 용도 |
 |---|---|---|
-| `TB_HOM_PLATFORM` | `HP` + 8자리 | 플랫폼: 이름(유니크), 아이콘 이름(Tabler), 한 줄 소개, 설명, Google Play 주소, 웹 주소, 노출 순서·여부. QR은 화면에서 생성(저장 안 함). 초기 5행 |
+| `TB_HOM_PLATFORM` | `HP` + 8자리 | 플랫폼: 이름(유니크), 아이콘 이름(Tabler, 로고가 없을 때), 로고 저장 파일(플랫폼별 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}`, D-28), 한 줄 소개, 설명, Google Play 주소, QR 저장 파일(저장 폴더 위치·원본 파일명·원본 확장자·저장 파일명, D-27), 웹 주소, 노출 순서·여부. 초기 5행(QR 컬럼은 NULL, 파일 등록 후 입력) |
 | `TB_HOM_VIDEO` | `HV` + 10자리 | 플랫폼별 유튜브 영상: 영상 ID, 제목, 길이, 순서, 노출 여부 (재생은 `youtube-nocookie.com` 임베드, API 키 불필요) |
 | `TB_HOM_NOTICE` | `HN` + 10자리 | 홈페이지 공지: 대상(전체 / 회원 / 직원), 게시 기간 |
 | `TB_HOM_SMS_LOG` | `HS` + 12자리 | 앱 링크 문자 발송 이력: 플랫폼, `MOBILE_HASH`, `REQ_IP_HASH`, 결과 (번호 원문·암호문 미저장) |
@@ -109,6 +109,8 @@
 | 문자 발송 활성화 | `.env` `HOM_SMS_ENABLED=false`로 시작 — 법무 확인 후 `true` |
 | 봇 확인 | Cloudflare Turnstile 사이트 등록, `TURNSTILE_SECRET_KEY`(운영자) |
 | 공식 브랜드 표기 | 확인 필요 |
+| 로고 파일 등록·전달 | 저장 폴더·컬럼 확정(D-28), 초기 5개 플랫폼 폴더 생성 완료. 플랫폼 등록 API가 폴더 생성·`LOGO_SAVE_PATH` 입력, 로고 업로드 API와 이미지 전달 API는 미채번 — 그전에는 파일을 폴더에 두고 SQL로 입력 (2026-12-21: 홈 화면 `W_Dawon_HOM_PLT_LST_010000`은 `GET …/logo`·`…/qr` 개발 완료, 나머지 화면은 미정) |
+| QR 파일 등록·전달 | 저장 폴더·컬럼 확정(D-27). 관리자 화면(`W_Dawon_HOM_PLT_LST_510000`) QR 업로드 API와 QR 이미지 전달 API는 미채번 — 그전에는 파일을 폴더에 두고 SQL로 컬럼 입력. 운영 서버로 옮기면 `QR_SAVE_PATH` 일괄 변경 필요 (2026-12-21: 홈 화면 `W_Dawon_HOM_PLT_LST_010000`은 `GET …/logo`·`…/qr` 개발 완료, 나머지 화면은 미정) |
 
 ## 9. 변경 이력
 
@@ -116,3 +118,5 @@
 |---|---|---|---|
 | 2026-12-21 | v1.0 | 최초 작성: 회사·플랫폼 5종, 홈페이지 기능, `HOM` 12개 채번, 도메인 연결(D-23) | Claude Code |
 | 2026-12-21 | v1.1 | 거래별 MD 12개·테이블 4종·코드 2그룹·플랫폼 초기 데이터 확정(D-25): 문자 발송 기본 중지, Turnstile 봇 확인, 콘텐츠 편집 사유 면제 | Claude Code |
+| 2026-12-21 | v1.2 | QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개, 저장 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`, 저장 파일 우선·없으면 화면 생성 | Claude Code |
+| 2026-12-21 | v1.3 | 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개, 플랫폼별 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}`, 로고 우선·없으면 Tabler 아이콘, 플랫폼 로고 이미지 색 예외 | Claude Code |

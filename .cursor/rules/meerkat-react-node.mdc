@@ -9,7 +9,7 @@ alwaysApply: false
 ## Frontend (React Web / React App, 앱 4개 따로 빌드)
 - 앱 폴더: `Web/Dawon`, `Web/MeerKat`, `App/Dawon`, `App/MeerKat` (화면만)
 - 화면 파일: `App/{Dawon|MeerKat}/src/pages/{대}/{FE_ID}.jsx`, `Web/{Dawon|MeerKat}/src/pages/user/{대}/{FE_ID}.jsx`, `Web/{Dawon|MeerKat}/src/pages/admin/{대}/{FE_ID}.jsx`
-- API 파일: 각 앱 `src/api/{FE_ID}.api.js`
+- API 파일: 각 앱 `src/api/{FE_ID}.api.js` (공통 요청 처리는 공통 인프라 `src/api/http.js`만 사용)
 - 다른 화면의 api 파일 import 금지. 색상·폰트는 `styles/tokens.css` 변수만 사용
 
 ## Backend (Node.js 서버 1개 `backend/`)

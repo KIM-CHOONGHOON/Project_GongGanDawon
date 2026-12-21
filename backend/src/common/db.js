@@ -1,0 +1,63 @@
+// DB 연결 풀 — 공통 인프라 (MySQL 8 / MariaDB 10.6+)
+// SQL 은 각 Query 파일의 이름 있는 상수만 쓰고, 값은 Placeholder(?) 로만 바인딩합니다.
+import mysql from 'mysql2/promise';
+import { requireEnv } from './env.js';
+
+export const pool = mysql.createPool({
+  host: requireEnv('DB_HOST'),
+  port: Number(process.env.DB_PORT || 3306),
+  database: requireEnv('DB_NAME'),
+  user: requireEnv('DB_USER'),
+  password: process.env.DB_PASSWORD || '',
+  charset: 'utf8mb4',
+  timezone: '+09:00',
+  dateStrings: true, // 'YYYY-MM-DD HH:mm:ss' (KST) 그대로 반환
+  connectionLimit: 10,
+  waitForConnections: true,
+  multipleStatements: false,
+});
+
+/** 단건 실행 (트랜잭션 밖) — rows 반환 */
+export async function query(sql, params = []) {
+  const [rows] = await pool.execute(sql, params);
+  return rows;
+}
+
+/**
+ * 트랜잭션 실행 — fn(conn) 이 끝나면 커밋, 오류면 롤백
+ * conn.query(sql, params) 는 rows 를 반환합니다.
+ */
+export async function withTransaction(fn) {
+  const conn = await pool.getConnection();
+  const tx = {
+    async query(sql, params = []) {
+      const [rows] = await conn.execute(sql, params);
+      return rows;
+    },
+  };
+  try {
+    await conn.beginTransaction();
+    const result = await fn(tx);
+    await conn.commit();
+    return result;
+  } catch (err) {
+    try {
+      await conn.rollback();
+    } catch {
+      // 롤백 실패는 원래 오류를 우선 전달
+    }
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+/** 서버 시작 시 연결 확인 */
+export async function pingDb() {
+  const conn = await pool.getConnection();
+  try {
+    await conn.ping();
+  } finally {
+    conn.release();
+  }
+}

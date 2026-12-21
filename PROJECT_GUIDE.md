@@ -105,6 +105,7 @@ Project_Meerkat/
 │  │  │  ├─ pages/user/{대}/{FE_ID}.jsx     # Web 일반 사용자 (Root 01~50)
 │  │  │  ├─ pages/admin/{대}/{FE_ID}.jsx    # Web 관리자 (Root 51~99)
 │  │  │  ├─ api/{FE_ID}.api.js
+│  │  │  ├─ api/http.js          # 공통 API 호출기 (응답 형식·오류 코드·토큰 첨부, 공통 인프라)
 │  │  │  ├─ router/              # 라우트 설정 (공통 인프라, 관리자 경로 가드 포함)
 │  │  │  ├─ layouts/             # WebUserLayout, WebAdminLayout (공통 인프라)
 │  │  │  ├─ components/common/   # 공통 UI (버튼, 카드, 상태 배지, 요약 바, 표, 페이지네이션, 모달)
@@ -117,12 +118,13 @@ Project_Meerkat/
 │  └─ MeerKat/                   # 미어캣 App — 구조는 Dawon과 같음
 └─ backend/                      # Node.js 서버 1개 — 모든 Router·Service·Query (폴더 생성 2026-12-21, 코드 예정)
    └─ src/
+      ├─ server.js · app.js       # 서버 시작 · Express 구성(Route_*.js 자동 등록)
       ├─ routes/app/{dawon|meerkat}/{대}/Route_{BE_ID}.js
       ├─ routes/web/user/{dawon|meerkat}/{대}/Route_{BE_ID}.js
       ├─ routes/web/admin/{dawon|meerkat}/{대}/Route_{BE_ID}.js
       ├─ services/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Service_{BE_ID}.js
       ├─ queries/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Query_{BE_ID}.js
-      ├─ common/                 # db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
+      ├─ common/                 # env.js(환경 변수), storage.js(저장소 밖 이미지 파일), db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
       │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
       │  ├─ geo/geocoder.js      # 주소 → 좌표 어댑터 (공급자 교체 가능)
       │  └─ ai/dlvParser.js      # 배송 문구 AI 분석 어댑터 (Claude API)
@@ -136,7 +138,11 @@ Project_Meerkat/
 
 **빈 폴더 유지 (2026-12-21)**: `Web/`·`App/`·`backend/` 아래 대분류·공통 인프라 끝 폴더 110개를 미리 만들고, git이 빈 폴더를 기록하도록 빈 `.gitkeep` 파일을 두었습니다. 대분류 폴더 이름은 소문자(`pages/dlv/`, `routes/app/meerkat/dlv/`)이고, `sys`는 Web 관리자에만 있습니다. 폴더에 코드 파일이 들어가면 그 폴더의 `.gitkeep`은 지웁니다. 생성 순서: 폴더 → Frontend 골격 → Backend 골격.
 
-**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `public/brand/`, `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 프론트엔드 공통 인프라는 앱 4개(`Web/Dawon`·`Web/MeerKat`·`App/Dawon`·`App/MeerKat`)가 각자 `src/`에 두고, 같은 앱 안에서만 공유합니다(디자인 토큰 값의 원본은 `DESIGN_SYSTEM.md`). 업무 로직은 공통 모듈에 넣지 않습니다.
+**Frontend 골격 — Web/Dawon (2026-12-21)**: Vite + React 19 + React Router 7. `package.json`·`vite.config.js`(개발 중 `/api` → Node.js 서버 프록시)·`index.html`·`.env.example`(공개 값 `VITE_*`만)·`.npmrc`(공식 npm 레지스트리), `src/main.jsx`, `src/router/`(경로·관리자 가드·로그인 상태 자리표시 `useAuth.js`), `src/styles/`(`tokens.css`·`base.css`, 글꼴은 npm `pretendard`), `src/layouts/`(`WebUserLayout` 홈페이지 헤더 메뉴, `WebAdminLayout` 이 앱의 관리자 메뉴), `src/components/common/`(로고·버튼·카드·칩·모달·슬라이드 패널·빈 상태·Turnstile), `src/api/http.js`, `public/brand/`(로고 가공본·파비콘). 화면 파일이 없는 경로는 "준비 중" 자리표시. 로그인 상태·`pgmAuth[]` 메뉴·소켓은 로그인 화면(`W_Dawon_AUT_LGN_DTL_020000`) 작업 때 구현합니다. `Web/MeerKat`·`App/*`·backend 골격은 다음 순서입니다.
+
+**Backend 골격 (2026-12-21)**: Node.js 22 + Express 5 + mysql2, ESM(`"type": "module"`). `backend/package.json`·`.npmrc`(공식 npm 레지스트리), `src/server.js`(DB 연결 확인 후 시작, `PORT` 기본 4000), `src/app.js`(CORS·JSON 100kb·`trust proxy` loopback, **`src/routes` 아래 `Route_*.js`를 찾아 자동 등록** — 각 Route 파일이 `basePath`·`router`를 export하므로 공통 파일을 고치지 않고 화면을 추가), `src/common/`(`env.js` 환경 변수, `db.js` 연결 풀·트랜잭션, `response.js` 공통 응답·`AppError`·오류 처리, `idGenerator.js` 채번(테이블별 규칙 등록), `crypto.js` 검색 해시(암호화·Argon2id는 `AUT` 작업 때), `storage.js` 저장소 밖 이미지 파일 확인(`STORAGE_ROOT` 안만), `botGuard.js` Turnstile, `sms/smsSender.js` 알리고 — 키가 없으면 발송·확인하지 않고 `NOT_CONFIGURED`). 실행 `cd backend && npm start`(개발 `npm run dev`). 첫 BE: `W_Dawon_HOM_PLT_LST_010000`. `auth.js`(JWT·`requirePgmAuth`)·소켓·R2·배치는 해당 화면 작업 때 추가합니다.
+
+**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `public/brand/`, 프론트엔드 `api/http.js`(공통 API 호출기), `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 프론트엔드 공통 인프라는 앱 4개(`Web/Dawon`·`Web/MeerKat`·`App/Dawon`·`App/MeerKat`)가 각자 `src/`에 두고, 같은 앱 안에서만 공유합니다(디자인 토큰 값의 원본은 `DESIGN_SYSTEM.md`). 업무 로직은 공통 모듈에 넣지 않습니다.
 
 **공간다원 로고 (2026-12-21)**: 로고 전체(가로형)는 모든 WEB 페이지·모달·슬라이드 패널의 왼쪽 위에 상시 고정하며 `layouts/`·`components/common`(모달·슬라이드 패널)에서만 구현합니다. 로고만(정사각 인장)은 파비콘·정사각 자리에 씁니다. 원본은 `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo`(§8.6), 크기·가공 규칙은 `DESIGN_SYSTEM.md` §5.1.
 
@@ -331,6 +337,8 @@ Project_Meerkat/
 | 저장소 기본 | `C:\GongGanDaWon_Storage` | 저장소 밖 자료(파일·약관 동의 원문 등). 하위 폴더 이름은 진행하면서 정하고 이 표에 추가 |
 | 공간다원 자료 | `C:\GongGanDaWon_Storage\gonggandawon` | 공간다원 자료 |
 | 공간다원 로고 | `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo` | `공간다원_로고만.png`, `공간다원_로고전체.png` (`DESIGN_SYSTEM.md` §5.1) |
+| 플랫폼 로고 | `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` | 플랫폼별 로고 이미지 (`TB_HOM_PLATFORM.LOGO_SAVE_PATH`·`LOGO_SAVE_FILE_NM`, 저장 파일명 `{PLATFORM_ID}_LOGO.{확장자}`, 결정 D-28). 플랫폼 등록 시 서버가 폴더를 만들고, 로고 갱신 시 같은 폴더·파일명으로 교체. 화면에는 서버가 읽어 전달 |
+| 공간다원 QR 코드 | `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code` | 플랫폼별 Google Play QR 이미지 (`TB_HOM_PLATFORM.QR_SAVE_PATH`·`QR_SAVE_FILE_NM`, 저장 파일명 `{PLATFORM_ID}_QR.{확장자}`, 결정 D-27). 화면에는 서버가 읽어 전달 |
 | 미어캣 자료 | `C:\GongGanDaWon_Storage\meerkat` | 미어캣 자료 |
 | 미어캣 로고 | `C:\GongGanDaWon_Storage\meerkat\Article\Logo` | 미어캣 전용 로고는 미정 (현재 폴더의 파일은 공간다원 로고 사본) |
 
@@ -361,6 +369,7 @@ Project_Meerkat/
 | `SMS_PROVIDER`(=`ALIGO`), `SMS_API_KEY`, `SMS_USER_ID`, `SMS_SENDER_NO` | 휴대전화 인증번호·앱 링크 문자 발송 (알리고 API 키·계정 ID·사전 등록 발신번호) |
 | `HOM_SMS_ENABLED` | 홈페이지 앱 링크 문자 발송 여부 (기본 `false`, 법무 확인 후 `true`) |
 | `TURNSTILE_SECRET_KEY` | 홈페이지 공개 API 봇 확인 (Cloudflare Turnstile, `common/botGuard.js`) |
+| `STORAGE_ROOT` | 저장소 밖 자료 폴더 (`C:\GongGanDaWon_Storage`, §8.6). 서버는 이 폴더 안의 로고·QR 이미지만 읽어 전달 (비밀 값 아님) |
 | `SITE_SECRET_ENC_KEY` | 사이트·키 관리 비밀값 암호화 키 (회원 개인정보 키와 분리, 운영은 KMS 보관 + 별도 백업 필수 — 잃으면 복구 불가) |
 
 ## 10. 미결 사항

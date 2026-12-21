@@ -684,6 +684,8 @@
 |---|---|---|---|---|
 | `W_Dawon_HOM_PLT_LST_010000` | GET | `/api/web/dawon/hom/plt/lst/010000?platformId=` | 홈 초기 정보 | 공개(로그인 전 가능, `requirePgmAuth` 제외) |
 |  | POST | `/api/web/dawon/hom/plt/lst/010000/sms` | 앱 링크 문자 받기 |  |
+|  | GET | `/api/web/dawon/hom/plt/lst/010000/logo?platformId=` | 플랫폼 로고 이미지 (저장 파일) |  |
+|  | GET | `/api/web/dawon/hom/plt/lst/010000/qr?platformId=` | 플랫폼 QR 이미지 (저장 파일) |  |
 | `W_Dawon_HOM_PLT_DTL_010100` | GET | `/api/web/dawon/hom/plt/dtl/010100?platformId=` | 플랫폼 상세 | 공개(`requirePgmAuth` 제외) |
 |  | POST | `/api/web/dawon/hom/plt/dtl/010100/sms` | 앱 링크 문자 받기 |  |
 | `W_Dawon_HOM_MYP_DSH_020000` | GET | `/api/web/dawon/hom/myp/dsh/020000` | 회원 홈 | `requireAuth` + `requirePgmAuth` (일반 회원·직원·플랫폼 거래처 모두 기본 허용) |
@@ -1675,7 +1677,7 @@
 |  | `Query_A_Dawon_HOM_STF_DSH_030000_000004` | 직원 공지 (게시 중) | TB_HOM_NOTICE | SELECT |
 |  | `Query_A_Dawon_HOM_STF_DSH_030000_000005` | 권한 미지정 화면 수 (ACTIVE FE) | TB_PGM_MGMT, TB_PGM_AUTH | SELECT |
 
-### 6.13 WEB 일반 사용자 공간다원 홈페이지 (23개)
+### 6.13 WEB 일반 사용자 공간다원 홈페이지 (24개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1686,6 +1688,7 @@
 |  | `Query_W_Dawon_HOM_PLT_LST_010000_000005` | IP별 당일·1분 문자 건수 (REQ_IP_HASH) | TB_HOM_SMS_LOG | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_LST_010000_000006` | 문자 대상 플랫폼 확인 (노출·Google Play 주소) | TB_HOM_PLATFORM | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_LST_010000_000007` | 문자 발송 이력 등록 (해시·결과, 번호 미저장) | TB_HOM_SMS_LOG | INSERT |
+|  | `Query_W_Dawon_HOM_PLT_LST_010000_000008` | 플랫폼 로고·QR 저장 파일 조회 (노출 중 플랫폼) | TB_HOM_PLATFORM | SELECT |
 | `W_Dawon_HOM_PLT_DTL_010100` | `Query_W_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출, Google Play·웹 주소) | TB_HOM_PLATFORM | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_DTL_010100_000002` | 플랫폼 영상 목록 (노출, 순서) | TB_HOM_VIDEO | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_DTL_010100_000003` | 번호별 당일 문자 건수 (MOBILE_HASH) | TB_HOM_SMS_LOG | SELECT |
@@ -1753,9 +1756,9 @@
 | WEB 관리자 회원·인증·친구 | 8 | 8 | 47 |
 | WEB 관리자 시스템 관리 (`SYS`) | 3 | 3 | 29 |
 | APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
-| WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 23 |
+| WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
-| **합계** | **105** | **105** | **948** |
+| **합계** | **105** | **105** | **949** |
 
 ## 8. 변경 이력
 
@@ -1773,6 +1776,7 @@
 | 2026-12-21 | 대분류 `SYS` 신설 — 관리자 전용 3개(회원 구분별 화면 권한·회원별 권한 예외·사이트·키 관리, MD 작성, Query 29개), 대분류 `HOM` 신설 — 공간다원 홈페이지 4×3 = 12개 채번(MD 대기), 후속 수정 F-15(로그인 회원 구분·허용 화면, 회원 구분 변경 API, Query 4개 추가), 합계 FE/BE 105개·Query 874개 | Claude Code |
 | 2026-12-21 | 공간다원 홈페이지 `HOM` 12개 거래별 MD 작성(상태 `설계`, D-25), API §5.12~5.14, Query 74개(APP 23 · WEB 일반 사용자 23 · WEB 관리자 28), 합계 Query 948개 | Claude Code |
 | 2026-12-21 | ID 채번 체계 변경(D-26): FE ID를 `{A\|W}_{Dawon\|MeerKat}_대_중_소_일련번호`로 바꾸고 105개 재채번(일련번호 유지, Dawon 27 · MeerKat 78), BE·Route·Service·Query ID 동일 규칙 변경, API·화면 URL에 제품(`dawon`·`meerkat`) 추가, 거래별 MD를 `docs/{App\|Web}/{Dawon\|MeerKat}/`로 이동, 옛 ID → 새 ID 대응표 §9 (FE/BE 105개·Query 948개 유지) | Claude Code |
+| 2026-12-21 | `W_Dawon_HOM_PLT_LST_010000` Backend 개발: 로고·QR 이미지 API 2개(`/logo`·`/qr`) 추가, Query `_000008` 신규 채번, 합계 Query 949개 | Claude Code |
 
 
 ## 9. 옛 ID → 새 ID 대응표 (2026-12-21, 결정 D-26)

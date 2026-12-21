@@ -18,7 +18,7 @@
 
 **화면 구성**
 - 헤더: 공간다원 로고 · 플랫폼 · 영상 · 앱 다운로드 · 회사 소개 · 로그인(로그인 후 이름·회원 홈·직원이면 "직원 전용" 배지)
-- 히어로 + Google Play QR 카드(QR은 `PLAY_STORE_URL`로 화면에서 생성, APP·모바일은 "Google Play에서 받기" 버튼)
+- 히어로 + Google Play QR 카드(QR은 저장 파일(`QR_SAVE_PATH` + `QR_SAVE_FILE_NM`, 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`)을 우선 쓰고, 없으면 `PLAY_STORE_URL`로 화면에서 생성(D-27). 저장 파일은 서버가 읽어 전달(전달 API 미채번), APP·모바일은 "Google Play에서 받기" 버튼)
 - 앱 링크를 문자로 받기 바: 플랫폼 선택 · 본인 휴대전화 · 수신 동의 · "받기" (발송 중지 상태면 바를 숨기고 QR·링크만)
 - 영상 영역: 플랫폼 필터 칩(전체 + 플랫폼 수만큼, 넘치면 가로 스크롤) · 16:9 플레이어(`youtube-nocookie.com`) · 영상 목록(재생 중 행 `#FFF8EE` + 좌측 4px `#D99B52`)
 - 플랫폼 설명 카드 그리드(`repeat(auto-fill, minmax(240px, 1fr))`, 플랫폼이 늘면 자동 줄바꿈) · 전체 공지 5건 · 푸터
@@ -26,7 +26,7 @@
 
 **동작 규칙**
 - 플랫폼·영상·공지는 모두 데이터 행을 반복해 그립니다. 플랫폼을 추가해도 화면 구조는 바꾸지 않습니다.
-- 플랫폼은 색이 아니라 아이콘(`ICON_NM`)과 이름으로 구분합니다(고정 7색).
+- 플랫폼은 색이 아니라 아이콘과 이름으로 구분합니다(고정 7색). 아이콘 자리는 로고 저장 파일(`LOGO_SAVE_PATH` + `LOGO_SAVE_FILE_NM`, 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}`)이 있으면 로고 이미지, 없으면 Tabler 아이콘(`ICON_NM`)(D-28). 저장 파일은 서버가 읽어 전달(전달 API 미채번). 로고 이미지 고유 색은 이미지 안에서만 허용
 - `GET` 응답은 `Cache-Control: public, max-age=300`(5분). 관리자 변경은 최대 5분 뒤 반영됩니다.
 - 영상이 없는 플랫폼을 고르면 미어캣 "망보기" + "준비 중인 영상입니다".
 - 색상·폰트는 고정 7색과 Pretendard만 씁니다(`DESIGN_SYSTEM.md` §8).
@@ -90,7 +90,7 @@
 
 | 테이블 | 사용 | 비고 |
 |---|---|---|
-| `TB_HOM_PLATFORM` | SELECT | 노출 플랫폼 |
+| `TB_HOM_PLATFORM` | SELECT | 노출 플랫폼 (로고 저장 파일 `LOGO_SAVE_PATH`·`LOGO_SAVE_FILE_NM`(D-28), QR 저장 파일 `QR_SAVE_PATH`·`QR_SAVE_FILE_NM`(D-27) 포함) |
 | `TB_HOM_VIDEO` | SELECT | 노출 영상 |
 | `TB_HOM_NOTICE` | SELECT | `NOTICE_TARGET_CD='ALL'` |
 | `TB_HOM_SMS_LOG` | SELECT, INSERT | 해시만 저장 |
@@ -103,7 +103,7 @@
 
 ### 5.2 R2
 
-- R2 처리 없음. 아이콘은 Tabler 아이콘 이름, QR은 화면에서 생성, 영상은 유튜브 임베드
+- R2 처리 없음. 로고는 플랫폼별 폴더 저장 파일 우선·없으면 Tabler 아이콘 이름(D-28), QR은 저장 파일 우선·없으면 화면에서 생성(D-27, R2 아님 — 저장 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`), 영상은 유튜브 임베드
 
 ## 6. 수정·삭제 이력
 
@@ -111,3 +111,5 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | APP 화면 최초 작성 (공간다원 홈페이지, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_HOM_PLT_LST_010000` → `A_Dawon_HOM_PLT_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `App/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/App/Dawon/` | Claude Code |
+| 2026-12-21 | 수정 | 플랫폼 QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개(`QR_SAVE_PATH`·`QR_ORG_FILE_NM`·`QR_FILE_EXT`·`QR_SAVE_FILE_NM`) 반영, QR 표시 규칙 변경 (API·Query 순번 변경 없음) | Claude Code |
+| 2026-12-21 | 수정 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개(`LOGO_SAVE_PATH`·`LOGO_ORG_FILE_NM`·`LOGO_FILE_EXT`·`LOGO_SAVE_FILE_NM`) 반영, 로고 표시 규칙 추가 (API·Query 순번 변경 없음) | Claude Code |

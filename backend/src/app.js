@@ -1,0 +1,54 @@
+// Express 앱 구성 — 공통 인프라
+// Route 파일은 직접 import 하지 않고 src/routes 아래 Route_*.js 를 찾아 자동으로 붙입니다.
+// 각 Route 파일은 { basePath, router } 를 export 합니다(다른 ID 영역 파일을 고치지 않고 추가 가능).
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import express from 'express';
+import cors from 'cors';
+import { env } from './common/env.js';
+import { errorHandler, notFoundHandler } from './common/response.js';
+
+const srcDir = path.dirname(fileURLToPath(import.meta.url));
+const routesDir = path.join(srcDir, 'routes');
+
+async function findRouteFiles(dir) {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...(await findRouteFiles(full)));
+    else if (/^Route_.+\.js$/.test(entry.name)) files.push(full);
+  }
+  return files.sort();
+}
+
+export async function createApp() {
+  const app = express();
+
+  app.disable('x-powered-by');
+  // 개발: Vite 프록시(같은 PC)의 X-Forwarded-For 를 믿음. 운영 프록시 구성 시 다시 정함
+  app.set('trust proxy', 'loopback');
+
+  app.use(
+    cors({
+      origin: env.corsOrigins.length ? env.corsOrigins : false,
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '100kb' }));
+
+  const routeFiles = await findRouteFiles(routesDir);
+  for (const file of routeFiles) {
+    const mod = await import(pathToFileURL(file).href);
+    if (!mod.basePath || !mod.router) {
+      throw new Error(`Route 파일에 basePath·router export 가 없습니다: ${path.relative(srcDir, file)}`);
+    }
+    app.use(mod.basePath, mod.router);
+    console.log(`[ROUTE] ${mod.basePath}  (${path.basename(file)})`);
+  }
+
+  app.use('/api', notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}

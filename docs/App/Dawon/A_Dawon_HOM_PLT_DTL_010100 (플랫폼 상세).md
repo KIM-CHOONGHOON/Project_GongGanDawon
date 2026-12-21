@@ -17,8 +17,8 @@
 | 목적 | 플랫폼 하나의 설명·영상 전체·앱 설치 방법(QR·링크·문자 받기)을 보여 줌 |
 
 **화면 구성**
-- 플랫폼 헤더: 아이콘 · 이름 · 한 줄 소개 · 설명 · "Google Play에서 받기"(기본 버튼) · 웹 주소가 있으면 "웹으로 이용"(보조 버튼)
-- QR 카드(데스크톱) / 앱 링크 문자 받기(플랫폼 고정)
+- 플랫폼 헤더: 로고 또는 아이콘(로고 저장 파일(`LOGO_SAVE_PATH` + `LOGO_SAVE_FILE_NM`, 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}`)이 있으면 로고 이미지, 없으면 Tabler 아이콘(`ICON_NM`)(D-28). 저장 파일은 서버가 읽어 전달(전달 API 미채번)) · 이름 · 한 줄 소개 · 설명 · "Google Play에서 받기"(기본 버튼) · 웹 주소가 있으면 "웹으로 이용"(보조 버튼)
+- QR 카드(데스크톱, QR은 저장 파일(`QR_SAVE_PATH` + `QR_SAVE_FILE_NM`, 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`)을 우선 쓰고, 없으면 `PLAY_STORE_URL`로 화면에서 생성(D-27). 저장 파일은 서버가 읽어 전달(전달 API 미채번)) / 앱 링크 문자 받기(플랫폼 고정)
 - 영상: 플레이어 + 이 플랫폼 영상 목록
 - 다른 플랫폼 바로가기 칩
 
@@ -83,7 +83,7 @@
 
 | 테이블 | 사용 | 비고 |
 |---|---|---|
-| `TB_HOM_PLATFORM` | SELECT |  |
+| `TB_HOM_PLATFORM` | SELECT | 로고 저장 파일(D-28)·QR 저장 파일(D-27) 컬럼 포함 |
 | `TB_HOM_VIDEO` | SELECT |  |
 | `TB_HOM_SMS_LOG` | SELECT, INSERT | 해시만 저장 |
 
@@ -103,3 +103,5 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | APP 화면 최초 작성 (공간다원 홈페이지, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_HOM_PLT_DTL_010100` → `A_Dawon_HOM_PLT_DTL_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `App/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/App/Dawon/` | Claude Code |
+| 2026-12-21 | 수정 | 플랫폼 QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개(`QR_SAVE_PATH`·`QR_ORG_FILE_NM`·`QR_FILE_EXT`·`QR_SAVE_FILE_NM`) 반영, QR 표시 규칙 변경 (API·Query 순번 변경 없음) | Claude Code |
+| 2026-12-21 | 수정 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개(`LOGO_SAVE_PATH`·`LOGO_ORG_FILE_NM`·`LOGO_FILE_EXT`·`LOGO_SAVE_FILE_NM`) 반영, 로고 표시 규칙 추가 (API·Query 순번 변경 없음) | Claude Code |

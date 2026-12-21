@@ -1,0 +1,25 @@
+{
+  "name": "gonggandawon-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "공간다원 Web (홈페이지·가입·로그인·시스템 관리) — React Web",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tabler/icons-react": "^3.60.0",
+    "pretendard": "^1.3.9",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.4"
+  }
+}
