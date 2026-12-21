@@ -158,10 +158,10 @@ Project_GongGanDawon/
 
 | 항목 | 내용 |
 |---|---|
-| 로컬 폴더 | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon` (2026-12-21 `Project_Meerkat`에서 이름 변경). 원격 저장소 이름은 `project_Meerkat` 그대로 |
-| 원격 저장소 | GitHub `KIM-CHOONGHOON/project_Meerkat` (**Private**), 기본 브랜치 `main` |
+| 로컬 폴더 | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon` (2026-12-21 `Project_Meerkat`에서 이름 변경). 원격 저장소도 2026-12-21 `Project_GongGanDawon`으로 옮김 (옛 `project_Meerkat`은 사용 안 함) |
+| 원격 저장소 | GitHub `KIM-CHOONGHOON/Project_GongGanDawon` (**Private**), 기본 브랜치 `main` |
 | 커밋 작성자 | 이 저장소에만 `user.email`을 GitHub 계정 이메일로 설정(`git config --local`) |
-| 처음 받기 | `git clone https://github.com/KIM-CHOONGHOON/project_Meerkat.git Project_GongGanDawon` → Claude Code로 `Project_GongGanDawon` 폴더 열기 (`CLAUDE.md` 자동 로드) |
+| 처음 받기 | `git clone https://github.com/KIM-CHOONGHOON/Project_GongGanDawon.git` → Claude Code로 `Project_GongGanDawon` 폴더 열기 (`CLAUDE.md` 자동 로드) |
 | 작업 시작 / 종료 | 시작 전 `git pull`, 끝나면 `git add . && git commit -m "내용" && git push` |
 | 비밀 값 | `.env`는 `.gitignore`로 제외 — 각 PC에 따로 두고 커밋하지 않음 |
 | 검증 | `python3 tools/verify_all.py`(교차 검증), `bash tools/dbcheck.sh`(MariaDB 필요: `brew install mariadb`) |
