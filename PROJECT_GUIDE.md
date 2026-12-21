@@ -96,16 +96,17 @@ Project_Meerkat/
 │  ├─ WEB/                       # WEB 거래별 MD (일반 사용자 + 관리자)
 │  └─ APP/                       # APP 거래별 MD
 ├─ frontend/                     # (예정) React
-│  └─ src/
-│     ├─ pages/app/{대}/{FE_ID}.jsx
-│     ├─ pages/web/user/{대}/{FE_ID}.jsx     # WEB 일반 사용자 (Root 01~50)
-│     ├─ pages/web/admin/{대}/{FE_ID}.jsx    # WEB 관리자 (Root 51~99)
-│     ├─ api/{FE_ID}.api.js
-│     ├─ router/                 # 라우트 설정 (공통 인프라, 관리자 경로 가드 포함)
-│     ├─ layouts/                # WebUserLayout, WebAdminLayout, AppLayout (공통 인프라)
-│     ├─ components/common/      # 공통 UI (버튼, 카드, 상태 배지, 요약 바, 표, 페이지네이션)
-│     ├─ socket/socketClient.js  # 공통 소켓 클라이언트
-│     └─ styles/tokens.css       # 디자인 토큰
+│  ├─ src/
+│  │  ├─ pages/app/{대}/{FE_ID}.jsx
+│  │  ├─ pages/web/user/{대}/{FE_ID}.jsx     # WEB 일반 사용자 (Root 01~50)
+│  │  ├─ pages/web/admin/{대}/{FE_ID}.jsx    # WEB 관리자 (Root 51~99)
+│  │  ├─ api/{FE_ID}.api.js
+│  │  ├─ router/                 # 라우트 설정 (공통 인프라, 관리자 경로 가드 포함)
+│  │  ├─ layouts/                # WebUserLayout, WebAdminLayout, AppLayout (공통 인프라)
+│  │  ├─ components/common/      # 공통 UI (버튼, 카드, 상태 배지, 요약 바, 표, 페이지네이션)
+│  │  ├─ socket/socketClient.js  # 공통 소켓 클라이언트
+│  │  └─ styles/tokens.css       # 디자인 토큰
+│  └─ public/brand/              # 공간다원 로고 웹용 가공본·파비콘 (원본은 저장소 밖, DESIGN_SYSTEM.md §5.1)
 └─ backend/                      # (예정) Node.js
    └─ src/
       ├─ routes/app/{대}/Route_{BE_ID}.js
@@ -125,7 +126,9 @@ Project_Meerkat/
       └─ socket/socketServer.js
 ```
 
-**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 업무 로직은 공통 모듈에 넣지 않습니다.
+**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `public/brand/`, `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 업무 로직은 공통 모듈에 넣지 않습니다.
+
+**공간다원 로고 (2026-12-21)**: 로고 전체(가로형)는 모든 WEB 페이지·모달·슬라이드 패널의 왼쪽 위에 상시 고정하며 `layouts/`·`components/common`(모달·슬라이드 패널)에서만 구현합니다. 로고만(정사각 인장)은 파비콘·정사각 자리에 씁니다. 원본 경로·크기·가공 규칙은 `DESIGN_SYSTEM.md` §5.1.
 
 ---
 

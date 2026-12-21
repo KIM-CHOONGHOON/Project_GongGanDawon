@@ -81,7 +81,13 @@ Layout requirements:
 - {화면별 구성 요소}
 - Mascot: a watchful meerkat standing upright (sentinel pose), {상태별 표정}
 - Touch targets at least 44x44, contrast 4.5:1
+- (WEB screens only) Always-visible company logo at the TOP-LEFT: the horizontal "공간다원" full logo
+  (red square seal + "공간다원 / GONGGAN DAWON / PLATFORM & DEVELOPMENT"), 32px high in the fixed header/sidebar,
+  24px high at the top-left of every modal and slide panel. Use the logo image as-is (do not recolor);
+  its red/navy colors appear ONLY inside the logo, never in other UI.
 ```
+
+> 로고 규칙 원본: `DESIGN_SYSTEM.md` §5.1. 시안의 로고 자리는 자리표시자로 두고, 실제 화면에는 `frontend/public/brand/`의 가공본을 넣습니다.
 
 ### 4.1 공간다원 홈페이지 — 기본 Web 화면 (`WEB_HOM_PLT_LST_010000`, 2026-12-21)
 
@@ -120,7 +126,9 @@ Click targets at least 44x44, text contrast at least 4.5:1. Max content width 12
 
 Layout (top to bottom):
 1. Header 64px, white, bottom 1px #F0E4D4:
-   left "공간다원" logo; menu "플랫폼 · 영상 · 앱 다운로드 · 회사 소개"; right "로그인" primary button.
+   left = the horizontal "공간다원" full logo image (red seal + navy text, 32px high, used as-is — the only
+   place non-token colors may appear), fixed at the top-left while scrolling; menu "플랫폼 · 영상 · 앱 다운로드 · 회사 소개";
+   right "로그인" primary button. Every modal (e.g. SMS link) also shows the full logo 24px high at its top-left.
 
 2. Hero: small gold label "공간다원 플랫폼", H1 "생활의 빈칸을 잇는 공간다원의 플랫폼",
    one-line body, buttons "플랫폼 둘러보기" (primary) / "앱 링크 받기" (secondary).
@@ -195,4 +203,105 @@ CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
 ## 4. 연관 테이블
 ## 5. 소켓 이벤트 / R2 처리
 ## 6. 수정·삭제 이력
+```
+
+## 7. 프로젝트 구성·ID 채번 체계·관리 폴더 일괄 변경 (2026-12-21)
+
+> 기술 구성(React Web/App + Node.js Router·Service·REST API), 제품별 FE ID(`W_`/`A_` + `Dawon`/`MeerKat`), 관리 폴더, 저장소·로고 경로를 한 번에 바꾸는 일괄 변경 요청입니다. 같은 성격의 체계 변경이 다시 생기면 이 템플릿의 값만 바꿔 씁니다.
+
+```
+[수정 요청] 프로젝트 구성·ID 채번 체계·관리 폴더·로고 경로 일괄 변경
+
+■ 1. 기술 구성
+- FrontEnd: React
+  · Web: React Web (공간다원 Web, 미어캣 Web — 일반 사용자 영역 + 관리자 영역)
+  · App: React App (공간다원 App, 미어캣 App)
+- BackEnd: Node.js 1개 서버 (Express)
+  · Router: URL 매핑, 입력 검증, 인증·권한 미들웨어
+  · Service: 업무 로직, 트랜잭션, 소켓 emit, R2 처리
+  · REST API: 응답 형식 { success, code, message, data }
+  · Query: 이름 있는 SQL 상수 (Query ID 1개 = SQL 1개, Placeholder 바인딩)
+  · 실시간은 기존대로 Socket.IO
+- DB: MySQL/MariaDB (기존 유지), 파일: Cloudflare R2 (기존 유지)
+
+■ 2. 관리 폴더
+- 공간다원 Web : C:\GongGanDaWon_Full_Project\Project_Meerkat\Web\Dawon
+- 미어캣 Web   : C:\GongGanDaWon_Full_Project\Project_Meerkat\Web\MeerKat
+- 공간다원 App : C:\GongGanDaWon_Full_Project\Project_Meerkat\App\Dawon
+- 미어캣 App   : C:\GongGanDaWon_Full_Project\Project_Meerkat\App\MeerKat
+- 4개 폴더에는 화면(FE, React)만 둔다. 앱 4개는 각각 따로 빌드하며, 공통 인프라
+  (layouts, components/common, socket, styles, router, public/brand)는 각 폴더의 src/에 둔다.
+- BackEnd는 C:\GongGanDaWon_Full_Project\Project_Meerkat\backend 하나에 모든 Router·Service·Query를 둔다.
+  · backend/src/routes/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Route_{BE_ID}.js
+  · backend/src/services/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Service_{BE_ID}.js
+  · backend/src/queries/{app|web/user|web/admin}/{dawon|meerkat}/{대}/Query_{BE_ID}.js
+- 화면 파일 위치
+  · App: App/{Dawon|MeerKat}/src/pages/{대}/{FE_ID}.jsx
+  · Web: Web/{Dawon|MeerKat}/src/pages/{user|admin}/{대}/{FE_ID}.jsx
+  · 로고 가공본: Web/{Dawon|MeerKat}/public/brand/
+
+■ 3. 저장소(파일·약관 동의 등) 폴더 — 하위 폴더 이름은 진행하면서 정함
+- 기본: C:\GongGanDaWon_Storage\  (공간다원 C:\GongGanDaWon_Storage\gonggandawon, 미어캣 C:\GongGanDaWon_Storage\meerkat)
+- 공간다원 로고 폴더: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo
+  · C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\공간다원_로고만.png
+  · C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\공간다원_로고전체.png
+- 미어캣 로고 폴더: C:\GongGanDaWon_Storage\meerkat\Article\Logo (미어캣 전용 로고는 미정)
+- 기존 문서의 C:\Meerkat_Storage\gonggandawon_page\Article\Logo 경로는 모두 위 경로로 바꾼다.
+
+■ 4. FrontEnd ID 채번 규칙 (변경)
+- Web 공간다원 : W_Dawon_{대3}_{중3}_{소3}_{일련번호6}
+- Web 미어캣   : W_MeerKat_{대3}_{중3}_{소3}_{일련번호6}
+- App 공간다원 : A_Dawon_{대3}_{중3}_{소3}_{일련번호6}
+- App 미어캣   : A_MeerKat_{대3}_{중3}_{소3}_{일련번호6}
+- 일련번호 6자리 = Root2 + Child2 + 분기Seq2 (왼쪽 0 패딩). 기존 번호는 그대로 쓰고 앞부분만 바꾼다.
+- WEB 관리자 영역은 기존대로 Root + 50 (예: W_MeerKat_CHT_ROM_LST_510000).
+- 제품 구분
+  · Dawon  : HOM(홈페이지), AUT(가입·로그인), SYS(시스템 관리)
+  · MeerKat: CHT(대화), TSK(일정·업무), DLV(배송), MBR(회원·친구·초대)
+- BackEnd ID = FE ID와 같은 문자열, Route_{BE_ID}, Service_{BE_ID}, Query_{BE_ID}_{000001~}
+  예) APP_CHT_ROM_LST_010000 → A_MeerKat_CHT_ROM_LST_010000
+      Route_A_MeerKat_CHT_ROM_LST_010000 / Service_A_MeerKat_CHT_ROM_LST_010000
+      Query_A_MeerKat_CHT_ROM_LST_010000_000001
+- REST API URL(소문자)
+  · /api/app/{dawon|meerkat}/{대}/{중}/{소}/{일련번호}
+  · /api/web/{dawon|meerkat}/{대}/{중}/{소}/{일련번호}
+  · /api/web/admin/{dawon|meerkat}/{대}/{중}/{소}/{일련번호}
+  · 화면 URL도 같은 방식: /app/{dawon|meerkat}/…, /web/{dawon|meerkat}/…, /web/admin/{dawon|meerkat}/…
+- 변하지 않는 것: 소켓 이벤트 이름, 테이블·컬럼, Query 순번, 관리자 Root+50 규칙,
+  "*_CHT_ROM_DTL_020000"처럼 3채널 모두를 뜻하는 표기
+
+■ 5. 재채번·변경 대상
+- 현재 채번된 FE ID 105개(App 34, Web 71)를 위 규칙으로 다시 채번한다.
+  (Dawon 27개: App 8·Web 19 / MeerKat 78개: App 26·Web 52, BE 105개, Query 948개)
+- 관련된 BE·Route·Service·Query ID와 URL·파일 경로를 저장소의 모든 파일에서 바꾼다.
+- 거래별 MD는 docs/App/{Dawon|MeerKat}/, docs/Web/{Dawon|MeerKat}/로 옮기고(git mv로 이력 유지)
+  파일명을 새 ID로 바꾼다. docs/WEB/README.md → docs/Web/README.md
+- DB: TB_PGM_MGMT 프로그램 210행의 PGM_ID·PARENT_PGM_ID·URL_PATH·DOC_PATH를 바꾸고,
+  제품 구분 컬럼 SVC_CD(DAWON/MEERKAT)와 공통 코드 그룹 SVC를 추가한다.
+
+■ 6. 수정 순서
+0. 직전 로고 규칙 수정 7개 파일을 먼저 따로 커밋
+1. PROJECT_GUIDE.md (원본) — 기술 구성, 폴더 구조, 채번 규칙·제품 코드 표, URL 규칙, 저장소 폴더
+2. DESIGN_SYSTEM.md (원본) — 로고 경로·가공본 위치, 화면 ID 표기
+3. docs/Table/CREATE_TABLES.sql — 프로그램 210행, SVC_CD 컬럼, 공통 코드 SVC
+4. docs/Table/TABLE_LIST.md
+5. docs/Program/PROGRAM_LIST.md — 채번 규칙, 제품별 사용 현황, 대응표·목록·API·Query, 변경 이력
+6. 거래별 MD 105개 — 이동·파일명·본문 ID·경로·URL, 각 §6에 2026-12-21 이력 행 추가
+7. docs/Design/*.md 9개 + README.md — 결정 사항 D-26(기술 구성·ID·폴더 체계 변경) 추가
+8. CLAUDE.md, .claude/rules/01·02·03, .cursor/rules/*.mdc 3개 — 요약본 동기화
+9. docs/PROMPT_TEMPLATES.md, docs/Web/README.md
+10. tools/verify_all.py — ID 정규식 (A|W)_(Dawon|MeerKat)_, 새 문서 폴더 경로
+
+■ 처리 지시
+1. CLAUDE.md와 .claude/rules를 따르고, 위 순서대로 모든 대상 파일의 내용을 먼저 전부 읽고 기억하세요.
+2. 파일마다 옛 ID → 새 ID 대응표(105개)로 긴 ID부터 단어 경계로 바꾼 뒤,
+   파일 내용 전체를 다시 작성해서 저장하세요. 줄바꿈(CRLF)은 유지하세요.
+   규칙을 설명하는 문장(채번 규칙·폴더 구조·기술 구성)은 새 내용에 맞게 직접 고쳐 쓰세요.
+3. 옛 ID는 재사용하지 않고, PROGRAM_LIST.md 변경 이력에 "옛 ID → 새 ID" 대응표를 남기세요.
+4. 다른 ID 영역은 이번 일괄 변경 범위 밖으로 수정하지 마세요.
+5. 수정 후 검증: ① 옛 형식 ID(APP_·WEB_) 0건 ② 거래별 MD 105개의 Query 948개가 등록부와 일치
+   ③ 프로그램 210행의 문서 경로가 실제로 있음 ④ 로고 경로가 새 경로로만 남음
+6. 먼저 생성·수정·이동할 파일 목록, ID 매핑, 영향도, 주의사항을 표로 보고하고
+   마지막 줄에 "프롬프트를 실행해줘" 승인 대기 문구를 출력하세요. 승인 전에는 파일을 바꾸지 마세요.
+7. 실행 후 변경한 파일 경로 전체, 갱신한 ID, 미처리 항목을 보고하세요.
 ```
