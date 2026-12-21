@@ -49,7 +49,7 @@
 | Query | `Query_WEB_CHT_ROM_DTL_520000_000007` | 운영 시스템 메시지 등록 |
 | Query | `Query_WEB_CHT_ROM_DTL_520000_000008` | 대화방 최근 메시지 갱신 |
 | Query | `Query_WEB_CHT_ROM_DTL_520000_000009` | 대상 회원 알림 등록 (종료·퇴장 사유) |
-| Query | `Query_WEB_CHT_ROM_DTL_520000_000010` | 방장 승계 (`ROOM_ROLE_CD` 변경) |
+| Query | `Query_WEB_CHT_ROM_DTL_520000_000010` | 방장 승계 (ROOM_ROLE_CD 변경) |
 
 ## 3. 입출력 스펙
 
@@ -133,3 +133,4 @@
 |---|---|---|---|
 | 2026-12-20 | 신규 | WEB 관리자 화면 최초 작성 (A안: Root +50, 메시지 본문 비노출) | Claude Code |
 | 2026-12-20 | 수정 | F-11 반영: 거래처·업체 방 강제 퇴장 제한, 방 종류 배지 | Claude Code |
+| 2026-12-21 | 수정 | `_000010` Query 설명 표기를 등록부(`PROGRAM_LIST.md` §6.3)와 일치시킴: 설명 안 백틱 제거 — 문서 정정, 동작 변경 없음 | Claude Code |

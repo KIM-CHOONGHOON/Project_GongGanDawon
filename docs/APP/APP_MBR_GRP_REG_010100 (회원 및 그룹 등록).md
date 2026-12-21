@@ -27,7 +27,7 @@
 | Query | `Query_APP_MBR_GRP_REG_010100_000001` | 회원 조회 (EMAIL_HASH·MOBILE_HASH 일치, ACTIVE) |
 | Query | `Query_APP_MBR_GRP_REG_010100_000002` | (폐지 2026-12-20) 회원 등록 |
 | Query | `Query_APP_MBR_GRP_REG_010100_000003` | 그룹-회원 등록 (개설자 ACCEPTED, 추가 회원 REQUESTED, 거절·취소 행은 재요청) |
-| Query | `Query_APP_MBR_GRP_REG_010100_000004` | 기존 그룹 정보 조회 |
+| Query | `Query_APP_MBR_GRP_REG_010100_000004` | 기존 그룹 정보 조회 (기존 그룹에 추가 시) |
 | Query | `Query_APP_MBR_GRP_REG_010100_000005` | 대상 회원 알림 등록 (그룹 가입 요청) |
 
 ## 3. 입출력 스펙
@@ -107,3 +107,4 @@
 |---|---|---|---|
 | 2026-12-20 | 신규 | 최초 작성 | Claude Code |
 | 2026-12-20 | 수정 | F-07 반영: 미가입자 사전 등록 폐지(`_000002` 폐지), 해시 조회·가입 요청(`REQUESTED`)·알림 추가 | Claude Code |
+| 2026-12-21 | 수정 | `_000004` Query 설명을 등록부(`PROGRAM_LIST.md` §6.1)와 일치시킴: "기존 그룹 정보 조회 (기존 그룹에 추가 시)" — 문서 정정, 동작 변경 없음 | Claude Code |
