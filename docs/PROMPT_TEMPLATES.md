@@ -308,3 +308,59 @@ CLAUDE.md → .claude/rules/*.md → PROJECT_GUIDE.md → DESIGN_SYSTEM.md
    마지막 줄에 "프롬프트를 실행해줘" 승인 대기 문구를 출력하세요. 승인 전에는 파일을 바꾸지 마세요.
 7. 실행 후 변경한 파일 경로 전체, 갱신한 ID, 미처리 항목을 보고하세요.
 ```
+
+## 8. 신규 화면 — HTML 시안을 React 페이지로 작성 (2026-12-21)
+
+> Stitch AI 등으로 만든 HTML 시안을 React Web(또는 App) 페이지 1개로 옮기는 요청입니다. 짧게 `신규 : {FE_ID} 아래 HTML을 React Web 페이지로 작성해줘`라고 요청하면 아래 형식으로 펼쳐 진행합니다.
+> 시안 HTML은 대화창에 붙여 넣지 말고 **파일로 저장해 경로만** 전달합니다(시안에 base64 이미지가 들어 있으면 수십만 자가 되어 대화 맥락을 넘깁니다).
+> 공통 인프라(앱 골격·`router/`·`layouts/`·`styles/tokens.css`·`components/common/`)가 아직 없으면 이 요청 전에 골격 생성 요청을 먼저 진행합니다.
+
+```
+신규 : {FE_ID} ({화면명})
+아래 HTML 시안을 React {Web|App} 페이지로 작성해줘.
+
+[대상]
+- FE ID     : {FE_ID} ({WEB 일반 사용자|WEB 관리자|APP}, {공개|로그인|직원|관리자} 화면, 상위 ID {상위 ID 또는 없음})
+- 대응 ID   : {대응 APP ID} / {대응 WEB 관리자 ID} — 이번 범위 아님
+- 거래별 MD : docs/{Web|App}/{Dawon|MeerKat}/{FE_ID} ({화면명}).md  ← 먼저 읽고 입출력 스펙을 따를 것
+- 화면 URL  : /{web|web/admin|app}/{dawon|meerkat}/{대}/{중}/{소}/{일련번호}
+
+[시안]
+- HTML 파일: {시안 HTML 경로}
+- 시안은 레이아웃·문구 참고용. 아래 프로젝트 규칙이 시안보다 우선
+
+[생성 파일]
+- {Web|App}/{Dawon|MeerKat}/src/pages/{user/|admin/|}{대}/{FE_ID}.jsx  (컴포넌트명 = FE ID)
+- {Web|App}/{Dawon|MeerKat}/src/api/{FE_ID}.api.js                    (이 화면의 API 호출만)
+- 공통 인프라(레이아웃·tokens.css·router·모달)가 없으면 따로 보고하고, 이 화면 파일에 만들지 말 것
+
+[시안 → 프로젝트 규칙 변환]
+1. Tailwind CDN·인라인 config 제거 → tokens.css CSS 변수만 사용 (HEX 하드코딩 금지, 고정 7색 외 금지)
+2. 시안 글꼴 → Pretendard, 크기 20/18/15/13/11px (시안의 다른 크기는 가까운 값으로)
+3. (WEB) 헤더·로고·푸터·사이드바는 WebUserLayout / WebAdminLayout 담당 → 화면은 본문만 작성
+   (공간다원 로고 전체 왼쪽 위 고정은 레이아웃·공통 모달이 처리, DESIGN_SYSTEM.md §5.1)
+4. 시안 안의 임시 데이터 제거 → 거래별 MD의 API 응답으로 그림
+5. 시안 안의 base64 이미지 제거 → 실제 자원(public/brand/, API 주소, 화면 생성 QR 등)으로 대체
+6. 폼은 거래별 MD의 요청 본문·검증·응답 코드별 안내를 따름 (개인정보는 요청 본문으로만, URL·로그·저장소 금지)
+7. 상태 색상·칩·카드·버튼 규격은 DESIGN_SYSTEM.md §3~§8, 터치 영역 44px 이상, 대비 4.5:1 이상
+8. (WEB) 최소 너비 1024px, 관리자 화면은 표·검색 바·페이지네이션·사유 입력 모달 규격(§7.2)
+9. {화면별 추가 규칙}
+
+[범위 밖]
+- Backend(Route/Service/Query), 대응 채널 화면, 공통 인프라 신규 작성 — 필요하면 영향 ID와 변경안으로 보고만
+
+[절차]
+- 1단계 분석 보고 (생성 파일, 시안과 규칙이 충돌하는 지점, 누락된 공통 인프라) → "프롬프트를 실행해줘" 후 실행
+- 실행 후 거래별 MD 수정·삭제 이력 기록, PROGRAM_LIST 갱신 필요 여부 보고
+```
+
+### 8.1 작성 예 — 공간다원 홈 (`W_Dawon_HOM_PLT_LST_010000`)
+
+| 항목 | 값 |
+|---|---|
+| FE ID | `W_Dawon_HOM_PLT_LST_010000` (WEB 일반 사용자, 공개, 상위 ID 없음) |
+| 대응 ID | `A_Dawon_HOM_PLT_LST_010000` / `W_Dawon_HOM_PLT_LST_510000` |
+| 거래별 MD | `docs/Web/Dawon/W_Dawon_HOM_PLT_LST_010000 (공간다원 홈).md` |
+| 화면 URL | `/web/dawon/hom/plt/lst/010000` (`gonggandawon.kr` 첫 화면) |
+| 생성 파일 | `Web/Dawon/src/pages/user/hom/W_Dawon_HOM_PLT_LST_010000.jsx`, `Web/Dawon/src/api/W_Dawon_HOM_PLT_LST_010000.api.js` |
+| 화면별 추가 규칙 | 플랫폼 데이터는 `GET /api/web/dawon/hom/plt/lst/010000?platformId=`, 문자 받기는 `POST .../sms`(Turnstile 토큰·수신 동의 필수, `HOM_SMS_ENABLED=false`·한도 초과·봇 차단 안내), QR은 Google Play 주소로 화면에서 생성, 플랫폼은 아이콘 + 이름으로 구분(카드 `repeat(auto-fill, minmax(240px, 1fr))`), 유튜브 자리표시자 `#3D2B1F` 10% + 재생 아이콘 `#D99B52`, 최대 콘텐츠 폭 1200px (§4.1, `DESIGN_SYSTEM.md` §8) |
