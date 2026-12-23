@@ -25,7 +25,7 @@ export function fetchInvite({ inviteCd, signal }) {
   return http.get(`${BASE}/invite`, { query: { inviteCd }, signal });
 }
 
-/** 3.5 가입 — { accessToken, user{ userNm, friendCd } } (WEB은 Refresh 토큰을 HttpOnly 쿠키로 받음) */
+/** 3.5 가입 — { accessToken, user{ userNm, friendCd }, friendYn } (WEB은 Refresh 토큰을 HttpOnly 쿠키로 받음). 요청에 mobileNo 포함(2026-12-23) */
 export function join(payload) {
   return http.post(BASE, payload);
 }

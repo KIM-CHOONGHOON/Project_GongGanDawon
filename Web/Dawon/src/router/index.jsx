@@ -10,8 +10,17 @@ import AdminGuard from './AdminGuard.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_010000.jsx';
 import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
+import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_020000.jsx';
 
-import { HOME_PATH, ADMIN_HOME_PATH, SIGNUP_PATH } from './paths.js';
+import {
+  HOME_PATH,
+  ADMIN_HOME_PATH,
+  SIGNUP_PATH,
+  LOGIN_PATH,
+  FIND_ACCOUNT_PATH,
+  MEMBER_HOME_PATH,
+  STAFF_HOME_PATH,
+} from './paths.js';
 
 /** 아직 화면 파일이 없는 경로에 쓰는 자리표시자 */
 function Pending({ pgmId }) {
@@ -45,6 +54,20 @@ export const router = createBrowserRouter([
           </>
         ),
       },
+      // 로그인도 모달 화면 — 공간다원 홈을 배경으로 띄웁니다 (2026-12-23)
+      {
+        path: LOGIN_PATH,
+        element: (
+          <>
+            <W_Dawon_HOM_PLT_LST_010000 />
+            <W_Dawon_AUT_LGN_DTL_020000 />
+          </>
+        ),
+      },
+      // 화면 파일이 아직 없는 경로 — 로그인 모달에서 이동하는 곳 (2026-12-23)
+      { path: FIND_ACCOUNT_PATH, element: <Pending pgmId="W_Dawon_AUT_LGN_UPD_020100" /> },
+      { path: MEMBER_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_MYP_DSH_020000" /> },
+      { path: STAFF_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_STF_DSH_030000" /> },
       { path: '*', element: <NotFound /> },
     ],
   },

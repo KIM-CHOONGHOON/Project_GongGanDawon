@@ -351,6 +351,7 @@ function StepAccount({ mobile, verifyToken, agrees, invite, inviteCd, onDone }) 
     try {
       const data = await join({
         verifyToken,
+        mobileNo: mobile, // 서버가 인증 토큰의 번호 해시와 같은지 확인한 뒤 암호화해 저장
         email: normEmail,
         password,
         userNm: userNm.trim(),

@@ -4,6 +4,12 @@
 
 const ID_RULES = {
   TB_HOM_SMS_LOG: { column: 'HOM_SMS_LOG_ID', prefix: 'HS', digits: 12 },
+  TB_AUTH_SMS: { column: 'SMS_AUTH_ID', prefix: 'SA', digits: 10 },
+  TB_USER: { column: 'USER_ID', prefix: '', digits: 15 }, // 회원번호만 접두사 없는 숫자 15자리
+  TB_USER_AGREE: { column: 'AGREE_ID', prefix: 'AG', digits: 10 },
+  TB_USER_PWD_HIST: { column: 'PWD_HIST_ID', prefix: 'PH', digits: 10 },
+  TB_USER_SESSION: { column: 'SESSION_ID', prefix: 'SS', digits: 12 },
+  TB_NOTICE_MSG: { column: 'NOTICE_ID', prefix: 'N', digits: 11 },
 };
 
 /**

@@ -804,7 +804,7 @@ CREATE TABLE IF NOT EXISTS TB_AUTH_SMS (
     SMS_AUTH_ID       CHAR(12)      NOT NULL COMMENT '인증ID (SA + 10자리)',
     MOBILE_HASH       CHAR(64)      NOT NULL COMMENT '휴대전화 검색 해시 (원문 미저장)',
     SMS_PURPOSE_CD    VARCHAR(30)   NOT NULL COMMENT '용도 (SMS_PURPOSE: JOIN/FIND_EMAIL/RESET_PWD/CHANGE_MOBILE)',
-    CODE_HASH         CHAR(64)      NOT NULL COMMENT '인증번호 해시 (SHA-256)',
+    CODE_HASH         CHAR(64)      NOT NULL COMMENT '인증번호 해시 (HMAC-SHA256)',
     EXPIRE_DT         DATETIME      NOT NULL COMMENT '만료일시 (발송 + 3분)',
     TRY_CNT           INT           NOT NULL DEFAULT 0 COMMENT '입력 시도 횟수 (5회 초과 시 무효)',
     VERIFY_DT         DATETIME      NULL     COMMENT '인증 성공일시',

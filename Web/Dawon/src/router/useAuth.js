@@ -1,6 +1,83 @@
-// 로그인 상태 조회 — 공통 인프라 (자리표시)
-// 토큰 보관(Access 메모리, Refresh HttpOnly 쿠키)·pgmAuth[] 메뉴·auth:pgm-changed 수신은
-// 로그인 화면(W_Dawon_AUT_LGN_DTL_020000) 작업 때 이 파일에서 구현합니다. 지금은 항상 로그인 전 상태입니다.
+// 로그인 상태 — 공통 인프라 (2026-12-23 구현, 로그인 W_Dawon_AUT_LGN_DTL_020000)
+// - Access 토큰은 이 모듈 메모리에만 둡니다(localStorage·sessionStorage 저장 금지). Refresh 토큰은 HttpOnly 쿠키(서버가 관리).
+// - 앱을 처음 열면 /refresh 로 로그인 상태를 복원합니다(쿠키가 없으면 로그인 전 상태).
+// - 401 이면 api/http.js 가 갱신을 시도하고, 실패하면 로그인 전 상태로 돌립니다.
+// - auth:pgm-changed(소켓) 수신 → refreshSession() 호출은 소켓 클라이언트 작성 때 연결합니다.
+import { useEffect, useSyncExternalStore } from 'react';
+import { AUTH_LOGOUT_PATH, http, refreshSession, setAccessTokenProvider, setAuthHandlers } from '../api/http.js';
+
+const LOGGED_OUT = Object.freeze({
+  ready: false,
+  isLoggedIn: false,
+  user: null,
+  pgmAuth: [],
+  pgmAuthVer: 0,
+  mobileVerifyRequiredYn: 'N',
+});
+
+let accessToken = null;
+let state = LOGGED_OUT;
+const listeners = new Set();
+
+function setState(next) {
+  state = next;
+  listeners.forEach((fn) => fn());
+}
+
+function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** 로그인·가입·갱신 응답을 보관 — data: { accessToken, user, pgmAuth, pgmAuthVer, mobileVerifyRequiredYn } */
+export function signIn(data) {
+  accessToken = data?.accessToken || null;
+  setState({
+    ready: true,
+    isLoggedIn: !!accessToken,
+    user: data?.user ?? null,
+    pgmAuth: Array.isArray(data?.pgmAuth) ? data.pgmAuth : [],
+    pgmAuthVer: Number(data?.pgmAuthVer) || 0,
+    mobileVerifyRequiredYn: data?.mobileVerifyRequiredYn === 'Y' ? 'Y' : 'N',
+  });
+}
+
+/** 로그인 전 상태로 (서버 호출 없음) */
+function clearSession() {
+  accessToken = null;
+  setState({ ...LOGGED_OUT, ready: true });
+}
+
+/** 로그아웃 — 서버 세션 종료 + 쿠키 삭제. 서버 호출이 실패해도 화면은 로그인 전 상태로 돌립니다 */
+export async function signOut() {
+  try {
+    if (accessToken) await http.post(AUTH_LOGOUT_PATH, {});
+  } catch {
+    // 이미 끝난 세션 등 — 무시
+  } finally {
+    clearSession();
+  }
+}
+
+setAccessTokenProvider(() => accessToken);
+setAuthHandlers({
+  onRefreshed: (data) => signIn(data),
+  onAuthLost: () => clearSession(),
+});
+
+// 처음 한 번만 로그인 상태 복원
+let restoreStarted = false;
+function restoreOnce() {
+  if (restoreStarted) return;
+  restoreStarted = true;
+  refreshSession().catch(() => clearSession());
+}
+
+/** 로그인 상태 조회 — { ready, isLoggedIn, user, pgmAuth, pgmAuthVer, mobileVerifyRequiredYn } */
 export function useAuth() {
-  return { user: null, pgmAuth: [], isLoggedIn: false };
+  const snapshot = useSyncExternalStore(subscribe, () => state, () => state);
+  useEffect(() => {
+    restoreOnce();
+  }, []);
+  return snapshot;
 }

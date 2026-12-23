@@ -1510,14 +1510,14 @@
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000012` | 내 친구 코드·번호 찾기 허용 조회 | TB_USER | SELECT |
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000013` | 번호로 찾기 허용 변경 | TB_USER | UPDATE |
 
-### 6.9 WEB 일반 사용자 회원·인증·친구 (102개)
+### 6.9 WEB 일반 사용자 회원·인증·친구 (103개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
 | `W_Dawon_AUT_SGN_REG_010000` | `Query_W_Dawon_AUT_SGN_REG_010000_000001` | 번호별 당일 발송 건수 (MOBILE_HASH·용도) | TB_AUTH_SMS | SELECT |
 |  | `Query_W_Dawon_AUT_SGN_REG_010000_000002` | IP별 당일 발송 건수 (REQ_IP_HASH) | TB_AUTH_SMS | SELECT |
 |  | `Query_W_Dawon_AUT_SGN_REG_010000_000003` | 인증번호 등록 (CODE_HASH, 3분 만료) | TB_AUTH_SMS | INSERT |
-|  | `Query_W_Dawon_AUT_SGN_REG_010000_000004` | 인증 대상 잠금 조회 (번호 해시·용도, 최근 미인증 건, FOR UPDATE) | TB_AUTH_SMS | SELECT |
+|  | `Query_W_Dawon_AUT_SGN_REG_010000_000004` | 인증 대상 잠금 조회 (인증ID·용도, 만료·인증 완료 여부, FOR UPDATE) | TB_AUTH_SMS | SELECT |
 |  | `Query_W_Dawon_AUT_SGN_REG_010000_000005` | 입력 시도·인증 성공 갱신 (TRY_CNT, VERIFY_DT, VERIFY_TOKEN_HASH) | TB_AUTH_SMS | UPDATE |
 |  | `Query_W_Dawon_AUT_SGN_REG_010000_000006` | 이메일 중복 확인 (EMAIL_HASH) | TB_USER | SELECT |
 |  | `Query_W_Dawon_AUT_SGN_REG_010000_000007` | 인증 토큰 잠금 조회 (VERIFY_TOKEN_HASH, 미사용·10분 이내, FOR UPDATE) | TB_AUTH_SMS | SELECT |
@@ -1533,6 +1533,7 @@
 |  | `Query_W_Dawon_AUT_SGN_REG_010000_000017` | 친구 관계 두 행 등록 (초대 친구 자동 수락) | TB_USER_FRIEND | INSERT |
 |  | `Query_W_Dawon_AUT_SGN_REG_010000_000018` | 알림 등록 (번호 해제 안내·초대자 가입 안내) | TB_NOTICE_MSG | INSERT |
 |  | `Query_W_Dawon_AUT_SGN_REG_010000_000019` | 친구 코드 중복 확인 (FRIEND_CD) | TB_USER | SELECT |
+|  | `Query_W_Dawon_AUT_SGN_REG_010000_000020` | 인증번호 무효화 (발송 실패 시 EXPIRE_DT 현재로) | TB_AUTH_SMS | UPDATE |
 | `W_Dawon_AUT_LGN_DTL_020000` | `Query_W_Dawon_AUT_LGN_DTL_020000_000001` | 회원 잠금 조회 (EMAIL_HASH, 회원 구분 포함, FOR UPDATE) | TB_USER | SELECT |
 |  | `Query_W_Dawon_AUT_LGN_DTL_020000_000002` | 로그인 실패 횟수·잠금 갱신 | TB_USER | UPDATE |
 |  | `Query_W_Dawon_AUT_LGN_DTL_020000_000003` | 로그인 성공 갱신 (실패 0·최종 로그인·재해시) | TB_USER | UPDATE |
@@ -1808,13 +1809,13 @@
 | WEB 일반 사용자 확장 | 14 | 14 | 154 |
 | WEB 관리자 확장 | 14 | 14 | 78 |
 | APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 102 |
-| WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 102 |
+| WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 103 |
 | WEB 관리자 회원·인증·친구 | 8 | 8 | 47 |
 | WEB 관리자 시스템 관리 (`SYS`) | 3 | 3 | 29 |
 | APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
-| **합계** | **105** | **105** | **949** |
+| **합계** | **105** | **105** | **950** |
 
 ## 8. 변경 이력
 
@@ -1833,6 +1834,9 @@
 | 2026-12-21 | 공간다원 홈페이지 `HOM` 12개 거래별 MD 작성(상태 `설계`, D-25), API §5.12~5.14, Query 74개(APP 23 · WEB 일반 사용자 23 · WEB 관리자 28), 합계 Query 948개 | Claude Code |
 | 2026-12-21 | ID 채번 체계 변경(D-26): FE ID를 `{A\|W}_{Dawon\|MeerKat}_대_중_소_일련번호`로 바꾸고 105개 재채번(일련번호 유지, Dawon 27 · MeerKat 78), BE·Route·Service·Query ID 동일 규칙 변경, API·화면 URL에 제품(`dawon`·`meerkat`) 추가, 거래별 MD를 `docs/{App\|Web}/{Dawon\|MeerKat}/`로 이동, 옛 ID → 새 ID 대응표 §9 (FE/BE 105개·Query 948개 유지) | Claude Code |
 | 2026-12-21 | `W_Dawon_HOM_PLT_LST_010000` Backend 개발: 로고·QR 이미지 API 2개(`/logo`·`/qr`) 추가, Query `_000008` 신규 채번, 합계 Query 949개 | Claude Code |
+| 2026-12-23 | `W_Dawon_AUT_LGN_DTL_020000` Frontend(로그인 모달)·Backend 개발 완료 (API 3개, Query `_000001`~`_000012` 구현, 신규 채번 없음, 합계 Query 950개 유지) | Claude Code |
+| 2026-12-23 | `W_Dawon_AUT_SGN_REG_010000` Backend 개발 완료(이메일 중복 확인·초대 코드 확인·가입, Query `_000006`~`_000019` 구현, 신규 채번 없음, 합계 Query 950개 유지) | Claude Code |
+| 2026-12-23 | `W_Dawon_AUT_SGN_REG_010000` Backend 일부 개발(인증번호 발송·확인, 알리고): Query `_000020` 인증번호 무효화 신규 채번, `_000004` 설명 보정, 합계 Query 950개 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

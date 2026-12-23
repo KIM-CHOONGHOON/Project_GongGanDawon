@@ -1,0 +1,92 @@
+/* W_Dawon_AUT_LGN_DTL_020000 — 로그인 (모달). 색·글꼴은 tokens.css 변수만 씁니다. */
+
+.section { display: flex; flex-direction: column; gap: var(--space-3); }
+.block { width: 100%; }
+.srOnly {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* 입력 */
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.input {
+  width: 100%; height: var(--button-height); padding: 0 var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-button);
+  background: var(--color-card); color: var(--color-text); font: var(--font-body);
+}
+.input::placeholder { color: var(--color-text-40); }
+.input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+.input:disabled { background: var(--color-bg); }
+.pwWrap { position: relative; }
+.pwInput { padding-right: 52px; }
+.eye {
+  position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%);
+  width: var(--touch-min); height: var(--touch-min); border: 0; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--color-text-60); cursor: pointer;
+}
+.eye:hover { color: var(--color-text); }
+
+/* 글자 */
+.h2 { margin: 0; font: var(--font-h2); color: var(--color-text); }
+.bodyMuted { margin: 0; font: var(--font-body); color: var(--color-text-60); }
+.caption { margin: 0; font: var(--font-caption); }
+.muted { color: var(--color-text-60); }
+.strong { font: var(--font-body-strong); color: var(--color-text); }
+.center { text-align: center; }
+.nums { font-variant-numeric: tabular-nums; }
+.error { margin: 0; font: var(--font-caption); color: var(--color-alert); }
+.headText { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* 로그인 중 표시 */
+.spinner {
+  display: inline-block; width: 16px; height: 16px; margin-right: var(--space-2);
+  border: 2px solid var(--color-card); border-top-color: transparent; border-radius: var(--radius-pill);
+  animation: spin 0.8s linear infinite; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 이메일 찾기 · 비밀번호 재설정 */
+.findRow { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.textLink {
+  display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-2);
+  font: var(--font-caption); color: var(--color-primary); text-decoration: none;
+}
+.textLink:hover { text-decoration: underline; }
+.divider { width: 1px; height: 12px; background: var(--color-border); }
+
+/* 회원 가입 */
+.joinBox {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  padding-top: var(--space-4); border-top: 1px solid var(--color-border);
+}
+.joinButton {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; height: var(--button-height);
+  border: 1px solid var(--color-primary); border-radius: var(--radius-button);
+  background: var(--color-card); color: var(--color-primary); font: var(--font-body-strong); text-decoration: none;
+}
+.joinButton:hover { background: var(--color-bg); }
+
+/* 기기 한도 초과 — 기기 목록 */
+.deviceList {
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-card);
+}
+.deviceRow {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4);
+  border-left: 4px solid transparent; cursor: pointer;
+}
+.deviceRow + .deviceRow { border-top: 1px solid var(--color-border); }
+.deviceRow:hover { background: var(--color-bg); }
+.deviceRowChecked { background: var(--color-bg); border-left-color: var(--color-primary); }
+.radio { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--color-primary); }
+.deviceIcon { flex: none; color: var(--color-text); }
+.deviceText { display: flex; flex-direction: column; min-width: 0; }
+.actions { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* 번호 재인증 안내 */
+.centerBox { align-items: center; text-align: center; gap: var(--space-4); padding: var(--space-2) 0; }
+.infoIcon { color: var(--color-primary); }
+
+/* 텍스트 버튼(취소·나중에 하기) — 골드 글자 */
+.block.goldText { color: var(--color-primary); }
+.centerBox .actions { width: 100%; }

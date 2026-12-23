@@ -35,6 +35,53 @@ export function setAccessTokenProvider(fn) {
   accessTokenProvider = typeof fn === 'function' ? fn : () => null;
 }
 
+// ---------------------------------------------------------------------
+// 토큰 갱신 (2026-12-23, 로그인 W_Dawon_AUT_LGN_DTL_020000 MD §1 동작 규칙)
+// 401(4010) 응답을 받으면 로그인 BE 의 /refresh 를 한 번 부르고(HttpOnly 쿠키), 성공하면 원래 요청을 다시 보냅니다.
+// 갱신 결과는 router/useAuth.js 가 등록한 처리기로 넘깁니다.
+// ---------------------------------------------------------------------
+export const AUTH_REFRESH_PATH = '/api/web/dawon/aut/lgn/dtl/020000/refresh';
+export const AUTH_LOGOUT_PATH = '/api/web/dawon/aut/lgn/dtl/020000/logout';
+const AUTH_BASE_PATH = '/api/web/dawon/aut/lgn/dtl/020000';
+
+let authHandlers = { onRefreshed: () => {}, onAuthLost: () => {} };
+export function setAuthHandlers(handlers) {
+  authHandlers = { ...authHandlers, ...handlers };
+}
+
+let refreshInFlight = null;
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+/** Refresh 쿠키로 새 Access 토큰을 받습니다 (동시에 여러 번 불러도 요청은 1번). 실패하면 ApiError */
+export function refreshSession() {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        let data;
+        try {
+          data = await request('POST', AUTH_REFRESH_PATH, { body: {}, skipAuthRetry: true });
+        } catch (err) {
+          // 다른 탭이 방금 갱신한 경우: 새 쿠키로 한 번 더 시도
+          if (err instanceof ApiError && err.detailCd === 'REFRESH_RACE') {
+            await wait(400);
+            data = await request('POST', AUTH_REFRESH_PATH, { body: {}, skipAuthRetry: true });
+          } else {
+            throw err;
+          }
+        }
+        authHandlers.onRefreshed(data);
+        return data;
+      } catch (err) {
+        if (err instanceof ApiError && err.code === API_CODE.UNAUTHORIZED) authHandlers.onAuthLost();
+        throw err;
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
+  }
+  return refreshInFlight;
+}
+
 function buildQuery(query) {
   if (!query) return '';
   const params = new URLSearchParams();
@@ -52,7 +99,7 @@ function buildQuery(query) {
  * @param {{ query?: object, body?: object, signal?: AbortSignal }} [options]
  * @returns {Promise<any>} 성공 시 data
  */
-export async function request(method, path, { query, body, signal } = {}) {
+export async function request(method, path, { query, body, signal, skipAuthRetry = false } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const token = accessTokenProvider();
@@ -80,6 +127,17 @@ export async function request(method, path, { query, body, signal } = {}) {
   }
 
   if (!payload || payload.success !== true) {
+    // 토큰을 보냈는데 401 이면 한 번 갱신 후 다시 요청 (로그인·갱신 API 자체는 제외)
+    if (
+      !skipAuthRetry &&
+      token &&
+      payload?.code === API_CODE.UNAUTHORIZED &&
+      path !== AUTH_BASE_PATH &&
+      path !== AUTH_REFRESH_PATH
+    ) {
+      await refreshSession();
+      return request(method, path, { query, body, signal, skipAuthRetry: true });
+    }
     throw new ApiError({
       code: payload?.code,
       message: payload?.message,

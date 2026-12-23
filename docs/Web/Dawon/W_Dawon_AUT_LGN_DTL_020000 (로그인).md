@@ -14,18 +14,21 @@
 | 상위 화면 | – |
 | 주 사용자 | 미로그인 회원 |
 | 진입 | 앱 실행 시 Refresh 실패, 로그아웃 후, 가입 화면 "로그인" |
-| 이동 화면 | 성공 → 마지막 하단 탭. 번호 재인증 필요 → `W_Dawon_AUT_LGN_UPD_020100`(휴대전화 변경 모드). "이메일 찾기·비밀번호 재설정" → `W_Dawon_AUT_LGN_UPD_020100` |
+| 이동 화면 | 성공 → 로그인 모달을 열기 전 화면(헤더가 넘긴 `returnTo`), 없으면 공간다원 홈 `W_Dawon_HOM_PLT_LST_010000`. 번호 재인증 필요 → 안내 화면에서 "번호 인증하기" → `W_Dawon_AUT_LGN_UPD_020100`(휴대전화 변경 모드, 화면 준비 중) / "나중에 하기" → 이전 화면. "이메일 찾기·비밀번호 재설정" → `W_Dawon_AUT_LGN_UPD_020100`. "회원 가입" → `W_Dawon_AUT_SGN_REG_010000` |
 | 화면 경로 | `/web/dawon/aut/lgn/dtl/020000` |
 | 접근 권한 | 공개(로그인 전) + 요청 한도 `common/rateLimit.js` (IP·번호 기준). 로그아웃 API만 `requireAuth` (JWT + 세션 `ACTIVE` + 회원 `ACTIVE`) |
 | 근거 설계서 | `docs/Design/` `10_AUTH_MEMBER.md` §4.3·§5·§7 |
 | 목적 | 이메일·비밀번호로 로그인하고, 기기 한도(휴대전화 2·태블릿 1·PC 1)를 넘으면 로그아웃할 기기를 골라 로그인을 마치며, Refresh 토큰으로 항상 로그인 상태를 유지 |
 
-**화면 구성 (WEB 일반 사용자 레이아웃, 가운데 카드 400px)**
+**화면 구성 (모달 480px, 2026-12-23 변경 — 공간다원 홈을 배경으로 띄움, 화면 경로 `/web/dawon/aut/lgn/dtl/020000`)**
 
 | 영역 | 구성 |
 |---|---|
-| 로그인 카드 | APP과 같은 입력. "이 브라우저에서 로그인 유지"는 항상 켬(90일) |
-| 기기 한도 모달 | 로그인된 기기 표 + "로그아웃하고 로그인" 위험 버튼 |
+| 공통 | 공통 `Modal`(왼쪽 위 공간다원 로고 24px·닫기 X). 딤 클릭으로는 닫히지 않음(Esc·X는 닫힘) |
+| ① 로그인 폼 (제목 "로그인") | 이메일 주소·비밀번호(보기 전환) 입력, 안내 "이 브라우저에서 90일 동안 로그인이 유지됩니다", 오류 문구(`#FF5A5F`), "로그인" 기본 버튼(두 칸 입력 전 비활성, 처리 중 "로그인하는 중"), "이메일 찾기 · 비밀번호 재설정" 텍스트 링크, "아직 회원이 아닌가요?" + "회원 가입" 보조 버튼 |
+| ② 기기 한도 초과 (응답 `4090`) | 제목 "로그인할 기기를 정해 주세요", "PC는 1대까지…" 안내, 기기 행 라디오(기기 이름·유형·최근 사용일시, 선택 행 `#FFF8EE` 배경 + 왼쪽 4px `#D99B52`), "로그아웃하고 로그인" 위험 버튼(선택 전 비활성) → 같은 API를 `revokeSessionId`로 다시 호출, "취소" → ① |
+| ③ 번호 재인증 안내 (`mobileVerifyRequiredYn='Y'`) | 정보 아이콘 `#D99B52`, "휴대전화 번호를 다시 인증해 주세요", "번호 인증하기"(기본)·"나중에 하기"(텍스트) |
+| 헤더 (공통 레이아웃) | 로그인 전 "로그인"·"회원 가입"(현재 화면을 `returnTo`로 넘김), 로그인 후 "{이름}님"·"로그아웃" |
 
 **동작 규칙**
 - 5회 연속 실패 시 10분 잠금(`LOCK_UNTIL_DT`), 성공하면 실패 횟수 0
@@ -34,7 +37,11 @@
 - 이전 형식(bcrypt) 비밀번호는 로그인 성공 시 Argon2id로 재해시하고 이력 `REHASH`를 남깁니다
 - 토큰 갱신(`refresh`)은 공통 API 클라이언트(공통 인프라)가 401 응답 시 이 화면 BE의 URL로 호출합니다
 - WEB 관리자 영역도 이 화면(WEB 일반 사용자)으로 로그인하고 PC 슬롯을 함께 씁니다
-- WEB은 기기 유형을 서버가 `PC`로 고정합니다. Refresh 토큰은 `HttpOnly`·`Secure`·`SameSite=Strict` 쿠키로만 주고받습니다
+- WEB은 기기 유형을 서버가 `PC`로 고정합니다. Refresh 토큰은 `HttpOnly`·`Secure`·`SameSite=Strict` 쿠키(`dw_rt`, Path `/api`)로만 주고받습니다
+- 로그인 실패 횟수 갱신(`_000002`)은 커밋한 뒤 `4010`을 돌려줍니다. 없는 이메일과 틀린 비밀번호는 같은 문구, 5회째 실패는 `4030`(`LOGIN_LOCKED`)
+- 직전 Refresh 값이 30초 안에 다시 오면(탭 두 개가 동시에 갱신) 세션을 끊지 않고 `4010`(`REFRESH_RACE`) — 공통 API 호출기가 새 쿠키로 한 번 더 갱신합니다
+- Access 토큰은 화면 메모리(공통 인프라 `router/useAuth.js`)에만 두고, 새로 고침하면 `/refresh`로 로그인 상태를 복원합니다
+- 요청 한도: 로그인 IP당 분당 10회·하루 100회, 갱신 IP당 분당 60회
 
 ## 2. ID 매핑
 
@@ -71,8 +78,9 @@
 |  | `password` | string | Y | 로그에 남기지 않음 |
 |  | `device` | `{ deviceTypeCd, deviceUuid, deviceNm, osNm, appVer, pushToken }` | Y |  |
 |  | `revokeSessionId` | string | N | 기기 한도 초과 시 사용자가 고른 세션 |
-| Response `data` | `accessToken`, `refreshToken`, `user{ userNm, userRoleCd }`, `mobileVerifyRequiredYn` |  |  |  |
-| `code=4090`일 때 `data` | `deviceLimit{ deviceTypeCd, sessions[]{ sessionId, deviceNm, osNm, lastUseDt } }` |  |  | 한도 초과: 로그아웃할 기기 선택 요청 |
+| Response `data` | `accessToken`, `user{ userNm, userRoleCd }`, `mobileVerifyRequiredYn` |  |  | WEB은 `refreshToken`을 본문에 싣지 않고 HttpOnly 쿠키로만 내려 줌 |
+| `code=4090`일 때 `data` | `detailCd='DEVICE_LIMIT'`, `deviceLimit{ deviceTypeCd, limitCnt, sessions[]{ sessionId, deviceNm, osNm, lastUseDt } }` |  |  | 한도 초과: 로그아웃할 기기 선택 요청 |
+| 오류 `detailCd` | `LOGIN_FAILED`(4010) · `LOGIN_LOCKED`(4030, `lockRemainMin`) · `USER_INACTIVE`(4030) · `REVOKE_SESSION_INVALID`(4000) · `RATE_LIMIT`(4000) |  |  |  |
 
 **처리 순서 (Service, 단일 트랜잭션)**
 1. `blindHash('EMAIL')` → `_000001` 회원 잠금 조회 → 없음은 `4010`(같은 문구)
@@ -91,7 +99,8 @@
 |---|---|---|---|---|
 | Request | `refreshToken` | string | Y | WEB은 쿠키 |
 |  | `pushToken` | string | N | 바뀌었으면 갱신 |
-| Response `data` | `accessToken`, `refreshToken` |  |  |  |
+| Response `data` | `accessToken`, `user`, `mobileVerifyRequiredYn`, `pgmAuth[]`, `pgmAuthVer` |  |  | WEB은 새 `refreshToken`을 쿠키로만 내려 줌 |
+| 오류 `detailCd` (4010) | `NO_REFRESH` · `REFRESH_INVALID` · `REFRESH_REUSED` · `SESSION_ENDED` · `REFRESH_RACE` |  |  | `REFRESH_RACE` 외에는 쿠키 삭제 |
 
 **처리 순서 (Service)**
 1. SHA-256 → `_000009` 세션 잠금 조회(현재 또는 직전 해시)
@@ -156,4 +165,5 @@
 |---|---|---|---|
 | 2026-12-20 | 신규 | WEB 일반 사용자 화면 최초 작성 (대응 APP `A_Dawon_AUT_LGN_DTL_020000` 기준) | Claude Code |
 | 2026-12-21 | 수정 | F-15 반영: 회원 구분(`userTypeCd`)·허용 화면 목록(`pgmAuth[]`) 응답, JWT `utp` 클레임, `auth:pgm-changed` 수신 | Claude Code |
+| 2026-12-23 | 개발 | Frontend·Backend 개발: 화면을 **모달(480px)** 로 변경(①로그인 폼 ②기기 한도 초과 ③번호 재인증 안내, Stitch 시안 기준), 이동 화면을 WEB 기준(이전 화면·홈)으로 정리, API 3개(로그인·갱신·로그아웃)와 Query `_000001`~`_000012` 구현(신규 채번 없음), 오류 `detailCd`·탭 동시 갱신(`REFRESH_RACE`)·요청 한도 기록. 공통 인프라 `common/auth.js`(`requireAuth`·Refresh 쿠키 읽기·삭제·JWT `utp`), `common/crypto.js`(`needsPasswordRehash`), `api/http.js`(401 자동 갱신), `router/useAuth.js`(로그인 상태), `layouts/WebUserLayout.jsx`(로그아웃·`returnTo`), `router/index.jsx`·`paths.js` 함께 수정. 소켓 `auth:logout`·`notice:new` 발신은 소켓 서버 작성 때 추가, `pgmAuthVer`는 0 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_AUT_LGN_DTL_020000` → `W_Dawon_AUT_LGN_DTL_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |

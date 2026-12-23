@@ -1,9 +1,9 @@
 // WEB 일반 사용자 레이아웃 (공간다원 Web) — 공통 인프라
 // 헤더 64px 고정: 왼쪽 위 공간다원 로고 전체 32px(첫 화면 링크) · 홈페이지 메뉴 · 로그인/회원 메뉴 (docs/Web/README.md §9.3)
 // 본문 최대 폭 1200px, 최소 너비 1024px (DESIGN_SYSTEM.md §7.1·§8)
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import BrandLogo from '../components/common/BrandLogo.jsx';
-import { useAuth } from '../router/useAuth.js';
+import { signOut, useAuth } from '../router/useAuth.js';
 import { HOME_PATH, LOGIN_PATH, MEMBER_HOME_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
 
@@ -30,6 +30,16 @@ const COMPANY = {
 
 export default function WebUserLayout() {
   const { user, isLoggedIn } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  // 로그인 모달을 닫거나 로그인을 마치면 돌아올 화면 (가입·로그인 화면 자체는 제외)
+  const isAuthPage = location.pathname === LOGIN_PATH || location.pathname === SIGNUP_PATH;
+  const returnTo = isAuthPage ? location.state?.returnTo : `${location.pathname}${location.search}${location.hash}`;
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate(HOME_PATH, { replace: true });
+  };
 
   return (
     <div className={styles.page}>
@@ -50,11 +60,12 @@ export default function WebUserLayout() {
                   <NavLink to={STAFF_HOME_PATH} className={styles.staffBadge}>직원 전용</NavLink>
                 )}
                 <NavLink to={MEMBER_HOME_PATH} className={styles.navItem}>{user?.userNm}님</NavLink>
+                <button type="button" className={styles.logoutButton} onClick={handleLogout}>로그아웃</button>
               </>
             ) : (
               <>
-                <Link to={LOGIN_PATH} className={styles.loginButton}>로그인</Link>
-                <Link to={SIGNUP_PATH} className={styles.signupButton}>회원 가입</Link>
+                <Link to={LOGIN_PATH} state={{ returnTo }} className={styles.loginButton}>로그인</Link>
+                <Link to={SIGNUP_PATH} state={{ returnTo }} className={styles.signupButton}>회원 가입</Link>
               </>
             )}
           </div>
