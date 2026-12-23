@@ -18,6 +18,9 @@
 6. `DESIGN_SYSTEM.md` — 디자인 시스템 **(원본 문서)**
 7. `docs/Table/TABLE_LIST.md` — 테이블 목록
 8. `docs/Program/PROGRAM_LIST.md` — 프로그램 ID 목록
+9. `docs/Web/README.md` — WEB 목록·일반 사용자/관리자 영역 규칙
+10. `docs/Design/README.md` — 확장 설계서 목차·결정 사항(D-01~)
+11. `docs/PROMPT_TEMPLATES.md` — 요청 템플릿·Stitch 프롬프트
 
 @.claude/rules/01-governance-and-id.md
 @.claude/rules/02-react-node-db.md
@@ -26,12 +29,14 @@
 @DESIGN_SYSTEM.md
 @docs/Table/TABLE_LIST.md
 @docs/Program/PROGRAM_LIST.md
+@docs/Web/README.md
+@docs/Design/README.md
+@docs/PROMPT_TEMPLATES.md
 
-**필요 시에만 읽는 문서** (해당 거래를 작업할 때 반드시 먼저 읽음)
-- 거래별 명세: `docs/App/*.md`, `docs/Web/*.md` (WEB 목록·영역 규칙: `docs/Web/README.md`)
+**필요 시에만 읽는 문서** (해당 거래를 작업할 때 반드시 먼저 읽음 — 분량이 커서 자동으로 읽지 않음, 2026-12-23)
+- 거래별 명세: `docs/App/Dawon/*.md`, `docs/Web/Dawon/*.md`
 - DDL 원본: `docs/Table/CREATE_TABLES.sql`
-- 요청 템플릿: `docs/PROMPT_TEMPLATES.md`
-- 확장 설계서(배송 `DLV`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): `docs/Design/README.md` → 해당 장. **배송·팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
+- 확장 설계서 각 장 `docs/Design/01~13_*.md`(배송 `DLV`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): 목차 `docs/Design/README.md` → 해당 장. **배송·팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
 
 ---
 
