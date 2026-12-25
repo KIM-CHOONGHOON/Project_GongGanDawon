@@ -36,6 +36,7 @@
 - 배송(`DLV`) API는 `requireAuth` + `requireCompanyRole(roles)`(또는 `requirePartnerMember`)를 적용하고, 헤더 `X-Company-Id`를 검증한 값으로만 `COMPANY_ID` 조건을 겁니다. 모든 배송 Query에 `COMPANY_ID = ?` 필수.
 - 배송 요청·묶음 변경은 `VERSION_NO` 비교(낙관적 잠금), 불일치 시 `4090`.
 - Claude API·지오코딩은 공통 어댑터(`common/ai`, `common/geo`)로만 호출하고 FE에서 직접 호출하지 않습니다. AI에는 전화번호·상세 주소를 보내지 않습니다.
+- 배송 약속어 규칙 분석은 공통 인프라 `common/dlv/promiseParser.js`(DB 없는 순수 함수)만 씁니다. 사전(키워드·거래처·별칭)은 각 화면 BE가 자기 Query로 읽어 넘깁니다. 직원 상담방의 배송업체는 `TB_CHAT_ROOM.DLV_COMPANY_ID`(D-33)
 - 응답 형식(공통): `{ "success": true, "code": "0000", "message": "", "data": { } }`
 - SQL은 **Placeholder(`?`) 바인딩만** 사용합니다. 문자열 결합으로 SQL을 만들지 않습니다.
 - 변경 계열(등록·수정·삭제)은 Service에서 트랜잭션으로 묶고, 실패 시 롤백합니다.

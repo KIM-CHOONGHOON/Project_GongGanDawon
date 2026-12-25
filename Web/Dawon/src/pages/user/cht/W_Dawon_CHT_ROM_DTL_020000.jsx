@@ -1,7 +1,8 @@
 // W_Dawon_CHT_ROM_DTL_020000 — 실시간 대화방 메인 (WEB 일반 사용자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md
 // 2026-12-25 1단계(대화): 메시지·실시간 발신/수신·읽음·안 읽은 수·참여자 대화명(D-32)·나가기.
-// 할 일·일정·파일·배송 탭, 업무 패널은 다음 단계에서 붙입니다.
+// 2026-12-25 2단계(배송, D-33·F-17): 약속어 확인 카드·배송 탭·요약어 관리·3개월 취소 조회 — 하위 모듈 W_Dawon_CHT_ROM_DTL_020000.Dlv.jsx
+// 할 일·일정·파일 탭은 다음 단계에서 붙입니다.
 // 대화방 목록(W_Dawon_CHT_ROM_LST_010000)의 오른쪽에 공통 라우터가 중첩 경로(:roomId)로 그립니다.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -13,6 +14,7 @@ import {
   IconHourglass,
   IconLayoutSidebarRightCollapse,
   IconLayoutSidebarRightExpand,
+  IconPackage,
   IconPencil,
   IconRefresh,
   IconSend,
@@ -22,7 +24,8 @@ import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { emitWithAck, getSocket, useSocketStatus } from '../../../socket/socketClient.js';
-import { getMessages, getRoom, putLeave, putNick, putRead } from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
+import { getDlvCards, getDlvInfo, getMessages, getRoom, putLeave, putNick, putRead } from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
+import { CancelModal, DlvCard, DlvTab, KeywordPanel } from './W_Dawon_CHT_ROM_DTL_020000.Dlv.jsx';
 import styles from './W_Dawon_CHT_ROM_DTL_020000.module.css';
 
 const LIST_PATH = '/web/dawon/cht/rom/lst/010000';
@@ -64,6 +67,13 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   const [nickOpen, setNickOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [toast, setToast] = useState('');
+  // 배송 (2단계)
+  const [panelTab, setPanelTab] = useState('MEMBER');
+  const [dlvInfo, setDlvInfo] = useState(null);
+  const [dlvVer, setDlvVer] = useState(0);
+  const [cards, setCards] = useState([]);
+  const [kwOpen, setKwOpen] = useState(false);
+  const [cancelPreset, setCancelPreset] = useState(null); // null 이면 닫힘
 
   const scrollRef = useRef(null);
   const atBottomRef = useRef(true);
@@ -115,6 +125,36 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
       }
     }
   }, [roomId]);
+
+  // ── 배송 정보·확정 전 카드 (업체가 연결된 방만) ──
+  const loadDlv = useCallback(async () => {
+    try {
+      const d = await getDlvInfo(roomId);
+      setDlvInfo(d);
+      if (d.usableYn === 'Y') {
+        const c = await getDlvCards(roomId);
+        setCards((prev) => [...c.cards, ...prev.filter((x) => x.manual)]);
+      } else {
+        setCards([]);
+      }
+    } catch {
+      setDlvInfo(null);
+    }
+  }, [roomId]);
+
+  useEffect(() => {
+    setDlvInfo(null);
+    setCards([]);
+    setPanelTab('MEMBER');
+    setCancelPreset(null);
+    setKwOpen(false);
+    loadDlv();
+  }, [roomId, loadDlv]);
+
+  const closeCard = useCallback((key) => {
+    if (!key) return;
+    setCards((prev) => prev.filter((c) => (c.parseLogId ?? c.localKey) !== key));
+  }, []);
 
   useEffect(() => {
     setInfo(null);
@@ -223,19 +263,43 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
       if (p.roomId !== roomId) return;
       setInfo((prev) => (prev ? { ...prev, room: { ...prev.room, closedYn: 'Y', canSendYn: 'N', lockReasonCd: 'ROOM_CLOSED', canLeaveYn: 'N' } } : prev));
     };
+    const onParseCard = (p) => {
+      if (p.roomId !== roomId) return;
+      setCards((prev) => (prev.some((c) => c.parseLogId === p.parseLogId) ? prev : [...prev, p]));
+    };
+    const onCardClosed = (p) => {
+      if (p.roomId !== roomId) return;
+      setCards((prev) => prev.filter((c) => c.parseLogId !== p.parseLogId));
+    };
+    const onDlvChanged = (p) => {
+      if (p.roomId !== roomId) return;
+      if (p.reasonCd === 'COMPANY') loadDlv();
+      else setDlvVer((v) => v + 1);
+    };
     s.on('message:new', onNew);
+    s.on('dlv:parse-card', onParseCard);
+    s.on('dlv:card-closed', onCardClosed);
+    s.on('dlv:changed', onDlvChanged);
     s.on('message:read', onRead);
     s.on('member:updated', onMemberUpdated);
     s.on('room:member-left', onMemberLeft);
     s.on('room:closed', onClosed);
     return () => {
       s.off('message:new', onNew);
+      s.off('dlv:parse-card', onParseCard);
+      s.off('dlv:card-closed', onCardClosed);
+      s.off('dlv:changed', onDlvChanged);
       s.off('message:read', onRead);
       s.off('member:updated', onMemberUpdated);
       s.off('room:member-left', onMemberLeft);
       s.off('room:closed', onClosed);
     };
-  }, [roomId, info, navigate]);
+  }, [roomId, info, navigate, loadDlv]);
+
+  // 배송 목록이 바뀌면 오늘 현황도 다시
+  useEffect(() => {
+    if (dlvVer) getDlvInfo(roomId).then(setDlvInfo).catch(() => {});
+  }, [dlvVer, roomId]);
 
   // ── 소켓 방 입장: 연결될 때마다(처음·다시 연결) 들어가고, 끊긴 동안의 메시지를 보충 ──
   const roomReady = !!info && info.room.closedYn === 'N';
@@ -324,6 +388,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   ];
   if (summary.incompleteCnt === 0) chips.push(chips.shift()); // 미완료가 있을 때만 맨 앞
 
+  const showDlvTab = !!dlvInfo && (!!dlvInfo.company || dlvInfo.canLinkYn === 'Y');
   let prevDate = '';
   let prevSender = '';
   const reconnecting = socketStatus === 'disconnected' || socketStatus === 'connecting';
@@ -390,9 +455,15 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
                   <div className={styles.bubbleCol}>
                     {showName && <span className={styles.sender}>{nameOf(m)}</span>}
                     <div className={styles.bubbleLine}>
-                      <p className={`${styles.bubble} ${mine ? styles.bubbleMine : ''}`}>
-                        {m.msgTypeCd === 'TASK' && m.task ? `[업무] ${m.task.taskTitle}` : m.msgCn}
-                      </p>
+                      {m.msgTypeCd === 'DLV' ? (
+                        <p className={`${styles.bubble} ${styles.bubbleDlv}`}>
+                          <IconPackage size={16} stroke={1.75} aria-hidden="true" className={styles.dlvIcon} />{m.msgCn}
+                        </p>
+                      ) : (
+                        <p className={`${styles.bubble} ${mine ? styles.bubbleMine : ''}`}>
+                          {m.msgTypeCd === 'TASK' && m.task ? `[업무] ${m.task.taskTitle}` : m.msgCn}
+                        </p>
+                      )}
                       <span className={styles.meta}>
                         {unread > 0 && <span className={styles.unread}>{unread}</span>}
                         <span className={styles.time}>{hm(m.regDt)}</span>
@@ -435,6 +506,15 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
           </button>
         )}
 
+        {cards.length > 0 && (
+          <div className={styles.cardTray} aria-label="확인 카드">
+            {cards.map((c) => (
+              <DlvCard key={c.parseLogId ?? c.localKey} card={c} roomId={roomId} dlvInfo={dlvInfo} onClosed={closeCard} onToast={showToast}
+                onOpenCancel={(preset) => setCancelPreset(preset)} />
+            ))}
+          </div>
+        )}
+
         {canSend ? (
           <div className={styles.inputBar}>
             <textarea
@@ -442,7 +522,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="메시지 입력 (Enter 보내기 · Shift+Enter 줄바꿈)"
+              placeholder={dlvInfo?.usableYn === 'Y' ? '메시지 입력 · 배송은 1.출발>도착>대1>신발 (Enter 보내기)' : '메시지 입력 (Enter 보내기 · Shift+Enter 줄바꿈)'}
               rows={2}
               aria-label="메시지 입력"
             />
@@ -459,7 +539,18 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
       </div>
 
       {panelOpen && (
-        <aside className={styles.panel} aria-label="참여자">
+        <aside className={styles.panel} aria-label={panelTab === 'DLV' ? '배송' : '참여자'}>
+          {showDlvTab && (
+            <div className={styles.panelTabs} role="tablist" aria-label="오른쪽 패널">
+              <button type="button" role="tab" aria-selected={panelTab === 'MEMBER'} className={panelTab === 'MEMBER' ? styles.panelTabOn : ''} onClick={() => setPanelTab('MEMBER')}>참여자</button>
+              <button type="button" role="tab" aria-selected={panelTab === 'DLV'} className={panelTab === 'DLV' ? styles.panelTabOn : ''} onClick={() => setPanelTab('DLV')}>배송</button>
+            </div>
+          )}
+          {panelTab === 'DLV' && showDlvTab ? (
+            <DlvTab roomId={roomId} dlvInfo={dlvInfo} ver={dlvVer} closed={room.closedYn === 'Y'} onChanged={loadDlv}
+              onOpenKeywords={() => setKwOpen(true)} onOpenCancel={(preset) => setCancelPreset(preset)} onToast={showToast} />
+          ) : (
+          <>
           <h4 className={styles.panelTitle}>내 대화명</h4>
           <div className={styles.myNick}>
             <div>
@@ -494,10 +585,32 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
               <Button variant="secondary" size="sm" onClick={() => setLeaveOpen(true)}>대화방 나가기</Button>
             </div>
           )}
+          </>
+          )}
         </aside>
       )}
 
       {toast && <div className={styles.toast} role="status">{toast}</div>}
+
+      {dlvInfo?.managerYn === 'Y' && <KeywordPanel open={kwOpen} roomId={roomId} onClose={() => setKwOpen(false)} onToast={showToast} />}
+      {dlvInfo?.usableYn === 'Y' && (
+        <CancelModal
+          open={cancelPreset !== null}
+          roomId={roomId}
+          dlvInfo={dlvInfo}
+          preset={cancelPreset}
+          onToast={showToast}
+          onClose={(doneParseLogId) => { closeCard(doneParseLogId); setCancelPreset(null); }}
+          onReturn={(r) => {
+            setCancelPreset(null);
+            setCards((prev) => [...prev, {
+              localKey: `ret-${r.dlvReqId}`, manual: true, action: 'CREATE', dlvTypeCd: 'RETURN', dlvModeCd: 'IMMEDIATE', orgDlvReqId: r.dlvReqId,
+              fromPartner: { partnerId: r.toPartnerId }, toPartner: { partnerId: r.fromPartnerId }, items: r.items, products: r.products,
+              senderDispNm: '반품', missingFields: [], warnings: [],
+            }].filter((c, i, arr) => arr.findIndex((x) => (x.parseLogId ?? x.localKey) === (c.parseLogId ?? c.localKey)) === i));
+          }}
+        />
+      )}
 
       <NickModal
         open={nickOpen}

@@ -147,3 +147,20 @@
   padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
   background: var(--color-text); color: var(--color-card); font: var(--font-caption); box-shadow: var(--shadow-modal);
 }
+
+/* 2단계 배송 (2026-12-25) — 확인 카드 자리·배송 메시지·오른쪽 패널 탭 */
+.cardTray {
+  flex: none; max-height: 55%; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4); background: var(--color-bg); border-top: 1px solid var(--color-border);
+}
+.bubbleDlv {
+  background: var(--color-card); border-color: var(--color-border); border-top: 2px solid var(--color-primary);
+  color: var(--color-text);
+}
+.dlvIcon { vertical-align: -3px; margin-right: 4px; color: var(--color-primary); }
+.panelTabs { display: flex; margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) var(--space-2); border-bottom: 1px solid var(--color-border); }
+.panelTabs button {
+  flex: 1; min-height: 44px; border: 0; border-bottom: 2px solid transparent; background: transparent;
+  font: var(--font-body); color: var(--color-text-60); cursor: pointer;
+}
+.panelTabs .panelTabOn { border-bottom-color: var(--color-primary); color: var(--color-text); font-weight: 600; }

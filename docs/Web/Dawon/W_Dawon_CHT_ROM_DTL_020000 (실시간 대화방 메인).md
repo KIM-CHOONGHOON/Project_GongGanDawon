@@ -49,23 +49,23 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000009` | 내 방별 알림 단계 갱신 (NOTI_LEVEL_CD·NOTI_YN) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000010` | 초대 참여자 등록 (퇴장 회원은 재입장) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000011` | 초대 시스템 메시지 등록 |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000012` | 거래처 방 정보 조회 (ROOM_ID 기준 거래처·업체·업체 설정) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000013` | 보낸 사람 거래처 소속 확인 (활동·수락) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000012` | 방의 배송업체·업체 설정 (거래처 방은 그 거래처의 업체, 직원 상담방은 `TB_CHAT_ROOM.DLV_COMPANY_ID`, D-33) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000013` | 내 거래처 소속 (업체 기준, 활동·수락) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000014` | 업체 사장·관리자 목록 (활동·수락, 확인 카드 대상) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000015` | 거래처·별칭 사전 조회 (업체 단위, 사용 중) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000016` | 약속어 키워드 조회 (시스템 기본 + 업체) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000017` | 분석 이력 등록 (메시지ID 연결) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000018` | 분석 이력 잠금 조회 (FOR UPDATE) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000019` | 분석 이력 확정·거절 갱신 |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000015` | 거래처·별칭 사전 (업체 단위, 사용 중 거래처, 요약어 관리 별칭 목록 겸용) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000016` | 약속어 키워드 (시스템 기본 + 업체, 업체 우선, 요약어 목록 겸용) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000017` | 분석 이력 등록 (RULE, 메시지ID·보낸 사람 거래처, 확인 카드 RESULT_JSON) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000018` | 분석 이력 잠금 조회 (같은 업체·방, FOR UPDATE) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000019` | 분석 이력 확정·거절 갱신 (PARSED 일 때만) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000020` | 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호 포함) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호·묶음 기준 소매점·원 요청·자동 접수) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000022` | 요청 품목 등록 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000023` | 요청 단위 종류 등록 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000024` | 배송 상태 이력 등록 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000025` | 배송 카드 메시지 등록 (MSG_TYPE=DLV) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000026` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000026` | 당일 현황 집계 (요청·취소·미배차·수거·배송 완료 건수) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000027` | 할 일 탭 목록 (팀·참석자 확인 현황) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000028` | 배송 탭 목록 (이 거래처 방의 요청, 전표·품목·종류·상태) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000028` | 배송 탭 목록 (이 방에서 등록한 요청, 일자, 전표·품목·종류·상태·소매점) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000029` | 파일 탭 목록 (대화·업무 파일, 만료 상태) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000030` | 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000031` | 파일 조회 (다운로드 권한·만료 확인) |
@@ -74,6 +74,20 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000034` | 이후 메시지 (재연결 보충) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000035` | 참여자별 안 읽은 수 (room:updated 발신용) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000036` | 대화방 나가기 (D-32) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000037` | 내가 사장·관리자인 업체 목록 (직원 상담방 업체 연결용, D-33) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000038` | 직원 상담방 배송업체 연결·해제 (D-33) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000039` | 업체 요약어 중복 확인 (유형·입력어, 사용 중) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000040` | 업체 요약어 등록 |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000041` | 업체 요약어 사용 중지 (시스템 기본 제외) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000042` | 거래처 별칭 등록 (지운 같은 별칭은 복원, 학습 겸용) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000043` | 거래처 별칭 삭제 (논리 삭제) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000044` | 취소 대상 조회 (배송일자 오늘~3개월 전·예약분, 거래처·전표·상태, 페이징) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000045` | 취소 대상 건수 |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000046` | 요청 잠금 조회 (업체 조건, FOR UPDATE — 취소·반품 원 요청) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000047` | 전표번호로 요청 조회 (약속어 취소, 같은 업체·배송일자) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000048` | 요청 취소 (CANCELED, 버전 비교·증가) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000049` | 배송 취소 알림 등록 (요청자·배정 기사) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000050` | 확정 전 확인 카드 (최근 24시간, 이 방) |
 
 ## 3. 입출력 스펙
 
@@ -213,6 +227,31 @@
 
 **연관 테이블 추가**: `TB_CHAT_ROOM_MBR.ROOM_NICK_NM`(SELECT·UPDATE), `TB_USER.NICK_NM`(SELECT·UPDATE).
 
+### 3.6 후속 수정 반영 (F-17, 2026-12-25) — 2단계 배송 (D-33)
+
+근거: `docs/Design/README.md` D-33, `05_DLV_PARSER.md` §3·§6·§8, `03_DLV_FLOW.md` §3·§4. 3.4의 F-01 설계를 이 단계에서 구현하면서 아래와 같이 넓혔습니다. 이 화면 BE가 직접 등록·취소하고(격리 원칙상 Query는 이 BE가 따로 보유), 별도 화면(`W_Dawon_DLV_REQ_DTL_030200`)으로 이동하지 않습니다. AI 분석(`common/ai/dlvParser.js`)은 아직 쓰지 않고 **규칙 분석만** 합니다(공통 인프라 `backend/src/common/dlv/promiseParser.js`, `rule-1.1`).
+
+**방의 배송업체** — 거래처 방(`PARTNER`)은 그 거래처의 업체, **직원 상담방(`STAFF`)은 새 컬럼 `TB_CHAT_ROOM.DLV_COMPANY_ID`로 연결한 업체**(`_000012`). 배송을 쓸 수 있는 사람 = 그 업체의 활동·수락한 사장·관리자(`_000014`) 또는 거래처 소속(`_000013`). 아니면 `4030` `NOT_DLV_MEMBER`, 업체가 없으면 `4030` `NO_COMPANY`.
+
+**자동 감지** (`message:send` 커밋 뒤 비동기, 실패해도 메시지는 성공): 업체 `ACTIVE` + 보낸 사람 자격 → `_000015`·`_000016` 사전 → 규칙 분석(한 줄 = 1건, 최대 10줄, 번호 `1.` 배송·`2.` 취소·`3.` 반품, 구분 `>`·`/`·`-`, 거래처 정확 일치 → 앞부분 일치 → 편집 거리 2 이하, 보낸 사람 거래처로 빈 쪽 채움, 일반 대화·"1 시간 뒤" 같은 문장은 무시) → 줄마다 `_000017` 분석 이력(`PARSED`) → 취소 줄은 `_000047`로 전표 찾기(남의 거래처 전표는 대상 없음) → 보낸 사람 + 방에 있는 사장·관리자에게만 `dlv:parse-card`.
+
+| Method | 경로 (`/api/web/dawon/cht/rom/dtl/020000` 아래) | 기능 | 처리 |
+|---|---|---|---|
+| GET | `/dlv/info?roomId=` | 배송 탭 초기 정보 | `_000012`·`_000013`·`_000014` → `{ company, usableYn, managerYn, myPartners[], partners[], stats, canLinkYn, linkableCompanies[], today }`. 자격이 없으면 거래처 목록·현황을 주지 않음 |
+| PUT | `/dlv/company` | 직원 상담방 업체 연결·해제 | `{ roomId, companyId \| null }`. 직원 상담방 + 공간다원 직원 + 그 업체의 사장·관리자(`_000037`)만. `_000038` → 시스템 메시지 → 커밋 뒤 `message:new`·`dlv:changed`(`reasonCd:'COMPANY'`) |
+| GET | `/dlv/cards?roomId=` | 확정 전 확인 카드 (다시 열 때) | `_000050` 최근 24시간 `PARSED` 중 내가 만든 카드(관리자는 전부) |
+| GET | `/dlv?roomId=&dlvDt=` | 배송 탭 목록 | `_000028` (기본 오늘). 화면에서 오늘 / 소매점별 / 도매점별로 묶음 |
+| POST | `/dlv` | 확인 카드 확정·직접 등록·반품 | `{ roomId, parseLogId?, orgDlvReqId?, learnYn, final:{ dlvTypeCd, dlvModeCd, hopeDt, fromPartnerId, toPartnerId, items[{bagSizeCd,qty}], products[], memo } }`. 한 트랜잭션: 업체 `ACTIVE`(아니면 `4030`) → `_000018` 카드 잠금(처리됨 `4090` `CARD_DONE`, 남의 카드 `4030`) → 값 검사(배송 도매→소매·반품 소매→도매, 같은 거래처 금지, 거래처 소속은 내 거래처가 출발·도착 중 하나, 봉투 1~999·크기 중복 금지, 종류 5개까지, 예약은 지금 이후 30일 안) → 반품 원 요청(`_000046`, 배송 완료된 배송만, 출발·도착 반대) → 배송일자(예약=희망일, 즉시=오늘, 업체 마감 시각 `CUTOFF_TM` 이후면 다음 날 `nextDayYn='Y'`) → `_000020` 전표번호(9999 초과 `4090`) → `_000021`(자동 분기: `GROUP_BASE_PARTNER_ID` = 소매점, 업체 자동 접수면 `ACCEPTED`) → `_000022` → `_000023` → `_000024` → `_000019` `CONFIRMED` → (관리자 + `learnYn='Y'`) 카드에 적힌 거래처 글자를 `_000042` 별칭으로 학습 → `_000025` 배송 카드 메시지 → `_000005`·`_000006`. 커밋 뒤 `message:new`·`dlv:changed`·`dlv:card-closed`. 응답 `{ dlvReqId, slipNo, slipDispNo(MMDD-0000), dlvDt, dlvStsCd, nextDayYn, retailPartnerNm }` |
+| PUT | `/dlv/reject` | 확인 카드 무시 | `_000018` → `_000019` `REJECTED` → `dlv:card-closed` |
+| GET | `/dlv/cancel-search?roomId=&fromDt=&toDt=&partnerId=&slipNo=&dlvStsCd=&page=&size=` | 취소 대상 조회 | **배송일자 오늘부터 3개월 전까지(예약분은 30일 뒤까지)**, 기본 최근 7일 + 예약분, 벗어나면 `4000` `RANGE`. 거래처 소속은 내 거래처 요청만. `_000044`·`_000045` → 행마다 `cancelableYn`·`notCancelableCd`(`DELIVERED`·`CANCELED`·`PICKED_UP`)·`returnableYn`·`needRecoverMemoYn` |
+| PUT | `/dlv/cancel` | 요청 취소 | `{ roomId, dlvReqId, versionNo, cancelReason(10~500자), recoverMemo?, parseLogId? }`. 한 트랜잭션: `_000046` 잠금 → 내 거래처 확인 → 3개월 지난 요청 `4030` → 버전 불일치 `4090`(최신 상태 반환) → 거래처 소속은 요청·접수·배차만, 관리자는 배송 완료·취소 제외 전부(수거된 건은 회수 메모 필수, 배송 완료는 `4030` `DELIVERED` — 반품으로 안내) → `_000048` → `_000024`(회수 메모) → `_000049` 요청자·기사 알림(본인 제외) → 카드가 있으면 `_000019` → `_000025` 취소 안내 메시지. 커밋 뒤 `message:new`·`dlv:changed`·`dlv:canceled` |
+| GET·POST·PUT | `/dlv/keywords`, `/dlv/keywords/delete` | 요약어 관리 (사장·관리자만, 아니면 `4030` `MANAGER_ONLY`) | 목록 `_000016`(시스템 기본은 읽기 전용) / 추가 `{ keywordTypeCd(SIZE·PRODUCT·ACTION·TIME), keyword(공백·> / @ # , 없이 1~20자), mapValue }` → `_000039` 중복 `4090` → `_000040` / 삭제 `_000041`(시스템 기본은 `4040`) |
+| GET·POST·PUT | `/dlv/aliases`, `/dlv/aliases/delete` | 거래처 별칭 (사장·관리자만) | 목록 `_000015` / 추가 `{ partnerId, aliasNm(1~30자) }` → 다른 거래처 이름·별칭과 같으면 `4090` → `_000042` / 삭제 `_000043` |
+
+**화면** (하위 모듈 `Web/Dawon/src/pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.Dlv.jsx` — 같은 화면 ID 안에서만 씀): 오른쪽 패널 탭 **참여자 / 배송**(업체가 있거나 연결할 수 있을 때), 배송 탭(업체 카드·연결, 약속어 도움말, 요약어 관리·취소 등록 버튼, 오늘 현황, 오늘 / 소매점별 / 도매점별 목록), 입력창 위 **확인 카드 자리**(상단 `#D99B52` 바·공간톡 심볼 20px·유형 배지, 부족한 값은 `#D99B52` 밑줄 + "확인 필요", 거래처 후보 칩, "다음부터 이렇게 인식", 버튼 요청 등록·수정·무시), 요약어 관리 슬라이드 패널(요약어 / 거래처 별칭), 취소 등록 모달(880px, 기간·거래처·전표·상태, 표, 사유 10~500자, 수거 건 회수 메모, 배송 완료 건은 "반품 요청" → 반품 확인 카드). 배송 메시지(`MSG_TYPE_CD='DLV'`)는 흰 말풍선 + 상단 `#D99B52` 선 + 상자 아이콘.
+
+**아직 하지 않은 것**: 업체 채널 `company:{COMPANY_ID}`의 `dlv:requested`·`dlv:stats`(현황 화면 개발 때), AI 보조 분석, 알림 단계·초대·할 일·파일 탭.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -234,6 +273,11 @@
 | `TB_DLV_REQ_ITEM` | SELECT, INSERT | 품목 (F-01) |
 | `TB_DLV_REQ_PRODUCT` | SELECT, INSERT | 종류 (F-01) |
 | `TB_DLV_STATUS_LOG` | INSERT | 요청 이력 (F-01) |
+| `TB_CHAT_ROOM` | UPDATE | 직원 상담방 배송업체 `DLV_COMPANY_ID` 연결 (F-17, D-33) |
+| `TB_DLV_KEYWORD` | INSERT, UPDATE | 업체 요약어 추가·사용 중지 (F-17) |
+| `TB_DLV_PARTNER_ALIAS` | INSERT, UPDATE | 별칭 추가·삭제·학습 (F-17) |
+| `TB_DLV_REQ` | UPDATE | 취소 (F-17), `ORG_DLV_REQ_ID` 반품 원 요청 |
+| `TB_NOTICE_MSG` | INSERT | 배송 취소 알림 (F-17) |
 | `TB_TASK_MBR` | SELECT | 할 일 탭 확인 현황 (F-01·F-02) |
 | `TB_CHAT_ROOM_TEAM` | SELECT | 할 일 탭 팀 (F-01) |
 | `TB_COMM_FILE` | SELECT, INSERT | 대화 첨부·파일 탭, 15일 보관 (F-05) |
@@ -269,6 +313,8 @@
 
 - (F-16) 소켓 경로 `/api/socket.io`, 접속 인증 `auth: { token, channel: 'WEB' }`(공통 `socket/socketServer.js`). 발신(BE) `member:updated` → `room:{ROOM_ID}` `{ roomId, userId, dispNm, roomNickNm }`(대화명 커밋 뒤), `room:member-left` → `room:{ROOM_ID}`·나간 회원 `user:{USER_ID}` `{ roomId, userIds[], newOwnerUserId:null }`(나가기 커밋 뒤). `room:join` 실패 ack `{ error:'4030', reason:'NOT_MEMBER' | 'LEFT' | 'ROOM_CLOSED' }`
 
+- (F-17) 발신(BE) `dlv:parse-card` → 보낸 사람·방에 있는 사장·관리자 `user:{USER_ID}` — 카드 1장(`{ parseLogId, roomId, msgId, regUserId, senderDispNm, action:'CREATE'|'CANCEL', dlvTypeCd, dlvModeCd, hopeDt, fromPartner, toPartner, items, products, memo, missingFields, warnings, confidence, cancelTarget }`), 분석 이력 커밋 뒤 / `dlv:card-closed` → 같은 대상 `{ roomId, parseLogId, parseStsCd, slipDispNo }` / `dlv:changed` → `room:{ROOM_ID}` `{ roomId, reasonCd:'REQUESTED'|'CANCELED'|'COMPANY', dlvReqId, slipDispNo }` / `dlv:canceled` → 요청자·기사 `user:{USER_ID}` `{ dlvReqId, slipDispNo, dlvTypeCd, cancelReason }`. 모두 커밋 뒤. 업체 채널 발신은 다음 단계
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -279,3 +325,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_CHT_ROM_DTL_020000` → `W_MeerKat_CHT_ROM_DTL_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_DTL_020000` → `W_Dawon_CHT_ROM_DTL_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-25 | 수정 | F-16(D-32) 반영·1단계 개발 완료: 대화명·나가기·재연결 보충(`/read`·`/nick`·`/leave`·`afterMsgId`), 소켓 `room:join`·`room:leave`·`message:send`·`message:read`(공통 소켓 서버), Query `_000001`~`_000008` 구현·`_000032`~`_000036` 신규, `_000004` SYSTEM 포함. `_000009`~`_000031`은 다음 단계 | Claude Code |
+| 2026-12-25 | 수정 | F-17(D-33) 2단계 배송 개발: 약속어 자동 감지·확인 카드·확정 등록(자동 분기·전표·자동 접수·마감 후 다음 날)·반품(원 요청)·3개월 취소 조회·취소·요약어/별칭 관리·직원 상담방 업체 연결, API 11개, Query `_000012`~`_000026`·`_000028` 구현·`_000037`~`_000050` 신규(14개), 공통 인프라 `common/dlv/promiseParser.js`, 하위 모듈 `.Dlv.jsx` | Claude Code |

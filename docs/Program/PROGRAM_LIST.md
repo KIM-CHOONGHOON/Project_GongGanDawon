@@ -2,7 +2,7 @@
 
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-25 (직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-25 (대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -410,6 +410,13 @@
 |  | PUT | `/api/web/dawon/cht/rom/dtl/020000/read` | 읽음 위치 (소켓이 끊겼을 때, F-16) |
 |  | PUT | `/api/web/dawon/cht/rom/dtl/020000/nick` | 내 대화명 — 이 방·기본 (F-16) |
 |  | PUT | `/api/web/dawon/cht/rom/dtl/020000/leave` | 대화방 나가기 — 회원 그룹방·직원 상담방 (F-16) |
+|  | GET | `/api/web/dawon/cht/rom/dtl/020000/dlv/info?roomId=` | 배송 탭 초기 정보 (F-17) |
+|  | PUT | `/api/web/dawon/cht/rom/dtl/020000/dlv/company` | 직원 상담방 배송업체 연결·해제 (D-33) |
+|  | GET | `/api/web/dawon/cht/rom/dtl/020000/dlv/cards?roomId=` | 확정 전 확인 카드 (F-17) |
+|  | GET | `/api/web/dawon/cht/rom/dtl/020000/dlv/cancel-search?roomId=&fromDt=&toDt=&partnerId=&slipNo=&dlvStsCd=&page=&size=` | 취소 대상 조회 — 오늘~3개월 전·예약분 (F-17) |
+|  | PUT | `/api/web/dawon/cht/rom/dtl/020000/dlv/cancel` | 배송 요청 취소 (F-17) |
+|  | GET·POST·PUT | `/api/web/dawon/cht/rom/dtl/020000/dlv/keywords · /dlv/keywords/delete` | 요약어 목록·추가·사용 중지 (F-17) |
+|  | GET·POST·PUT | `/api/web/dawon/cht/rom/dtl/020000/dlv/aliases · /dlv/aliases/delete` | 거래처 별칭 목록·추가·삭제 (F-17) |
 |  | Socket | `message:send`, `message:read` | 메시지 전송·읽음 (아래 MD 참조) |
 | `W_Dawon_TSK_SHR_REG_010000` | POST | `/api/web/dawon/tsk/shr/reg/010000` | 일정·약속·업무 등록 |
 | `W_Dawon_TSK_STS_REG_010200` | GET | `/api/web/dawon/tsk/sts/reg/010200?taskId=` | 업무 정보·증빙 조회 |
@@ -865,7 +872,7 @@
 |  | `Query_A_Dawon_TSK_STS_DSH_020000_000006` | 팀 목록 (필터용) | TB_CHAT_ROOM_TEAM | SELECT |
 |  | `Query_A_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (미확인·불참이 있는 일정) | TB_TASK_MBR, TB_TASK_ITEM, TB_USER | SELECT |
 
-### 6.2 WEB 일반 사용자 (82개)
+### 6.2 WEB 일반 사용자 (96개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -900,23 +907,23 @@
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000009` | 내 방별 알림 단계 갱신 (NOTI_LEVEL_CD·NOTI_YN) | TB_CHAT_ROOM_MBR | UPDATE |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000010` | 초대 참여자 등록 (퇴장 회원은 재입장) | TB_CHAT_ROOM_MBR | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000011` | 초대 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000012` | 거래처 방 정보 조회 (ROOM_ID 기준 거래처·업체·업체 설정) | TB_DLV_PARTNER, TB_DLV_COMPANY | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000013` | 보낸 사람 거래처 소속 확인 (활동·수락) | TB_DLV_PARTNER_MBR | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000012` | 방의 배송업체·업체 설정 (거래처 방은 그 거래처의 업체, 직원 상담방은 `TB_CHAT_ROOM.DLV_COMPANY_ID`, D-33) | TB_CHAT_ROOM, TB_DLV_PARTNER, TB_DLV_COMPANY | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000013` | 내 거래처 소속 (업체 기준, 활동·수락) | TB_DLV_PARTNER_MBR, TB_DLV_PARTNER | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000014` | 업체 사장·관리자 목록 (활동·수락, 확인 카드 대상) | TB_DLV_COMPANY_MBR | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000015` | 거래처·별칭 사전 조회 (업체 단위, 사용 중) | TB_DLV_PARTNER, TB_DLV_PARTNER_ALIAS | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000016` | 약속어 키워드 조회 (시스템 기본 + 업체) | TB_DLV_KEYWORD | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000017` | 분석 이력 등록 (메시지ID 연결) | TB_DLV_PARSE_LOG | INSERT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000018` | 분석 이력 잠금 조회 (FOR UPDATE) | TB_DLV_PARSE_LOG | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000019` | 분석 이력 확정·거절 갱신 | TB_DLV_PARSE_LOG | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000015` | 거래처·별칭 사전 (업체 단위, 사용 중 거래처, 요약어 관리 별칭 목록 겸용) | TB_DLV_PARTNER, TB_DLV_PARTNER_ALIAS | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000016` | 약속어 키워드 (시스템 기본 + 업체, 업체 우선, 요약어 목록 겸용) | TB_DLV_KEYWORD | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000017` | 분석 이력 등록 (RULE, 메시지ID·보낸 사람 거래처, 확인 카드 RESULT_JSON) | TB_DLV_PARSE_LOG | INSERT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000018` | 분석 이력 잠금 조회 (같은 업체·방, FOR UPDATE) | TB_DLV_PARSE_LOG | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000019` | 분석 이력 확정·거절 갱신 (PARSED 일 때만) | TB_DLV_PARSE_LOG | UPDATE |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000020` | 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) | TB_DLV_REQ | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호 포함) | TB_DLV_REQ | INSERT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호·묶음 기준 소매점·원 요청·자동 접수) | TB_DLV_REQ | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000022` | 요청 품목 등록 | TB_DLV_REQ_ITEM | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000023` | 요청 단위 종류 등록 | TB_DLV_REQ_PRODUCT | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000024` | 배송 상태 이력 등록 | TB_DLV_STATUS_LOG | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000025` | 배송 카드 메시지 등록 (MSG_TYPE=DLV) | TB_CHAT_MSG | INSERT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000026` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) | TB_DLV_REQ, TB_DLV_REQ_ITEM | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000026` | 당일 현황 집계 (요청·취소·미배차·수거·배송 완료 건수) | TB_DLV_REQ | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000027` | 할 일 탭 목록 (팀·참석자 확인 현황) | TB_TASK_ITEM, TB_TASK_MBR, TB_CHAT_ROOM_TEAM, TB_USER | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000028` | 배송 탭 목록 (이 거래처 방의 요청, 전표·품목·종류·상태) | TB_DLV_REQ, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT, TB_DLV_PARTNER | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000028` | 배송 탭 목록 (이 방에서 등록한 요청, 일자, 전표·품목·종류·상태·소매점) | TB_DLV_REQ, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT, TB_DLV_PARTNER | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000029` | 파일 탭 목록 (대화·업무 파일, 만료 상태) | TB_COMM_FILE | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000030` | 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) | TB_COMM_FILE | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000031` | 파일 조회 (다운로드 권한·만료 확인) | TB_COMM_FILE, TB_CHAT_ROOM_MBR | SELECT |
@@ -925,6 +932,20 @@
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000034` | 이후 메시지 (재연결 보충, afterMsgId, 최대 200건) | TB_CHAT_MSG, TB_USER, TB_CHAT_ROOM_MBR, TB_TASK_ITEM | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000035` | 참여자별 안 읽은 수 (room:updated 발신용) | TB_CHAT_ROOM_MBR, TB_CHAT_MSG | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000036` | 대화방 나가기 (회원 그룹방·직원 상담방, D-32) | TB_CHAT_ROOM_MBR | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000037` | 내가 사장·관리자인 업체 목록 (직원 상담방 업체 연결용, D-33) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000038` | 직원 상담방 배송업체 연결·해제 (D-33) | TB_CHAT_ROOM | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000039` | 업체 요약어 중복 확인 (유형·입력어, 사용 중) | TB_DLV_KEYWORD | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000040` | 업체 요약어 등록 | TB_DLV_KEYWORD | INSERT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000041` | 업체 요약어 사용 중지 (시스템 기본 제외) | TB_DLV_KEYWORD | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000042` | 거래처 별칭 등록 (지운 같은 별칭은 복원, 학습 겸용) | TB_DLV_PARTNER_ALIAS | INSERT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000043` | 거래처 별칭 삭제 (논리 삭제) | TB_DLV_PARTNER_ALIAS | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000044` | 취소 대상 조회 (배송일자 오늘~3개월 전·예약분, 거래처·전표·상태, 페이징) | TB_DLV_REQ, TB_DLV_PARTNER, TB_USER, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000045` | 취소 대상 건수 | TB_DLV_REQ | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000046` | 요청 잠금 조회 (업체 조건, FOR UPDATE — 취소·반품 원 요청) | TB_DLV_REQ, TB_DLV_REQ_ITEM | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000047` | 전표번호로 요청 조회 (약속어 취소, 같은 업체·배송일자) | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_REQ_ITEM | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000048` | 요청 취소 (CANCELED, 버전 비교·증가) | TB_DLV_REQ | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000049` | 배송 취소 알림 등록 (요청자·배정 기사) | TB_NOTICE_MSG | INSERT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000050` | 확정 전 확인 카드 (최근 24시간, 이 방) | TB_DLV_PARSE_LOG | SELECT |
 | `W_Dawon_TSK_SHR_REG_010000` | `Query_W_Dawon_TSK_SHR_REG_010000_000001` | 참여자 여부 확인 (등록자·참석자·담당자 전원) | TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_W_Dawon_TSK_SHR_REG_010000_000002` | 업무 등록 (팀·종일 여부·대표 담당자) | TB_TASK_ITEM | INSERT |
 |  | `Query_W_Dawon_TSK_SHR_REG_010000_000003` | 업무 카드 메시지 등록 | TB_CHAT_MSG | INSERT |
@@ -1841,7 +1862,7 @@
 | 구분 | 화면(FE) | BE | Query |
 |---|---|---|---|
 | APP | 8 | 8 | 73 |
-| WEB 일반 사용자 | 8 | 8 | 82 |
+| WEB 일반 사용자 | 8 | 8 | 96 |
 | WEB 관리자 | 8 | 8 | 64 |
 | APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 154 |
 | WEB 일반 사용자 확장 | 14 | 14 | 154 |
@@ -1853,7 +1874,7 @@
 | APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
-| **합계** | **106** | **106** | **971** |
+| **합계** | **106** | **106** | **985** |
 
 ## 8. 변경 이력
 
@@ -1883,6 +1904,7 @@
 | 2026-12-25 | `W_Dawon_MBR_INV_LST_020100`(받은 초대·소속 수락) FE·BE 개발 완료 — API 3개, Query `_000001`~`_000014` 구현, 공통 `idGenerator` 메시지ID(`TB_CHAT_MSG` `M`+12) 규칙, 헤더·직원 상단 바 "받은 초대" 링크. 소켓 발신은 소켓 서버 구현 때, 신규 채번 없음, 합계 Query 952개 유지 | Claude Code |
 | 2026-12-25 | 공간톡 심볼 관리(D-31): `W_Dawon_SYS_SYM_MNG_530000` 신규 채번(`SYS` Root 53, 중분류 `SYM`)·거래별 MD·FE·BE 개발 완료 — API 6개, Query 10개, 테이블 `TB_SYMBOL`, 공통 인프라 공개 경로 `/api/common/dawon/symbol/{SYMBOL_CD}`(`common/symbol.js`). 합계 FE/BE 106개·Query 962개 | Claude Code |
 | 2026-12-25 | 직원 상담방·대화명(D-32)·대화 1단계(F-16): `W_Dawon_CHT_ROM_LST_010000`·`W_Dawon_CHT_ROM_REG_010100`(개발완료)·`W_Dawon_CHT_ROM_DTL_020000`(1단계: 메시지·읽음·대화명·나가기, 배송·할 일·파일은 다음 단계) FE·BE 개발 — 신규 API 5개(후보·직원 회원 검색·읽음·대화명·나가기), Query 9개 신규(REG `_000008`~`_000011`, DTL `_000032`~`_000036`), 공통 인프라 소켓 서버·클라이언트. 신규 화면 채번 없음(직원은 일반 영역 화면을 직원 레이아웃에서 씀). 합계 Query 971개 | Claude Code |
+| 2026-12-25 | 대화방 2단계 배송(D-33·F-17): `W_Dawon_CHT_ROM_DTL_020000` 약속어 자동 감지·확인 카드·확정 등록·반품·3개월 취소·요약어/별칭 관리·직원 상담방 업체 연결 — 신규 API 9개(`/dlv/info`·`/dlv/company`·`/dlv/cards`·`/dlv/cancel-search`·`/dlv/cancel`·`/dlv/keywords`(목록·추가·삭제)·`/dlv/aliases`(목록·추가·삭제)), 설계 API 3개(`/dlv`·`/dlv/reject`·`GET /dlv`) 구현, Query `_000012`~`_000026`·`_000028` 구현·`_000037`~`_000050` 14개 신규, 공통 인프라 `common/dlv/promiseParser.js`. 신규 화면 채번 없음. 합계 Query 985개 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

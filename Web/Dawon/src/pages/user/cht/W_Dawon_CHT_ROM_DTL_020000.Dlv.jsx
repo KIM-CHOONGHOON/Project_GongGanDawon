@@ -1,0 +1,720 @@
+// W_Dawon_CHT_ROM_DTL_020000 — 실시간 대화방 메인의 배송 부분 (같은 화면 ID 안의 하위 모듈, 다른 화면에서 import 하지 않습니다)
+// 거래별 MD: docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md §3.10~3.20 (2026-12-25, D-33·F-17)
+// 확인 카드(보낸 사람·업체 관리자에게만), 배송 탭, 요약어 관리(슬라이드 패널), 3개월 취소 조회(모달).
+// 자동 등록하지 않습니다 — 사용자가 카드에서 "요청 등록"을 눌러야 등록됩니다(D-06).
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { IconArrowBackUp, IconArrowRight, IconPackage, IconSearch, IconTrash, IconX } from '@tabler/icons-react';
+import Button from '../../../components/common/Button.jsx';
+import Modal from '../../../components/common/Modal.jsx';
+import Pagination from '../../../components/common/Pagination.jsx';
+import SlidePanel from '../../../components/common/SlidePanel.jsx';
+import {
+  getAliases, getCancelSearch, getDlvList, getKeywords, postAlias, postDlv, postKeyword,
+  putAliasDelete, putDlvCancel, putDlvCompany, putDlvReject, putKeywordDelete,
+} from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
+import styles from './W_Dawon_CHT_ROM_DTL_020000.Dlv.module.css';
+
+export const BAG_NM = { L: '대', M: '중', S: '소' };
+export const PRODUCT_NM = { CLOTHES: '의류', WOMEN: '여성의류', MEN: '남성의류', KIDS: '아동복', SHOES: '신발', BAG: '가방', ACC: '잡화', ETC: '기타' };
+const PRODUCTS = Object.keys(PRODUCT_NM);
+const STS = {
+  REQUESTED: { nm: '요청', cls: 'stsRequested' },
+  ACCEPTED: { nm: '접수', cls: 'stsAccepted' },
+  ASSIGNED: { nm: '배차', cls: 'stsAssigned' },
+  PICKED_UP: { nm: '수거', cls: 'stsPicked' },
+  DELIVERED: { nm: '배송 완료', cls: 'stsDelivered' },
+  CANCELED: { nm: '취소', cls: 'stsCanceled' },
+};
+const TYPE_NM = { DELIVERY: '배송', RETURN: '반품' };
+const KEYWORD_TYPE_NM = { SIZE: '크기', PRODUCT: '종류', ACTION: '동작', TIME: '시간' };
+const MAP_VALUE_NM = {
+  ...BAG_NM, ...PRODUCT_NM, DELIVERY: '배송', RETURN: '반품', CANCEL: '취소', IMMEDIATE: '즉시', '+1D': '내일', '+2D': '모레', '+3D': '3일 뒤',
+};
+const NOT_CANCELABLE = { DELIVERED: '배송 완료 · 취소 불가', CANCELED: '이미 취소됨', PICKED_UP: '수거됨 · 관리자만 취소' };
+const REASON_MIN = 10;
+const REASON_MAX = 500;
+const len = (s) => [...(s ?? '')].length;
+const toLocalInput = (dt) => (dt ? dt.slice(0, 16).replace(' ', 'T') : '');
+const fromLocalInput = (v) => (v ? `${v.replace('T', ' ')}:00` : null);
+
+/** 봉투 배지 [대 2][중 1] */
+export function BagBadges({ items }) {
+  return (
+    <span className={styles.bags}>
+      {(items ?? []).map((i) => (
+        <span key={i.bagSizeCd} className={styles.bag}>{BAG_NM[i.bagSizeCd] ?? i.bagSizeCd} <b>{i.qty}</b></span>
+      ))}
+    </span>
+  );
+}
+
+function StsChip({ cd }) {
+  const s = STS[cd] ?? { nm: cd, cls: 'stsRequested' };
+  return <span className={`${styles.sts} ${styles[s.cls]}`}>{s.nm}</span>;
+}
+
+function TypeBadge({ cd }) {
+  if (cd === 'RETURN') return <span className={styles.typeBadge}><IconArrowBackUp size={12} aria-hidden="true" /> 반품</span>;
+  if (cd === 'CANCEL') return <span className={`${styles.typeBadge} ${styles.typeCancel}`}><IconX size={12} aria-hidden="true" /> 취소</span>;
+  return <span className={styles.typeBadge}><IconArrowRight size={12} aria-hidden="true" /> 배송</span>;
+}
+
+// =====================================================================
+// 확인 카드
+// =====================================================================
+
+/** 확인 카드 한 장 — CREATE(등록) 또는 CANCEL(취소). manual 카드는 반품 요청처럼 화면에서 만든 카드 */
+export function DlvCard({ card, roomId, dlvInfo, onClosed, onToast, onOpenCancel }) {
+  if (card.action === 'CANCEL') return <CancelCard card={card} roomId={roomId} onClosed={onClosed} onToast={onToast} onOpenCancel={onOpenCancel} />;
+  return <CreateCard card={card} roomId={roomId} dlvInfo={dlvInfo} onClosed={onClosed} onToast={onToast} />;
+}
+
+function CardShell({ card, title, children }) {
+  return (
+    <section className={styles.card} aria-label={title}>
+      <header className={styles.cardHead}>
+        <img className={styles.cardSymbol} src="/api/common/dawon/symbol/DEFAULT" alt="" width={20} height={20}
+          onError={(e) => { e.currentTarget.src = '/brand/gonggantalk-symbol.png'; }} />
+        <strong className={styles.cardTitle}>{title}</strong>
+        <TypeBadge cd={card.action === 'CANCEL' ? 'CANCEL' : card.dlvTypeCd} />
+        {card.senderDispNm && <span className={styles.cardFrom}>{card.manual ? '직접 등록' : `${card.senderDispNm} · ${card.regDt?.slice(11, 16) ?? ''}`}</span>}
+      </header>
+      {card.rawLine && <p className={styles.rawLine}>“{card.rawLine}”</p>}
+      {children}
+    </section>
+  );
+}
+
+function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
+  const partners = useMemo(() => dlvInfo?.partners ?? [], [dlvInfo]);
+  const managerYn = dlvInfo?.managerYn === 'Y';
+  const [v, setV] = useState(() => ({
+    dlvTypeCd: card.dlvTypeCd ?? 'DELIVERY',
+    dlvModeCd: card.dlvModeCd ?? 'IMMEDIATE',
+    hopeDt: card.hopeDt ?? '',
+    fromPartnerId: card.fromPartner?.partnerId ?? '',
+    toPartnerId: card.toPartner?.partnerId ?? '',
+    items: Object.fromEntries(['L', 'M', 'S'].map((s) => [s, card.items?.find((i) => i.bagSizeCd === s)?.qty ?? ''])),
+    products: card.products?.length ? card.products : ['ETC'],
+    memo: card.memo ?? '',
+  }));
+  const [editing, setEditing] = useState((card.missingFields ?? []).length > 0 || (card.warnings ?? []).length > 0 || card.manual);
+  const [learn, setLearn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const fromType = v.dlvTypeCd === 'DELIVERY' ? 'WHOLESALE' : 'RETAIL';
+  const toType = v.dlvTypeCd === 'DELIVERY' ? 'RETAIL' : 'WHOLESALE';
+  const nameOf = (id) => partners.find((p) => p.partnerId === id)?.partnerNm ?? '';
+  const items = ['L', 'M', 'S'].filter((s) => Number(v.items[s]) > 0).map((s) => ({ bagSizeCd: s, qty: Number(v.items[s]) }));
+  const missing = {
+    from: !v.fromPartnerId,
+    to: !v.toPartnerId,
+    items: !items.length || items.some((i) => !Number.isInteger(i.qty) || i.qty > 999),
+    hopeDt: v.dlvModeCd === 'RESERVED' && !v.hopeDt,
+  };
+  const ready = !Object.values(missing).some(Boolean) && v.fromPartnerId !== v.toPartnerId;
+  const retailNm = nameOf(v.dlvTypeCd === 'DELIVERY' ? v.toPartnerId : v.fromPartnerId);
+  const set = (patch) => setV((prev) => ({ ...prev, ...patch }));
+
+  const register = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      const d = await postDlv({
+        roomId,
+        parseLogId: card.manual ? undefined : card.parseLogId,
+        orgDlvReqId: card.orgDlvReqId,
+        learnYn: learn ? 'Y' : 'N',
+        final: { dlvTypeCd: v.dlvTypeCd, dlvModeCd: v.dlvModeCd, hopeDt: v.dlvModeCd === 'RESERVED' ? v.hopeDt : null, fromPartnerId: v.fromPartnerId, toPartnerId: v.toPartnerId, items, products: v.products, memo: v.memo.trim() || null },
+      });
+      onToast(`${d.slipDispNo} ${TYPE_NM[v.dlvTypeCd]} 요청을 등록했습니다.${d.nextDayYn === 'Y' ? ' (마감 후라 다음 날 처리)' : ''}`);
+      onClosed(card.parseLogId ?? card.localKey);
+    } catch (e) {
+      if (e.data?.parseStsCd || e.detailCd === 'CARD_DONE') onClosed(card.parseLogId);
+      setErr(e.message || '등록하지 못했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const ignore = async () => {
+    if (card.manual) { onClosed(card.localKey); return; }
+    setBusy(true);
+    try {
+      await putDlvReject(roomId, card.parseLogId);
+    } catch { /* 이미 처리된 카드도 닫음 */ }
+    onClosed(card.parseLogId);
+  };
+
+  const partnerField = (label, key, type, side, isMissing) => (
+    <label className={styles.cardField}>
+      <span className={styles.cardLabel}>{label}</span>
+      <select className={isMissing ? styles.need : ''} value={v[key]} onChange={(e) => set({ [key]: e.target.value })}>
+        <option value="">고르세요</option>
+        {partners.filter((p) => p.partnerTypeCd === type).map((p) => <option key={p.partnerId} value={p.partnerId}>{p.partnerNm}</option>)}
+      </select>
+      {side?.candidates?.length > 1 && !v[key] && (
+        <span className={styles.cands}>
+          {side.candidates.filter((c) => c.partnerTypeCd === type).map((c) => (
+            <button type="button" key={c.partnerId} className={styles.cand} onClick={() => set({ [key]: c.partnerId })}>{c.partnerNm}</button>
+          ))}
+        </span>
+      )}
+      {isMissing && <span className={styles.needText}>확인 필요{side?.text ? ` — “${side.text}”` : ''}</span>}
+    </label>
+  );
+
+  return (
+    <CardShell card={card} title={card.manual ? '반품 요청' : `${TYPE_NM[v.dlvTypeCd]} 요청 확인`}>
+      {!editing ? (
+        <dl className={styles.view}>
+          <div><dt>출발 → 도착</dt><dd>{nameOf(v.fromPartnerId)} <IconArrowRight size={14} aria-hidden="true" /> {nameOf(v.toPartnerId)}</dd></div>
+          <div><dt>일시</dt><dd>{v.dlvModeCd === 'RESERVED' ? `예약 ${v.hopeDt.slice(5, 16)}` : '즉시'}</dd></div>
+          <div><dt>봉투</dt><dd><BagBadges items={items} /></dd></div>
+          <div><dt>종류</dt><dd className={styles.prodView}>{v.products.map((p) => <span key={p} className={styles.prod}>{PRODUCT_NM[p]}</span>)}</dd></div>
+          {v.memo && <div><dt>메모</dt><dd>{v.memo}</dd></div>}
+        </dl>
+      ) : (
+        <div className={styles.edit}>
+          <div className={styles.seg} role="group" aria-label="유형">
+            {['DELIVERY', 'RETURN'].map((t) => (
+              <button type="button" key={t} disabled={!!card.orgDlvReqId} className={v.dlvTypeCd === t ? styles.segOn : ''}
+                onClick={() => set({ dlvTypeCd: t, fromPartnerId: v.toPartnerId, toPartnerId: v.fromPartnerId })}>{TYPE_NM[t]}</button>
+            ))}
+          </div>
+          <div className={styles.twoCol}>
+            {partnerField('출발', 'fromPartnerId', fromType, card.fromPartner, missing.from)}
+            {partnerField('도착', 'toPartnerId', toType, card.toPartner, missing.to)}
+          </div>
+          <div className={styles.cardField}>
+            <span className={styles.cardLabel}>일시</span>
+            <div className={styles.inline}>
+              <div className={styles.seg} role="group" aria-label="즉시·예약">
+                <button type="button" className={v.dlvModeCd === 'IMMEDIATE' ? styles.segOn : ''} onClick={() => set({ dlvModeCd: 'IMMEDIATE' })}>즉시</button>
+                <button type="button" className={v.dlvModeCd === 'RESERVED' ? styles.segOn : ''} onClick={() => set({ dlvModeCd: 'RESERVED' })}>예약</button>
+              </div>
+              {v.dlvModeCd === 'RESERVED' && (
+                <input type="datetime-local" className={missing.hopeDt ? styles.need : ''} value={toLocalInput(v.hopeDt)}
+                  onChange={(e) => set({ hopeDt: fromLocalInput(e.target.value) ?? '' })} aria-label="예약 일시" />
+              )}
+            </div>
+            {missing.hopeDt && <span className={styles.needText}>확인 필요 — 예약 일시</span>}
+          </div>
+          <div className={styles.cardField}>
+            <span className={styles.cardLabel}>봉투 수량</span>
+            <div className={styles.inline}>
+              {['L', 'M', 'S'].map((s) => (
+                <label key={s} className={styles.qty}>
+                  <span>{BAG_NM[s]}</span>
+                  <input type="number" min={0} max={999} inputMode="numeric" value={v.items[s]} className={missing.items ? styles.need : ''}
+                    onChange={(e) => set({ items: { ...v.items, [s]: e.target.value.replace(/\D/g, '').slice(0, 3) } })} aria-label={`${BAG_NM[s]} 봉투 수량`} />
+                </label>
+              ))}
+            </div>
+            {missing.items && <span className={styles.needText}>확인 필요 — 봉투 수량(1~999)</span>}
+          </div>
+          <div className={styles.cardField}>
+            <span className={styles.cardLabel}>종류</span>
+            <div className={styles.prodPick}>
+              {PRODUCTS.map((p) => {
+                const on = v.products.includes(p);
+                return (
+                  <button type="button" key={p} className={`${styles.prodBtn} ${on ? styles.prodOn : ''}`} aria-pressed={on}
+                    onClick={() => {
+                      const next = on ? v.products.filter((x) => x !== p) : [...v.products.filter((x) => x !== 'ETC' || p === 'ETC'), p].slice(0, 5);
+                      set({ products: next.length ? next : ['ETC'] });
+                    }}>
+                    {PRODUCT_NM[p]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <label className={styles.cardField}>
+            <span className={styles.cardLabel}>메모</span>
+            <input value={v.memo} onChange={(e) => set({ memo: e.target.value.slice(0, 200) })} placeholder="예: 2층 뒷문" />
+          </label>
+        </div>
+      )}
+      {(card.warnings ?? []).includes('DIRECTION') && editing && (
+        <p className={styles.needText}>배송은 도매점 → 소매점, 반품은 소매점 → 도매점입니다. 출발·도착을 확인해 주세요.</p>
+      )}
+      {ready && v.fromPartnerId !== v.toPartnerId && <p className={styles.classify}>등록하면 전표번호가 붙고 소매점 <b>{retailNm}</b> 묶음 대상으로 분류됩니다.</p>}
+      {managerYn && !card.manual && (card.fromPartner?.text || card.toPartner?.text) && (
+        <label className={styles.learn}>
+          <input type="checkbox" checked={learn} onChange={(e) => setLearn(e.target.checked)} /> 다음부터 이렇게 인식 (입력한 거래처 이름을 별칭으로 저장)
+        </label>
+      )}
+      {err && <p className={styles.err} role="alert">{err}</p>}
+      <footer className={styles.cardFoot}>
+        <Button size="sm" onClick={register} disabled={busy || !ready}>{busy ? '등록 중…' : '요청 등록'}</Button>
+        {!editing && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>수정</Button>}
+        <Button size="sm" variant="text" onClick={ignore} disabled={busy}>{card.manual ? '닫기' : '무시'}</Button>
+      </footer>
+    </CardShell>
+  );
+}
+
+function CancelCard({ card, roomId, onClosed, onToast, onOpenCancel }) {
+  const t = card.cancelTarget;
+  const [reason, setReason] = useState('');
+  const [memo, setMemo] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const picked = t?.dlvStsCd === 'PICKED_UP';
+  const blocked = t && ['DELIVERED', 'CANCELED'].includes(t.dlvStsCd);
+  const ok = t && !blocked && len(reason.trim()) >= REASON_MIN && len(reason.trim()) <= REASON_MAX && (!picked || len(memo.trim()) >= 2);
+
+  const cancel = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      const d = await putDlvCancel({ roomId, dlvReqId: t.dlvReqId, versionNo: t.versionNo, cancelReason: reason.trim(), recoverMemo: picked ? memo.trim() : undefined, parseLogId: card.parseLogId });
+      onToast(`${d.slipDispNo} 요청을 취소했습니다.`);
+      onClosed(card.parseLogId);
+    } catch (e) {
+      setErr(e.message || '취소하지 못했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const ignore = async () => {
+    setBusy(true);
+    try { await putDlvReject(roomId, card.parseLogId); } catch { /* 닫기 */ }
+    onClosed(card.parseLogId);
+  };
+
+  return (
+    <CardShell card={card} title="배송 요청 취소 확인">
+      {t ? (
+        <dl className={styles.view}>
+          <div><dt>전표</dt><dd>{t.slipDispNo} · {TYPE_NM[t.dlvTypeCd]} <StsChip cd={t.dlvStsCd} /></dd></div>
+          <div><dt>출발 → 도착</dt><dd>{t.fromPartnerNm} <IconArrowRight size={14} aria-hidden="true" /> {t.toPartnerNm}</dd></div>
+          <div><dt>봉투</dt><dd><BagBadges items={t.items} /></dd></div>
+        </dl>
+      ) : (
+        <p className={styles.needText}>전표 {card.searchSlip?.slipDispNo}을(를) 찾지 못했습니다. 취소 조회에서 골라 주세요.</p>
+      )}
+      {blocked && <p className={styles.err}>{NOT_CANCELABLE[t.dlvStsCd]}</p>}
+      {t && !blocked && (
+        <>
+          <label className={styles.cardField}>
+            <span className={styles.cardLabel}>취소 사유 <span className={styles.count}>{len(reason.trim())}/{REASON_MAX}</span></span>
+            <textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={`취소 사유를 ${REASON_MIN}자 이상 입력해 주세요`} />
+          </label>
+          {picked && (
+            <label className={styles.cardField}>
+              <span className={styles.cardLabel}>회수 메모 (수거된 요청)</span>
+              <input value={memo} onChange={(e) => setMemo(e.target.value.slice(0, 200))} placeholder="예: 기사님이 도매점으로 회수" />
+            </label>
+          )}
+        </>
+      )}
+      {err && <p className={styles.err} role="alert">{err}</p>}
+      <footer className={styles.cardFoot}>
+        {t && !blocked && <Button size="sm" variant="danger" onClick={cancel} disabled={busy || !ok}>{busy ? '취소 중…' : '취소 등록'}</Button>}
+        {!t && <Button size="sm" variant="secondary" onClick={() => onOpenCancel({ slipNo: card.searchSlip?.slipNo, parseLogId: card.parseLogId })}>취소 조회 열기</Button>}
+        <Button size="sm" variant="text" onClick={ignore} disabled={busy}>무시</Button>
+      </footer>
+    </CardShell>
+  );
+}
+
+// =====================================================================
+// 배송 탭 (오른쪽 패널)
+// =====================================================================
+
+export function DlvTab({ roomId, dlvInfo, ver, closed, onChanged, onOpenKeywords, onOpenCancel, onToast }) {
+  const [view, setView] = useState('ALL');
+  const [list, setList] = useState(null);
+  const [linkId, setLinkId] = useState('');
+  const [linking, setLinking] = useState(false);
+  const usable = dlvInfo?.usableYn === 'Y';
+
+  useEffect(() => {
+    if (!usable) { setList(null); return; }
+    let alive = true;
+    getDlvList(roomId).then((d) => alive && setList(d.requests)).catch(() => alive && setList([]));
+    return () => { alive = false; };
+  }, [roomId, usable, ver]);
+
+  const link = async (companyId) => {
+    setLinking(true);
+    try {
+      await putDlvCompany(roomId, companyId);
+      onToast(companyId ? '배송업체를 연결했습니다.' : '배송업체 연결을 해제했습니다.');
+      onChanged();
+    } catch (e) {
+      onToast(e.message || '연결하지 못했습니다.');
+    } finally {
+      setLinking(false);
+    }
+  };
+
+  const groups = useMemo(() => {
+    if (!list) return [];
+    if (view === 'ALL') return [{ key: 'ALL', nm: null, rows: list }];
+    const by = new Map();
+    for (const r of list) {
+      const key = view === 'RETAIL' ? r.retailPartnerId : r.dlvTypeCd === 'DELIVERY' ? r.fromPartnerId : r.toPartnerId;
+      const nm = view === 'RETAIL' ? r.retailPartnerNm : r.dlvTypeCd === 'DELIVERY' ? r.fromPartnerNm : r.toPartnerNm;
+      if (!by.has(key)) by.set(key, { key, nm, rows: [] });
+      by.get(key).rows.push(r);
+    }
+    return [...by.values()];
+  }, [list, view]);
+
+  if (!dlvInfo) return <p className={styles.muted}>배송 정보를 불러오는 중…</p>;
+
+  return (
+    <div className={styles.tab}>
+      <div className={styles.companyCard}>
+        <IconPackage size={20} stroke={1.75} aria-hidden="true" />
+        <div className={styles.companyMain}>
+          <p className={styles.companyNm}>{dlvInfo.company ? dlvInfo.company.companyNm : '연결된 배송업체 없음'}</p>
+          <p className={styles.muted}>
+            {dlvInfo.company
+              ? `${dlvInfo.managerYn === 'Y' ? '업체 관리자' : dlvInfo.myPartners.map((p) => p.partnerNm).join(', ') || '거래처 소속 아님'} · 마감 ${dlvInfo.company.cutoffTm}${dlvInfo.company.companyStsCd !== 'ACTIVE' ? ' · 운영 중 아님' : ''}`
+              : dlvInfo.roomTypeCd === 'STAFF' ? '직원이 업체를 연결하면 약속어로 배송을 요청할 수 있습니다.' : '거래처 방에서 배송을 처리합니다.'}
+          </p>
+        </div>
+      </div>
+
+      {dlvInfo.canLinkYn === 'Y' && !closed && (
+        <div className={styles.linkRow}>
+          <select value={linkId} onChange={(e) => setLinkId(e.target.value)} aria-label="연결할 배송업체">
+            <option value="">{dlvInfo.company ? '다른 업체로 변경' : '연결할 업체 고르기'}</option>
+            {dlvInfo.linkableCompanies.filter((c) => c.companyId !== dlvInfo.company?.companyId).map((c) => <option key={c.companyId} value={c.companyId}>{c.companyNm}</option>)}
+          </select>
+          <Button size="sm" variant="secondary" disabled={!linkId || linking} onClick={() => link(linkId)}>연결</Button>
+          {dlvInfo.company && <Button size="sm" variant="text" disabled={linking} onClick={() => link(null)}>해제</Button>}
+        </div>
+      )}
+
+      {usable && (
+        <>
+          <div className={styles.help}>
+            <p className={styles.helpTitle}>약속어로 요청하기</p>
+            <code className={styles.grammar}>[번호.] 출발&gt;도착&gt;수량&gt;종류 [@일시] [#메모]</code>
+            <ul className={styles.examples}>
+              <li><b>1</b> 배송 · <code>1.미니버스&gt;화정&gt;대1중1&gt;여성,신발</code></li>
+              <li><b>2</b> 취소 · <code>2.0015</code> 또는 <code>2.1219-0015</code></li>
+              <li><b>3</b> 반품 · <code>3.화정&gt;미니버스&gt;소2 @내일10시</code></li>
+            </ul>
+            <p className={styles.muted}>보내면 확인 카드가 뜹니다. "요청 등록"을 눌러야 등록됩니다.</p>
+          </div>
+          <div className={styles.tabButtons}>
+            {dlvInfo.managerYn === 'Y' && <Button size="sm" variant="secondary" onClick={onOpenKeywords}>요약어 관리</Button>}
+            {!closed && <Button size="sm" variant="secondary" onClick={() => onOpenCancel({})}>취소 등록</Button>}
+          </div>
+          {dlvInfo.stats && (
+            <div className={styles.stats} aria-label="오늘 업체 현황">
+              <span>요청 <b>{dlvInfo.stats.reqCnt}</b></span>
+              <span>미배차 <b>{dlvInfo.stats.unassignedCnt}</b></span>
+              <span>수거 <b>{dlvInfo.stats.pickedCnt}</b></span>
+              <span>완료 <b>{dlvInfo.stats.deliveredCnt}</b></span>
+              {dlvInfo.stats.cancelCnt > 0 && <span className={styles.cancelStat}>취소 {dlvInfo.stats.cancelCnt}</span>}
+            </div>
+          )}
+          <div className={styles.viewTabs} role="tablist" aria-label="보기 기준">
+            {[['ALL', '오늘'], ['RETAIL', '소매점별'], ['WHOLESALE', '도매점별']].map(([k, nm]) => (
+              <button type="button" role="tab" key={k} aria-selected={view === k} className={view === k ? styles.viewOn : ''} onClick={() => setView(k)}>{nm}</button>
+            ))}
+          </div>
+          {list === null && <p className={styles.muted}>불러오는 중…</p>}
+          {list && list.length === 0 && <p className={styles.muted}>이 방에서 오늘 등록한 요청이 없습니다.</p>}
+          {groups.map((g) => (
+            <div key={g.key} className={styles.group}>
+              {g.nm && <p className={styles.groupNm}>{g.nm} <span className={styles.muted}>{g.rows.length}건</span></p>}
+              <ul className={styles.reqList}>
+                {g.rows.map((r) => (
+                  <li key={r.dlvReqId} className={styles.req}>
+                    <div className={styles.reqTop}>
+                      <span className={styles.slip}>{r.slipDispNo}</span>
+                      <TypeBadge cd={r.dlvTypeCd} />
+                      {r.dlvModeCd === 'RESERVED' && <span className={styles.muted}>예약 {r.hopeDt?.slice(11, 16)}</span>}
+                      <StsChip cd={r.dlvStsCd} />
+                    </div>
+                    <p className={styles.route}>{r.fromPartnerNm} <IconArrowRight size={12} aria-hidden="true" /> {r.toPartnerNm}</p>
+                    <BagBadges items={r.items} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+// =====================================================================
+// 요약어 관리 (슬라이드 패널) — 업체 사장·관리자만
+// =====================================================================
+
+export function KeywordPanel({ open, roomId, onClose, onToast }) {
+  const [tab, setTab] = useState('KEYWORD');
+  const [keywords, setKeywords] = useState([]);
+  const [options, setOptions] = useState({});
+  const [aliasPartners, setAliasPartners] = useState([]);
+  const [form, setForm] = useState({ keywordTypeCd: 'SIZE', keyword: '', mapValue: '' });
+  const [aliasForm, setAliasForm] = useState({ partnerId: '', aliasNm: '' });
+  const [filter, setFilter] = useState('');
+  const [err, setErr] = useState('');
+
+  const load = useCallback(async () => {
+    setErr('');
+    try {
+      const [k, a] = await Promise.all([getKeywords(roomId), getAliases(roomId)]);
+      setKeywords(k.keywords);
+      setOptions(k.valueOptions);
+      setAliasPartners(a.partners);
+    } catch (e) {
+      setErr(e.message || '불러오지 못했습니다.');
+    }
+  }, [roomId]);
+
+  useEffect(() => { if (open) load(); }, [open, load]);
+
+  const addKeyword = async () => {
+    setErr('');
+    try {
+      await postKeyword({ roomId, ...form, keyword: form.keyword.trim() });
+      setForm((f) => ({ ...f, keyword: '' }));
+      onToast('요약어를 추가했습니다.');
+      load();
+    } catch (e) { setErr(e.message); }
+  };
+  const delKeyword = async (id) => {
+    try { await putKeywordDelete(roomId, id); load(); } catch (e) { setErr(e.message); }
+  };
+  const addAlias = async () => {
+    setErr('');
+    try {
+      await postAlias({ roomId, partnerId: aliasForm.partnerId, aliasNm: aliasForm.aliasNm.trim() });
+      setAliasForm((f) => ({ ...f, aliasNm: '' }));
+      onToast('별칭을 추가했습니다.');
+      load();
+    } catch (e) { setErr(e.message); }
+  };
+  const delAlias = async (id) => {
+    try { await putAliasDelete(roomId, id); load(); } catch (e) { setErr(e.message); }
+  };
+
+  const shown = keywords.filter((k) => !filter || k.keywordTypeCd === filter);
+  const values = options[form.keywordTypeCd] ?? [];
+
+  return (
+    <SlidePanel open={open} title="요약어 관리" onClose={onClose}>
+      <div className={styles.viewTabs} role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'KEYWORD'} className={tab === 'KEYWORD' ? styles.viewOn : ''} onClick={() => setTab('KEYWORD')}>요약어</button>
+        <button type="button" role="tab" aria-selected={tab === 'ALIAS'} className={tab === 'ALIAS' ? styles.viewOn : ''} onClick={() => setTab('ALIAS')}>거래처 별칭</button>
+      </div>
+      {err && <p className={styles.err} role="alert">{err}</p>}
+      {tab === 'KEYWORD' ? (
+        <>
+          <p className={styles.muted}>업체 요약어가 시스템 기본보다 먼저 쓰입니다. 시스템 기본은 지울 수 없습니다.</p>
+          <div className={styles.addRow}>
+            <select value={form.keywordTypeCd} onChange={(e) => setForm({ keywordTypeCd: e.target.value, keyword: form.keyword, mapValue: '' })} aria-label="유형">
+              {Object.entries(KEYWORD_TYPE_NM).map(([k, nm]) => <option key={k} value={k}>{nm}</option>)}
+            </select>
+            <input value={form.keyword} onChange={(e) => setForm({ ...form, keyword: e.target.value.slice(0, 20) })} placeholder="입력어 (예: 왕봉)" aria-label="입력어" />
+            <select value={form.mapValue} onChange={(e) => setForm({ ...form, mapValue: e.target.value })} aria-label="값">
+              <option value="">값</option>
+              {values.map((v) => <option key={v} value={v}>{MAP_VALUE_NM[v] ?? v}</option>)}
+            </select>
+            <Button size="sm" onClick={addKeyword} disabled={!form.keyword.trim() || !form.mapValue}>추가</Button>
+          </div>
+          <div className={styles.filterRow}>
+            {[['', '전체'], ...Object.entries(KEYWORD_TYPE_NM)].map(([k, nm]) => (
+              <button type="button" key={k || 'ALL'} className={`${styles.prodBtn} ${filter === k ? styles.prodOn : ''}`} onClick={() => setFilter(k)}>{nm}</button>
+            ))}
+          </div>
+          <table className={styles.table}>
+            <thead><tr><th>유형</th><th>입력어</th><th>값</th><th>구분</th><th aria-label="삭제" /></tr></thead>
+            <tbody>
+              {shown.map((k) => (
+                <tr key={k.keywordId}>
+                  <td>{KEYWORD_TYPE_NM[k.keywordTypeCd]}</td>
+                  <td>{k.keyword}</td>
+                  <td>{MAP_VALUE_NM[k.mapValue] ?? k.mapValue}</td>
+                  <td>{k.companyYn === 'Y' ? <span className={styles.own}>업체</span> : <span className={styles.muted}>기본</span>}</td>
+                  <td>{k.companyYn === 'Y' && <button type="button" className={styles.iconBtn} onClick={() => delKeyword(k.keywordId)} aria-label={`${k.keyword} 삭제`}><IconTrash size={16} /></button>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <>
+          <p className={styles.muted}>대화에서 줄여 부르는 거래처 이름을 등록하면 약속어에서 바로 알아봅니다.</p>
+          <div className={styles.addRow}>
+            <select value={aliasForm.partnerId} onChange={(e) => setAliasForm({ ...aliasForm, partnerId: e.target.value })} aria-label="거래처">
+              <option value="">거래처</option>
+              {aliasPartners.map((p) => <option key={p.partnerId} value={p.partnerId}>{p.partnerNm}</option>)}
+            </select>
+            <input value={aliasForm.aliasNm} onChange={(e) => setAliasForm({ ...aliasForm, aliasNm: e.target.value.slice(0, 30) })} placeholder="별칭 (예: 미니)" aria-label="별칭" />
+            <Button size="sm" onClick={addAlias} disabled={!aliasForm.partnerId || !aliasForm.aliasNm.trim()}>추가</Button>
+          </div>
+          <table className={styles.table}>
+            <thead><tr><th>거래처</th><th>구분</th><th>별칭</th></tr></thead>
+            <tbody>
+              {aliasPartners.map((p) => (
+                <tr key={p.partnerId}>
+                  <td>{p.partnerNm}</td>
+                  <td>{p.partnerTypeCd === 'WHOLESALE' ? '도매' : '소매'}</td>
+                  <td className={styles.aliases}>
+                    {p.aliases.length === 0 && <span className={styles.muted}>없음</span>}
+                    {p.aliases.map((a) => (
+                      <span key={a.aliasId} className={styles.aliasChip}>
+                        {a.aliasNm}
+                        <button type="button" onClick={() => delAlias(a.aliasId)} aria-label={`${a.aliasNm} 별칭 삭제`}><IconX size={12} /></button>
+                      </span>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </SlidePanel>
+  );
+}
+
+// =====================================================================
+// 배송 요청 취소 등록 (모달 880px) — 오늘부터 3개월 전까지 + 예약분
+// =====================================================================
+
+export function CancelModal({ open, roomId, dlvInfo, preset, onClose, onToast, onReturn }) {
+  const [cond, setCond] = useState({ fromDt: '', toDt: '', partnerId: '', slipNo: '', dlvStsCd: '' });
+  const [res, setRes] = useState(null);
+  const [page, setPage] = useState(1);
+  const [sel, setSel] = useState(null);
+  const [reason, setReason] = useState('');
+  const [memo, setMemo] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const search = useCallback(async (c, p) => {
+    setErr('');
+    try {
+      const d = await getCancelSearch({ roomId, fromDt: c.fromDt || undefined, toDt: c.toDt || undefined, partnerId: c.partnerId || undefined, slipNo: c.slipNo || undefined, dlvStsCd: c.dlvStsCd || undefined, page: p, size: 10 });
+      setRes(d);
+      setPage(p);
+      setCond((prev) => ({ ...prev, fromDt: d.fromDt, toDt: d.toDt }));
+      setSel((prev) => d.requests.find((r) => r.dlvReqId === prev?.dlvReqId) ?? null);
+    } catch (e) {
+      setErr(e.message || '조회하지 못했습니다.');
+    }
+  }, [roomId]);
+
+  useEffect(() => {
+    if (!open) return;
+    const c = { fromDt: '', toDt: '', partnerId: '', slipNo: preset?.slipNo ?? '', dlvStsCd: '' };
+    setCond(c);
+    setSel(null);
+    setReason('');
+    setMemo('');
+    setRes(null);
+    search(c, 1);
+  }, [open, preset, search]);
+
+  const picked = sel?.dlvStsCd === 'PICKED_UP';
+  const ready = sel && sel.cancelableYn === 'Y' && len(reason.trim()) >= REASON_MIN && len(reason.trim()) <= REASON_MAX && (!picked || len(memo.trim()) >= 2);
+
+  const cancel = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      const d = await putDlvCancel({ roomId, dlvReqId: sel.dlvReqId, versionNo: sel.versionNo, cancelReason: reason.trim(), recoverMemo: picked ? memo.trim() : undefined, parseLogId: preset?.parseLogId });
+      onToast(`${d.slipDispNo} 요청을 취소했습니다.`);
+      onClose(preset?.parseLogId);
+    } catch (e) {
+      setErr(e.message || '취소하지 못했습니다.');
+      if (e.code === '4090') search(cond, page);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal open={open} title="배송 요청 취소 등록" onClose={() => onClose()} width={880}
+      footer={(
+        <>
+          <Button variant="secondary" onClick={() => onClose()}>닫기</Button>
+          <Button variant="danger" onClick={cancel} disabled={!ready || busy}>{busy ? '취소 중…' : '취소 등록'}</Button>
+        </>
+      )}>
+      <div className={styles.searchBar}>
+        <label>기간
+          <span className={styles.inline}>
+            <input type="date" value={cond.fromDt} min={res?.minDt} max={res?.maxDt} onChange={(e) => setCond({ ...cond, fromDt: e.target.value })} aria-label="시작일" />
+            ~
+            <input type="date" value={cond.toDt} min={res?.minDt} max={res?.maxDt} onChange={(e) => setCond({ ...cond, toDt: e.target.value })} aria-label="종료일" />
+          </span>
+        </label>
+        <label>거래처
+          <select value={cond.partnerId} onChange={(e) => setCond({ ...cond, partnerId: e.target.value })}>
+            <option value="">전체</option>
+            {(dlvInfo?.managerYn === 'Y' ? dlvInfo.partners : dlvInfo?.partners ?? []).map((p) => <option key={p.partnerId} value={p.partnerId}>{p.partnerNm}</option>)}
+          </select>
+        </label>
+        <label>전표번호
+          <input value={cond.slipNo} onChange={(e) => setCond({ ...cond, slipNo: e.target.value.replace(/\D/g, '').slice(0, 4) })} placeholder="0015" inputMode="numeric" />
+        </label>
+        <label>상태
+          <select value={cond.dlvStsCd} onChange={(e) => setCond({ ...cond, dlvStsCd: e.target.value })}>
+            <option value="">전체</option>
+            {Object.entries(STS).map(([k, s]) => <option key={k} value={k}>{s.nm}</option>)}
+          </select>
+        </label>
+        <Button size="sm" onClick={() => search(cond, 1)}><IconSearch size={16} aria-hidden="true" /> 조회</Button>
+      </div>
+      <p className={styles.muted}>오늘부터 최대 3개월 전까지(예약은 30일 뒤까지) 조회합니다.{dlvInfo?.managerYn !== 'Y' && ' 내 거래처의 요청만 보입니다.'}</p>
+      {err && <p className={styles.err} role="alert">{err}</p>}
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
+            <tr><th aria-label="선택" /><th>전표</th><th>배송일</th><th>유형</th><th>출발 → 도착</th><th>봉투</th><th>상태</th><th>요청자</th></tr>
+          </thead>
+          <tbody>
+            {res?.requests.map((r) => (
+              <tr key={r.dlvReqId} className={sel?.dlvReqId === r.dlvReqId ? styles.rowOn : ''}>
+                <td>
+                  <input type="radio" name="cancelTarget" disabled={r.cancelableYn !== 'Y'} checked={sel?.dlvReqId === r.dlvReqId}
+                    onChange={() => setSel(r)} aria-label={`${r.slipDispNo} 선택`} />
+                </td>
+                <td className={styles.slip}>{r.slipDispNo}</td>
+                <td>{r.dlvDt.slice(5)}</td>
+                <td><TypeBadge cd={r.dlvTypeCd} /></td>
+                <td>{r.fromPartnerNm} → {r.toPartnerNm}</td>
+                <td><BagBadges items={r.items} /></td>
+                <td>
+                  <StsChip cd={r.dlvStsCd} />
+                  {r.cancelableYn !== 'Y' && <span className={styles.notCancel}>{NOT_CANCELABLE[r.notCancelableCd]}</span>}
+                  {r.returnableYn === 'Y' && (
+                    <button type="button" className={styles.linkBtn} onClick={() => onReturn(r)}>반품 요청</button>
+                  )}
+                </td>
+                <td>{r.reqUserDispNm ?? '-'}</td>
+              </tr>
+            ))}
+            {res && res.requests.length === 0 && <tr><td colSpan={8} className={styles.emptyRow}>조건에 맞는 요청이 없습니다.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      {res && res.totalCnt > 10 && <Pagination page={page} size={10} totalCnt={res.totalCnt} onChange={({ page: p }) => search(cond, p)} />}
+      <label className={styles.cardField}>
+        <span className={styles.cardLabel}>취소 사유 <span className={styles.count}>{len(reason.trim())}/{REASON_MAX}</span></span>
+        <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={`선택한 요청의 취소 사유를 ${REASON_MIN}자 이상 입력해 주세요`} disabled={!sel} />
+      </label>
+      {picked && (
+        <label className={styles.cardField}>
+          <span className={styles.cardLabel}>회수 메모 (수거된 요청)</span>
+          <input value={memo} onChange={(e) => setMemo(e.target.value.slice(0, 200))} placeholder="예: 기사님이 도매점으로 회수" />
+        </label>
+      )}
+    </Modal>
+  );
+}

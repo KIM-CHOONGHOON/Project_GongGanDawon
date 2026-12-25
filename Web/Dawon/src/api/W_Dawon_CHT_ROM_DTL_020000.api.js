@@ -29,3 +29,69 @@ export function putNick(body) {
 export function putLeave(roomId) {
   return http.put(`${BASE}/leave`, { roomId });
 }
+
+// ---------------------------------------------------------------------
+// 2단계 배송 (2026-12-25, D-33·F-17)
+// ---------------------------------------------------------------------
+
+/** 배송 탭 초기 정보 — { company, usableYn, managerYn, myPartners[], partners[], stats, canLinkYn, linkableCompanies[] } */
+export function getDlvInfo(roomId) {
+  return http.get(`${BASE}/dlv/info`, { query: { roomId } });
+}
+
+/** 직원 상담방 배송업체 연결 (companyId null 이면 해제) */
+export function putDlvCompany(roomId, companyId) {
+  return http.put(`${BASE}/dlv/company`, { roomId, companyId });
+}
+
+/** 확정 전 확인 카드 — { cards[] } */
+export function getDlvCards(roomId) {
+  return http.get(`${BASE}/dlv/cards`, { query: { roomId } });
+}
+
+/** 이 방에서 등록한 요청 — { dlvDt, requests[] } */
+export function getDlvList(roomId, dlvDt) {
+  return http.get(BASE + '/dlv', { query: { roomId, dlvDt } });
+}
+
+/** 확인 카드 확정·직접 등록·반품 — body: { roomId, parseLogId?, orgDlvReqId?, learnYn, final } */
+export function postDlv(body) {
+  return http.post(`${BASE}/dlv`, body);
+}
+
+/** 확인 카드 무시 */
+export function putDlvReject(roomId, parseLogId) {
+  return http.put(`${BASE}/dlv/reject`, { roomId, parseLogId });
+}
+
+/** 취소 대상 조회 (오늘~3개월 전, 예약분 포함) */
+export function getCancelSearch(params) {
+  return http.get(`${BASE}/dlv/cancel-search`, { query: params });
+}
+
+/** 요청 취소 — body: { roomId, dlvReqId, versionNo, cancelReason, recoverMemo?, parseLogId? } */
+export function putDlvCancel(body) {
+  return http.put(`${BASE}/dlv/cancel`, body);
+}
+
+/** 요약어(키워드) 목록·추가·사용 중지 */
+export function getKeywords(roomId) {
+  return http.get(`${BASE}/dlv/keywords`, { query: { roomId } });
+}
+export function postKeyword(body) {
+  return http.post(`${BASE}/dlv/keywords`, body);
+}
+export function putKeywordDelete(roomId, keywordId) {
+  return http.put(`${BASE}/dlv/keywords/delete`, { roomId, keywordId });
+}
+
+/** 거래처 별칭 목록·추가·삭제 */
+export function getAliases(roomId) {
+  return http.get(`${BASE}/dlv/aliases`, { query: { roomId } });
+}
+export function postAlias(body) {
+  return http.post(`${BASE}/dlv/aliases`, body);
+}
+export function putAliasDelete(roomId, aliasId) {
+  return http.put(`${BASE}/dlv/aliases/delete`, { roomId, aliasId });
+}

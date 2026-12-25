@@ -100,6 +100,8 @@
 | `TB_PGM_MGMT` (D-26, 2026-12-21) | `SVC_CD`(제품: `DAWON` 공간다원 / `MEERKAT` 미어캣, 기본 `MEERKAT`), `IX_PGM_MGMT_03`, `CK_PGM_MGMT_01`. 프로그램ID 210행을 새 채번 체계로 다시 등록(일련번호 유지), `URL_PATH`에 제품, `DOC_PATH`는 `docs/{App\|Web}/Dawon/` |
 | `TB_DLV_COMPANY_MBR`·`TB_DLV_PARTNER_MBR` (F-10) | `JOIN_STS_CD`·`ACCEPT_DT`, `IX_*_03`. `REQUESTED` 동안 `ACTIVE_YN='N'` → 수락 시 `ACCEPTED` + `ACTIVE_YN='Y'` |
 | `TB_CHAT_ROOM_MBR` (F-11) | `NOTI_LEVEL_CD`(방별 알림 `ALL`/`IMPORTANT`/`OFF`). `NOTI_YN`은 호환용(`OFF`이면 `N`) |
+| `TB_CHAT_ROOM` (D-33, 2026-12-25) | `DLV_COMPANY_ID`(직원 상담방의 배송 처리 업체, FK → `TB_DLV_COMPANY`, `IX_CHAT_ROOM_02`). 거래처 방은 `TB_DLV_PARTNER.ROOM_ID`로 업체를 찾음 |
+| `TB_DLV_REQ` (D-33, 2026-12-25) | `ORG_DLV_REQ_ID`(반품의 원 배송 요청, 자기 참조 FK `FK_DLV_REQ_09`, `IX_DLV_REQ_08`). 배송 완료된 배송은 취소 대신 반품으로 요청 |
 | `TB_CHAT_ROOM_MBR`·`TB_CHAT_ROOM` (D-32, 2026-12-25) | `ROOM_NICK_NM`(대화방별 대화명, 비우면 회원 대화명 `TB_USER.NICK_NM` → 실명). `ROOM_TYPE_CD`에 `STAFF`(직원 상담방, 공간다원 직원이 열고 친구 조건 면제) |
 | `TB_HOM_PLATFORM` (D-28, 2026-12-21) | 로고 저장 파일 컬럼 `LOGO_SAVE_PATH`(저장 폴더 위치)·`LOGO_ORG_FILE_NM`(원본 파일명, 확장자 제외)·`LOGO_FILE_EXT`(원본 확장자)·`LOGO_SAVE_FILE_NM`(저장 파일명 `{PLATFORM_ID}_LOGO.{확장자}`), `CK_HOM_PLATFORM_02`(확장자). 저장 폴더는 플랫폼별 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` — 플랫폼 등록 시 폴더 생성, 로고 갱신 시 같은 폴더·파일명으로 교체. 초기 5행은 `LOGO_SAVE_PATH`만 입력(폴더 생성 완료). 개발 DB는 DROP 후 CREATE |
 | `TB_HOM_PLATFORM` (D-27, 2026-12-21) | QR 저장 파일 컬럼 `QR_SAVE_PATH`(저장 폴더 위치)·`QR_ORG_FILE_NM`(원본 파일명, 확장자 제외)·`QR_FILE_EXT`(원본 확장자)·`QR_SAVE_FILE_NM`(저장 파일명 `{PLATFORM_ID}_QR.{확장자}`), `CK_HOM_PLATFORM_01`(확장자 png·jpg·jpeg·webp·svg). 저장 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code`. 개발 DB는 DROP 후 CREATE, 플랫폼 5행 재등록 |
@@ -299,3 +301,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-25 | 공간톡 심볼 데이터: 감정·행동 심볼 4행 추가(`SY00000005` 이봐요들 `HEY_ALL` · `SY00000006` 모여봐 `GATHER` · `SY00000007` 출발 `DEPART` · `SY00000008` 싫어싫어 `HATE_IT`, 46종 유지) | Claude Code |
 | 2026-12-20 | 배송·팀 일정·공통 파일 확장 17종 추가(29종), `TB_TASK_ITEM` 컬럼 2개 추가, `TB_TASK_FILE` DEPRECATED, 공통 코드 19그룹·61건 추가, 키워드 26건, 신규 프로그램 84행(PLANNED) 등록 | Claude Code |
 | 2026-12-25 | 직원 상담방·대화명(D-32): `TB_CHAT_ROOM_MBR.ROOM_NICK_NM` 추가, 공통 코드 `ROOM_TYPE.STAFF`(CD00000207) (46종 유지) | Claude Code |
+| 2026-12-25 | 대화방 배송 처리(D-33): `TB_CHAT_ROOM.DLV_COMPANY_ID`, `TB_DLV_REQ.ORG_DLV_REQ_ID` 추가 (46종 유지) | Claude Code |
