@@ -147,6 +147,7 @@ const PARSE_LOG_ID_RE = /^X\d{11}$/;
 const DLV_REQ_ID_RE = /^D\d{11}$/;
 const COMPANY_ID_RE = /^B\d{9}$/;
 const PARTNER_ID_RE = /^P\d{9}$/;
+const USER_ID_RE = /^\d{15}$/;
 const KEYWORD_ID_RE = /^W\d{9}$/;
 const ALIAS_ID_RE = /^A\d{11}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -208,6 +209,9 @@ router.post('/dlv', async (req, res) => {
     hopeDt: f.hopeDt ?? null,
     fromPartnerId: idOf(f.fromPartnerId, PARTNER_ID_RE, '출발 거래처'),
     toPartnerId: idOf(f.toPartnerId, PARTNER_ID_RE, '도착 거래처'),
+    // 출발·도착 회원 (D-34 보완) — 비우면 서버가 대화방 별명·거래처로 찾습니다
+    fromUserId: idOf(f.fromUserId, USER_ID_RE, '출발 회원', { optional: true }),
+    toUserId: idOf(f.toUserId, USER_ID_RE, '도착 회원', { optional: true }),
     items: Array.isArray(f.items) ? f.items.slice(0, 3).map((i) => ({ bagSizeCd: i?.bagSizeCd, qty: Number(i?.qty) })) : [],
     products: Array.isArray(f.products) ? f.products.slice(0, 5) : [],
     memo: textOf(f.memo, '메모', 1, 200, { optional: true }),
@@ -240,18 +244,21 @@ router.get('/dlv/detail', async (req, res) => {
   return ok(res, await service.getDlvDetail({ auth: req.auth, roomId: roomIdOf(req.query.roomId), dlvReqId: idOf(req.query.dlvReqId, DLV_REQ_ID_RE, '배송 요청') }));
 });
 
-/** GET /dlv/cancel-search — 취소 대상 조회 (날짜 없으면 당일, 오늘~3개월 전) */
+/** GET /dlv/cancel-search — 취소·반품 대상 조회 (날짜 없으면 당일, 취소는 오늘 이후·반품은 오늘~3개월 전, D-34 보완) */
 router.get('/dlv/cancel-search', async (req, res) => {
   const q = req.query;
   const slipRaw = typeof q.slipNo === 'string' ? q.slipNo.replace(/\D/g, '') : '';
   if (slipRaw.length > 4) throw bad('전표번호는 4자리입니다.');
   if (q.dlvStsCd && !DLV_STS.includes(q.dlvStsCd)) throw bad('상태가 올바르지 않습니다.');
+  const modeCd = q.modeCd || 'CANCEL';
+  if (!['CANCEL', 'RETURN'].includes(modeCd)) throw bad('조회 구분이 올바르지 않습니다.');
   const page = Math.max(1, Number.parseInt(q.page, 10) || 1);
   const size = [10, 20, 50].includes(Number(q.size)) ? Number(q.size) : 20;
   noStore(res);
   const data = await service.searchCancel({
     auth: req.auth,
     roomId: roomIdOf(q.roomId),
+    modeCd,
     fromDt: dateOf(q.fromDt, '시작일'),
     toDt: dateOf(q.toDt, '종료일'),
     partnerId: idOf(q.partnerId, PARTNER_ID_RE, '거래처', { optional: true }),

@@ -296,13 +296,14 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000020 = `
 /**
  * 배송 요청 등록 (전표번호·원 요청 포함)
  * dlvReqId, companyId, slipNo, dlvTypeCd, dlvModeCd, dlvStsCd, fromPartnerId, toPartnerId, groupBasePartnerId,
- * dlvDt, hopeDt, reqUserId, roomId, srcMsgId, parseLogId, orgDlvReqId, totalBagQty, reqMemo, acceptYn, regUserId, modUserId
+ * dlvDt, hopeDt, reqUserId, fromUserId, toUserId, roomId, srcMsgId, parseLogId, orgDlvReqId, reqSideCd, totalBagQty, reqMemo, acceptYn, regUserId, modUserId
+ * (출발·도착 회원ID = 대화방 참여자 중 출발·도착 거래처의 사업자 회원, D-34 보완)
  */
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000021 = `
   INSERT INTO TB_DLV_REQ (DLV_REQ_ID, COMPANY_ID, SLIP_NO, DLV_TYPE_CD, DLV_MODE_CD, DLV_STS_CD,
-         FROM_PARTNER_ID, TO_PARTNER_ID, GROUP_BASE_PARTNER_ID, DLV_DT, HOPE_DT, REQ_USER_ID, ROOM_ID, SRC_MSG_ID,
+         FROM_PARTNER_ID, TO_PARTNER_ID, GROUP_BASE_PARTNER_ID, DLV_DT, HOPE_DT, REQ_USER_ID, FROM_USER_ID, TO_USER_ID, ROOM_ID, SRC_MSG_ID,
          PARSE_LOG_ID, ORG_DLV_REQ_ID, REQ_SIDE_CD, TOTAL_BAG_QTY, REQ_MEMO, ACCEPT_DT, REG_USER_ID, MOD_USER_ID)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 'Y', NOW(), NULL), ?, ?)`;
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 'Y', NOW(), NULL), ?, ?)`;
 
 /** 요청 품목 등록 — dlvReqId, itemSeq, bagSizeCd, bagQty, regUserId, modUserId */
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000022 = `
@@ -686,3 +687,26 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000057 = `
          MOD_USER_ID = ?
    WHERE ROOM_ID = ?
      AND DEL_YN = 'N'`;
+
+/**
+ * 대화방 참여자 사업자 정보 (D-34 보완) — 나가지 않은 참여자 전원. 배송 등록은 모두 사업자등록증·사업자 정보·직원 확인이 있어야 하고,
+ * 약속어의 출발·도착은 참여자의 표시 이름(방 대화명 → 대화명 → 실명)으로 찾습니다. 파일 경로는 돌려주지 않고 있음 여부만. roomId
+ */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000058 = `
+  SELECT M.USER_ID           AS userId,
+         M.ROOM_ROLE_CD      AS roomRoleCd,
+         M.ROOM_NICK_NM      AS roomNickNm,
+         U.NICK_NM           AS nickNm,
+         U.USER_NM           AS userNm,
+         U.USER_BIZ_TYPE_CD  AS userBizTypeCd,
+         U.BIZ_REG_NO        AS bizRegNo,
+         U.BIZ_VERIFY_STS_CD AS bizVerifyStsCd,
+         IF(U.BIZ_FILE_SAVE_PATH IS NOT NULL AND U.BIZ_FILE_EXT IS NOT NULL, 'Y', 'N') AS bizFileYn,
+         IF(U.BIZ_REG_NO IS NOT NULL AND NULLIF(U.CEO_NM, '') IS NOT NULL AND NULLIF(U.BIZ_ADDR, '') IS NOT NULL
+            AND NULLIF(U.BIZ_COND_NM, '') IS NOT NULL AND NULLIF(U.BIZ_ITEM_NM, '') IS NOT NULL, 'Y', 'N') AS bizInfoYn
+    FROM TB_CHAT_ROOM_MBR M
+    JOIN TB_USER U
+      ON U.USER_ID = M.USER_ID
+   WHERE M.ROOM_ID = ?
+     AND M.LEAVE_YN = 'N'
+   ORDER BY (M.ROOM_ROLE_CD = 'OWNER') DESC, M.JOIN_DT, M.USER_ID`;

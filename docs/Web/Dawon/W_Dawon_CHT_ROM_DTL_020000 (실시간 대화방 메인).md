@@ -58,7 +58,7 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000018` | 분석 이력 잠금 조회 (같은 업체·방, FOR UPDATE) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000019` | 분석 이력 확정·거절 갱신 (PARSED 일 때만) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000020` | 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호·묶음 기준 소매점·원 요청·자동 접수) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호·묶음 기준 소매점·원 요청·자동 접수·출발·도착 회원ID) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000022` | 요청 품목 등록 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000023` | 요청 단위 종류 등록 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000024` | 배송 상태 이력 등록 |
@@ -95,6 +95,7 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000055` | 같은 날·같은 구간 요청 (취소 제외, FOR UPDATE — 중복 경고, D-34) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000056` | 상대 쪽 같은 건 확인 (`CONFIRM_SIDE_DT`, 버전 +1, 아직 확인 전일 때만, D-34) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000057` | 방 이름 변경 (D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000058` | 대화방 참여자 사업자 정보 (나가지 않은 참여자, 회원상세구분·사업자등록번호·확인 상태·등록증 있음 여부, D-34 보완) |
 
 ## 3. 입출력 스펙
 
@@ -273,6 +274,9 @@
 | 사업자 회원 | 회원상세구분(`TB_USER.USER_BIZ_TYPE_CD`, `W_Dawon_MBR_PRF_UPD_040000`)이 공간다원 직원 **확인 완료**(`BIZ_VERIFY_STS_CD='VERIFIED'`)일 때만: 판매점(SELLER) = 같은 사업자등록번호의 **도매점** 거래처, 구매점(BUYER) = 같은 번호의 **소매점** 거래처를 내 거래처로 봄(`_000051`·`_000052`, `myPartners[].viaBizYn='Y'`) / 배송사(CARRIER) = 방 업체의 사업자등록번호(`_000012` `companyBizRegNo`)와 같으면 업체 사장·관리자와 같은 권한(`managerYn='Y'`, `carrierYn='Y'`). 확인 대기·반려면 권한 없음. `/dlv/info`에 `todayOnlyYn`·`carrierYn`·`myBiz`·`myPartners[].partnerTypeCd` 추가 |
 | 입력 구분 | 입력창 왼쪽 **대화 / 주문** 전환(배송을 쓸 수 있을 때만). `message:send`에 `inputModeCd`: `TALK`(기본)은 줄 앞에 번호(`1.`·`2.`·`3.`)가 붙은 줄만 주문으로 보고, `ORDER`는 모든 줄을 주문으로 읽어 못 읽으면 보낸 사람에게 `dlv:parse-failed`. 메시지는 어느 쪽이든 그대로 저장 |
 | 방 이름 변경 | 새 API `PUT /room-name { roomId, roomNm(1~100자) }` — 나갈 수 있는 방(회원 그룹방·직원 상담방) 중 1:1이 아닌 방의 **방장**만(아니면 `4030` `OWNER_ONLY`·`NOT_RENAMABLE`). `_000057` → 시스템 메시지 → 커밋 뒤 `room:renamed`·`message:new`, 참여자 `room:updated`에 `roomNm`. 화면은 방 이름 옆 연필 버튼 |
+| 취소는 당일 이후만 (D-34 보완) | 배송일자가 **오늘 이후**인 요청만 취소합니다(당일 배송만 등록되므로 실제로는 오늘 요청). 지난 날짜 요청 취소는 `4030` `PAST_DATE`, 조회·상세의 `notCancelableCd='PAST_DATE'`. 3.6의 3개월 취소 규칙(`TOO_OLD`)은 없앱니다. `/dlv/cancel-search`에 `modeCd` — `CANCEL`(기본): 배송일자 오늘 이후(지난 날짜 `4000` `RANGE`, `minDt`=오늘) / `RETURN`: 오늘부터 3개월 전까지의 **배송 완료(`DELIVERED`)** 요청만(반품 대상). 반품 등록(`orgDlvReqId`)은 원 배송이 3개월 안일 때만(`4000` `ORG_TOO_OLD`), 반품 요청 자체는 오늘 날짜. 약속어 `2.MMDD-전표`가 지난 날짜면 카드 `cancelTarget: null` + `warnings: ['PAST_DATE']`. 화면 모달은 **취소(당일) / 반품(3개월)** 탭, 배송 탭 버튼 "취소·반품 등록" |
+| 참여자 모두 사업자 회원 (D-34 보완) | 배송 등록(`POST /dlv`, 같은 건 확인 포함)은 방장·구성원(나가지 않은 참여자) **모두** 회원상세구분이 없음이 아니고 사업자 정보(사업자등록번호·대표자·업장 주소·업태·업종)·사업자등록증 파일이 있으며 공간다원 직원 확인(`VERIFIED`)일 때만 됩니다. 아니면 `4030` `MEMBER_BIZ_MISSING` + `data.missingMembers[{ dispNm, roomRoleCd, missingCd(NO_BIZ·NO_FILE·NOT_VERIFIED), missingNm }]`(회원ID·파일 경로는 보내지 않음). 확인 카드는 `warnings`에 `MEMBER_BIZ_MISSING`·`missingMembers`, `/dlv/info`는 `missingMembers`로 배송 탭 위에 빨간 안내. `_000058` |
+| 대화방 별명으로 출발·도착, 저장은 회원ID (D-34 보완) | 판매점·구매점 참여자는 같은 사업자등록번호의 이 업체 거래처(`_000052`, 판매점=도매점·구매점=소매점)와 잇고, 그 참여자의 **표시 이름**(방 대화명 → 대화명 → 실명)을 거래처 별칭으로 사전에 더합니다(메모리에서만, DB 별칭은 늘지 않음). 카드 `fromPartner`·`toPartner`에 `userId`·`userDispNm`, 참여자가 없는 거래처면 `FROM_NOT_MEMBER`·`TO_NOT_MEMBER` 경고. 등록은 출발·도착 회원을 정합니다 — `final.fromUserId`·`toUserId`(선택, 그 거래처 참여자여야 함) → 카드 입력 글자와 같은 별명의 참여자 → 그 거래처 참여자가 한 명이면 그 회원. 못 정하면 `4000` `PARTY_NOT_MEMBER`. `TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`에 회원ID, `REQ_USER_ID`는 등록한 회원. 거래처ID 컬럼은 묶음·배차용으로 그대로. 화면: 카드 "회원" 줄, 거래처 고르기에 참여자 별명, 약속어 안내 예시를 별명으로 |
 | 카드 표시 | 확인 카드 머리에 요청한 쪽 칩(소매점 주문·도매점 요청·배송업체 등록), "오늘 MM-DD (당일 배송)", 중복 상자(같은 건 고르기 / 추가 요청 + 사유) |
 
 ## 4. 연관 테이블
@@ -307,6 +311,8 @@
 | `TB_USER` | SELECT | 회원상세구분·사업자등록번호·확인 상태 (F-18, D-34) |
 | `TB_DLV_REQ` | UPDATE | 요청한 쪽 `REQ_SIDE_CD`·상대 확인 `CONFIRM_SIDE_DT` (F-18) |
 | `TB_CHAT_ROOM` | UPDATE | 방 이름 `ROOM_NM` (F-18) |
+| `TB_USER`·`TB_CHAT_ROOM_MBR` | SELECT | 참여자 사업자 정보·대화방 별명 (`_000058`, D-34 보완) |
+| `TB_DLV_REQ` | INSERT | 출발·도착 회원 `FROM_USER_ID`·`TO_USER_ID` (D-34 보완) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -355,3 +361,5 @@
 | 2026-12-25 | 수정 | F-16(D-32) 반영·1단계 개발 완료: 대화명·나가기·재연결 보충(`/read`·`/nick`·`/leave`·`afterMsgId`), 소켓 `room:join`·`room:leave`·`message:send`·`message:read`(공통 소켓 서버), Query `_000001`~`_000008` 구현·`_000032`~`_000036` 신규, `_000004` SYSTEM 포함. `_000009`~`_000031`은 다음 단계 | Claude Code |
 | 2026-12-25 | 수정 | F-17(D-33) 2단계 배송 개발: 약속어 자동 감지·확인 카드·확정 등록(자동 분기·전표·자동 접수·마감 후 다음 날)·반품(원 요청)·3개월 취소 조회·취소·요약어/별칭 관리·직원 상담방 업체 연결, API 11개, Query `_000012`~`_000026`·`_000028` 구현·`_000037`~`_000050` 신규(14개), 공통 인프라 `common/dlv/promiseParser.js`, 하위 모듈 `.Dlv.jsx` | Claude Code |
 | 2026-12-25 | 수정 | F-18(D-34): 당일만 배송(예약·시간 입력·다음 날 처리 폐지, 마감 후 표시), 요청한 쪽·중복 요청(같은 건/추가)·동시 등록·취소 재시도, 취소 조회 당일 기본·취소 건 제외·상세 조회, 사업자 회원(판매점·구매점·배송사, 직원 확인 완료) 권한, 대화/주문 입력 구분, 방 이름 변경. API 2개(`PUT /room-name`·`GET /dlv/detail`), Query `_000051`~`_000057` 신규(7개), `_000012`·`_000021`·`_000044`~`_000046` 변경 | Claude Code |
+| 2026-12-25 | 수정 | F-18(D-34 보완): 배송 취소는 배송일자 당일 이후 요청만(`PAST_DATE`, 3개월 취소 규칙 폐지), 취소·반품 조회 구분 `modeCd`(반품은 오늘~3개월 전 배송 완료 건), 반품 원 배송 3개월 제한(`ORG_TOO_OLD`), 지난 날짜 전표 약속어 취소 대상 없음, 모달 취소/반품 탭. 신규 Query 없음 | Claude Code |
+| 2026-12-25 | 수정 | F-18(D-34 보완 2): 배송 등록은 대화방 참여자 모두 사업자등록증·사업자 정보·직원 확인일 때만(`MEMBER_BIZ_MISSING`), 약속어 출발·도착을 참여자 대화방 별명으로 찾고 `TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`에 회원ID 저장(`PARTY_NOT_MEMBER`), 카드·배송 탭 안내. Query `_000058` 신규, `_000021` 변경, `POST /dlv` `final.fromUserId`·`toUserId` 추가 | Claude Code |
