@@ -3,6 +3,7 @@
 // 2026-12-23 보강(로그인 W_Dawon_AUT_LGN_DTL_020000): requireAuth, Refresh 쿠키 읽기·지우기, JWT utp(회원 구분) 클레임.
 // 2026-12-25 보강(직원 전용 홈 W_Dawon_HOM_STF_DSH_030000): requirePgmAuth (요청마다 DB 판정, pgmAuthVer 캐시는 추후).
 // 2026-12-25 보강(관리자 화면 SYS_PGM_MNG·MBR_GRP_REG): requireAdmin.
+// 2026-12-25 보강(대화방 CHT_ROM, 소켓 서버): verifyAccessToken — requireAuth 와 소켓 접속이 같은 판정을 씁니다.
 import jwt from 'jsonwebtoken';
 import { requireEnv } from './env.js';
 import { query } from './db.js';
@@ -80,32 +81,37 @@ SELECT S.SESSION_ID     AS sessionId,
 `;
 
 /**
+ * verifyAccessToken — Access JWT + 세션 ACTIVE + 회원 ACTIVE 확인
+ * 성공하면 { userId, sessionId, userRoleCd, userTypeCd } (역할·구분은 DB 값), 실패하면 AppError(4010) throw
+ */
+export async function verifyAccessToken(token) {
+  if (!token) throw new AppError(CODE.UNAUTHORIZED, '로그인이 필요합니다.', { detailCd: 'NO_TOKEN' });
+  let payload;
+  try {
+    payload = jwt.verify(token, requireEnv('JWT_SECRET'), { algorithms: ['HS256'] });
+  } catch (err) {
+    const detailCd = err && err.name === 'TokenExpiredError' ? 'TOKEN_EXPIRED' : 'TOKEN_INVALID';
+    throw new AppError(CODE.UNAUTHORIZED, '로그인이 필요합니다.', { detailCd });
+  }
+  const userId = typeof payload.sub === 'string' ? payload.sub : '';
+  const sessionId = typeof payload.sid === 'string' ? payload.sid : '';
+  if (!userId || !sessionId) throw new AppError(CODE.UNAUTHORIZED, '로그인이 필요합니다.', { detailCd: 'TOKEN_INVALID' });
+  const rows = await query(SQL_ACTIVE_SESSION, [sessionId, userId]);
+  if (!rows.length) {
+    throw new AppError(CODE.UNAUTHORIZED, '로그인이 끝났습니다. 다시 로그인해 주세요.', { detailCd: 'SESSION_ENDED' });
+  }
+  return rows[0];
+}
+
+/**
  * requireAuth — JWT(Bearer) + 세션 ACTIVE + 회원 ACTIVE 확인
  * 통과하면 req.auth = { userId, sessionId, userRoleCd, userTypeCd } (역할·구분은 DB 값)
  */
 export async function requireAuth(req, res, next) {
   const header = req.headers?.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (!token) return next(new AppError(CODE.UNAUTHORIZED, '로그인이 필요합니다.', { detailCd: 'NO_TOKEN' }));
-
-  let payload;
   try {
-    payload = jwt.verify(token, requireEnv('JWT_SECRET'), { algorithms: ['HS256'] });
-  } catch (err) {
-    const detailCd = err && err.name === 'TokenExpiredError' ? 'TOKEN_EXPIRED' : 'TOKEN_INVALID';
-    return next(new AppError(CODE.UNAUTHORIZED, '로그인이 필요합니다.', { detailCd }));
-  }
-
-  const userId = typeof payload.sub === 'string' ? payload.sub : '';
-  const sessionId = typeof payload.sid === 'string' ? payload.sid : '';
-  if (!userId || !sessionId) return next(new AppError(CODE.UNAUTHORIZED, '로그인이 필요합니다.', { detailCd: 'TOKEN_INVALID' }));
-
-  try {
-    const rows = await query(SQL_ACTIVE_SESSION, [sessionId, userId]);
-    if (!rows.length) {
-      return next(new AppError(CODE.UNAUTHORIZED, '로그인이 끝났습니다. 다시 로그인해 주세요.', { detailCd: 'SESSION_ENDED' }));
-    }
-    req.auth = rows[0];
+    req.auth = await verifyAccessToken(token);
     return next();
   } catch (err) {
     return next(err);

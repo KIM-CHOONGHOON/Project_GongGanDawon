@@ -1,13 +1,18 @@
-// 서버 시작 — 공통 인프라 (Node.js 서버 1개: REST API, Socket.IO 는 이후 추가)
+// 서버 시작 — 공통 인프라 (Node.js 서버 1개: REST API + Socket.IO)
+// 2026-12-25: 소켓 서버(socket/socketServer.js)를 같은 HTTP 서버에 붙임 (대화방 CHT_ROM, D-32)
+import http from 'node:http';
 import { env } from './common/env.js';
 import { pingDb } from './common/db.js';
 import { createApp } from './app.js';
+import { initSocketServer } from './socket/socketServer.js';
 
 async function main() {
   await pingDb();
   console.log('[DB] 연결 확인');
   const app = await createApp();
-  app.listen(env.port, () => {
+  const server = http.createServer(app);
+  initSocketServer(server);
+  server.listen(env.port, () => {
     console.log(`[SERVER] http://localhost:${env.port}`);
   });
 }

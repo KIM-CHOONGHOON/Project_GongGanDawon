@@ -47,6 +47,11 @@ export const STAFF_MENU = [
   {
     id: 'chat', label: '대화방 관리', Icon: IconMessages,
     groups: [
+      // 직원이 회원과 직접 대화하는 화면 — 일반 영역 화면을 직원 레이아웃에서 씀 (2026-12-25, D-32)
+      { label: '직원 대화', items: [
+        { pgmId: 'W_Dawon_CHT_ROM_LST_010000', label: '직원 대화방', area: 'STAFF', path: '/web/dawon/cht/rom/lst/010000' },
+        { pgmId: 'W_Dawon_CHT_ROM_REG_010100', label: '새 대화 열기', area: 'STAFF', path: '/web/dawon/cht/rom/reg/010100' },
+      ] },
       { label: '대화방', items: [A('W_Dawon_CHT_ROM_LST_510000', '전체 대화방 목록'), A('W_Dawon_CHT_ROM_REG_510100', '그룹 공지 대화방 일괄 개설'), A('W_Dawon_CHT_ROM_DTL_520000', '대화방 운영 관리')] },
     ],
   },

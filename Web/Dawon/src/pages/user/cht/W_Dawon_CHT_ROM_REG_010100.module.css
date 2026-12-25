@@ -1,0 +1,47 @@
+/* W_Dawon_CHT_ROM_REG_010100 대화방 개설 모달 — 색·글꼴은 tokens.css 변수만 */
+.grid { display: grid; grid-template-columns: 1fr 260px; gap: var(--space-4); min-height: 360px; max-height: 60vh; }
+.pick { overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-4); padding-right: var(--space-1); }
+.side { display: flex; flex-direction: column; gap: var(--space-3); padding-left: var(--space-4); border-left: 1px solid var(--color-border); overflow-y: auto; }
+.section { display: flex; flex-direction: column; gap: var(--space-2); }
+.sectionTitle { margin: 0; display: flex; align-items: center; gap: var(--space-2); font: var(--font-body-strong); color: var(--color-text); }
+.staffTag { padding: 1px 8px; border-radius: var(--radius-pill); background: var(--color-text); color: var(--color-card); font: var(--font-micro); }
+.kind { padding: 1px 8px; border-radius: var(--radius-pill); border: 1px solid var(--color-primary); color: var(--color-primary); font: var(--font-micro); }
+.searchRow { display: flex; gap: var(--space-2); }
+.searchBox {
+  flex: 1; display: flex; align-items: center; gap: var(--space-2);
+  height: var(--touch-min); padding: 0 var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-text-60);
+}
+.searchBox:focus-within { border-color: var(--color-primary); }
+.searchBox input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: var(--font-body); color: var(--color-text); }
+.hint { margin: 0; font: var(--font-caption); color: var(--color-text-60); }
+.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
+.list li + li { border-top: 1px solid var(--color-border); }
+.empty { padding: var(--space-3); font: var(--font-caption); color: var(--color-text-60); }
+.item { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 0 var(--space-3); cursor: pointer; }
+.item:hover { background: var(--color-bg); }
+.item input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+.itemMain { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.itemNm { font: var(--font-body); color: var(--color-text); }
+.itemSub { font: var(--font-caption); color: var(--color-text-60); }
+.star { color: var(--color-primary); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 10px;
+  border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-card); font: var(--font-caption);
+}
+.chip button {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border: 0; background: transparent; color: var(--color-card); cursor: pointer; border-radius: var(--radius-pill);
+}
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.fieldLabel { font: var(--font-caption); font-weight: 600; color: var(--color-text); }
+.field input {
+  height: var(--touch-min); padding: 0 var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-button);
+  font: var(--font-body); color: var(--color-text); outline: none;
+}
+.field input:focus { border-color: var(--color-primary); }
+.count { align-self: flex-end; font: var(--font-micro); font-weight: 400; color: var(--color-text-60); }
+.over { color: var(--color-alert); }
+.error { margin: 0; font: var(--font-caption); color: var(--color-alert); }

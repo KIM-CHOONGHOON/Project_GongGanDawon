@@ -2,7 +2,7 @@
 
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-25 (공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-25 (직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -391,10 +391,12 @@
 |  | GET | `/api/web/dawon/mbr/grp/lst/010000/members?grpId=` | 그룹별 회원 목록 |
 | `W_Dawon_MBR_GRP_REG_010100` | POST | `/api/web/dawon/mbr/grp/reg/010100/check` | 회원 중복 확인 |
 |  | POST | `/api/web/dawon/mbr/grp/reg/010100` | 회원·그룹 등록 |
-| `W_Dawon_CHT_ROM_LST_010000` | GET | `/api/web/dawon/cht/rom/lst/010000` | 내 대화방 목록 |
-| `W_Dawon_CHT_ROM_REG_010100` | POST | `/api/web/dawon/cht/rom/reg/010100` | 대화방 개설 |
+| `W_Dawon_CHT_ROM_LST_010000` | GET | `/api/web/dawon/cht/rom/lst/010000?tabCd=&keyword=` | 내 대화방 목록 (탭 `STAFF` 상담 추가, F-16) |
+| `W_Dawon_CHT_ROM_REG_010100` | POST | `/api/web/dawon/cht/rom/reg/010100` | 대화방 개설 (직원은 상담방 `STAFF`, 내 대화명, F-16) |
+|  | GET | `/api/web/dawon/cht/rom/reg/010100/candidates` | 대화 상대 후보 — 내 친구 (F-16) |
+|  | POST | `/api/web/dawon/cht/rom/reg/010100/users/search` | 직원 회원 검색 (직원만, F-16) |
 | `W_Dawon_CHT_ROM_DTL_020000` | GET | `/api/web/dawon/cht/rom/dtl/020000?roomId=` | 대화방 초기 정보 + 요약 바 |
-|  | GET | `/api/web/dawon/cht/rom/dtl/020000/messages?roomId=&beforeMsgId=` | 이전 메시지 조회 |
+|  | GET | `/api/web/dawon/cht/rom/dtl/020000/messages?roomId=&beforeMsgId=\|afterMsgId=` | 이전 메시지 조회·재연결 보충(afterMsgId, F-16) |
 |  | PUT | `/api/web/dawon/cht/rom/dtl/020000/noti` | 방별 알림 단계 (F-11) |
 |  | POST | `/api/web/dawon/cht/rom/dtl/020000/invite` | 그룹방 친구 초대 (F-11) |
 |  | POST | `/api/web/dawon/cht/rom/dtl/020000/dlv` | 확인 카드 배송 요청 등록 (F-01) |
@@ -405,6 +407,9 @@
 |  | POST | `/api/web/dawon/cht/rom/dtl/020000/files/presign` | 사진·파일 업로드 URL (F-05) |
 |  | POST | `/api/web/dawon/cht/rom/dtl/020000/files` | 파일 메시지 등록 (F-05) |
 |  | GET | `/api/web/dawon/cht/rom/dtl/020000/files/url?fileId=` | 다운로드 URL, 만료 차단 (F-05) |
+|  | PUT | `/api/web/dawon/cht/rom/dtl/020000/read` | 읽음 위치 (소켓이 끊겼을 때, F-16) |
+|  | PUT | `/api/web/dawon/cht/rom/dtl/020000/nick` | 내 대화명 — 이 방·기본 (F-16) |
+|  | PUT | `/api/web/dawon/cht/rom/dtl/020000/leave` | 대화방 나가기 — 회원 그룹방·직원 상담방 (F-16) |
 |  | Socket | `message:send`, `message:read` | 메시지 전송·읽음 (아래 MD 참조) |
 | `W_Dawon_TSK_SHR_REG_010000` | POST | `/api/web/dawon/tsk/shr/reg/010000` | 일정·약속·업무 등록 |
 | `W_Dawon_TSK_STS_REG_010200` | GET | `/api/web/dawon/tsk/sts/reg/010200?taskId=` | 업무 정보·증빙 조회 |
@@ -860,7 +865,7 @@
 |  | `Query_A_Dawon_TSK_STS_DSH_020000_000006` | 팀 목록 (필터용) | TB_CHAT_ROOM_TEAM | SELECT |
 |  | `Query_A_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (미확인·불참이 있는 일정) | TB_TASK_MBR, TB_TASK_ITEM, TB_USER | SELECT |
 
-### 6.2 WEB 일반 사용자 (73개)
+### 6.2 WEB 일반 사용자 (82개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -875,15 +880,19 @@
 |  | `Query_W_Dawon_CHT_ROM_LST_010000_000002` | 탭별 안 읽은 방 수 | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR | SELECT |
 | `W_Dawon_CHT_ROM_REG_010100` | `Query_W_Dawon_CHT_ROM_REG_010100_000001` | 1:1 기존 방 조회 (DIRECT_KEY) | TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_REG_010100_000002` | 대화방 등록 | TB_CHAT_ROOM | INSERT |
-|  | `Query_W_Dawon_CHT_ROM_REG_010100_000003` | 참여자 등록 | TB_CHAT_ROOM_MBR | INSERT |
+|  | `Query_W_Dawon_CHT_ROM_REG_010100_000003` | 참여자 등록 (퇴장 회원 재입장, 방 대화명, F-16) | TB_CHAT_ROOM_MBR | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_REG_010100_000004` | 그룹 회원 조회 (가입 수락 회원만, 내 행 ACCEPTED 확인) | TB_MEMBER_GROUP | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_REG_010100_000005` | 개설 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_REG_010100_000006` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_W_Dawon_CHT_ROM_REG_010100_000007` | 친구 여부 확인 (대상 목록, 두 행 ACCEPTED·차단 제외) | TB_USER_FRIEND | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_REG_010100_000008` | 직원 회원 검색 (이름·대화명 부분 일치, 이메일·휴대전화 해시 일치, ACTIVE·나 제외, 최대 30, D-32) | TB_USER | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_REG_010100_000009` | 대화 상대 후보 — 내 친구 (두 행 ACCEPTED, 즐겨찾기 먼저, D-32) | TB_USER_FRIEND, TB_USER | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_REG_010100_000010` | 기존 직원 상담 1:1 방 조회 (참여 행이 두 사람뿐인 STAFF 방, FOR UPDATE, D-32) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_REG_010100_000011` | 대상·본인 회원 확인 (ACTIVE, 표시 이름·구분, D-32) | TB_USER | SELECT |
 | `W_Dawon_CHT_ROM_DTL_020000` | `Query_W_Dawon_CHT_ROM_DTL_020000_000001` | 참여자 여부 확인 (방 운영 중 DEL_YN='N', 내 행 LEAVE_YN='N') | TB_CHAT_ROOM_MBR, TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000002` | 대화방 정보·참여자 조회 (방 종류·내 알림 단계·종료 여부) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR, TB_USER | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000003` | 메시지 목록 (beforeMsgId 기준 30건, 파일 상태·만료일시) | TB_CHAT_MSG, TB_USER, TB_COMM_FILE | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000004` | 메시지 등록 (TEXT·FILE) | TB_CHAT_MSG | INSERT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000004` | 메시지 등록 (TEXT·FILE·SYSTEM) | TB_CHAT_MSG | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000005` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000006` | 읽음 위치 갱신 | TB_CHAT_ROOM_MBR | UPDATE |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000007` | 현황 요약 바 집계 | TB_TASK_ITEM | SELECT |
@@ -911,6 +920,11 @@
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000029` | 파일 탭 목록 (대화·업무 파일, 만료 상태) | TB_COMM_FILE | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000030` | 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) | TB_COMM_FILE | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000031` | 파일 조회 (다운로드 권한·만료 확인) | TB_COMM_FILE, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000032` | 내 방 대화명 갱신 (ROOM_NICK_NM, D-32) | TB_CHAT_ROOM_MBR | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000033` | 내 기본 대화명 갱신 (NICK_NM, D-32) | TB_USER | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000034` | 이후 메시지 (재연결 보충, afterMsgId, 최대 200건) | TB_CHAT_MSG, TB_USER, TB_CHAT_ROOM_MBR, TB_TASK_ITEM | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000035` | 참여자별 안 읽은 수 (room:updated 발신용) | TB_CHAT_ROOM_MBR, TB_CHAT_MSG | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000036` | 대화방 나가기 (회원 그룹방·직원 상담방, D-32) | TB_CHAT_ROOM_MBR | UPDATE |
 | `W_Dawon_TSK_SHR_REG_010000` | `Query_W_Dawon_TSK_SHR_REG_010000_000001` | 참여자 여부 확인 (등록자·참석자·담당자 전원) | TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_W_Dawon_TSK_SHR_REG_010000_000002` | 업무 등록 (팀·종일 여부·대표 담당자) | TB_TASK_ITEM | INSERT |
 |  | `Query_W_Dawon_TSK_SHR_REG_010000_000003` | 업무 카드 메시지 등록 | TB_CHAT_MSG | INSERT |
@@ -1827,7 +1841,7 @@
 | 구분 | 화면(FE) | BE | Query |
 |---|---|---|---|
 | APP | 8 | 8 | 73 |
-| WEB 일반 사용자 | 8 | 8 | 73 |
+| WEB 일반 사용자 | 8 | 8 | 82 |
 | WEB 관리자 | 8 | 8 | 64 |
 | APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 154 |
 | WEB 일반 사용자 확장 | 14 | 14 | 154 |
@@ -1839,7 +1853,7 @@
 | APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
-| **합계** | **106** | **106** | **962** |
+| **합계** | **106** | **106** | **971** |
 
 ## 8. 변경 이력
 
@@ -1868,6 +1882,7 @@
 | 2026-12-25 | `W_Dawon_MBR_GRP_REG_510100` 그룹 탭(일괄 가입 요청·그룹 정보 수정) FE·BE 개발 완료 — 화면 전체 개발완료. 그룹 조회 API 1개 추가, Query `_000001`·`_000003`·`_000004`·`_000007`·`_000008` 구현, 공통 `idGenerator` 그룹ID 규칙·`crypto.js` `maskName`, 신규 채번 없음, 합계 Query 952개 유지 | Claude Code |
 | 2026-12-25 | `W_Dawon_MBR_INV_LST_020100`(받은 초대·소속 수락) FE·BE 개발 완료 — API 3개, Query `_000001`~`_000014` 구현, 공통 `idGenerator` 메시지ID(`TB_CHAT_MSG` `M`+12) 규칙, 헤더·직원 상단 바 "받은 초대" 링크. 소켓 발신은 소켓 서버 구현 때, 신규 채번 없음, 합계 Query 952개 유지 | Claude Code |
 | 2026-12-25 | 공간톡 심볼 관리(D-31): `W_Dawon_SYS_SYM_MNG_530000` 신규 채번(`SYS` Root 53, 중분류 `SYM`)·거래별 MD·FE·BE 개발 완료 — API 6개, Query 10개, 테이블 `TB_SYMBOL`, 공통 인프라 공개 경로 `/api/common/dawon/symbol/{SYMBOL_CD}`(`common/symbol.js`). 합계 FE/BE 106개·Query 962개 | Claude Code |
+| 2026-12-25 | 직원 상담방·대화명(D-32)·대화 1단계(F-16): `W_Dawon_CHT_ROM_LST_010000`·`W_Dawon_CHT_ROM_REG_010100`(개발완료)·`W_Dawon_CHT_ROM_DTL_020000`(1단계: 메시지·읽음·대화명·나가기, 배송·할 일·파일은 다음 단계) FE·BE 개발 — 신규 API 5개(후보·직원 회원 검색·읽음·대화명·나가기), Query 9개 신규(REG `_000008`~`_000011`, DTL `_000032`~`_000036`), 공통 인프라 소켓 서버·클라이언트. 신규 화면 채번 없음(직원은 일반 영역 화면을 직원 레이아웃에서 씀). 합계 Query 971개 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

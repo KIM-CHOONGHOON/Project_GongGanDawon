@@ -4,7 +4,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
-import { HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../router/paths.js';
+import { CHAT_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
 
 // 홈페이지 메뉴 — 공간다원 홈 화면의 구역으로 이동합니다(구역 id는 홈 화면이 정함).
@@ -60,6 +60,8 @@ export default function WebUserLayout({ children }) {
                 {user?.userTypeCd === 'STAFF' && (
                   <NavLink to={STAFF_HOME_PATH} className={styles.staffBadge}>직원 전용</NavLink>
                 )}
+                {/* 공간톡 대화 (2026-12-25) */}
+                <NavLink to={CHAT_PATH} className={styles.navItem}>대화</NavLink>
                 {/* 받은 초대 — 건수 배지는 알림 기능이 생길 때 추가 (2026-12-25) */}
                 <NavLink to={INVITE_INBOX_PATH} className={styles.navItem}>받은 초대</NavLink>
                 <NavLink to={MEMBER_HOME_PATH} className={styles.navItem}>{user?.userNm}님</NavLink>

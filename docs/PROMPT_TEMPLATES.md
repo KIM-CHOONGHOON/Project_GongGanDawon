@@ -250,6 +250,80 @@ Rules:
 - 시안 HTML은 파일로 저장한 뒤 §8 형식(`신규 : W_Dawon_AUT_SGN_REG_010000 … HTML 파일: {경로}`)으로 React 화면 작성을 요청합니다.
 - 입력 규칙 원본: 인증번호 6자리·유효 3분·입력 5회, 재발송 60초, 비밀번호 8~64자 영문·숫자 포함(이메일·휴대전화와 같은 문자열 금지), 필수 약관 `TERMS`·`PRIVACY`·`AGE14` + 선택 `MARKETING`.
 
+### 4.3 공간톡 대화 — 직원 대화방·대화명·배송 약속어 Web 화면 (`W_Dawon_CHT_ROM_LST_010000` + `DTL_020000` + `REG_010100`, 2026-12-25)
+
+> 근거: 결정 D-32, 거래별 MD 3개(F-16), `docs/Design/05_DLV_PARSER.md`(약속어). 1단계(대화·대화명)는 개발 완료, 배송 탭·요약어 관리·3개월 취소 조회는 2단계 시안입니다. 결과 HEX는 반영 전에 `tokens.css` 변수로 바꿉니다(`DESIGN_SYSTEM.md` §6).
+
+```
+Design a desktop web chat page (1440x900 base, min width 1024) for "GongganTalk (공간톡)" inside the
+"GongGanDawon (공간다원)" Korean web app. All UI copy in Korean. Show 5 frames: main chat, new-room modal,
+nickname edit, delivery confirm card in chat, and the 3-month cancel lookup modal.
+
+Screen IDs: W_Dawon_CHT_ROM_LST_010000 (room list) + W_Dawon_CHT_ROM_DTL_020000 (chat main) +
+W_Dawon_CHT_ROM_REG_010100 (new room modal). Users: GongGanDawon staff and members chat 1:1 or 1:N.
+
+Fixed design tokens (use ONLY these 7 colors; no gradients):
+- Primary #D99B52 (buttons, my bubble, selected room bar, focus), Text #3D2B1F (secondary 60%, disabled 40%)
+- Alert #FF5A5F (unread badge, errors, danger), Success #10B981 (delivered, success toast)
+- Background #FFF8EE, Card #FFFFFF, Border #F0E4D4
+Font: Pretendard only (H1 20/700, H2 18/700, Body 15/400, Body strong 15/600, Caption 13/400, Micro 11/600).
+Buttons: primary #D99B52 + white text, height 48 (sm 36), radius 12; secondary white + 1px #D99B52; danger #FF5A5F.
+Cards: white, 1px #F0E4D4, radius 16. Click targets >= 44x44, contrast >= 4.5:1.
+
+Global: fixed header 64px, white, bottom 1px #F0E4D4. TOP-LEFT: the horizontal "공간다원" full logo image,
+32px high, used as-is (only place non-token colors may appear). Right side: "받은 초대", user name, "로그아웃".
+Every modal shows the same logo 24px high at its top-left.
+
+Main layout (3 columns, full height under header, background #FFF8EE):
+1. LEFT room list 360px (white, right border #F0E4D4):
+   - Top: H2 "대화", search input, primary button "+ 새 대화".
+   - Tabs: 전체 / 상담 / 친구·그룹 / 거래처·업체 (selected tab: 2px #D99B52 underline) with #FF5A5F count badges.
+   - Room rows (72px): circle avatar or group icon, room name (Body strong, 1 line), last message preview
+     (Caption 60%, 1 line), time (Micro, right), unread badge (#FF5A5F pill, white Micro text, "99+" max).
+     Selected row: bg #FFF8EE + left 4px #D99B52 bar. Room-type chip on staff rooms: "상담" (white, 1px #3D2B1F, Micro).
+2. CENTER chat:
+   - Chat header 56px: room name, "상담" chip, member count ("참여자 3"), right icon button to collapse the right panel.
+   - Fixed status summary bar 44px (white, bottom border): chips 완료 3 / 지연 1 / 미완료 1 / 대기 4
+     (done #10B981, delayed #D99B52, incomplete #FF5A5F, pending #3D2B1F; chip = 10% bg + 100% text; incomplete first when > 0).
+   - Messages: date divider caption; other's bubble white + 1px #F0E4D4 + radius 18 with the sender's NICKNAME above
+     (Caption, e.g. "강남슈즈 실장"); my bubble #D99B52 + white text, right aligned; time + unread-reader count
+     (Micro #D99B52) beside bubbles; system message centered caption 60%; "새 메시지 3" floating pill when scrolled up;
+     "다시 연결 중…" thin band (#D99B52 10% bg) when the socket is reconnecting.
+   - Delivery confirm card in chat (only visible to sender and company managers): card with top 1px #D99B52 bar,
+     title "배송 요청 확인" + small GongganTalk symbol (20px, as-is), rows: type badge (배송 → / 반품 ↩ / 취소 ✕),
+     출발 → 도착, 일시 (즉시 / 예약 12/26 10:00), bag badges [대 2][중 1][소 1] (white, 1px #F0E4D4), product chips
+     (여성·신발), classification caption "1226-0015 · 소매점 강남슈즈 묶음 대상". Uncertain value: 2px #D99B52 underline
+     + caption "확인 필요". Buttons: "요청 등록" (primary) / "수정" (secondary) / "무시" (text). Checkbox "다음부터 이렇게 인식".
+   - Input bar (white, top border): "+" menu button, multi-line textarea (placeholder "메시지 입력 · 배송은 1.출발>도착>대1>신발"),
+     symbol button, primary "전송", counter "0/2000". Enter = send, Shift+Enter = new line.
+3. RIGHT panel 320px (white, left border, collapsible):
+   - Tabs: 참여자 / 배송.
+   - 참여자 tab: "내 대화명" card (current nickname + "수정" text button; caption "이 방에서만 쓰는 이름"),
+     participant rows: avatar, NICKNAME (Body strong), for staff viewers the real name in caption ("실명 김OO"),
+     chips 방장 (outline #D99B52) / 직원 (#3D2B1F bg, white text), "나" tag; bottom secondary button "대화방 나가기".
+   - 배송 tab: 약속어 help box (#FFF8EE bg): "[번호.] 출발>도착>수량>종류 [@일시] [#메모]" with 3 examples
+     (1 배송 · 2 취소 · 3 반품); buttons "요약어 관리" (secondary) and "취소 등록" (secondary); today's mini stats (요청 / 수거 / 완료).
+
+Modals:
+A) "새 대화" (720px): for staff a "회원 찾기" search (name/nickname 2+ chars, or full email / phone) with a "직원" badge and the
+   note "직원이 여는 방은 상담방으로 열리며 친구가 아니어도 대화할 수 있습니다"; results show masked email like "kim***@example.com";
+   friend list with checkboxes; right column: selected member chips, room kind label (1:1 상담 / 상담 그룹), room name input
+   (2+ members), "이 방에서 쓸 내 대화명" input with 0/20 counter; footer "취소" / "대화 시작".
+B) "대화명 수정": two inputs — "기본 대화명 (모든 방)" and "이 방 대화명", caption "비우면 이 방 대화명 → 기본 대화명 → 실명 순으로
+   보입니다", 1–20 chars counter, primary "저장".
+C) "요약어 관리" slide panel (right, 480px, logo 24px top-left): tabs 키워드 / 거래처 별칭. Keyword table:
+   유형(크기·종류·동작·시간) / 입력어 / 값 / 구분(기본·업체) / 삭제; add row form. Alias table: 거래처 / 별칭 / 삭제.
+D) "배송 요청 취소 등록" modal (880px): filters — 기간 (date range, default last 7 days, max 3 months back, caption
+   "오늘부터 최대 3개월 전까지"), 거래처 select, 전표번호 input, 상태 select; result table (header #FFF8EE, row 48px):
+   선택(radio) / 전표 MMDD-0000 / 배송일 / 유형 / 출발→도착 / 봉투 배지 / 상태 chip / 요청자 대화명.
+   Delivered rows: disabled radio + caption "취소 불가 · 반품 요청" text button. Below: 취소 사유 textarea (10–500 chars, counter),
+   danger button "취소 등록" disabled until a row and reason are chosen.
+
+Empty states: no rooms → the "No talk" symbol image (speech bubble with Hanja 無言, used as-is, 96px) + "아직 대화가 없어요"
++ primary "새 대화". Not logged in → the "No way" symbol (안돼 + lightning) + "로그인이 필요합니다" in #FF5A5F.
+Never redraw or recolor symbol images. Never show member IDs; show masked email/phone only in search results.
+```
+
 ## 5. Claude Code 실행 요청 (일괄 작업)
 
 ```

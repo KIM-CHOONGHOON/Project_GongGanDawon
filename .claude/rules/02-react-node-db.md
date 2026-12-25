@@ -42,12 +42,13 @@
 - 인증: JWT Bearer. 감사 컬럼의 사용자 ID는 **토큰의 `USER_ID`**에서 가져오고, 클라이언트 입력을 믿지 않습니다.
 - 세션: Access 30분, Refresh 90일(교체·연장), `TB_USER_SESSION`으로 1인 최대 4대(휴대전화 2·태블릿 1·PC 1). 가입·로그인·찾기(`AUT`) API는 공개 + 요청 한도(`common/rateLimit.js`). 인증 문자는 공통 어댑터 `common/sms/smsSender.js`(알리고)로만 발송합니다.
 - 개인정보: 이메일·휴대전화·IP는 `*_ENC`(AES-256-GCM) + `*_HASH`(HMAC-SHA256)로만 저장, 비밀번호 Argon2id. 암호화·복호화·마스킹은 공통 인프라 `common/crypto.js`만 사용하고 Query는 해시로 조회합니다. 로그에 원문 금지.
-- 친구 규칙: 1:1·회원 그룹방 개설·초대, 1:1 발신은 `TB_USER_FRIEND` 두 행 모두 `ACCEPTED`일 때만 허용 (업무 방은 소속 근거). 설계 `docs/Design/11_FRIEND_CHAT.md`
+- 친구 규칙: 1:1·회원 그룹방 개설·초대, 1:1 발신은 `TB_USER_FRIEND` 두 행 모두 `ACCEPTED`일 때만 허용 (업무 방은 소속 근거). 직원 상담방(`ROOM_TYPE_CD='STAFF'`)은 공간다원 직원만 열고 친구 조건 면제, 대화명 = `ROOM_NICK_NM` → `NICK_NM` → 실명(실명은 직원에게만, D-32). 설계 `docs/Design/11_FRIEND_CHAT.md`
 - 소속 본인 수락(D-21): 그룹·업체 구성원·거래처 직원 추가는 `JOIN_STS_CD='REQUESTED'`(업체·거래처는 `ACTIVE_YN='N'`)로 등록하고, 대상 회원이 `*_MBR_INV_LST_020100`에서 수락해야 확정. 권한 판정은 `ACCEPTED` + `ACTIVE_YN='Y'`. 관리자는 대신 수락·회원 생성 불가
 
 ## 3. Socket.IO
 
 - 이벤트 이름: `{도메인}:{동작}` (예: `message:send`, `task:status`)
+- 소켓 서버(2026-12-25): `backend/src/socket/socketServer.js`, 경로 `/api/socket.io`, 접속 `auth: { token, channel }`. 화면 BE는 `registerSocketHandler({ channel, event, handler })`로 처리기를 등록하고(같은 이벤트도 채널별로 다른 BE), 커밋 뒤 `emitToUser`·`emitToRoom`. 클라이언트는 `Web/Dawon/src/socket/socketClient.js`(`getSocket`·`emitWithAck`·`useSocketStatus`)
 - 방(room) 이름: `room:{ROOM_ID}`, 개인 채널 `user:{USER_ID}`, 세션 채널 `session:{SESSION_ID}`(`auth:logout`). 친구 이벤트 `friend:*`, 권한 이벤트 `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`)
 - 소켓 연결 시 JWT를 검증하고, `room:join` 시 `TB_CHAT_ROOM_MBR` 참여 여부를 확인합니다.
 - DB 저장이 성공한 뒤에 emit합니다(저장 전 emit 금지).

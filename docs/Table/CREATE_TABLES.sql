@@ -34,6 +34,7 @@
 --                  플랫폼 HP00000005 미어캣 → 공간톡(아이콘·웹 주소·로고 저장 파일)
 -- 2026-12-25 공간톡 심볼(D-31): TB_SYMBOL 신규(47번, 46종), 공통 코드 SYMBOL_TONE(CG000059·CD00000205~206), 심볼 4행,
 --                  프로그램 W_Dawon_SYS_SYM_MNG_530000 2행 + 화면 권한 STAFF
+-- 2026-12-25 직원 상담방·대화명(D-32): TB_CHAT_ROOM_MBR.ROOM_NICK_NM(대화방별 대화명), 대화방 유형 ROOM_TYPE에 STAFF(직원 상담방, CD00000207)
 -- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
 -- =====================================================================
 
@@ -205,7 +206,7 @@ CREATE TABLE IF NOT EXISTS TB_MEMBER_GROUP (
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS TB_CHAT_ROOM (
     ROOM_ID         CHAR(10)      NOT NULL COMMENT '대화방ID (R + 9자리)',
-    ROOM_TYPE_CD    VARCHAR(30)   NOT NULL COMMENT '대화방유형 (ROOM_TYPE: DIRECT/GROUP/PARTNER/COMPANY)',
+    ROOM_TYPE_CD    VARCHAR(30)   NOT NULL COMMENT '대화방유형 (ROOM_TYPE: DIRECT/GROUP/PARTNER/COMPANY/STAFF, STAFF는 직원 상담방 D-32)',
     ROOM_NM         VARCHAR(100)  NULL     COMMENT '대화방명 (1:1은 NULL, 상대 이름 표시)',
     DIRECT_KEY      VARCHAR(31)   NULL     COMMENT '1:1 중복방지키 (작은 회원번호_큰 회원번호, 15+1+15)',
     GRP_ID          CHAR(10)      NULL     COMMENT '그룹에서 개설한 경우 그룹ID',
@@ -228,6 +229,7 @@ CREATE TABLE IF NOT EXISTS TB_CHAT_ROOM_MBR (
     ROOM_ID           CHAR(10)    NOT NULL COMMENT '대화방ID',
     USER_ID           CHAR(15)    NOT NULL COMMENT '참여자ID',
     ROOM_ROLE_CD      VARCHAR(30) NOT NULL DEFAULT 'MEMBER' COMMENT '대화방역할 (ROOM_ROLE)',
+    ROOM_NICK_NM      VARCHAR(30) NULL COMMENT '대화방별 대화명 (비우면 회원 대화명 NICK_NM → 실명, D-32)',
     LAST_READ_MSG_ID  CHAR(13)    NULL     COMMENT '마지막으로 읽은 메시지ID',
     NOTI_YN           CHAR(1)     NOT NULL DEFAULT 'Y' COMMENT '알림수신여부 (NOTI_LEVEL_CD=OFF이면 N, 호환용)',
     NOTI_LEVEL_CD     VARCHAR(30) NOT NULL DEFAULT 'ALL' COMMENT '방별 알림 단계 (ROOM_NOTI: ALL/IMPORTANT/OFF, F-11)',
@@ -1560,12 +1562,20 @@ INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD
 ('CD00000205', 'CG000059', 'NORMAL', '기본 (#3D2B1F)', 1, NULL, 'SYSTEM', 'SYSTEM'),
 ('CD00000206', 'CG000059', 'ALERT', '경고 (#FF5A5F)', 2, NULL, 'SYSTEM', 'SYSTEM');
 
--- 공간톡 심볼 초기 4종 (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
+-- 직원 상담방 (2026-12-25, D-32): 공간다원 직원이 회원과 여는 1:1·1:N 방 — 친구 조건 면제
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000207', 'CG000004', 'STAFF', '직원 상담방', 5, NULL, 'SYSTEM', 'SYSTEM');
+
+-- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
 ('SY00000002', 'NO_TALK', '무언', '無言', '대화가 없다', '대화방 목록·메시지·친구·받은 초대 등 대화·관계 데이터가 0건인 빈 목록, 검색 결과 없음', '대화 없음 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000002', '무언', 'png', 'SY00000002_ORG.png', 'SY00000002_WEB.png', 2, 'SYSTEM', 'SYSTEM'),
 ('SY00000003', 'NO_SCREEN', '무화면', '無畫面', '거래 화면이 없다', '아직 개발되지 않은 화면(준비 중), 없는 주소(404), 허용된 화면이 하나도 없는 메뉴', '화면 없음 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000003', '무화면', 'png', 'SY00000003_ORG.png', 'SY00000003_WEB.png', 3, 'SYSTEM', 'SYSTEM'),
-('SY00000004', 'NO_WAY', '안돼', '안돼', '안돼! 경고', '권한 없음(4030), 차단·정지(정지 업체·잠긴 계정·친구 아님), 되돌릴 수 없는 위험 작업 확인', '경고 심볼', 'ALERT', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000004', '않돼', 'png', 'SY00000004_ORG.png', 'SY00000004_WEB.png', 4, 'SYSTEM', 'SYSTEM');
+('SY00000004', 'NO_WAY', '안돼', '안돼', '안돼! 경고', '권한 없음(4030), 차단·정지(정지 업체·잠긴 계정·친구 아님), 되돌릴 수 없는 위험 작업 확인', '경고 심볼', 'ALERT', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000004', '않돼', 'png', 'SY00000004_ORG.png', 'SY00000004_WEB.png', 4, 'SYSTEM', 'SYSTEM'),
+('SY00000005', 'HEY_ALL', '이봐요들', '이봐요! 들~~', '이봐요들 하며 눈치 보는', '다 같이 봐 주길 바라는 알림·공지, 응답이 없는 대화방에 반응 요청, 확인하지 않은 사람에게 다시 알림', '이봐요들 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000005', '이봐요들', 'png', 'SY00000005_ORG.png', 'SY00000005_WEB.png', 5, 'SYSTEM', 'SYSTEM'),
+('SY00000006', 'GATHER', '모여봐', '모여봐아~', '모임 장소 공지 전 모이라는 뜻', '모임·약속 장소를 알리기 전 참석 요청, 팀 일정 참석 확인 요청, 단체 공지 직전 안내', '모여봐 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000006', '모여봐', 'png', 'SY00000006_ORG.png', 'SY00000006_WEB.png', 6, 'SYSTEM', 'SYSTEM'),
+('SY00000007', 'DEPART', '출발', '출발~~', '모임·약속 장소로 출발하라는 뜻', '약속·일정 시작 알림, 출발 시각 안내, 배송 출발(수거 완료 후 배송 시작) 안내', '출발 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000007', '출발', 'png', 'SY00000007_ORG.png', 'SY00000007_WEB.png', 7, 'SYSTEM', 'SYSTEM'),
+('SY00000008', 'HATE_IT', '싫어싫어', '싫어! 싫어!', '너무너무 싫다는 경고', '거절·불참 응답, 강한 반대·되돌릴 수 없는 작업의 두 번째 경고, 반복된 차단', '싫어싫어 심볼', 'ALERT', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000008', '싫어싫어', 'png', 'SY00000008_ORG.png', 'SY00000008_WEB.png', 8, 'SYSTEM', 'SYSTEM');
 
 -- 공간다원 플랫폼 초기 데이터 (Google Play 주소는 운영자가 관리자 화면에서 입력) — docs/Design/12 §2
 INSERT INTO TB_HOM_PLATFORM (PLATFORM_ID, PLATFORM_NM, ICON_NM, LOGO_SAVE_PATH, SUMMARY_CN, DESC_CN, PLAY_STORE_URL, WEB_URL, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES

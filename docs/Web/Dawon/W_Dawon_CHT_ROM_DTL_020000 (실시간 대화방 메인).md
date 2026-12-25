@@ -41,7 +41,7 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000001` | 참여자 여부 확인 (방 운영 중 DEL_YN='N', 내 행 LEAVE_YN='N') |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000002` | 대화방 정보·참여자 조회 (방 종류·내 알림 단계·종료 여부) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000003` | 메시지 목록 (beforeMsgId 기준 30건, 파일 상태·만료일시) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000004` | 메시지 등록 (TEXT·FILE) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000004` | 메시지 등록 (TEXT·FILE·SYSTEM) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000005` | 대화방 최근 메시지 갱신 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000006` | 읽음 위치 갱신 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000007` | 현황 요약 바 집계 |
@@ -69,6 +69,11 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000029` | 파일 탭 목록 (대화·업무 파일, 만료 상태) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000030` | 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000031` | 파일 조회 (다운로드 권한·만료 확인) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000032` | 내 방 대화명 갱신 (D-32) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000033` | 내 기본 대화명 갱신 (D-32) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000034` | 이후 메시지 (재연결 보충) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000035` | 참여자별 안 읽은 수 (room:updated 발신용) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000036` | 대화방 나가기 (D-32) |
 
 ## 3. 입출력 스펙
 
@@ -174,6 +179,40 @@
 - 초기 정보에 `room.closedYn` 추가. 종료된 방은 입력창 대신 `#3D2B1F` 10% 안내 바 "운영이 종료된 대화방입니다" (조회는 가능).
 - `room:join`·`message:send`·모든 신규 API는 `_000001`로 방 운영(`DEL_YN='N'`)·내 행(`LEAVE_YN='N'`)을 다시 확인합니다. 실패 시 `4030`, 소켓 ack `{ error:'4030', reason:'ROOM_CLOSED' | 'LEFT' }`.
 
+### 3.5 후속 수정 반영 (F-16, 2026-12-25) — 대화명(D-32)·1단계 개발
+
+근거: `docs/Design/README.md` D-32. 1단계로 대화(초기 정보·메시지·발신·읽음·대화명·나가기)를 개발했습니다. 알림 단계(`/noti`)·초대(`/invite`)·배송(F-01)·할 일·파일(F-05) API와 Query `_000009`~`_000031`은 다음 단계에서 구현합니다. 화면 상단 탭(대화 / 할 일 / 일정 / 파일)도 그때 붙입니다.
+
+**초기 정보 응답 변경**
+
+| 필드 | 설명 |
+|---|---|
+| `room.roomNm` | 1:1 방(`DIRECT`, 방 이름 없는 `STAFF`)은 상대 표시 이름 |
+| `room.oneToOneYn`·`canLeaveYn`·`myRoomRoleCd`·`lockReasonCd` | `canLeaveYn`은 회원 그룹방·직원 상담방이고 운영 중이면 `Y`. `lockReasonCd` = `NOT_FRIEND` / `BLOCKED` / `ROOM_CLOSED` |
+| `me` | `{ userId, roomNickNm, nickNm, userNm, staffYn }` — 내 대화명 편집용 |
+| `members[]` | `{ userId, dispNm, roomNickNm, staffYn, roomRoleCd, lastReadMsgId, meYn }` (참여 중인 회원만). **실명 `userNm`은 보는 사람이 공간다원 직원일 때(와 본인 행)만** |
+| `messages[].sendDispNm` | 보낸 사람 표시 이름(방 대화명 → 기본 대화명 → 실명) |
+| `myLastReadMsgId` | 내 읽음 위치 |
+
+- 종료된 방도 조회는 됩니다(`closedYn='Y'`, 발신 불가). 나간 방·참여하지 않은 방은 `4030`(`LEFT`·`NOT_MEMBER`), 없는 방은 `4040`.
+- 이전·이후 메시지: `GET /messages?roomId=&beforeMsgId=`(30건) 또는 `afterMsgId=`(재연결 보충, 최대 200건, `_000034`). 함께 보내면 `4000`.
+
+**신규 API (경로 접두 `/api/web/dawon/cht/rom/dtl/020000`)**
+
+| Method | 경로 | 기능 | 입력 → 출력 |
+|---|---|---|---|
+| PUT | `/read` | 읽음 위치 (소켓이 끊겼을 때) | `{ roomId, lastReadMsgId }` → `{ updatedYn }` |
+| PUT | `/nick` | 내 대화명 (D-32) | `{ roomId, roomNickNm(빈 값이면 지움), nickNm(보내지 않으면 그대로, 빈 값이면 지움) }` → `{ dispNm, roomNickNm, nickNm }`. 1~20자, 제어 문자 금지. `_000032`·`_000033` 한 트랜잭션, 커밋 뒤 `member:updated` |
+| PUT | `/leave` | 대화방 나가기 (회원 그룹방·직원 상담방만, 아니면 `4030` `CANNOT_LEAVE`) | `{ roomId }` → 한 트랜잭션: `_000036` → 시스템 메시지 `_000004`("OO님이 대화방을 나갔습니다.") → `_000005`. 커밋 뒤 `message:new`·`room:member-left`, 소켓 방에서 내보냄 |
+
+**발신 (`message:send`)**: 한 트랜잭션으로 `_000001`(운영·참여) → `DIRECT`면 `_000008` 친구 확인(차단 `BLOCKED`) → `_000004` → `_000005` → `_000006`(내 읽음 = 보낸 메시지). 커밋 뒤 `message:new`(`room:{ROOM_ID}`, `clientMsgKey` 포함)·`message:read`(보낸 사람)·참여자마다 `room:updated`(`_000035` 안 읽은 수). ack `{ ok:true, data:{ msgId, clientMsgKey, regDt } }` / `{ ok:false, error, reason, message }`. 메시지 1~2,000자, 이벤트마다 이 화면 권한(`requirePgmAuth`) 재확인, 요청 한도 10초 30건(공통 소켓 서버).
+
+**읽음 (`message:read`)**: 지금보다 크고 방의 최근 메시지를 넘지 않을 때만 `_000006` 갱신, 갱신되면 `message:read`(방) + 내 `room:updated`. 화면은 창이 보이고 맨 아래를 볼 때만 보냅니다.
+
+**화면**: 머리(방 이름·상담 배지·종료됨·참여자 수·패널 접기) / 현황 요약 바 / 메시지(날짜 구분선, 내 말풍선 오른쪽 `#D99B52`, 상대 말풍선 + 대화명, 시스템 캡션, 말풍선 옆 안 읽은 사람 수 `#D99B52`) / 입력창(Enter 보내기·Shift+Enter 줄바꿈, 한글 조합 중 Enter는 보내지 않음, 2,000자 글자 수, 보내는 중·실패 시 다시 보내기·지우기) / 잠금 안내 바 / 오른쪽 참여자 패널 320px(내 대화명 카드 + 수정 모달, 참여자 대화명·방장·직원 칩, 직원에게만 "실명 OOO", 나가기 확인 모달). 위로 스크롤하면 이전 30건, 맨 아래가 아닐 때 새 메시지는 "새 메시지 n" 버튼. 소켓이 연결될 때마다(처음·다시 연결) `room:join` 후 `afterMsgId`로 보충, 끊기면 "다시 연결 중…" 띠.
+
+**연관 테이블 추가**: `TB_CHAT_ROOM_MBR.ROOM_NICK_NM`(SELECT·UPDATE), `TB_USER.NICK_NM`(SELECT·UPDATE).
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -228,6 +267,8 @@
 - (F-05) R2: `/files/presign` Presigned PUT 10분 → FE가 R2에 직접 업로드 → `/files`로 등록. 조회는 `/files/url` Presigned GET 10분. 위 "R2: 이 화면에서 직접 업로드하지 않음"은 무효
 - (F-06) 수신 `room:closed`(`room:{ROOM_ID}`) → 입력창 잠금·안내 바, `room:member-left` → `userIds`에 내가 있으면 "대화방에서 내보내졌습니다" 토스트 후 목록으로, 아니면 참여자 목록 갱신 (발신: `W_Dawon_CHT_ROM_DTL_520000`)
 
+- (F-16) 소켓 경로 `/api/socket.io`, 접속 인증 `auth: { token, channel: 'WEB' }`(공통 `socket/socketServer.js`). 발신(BE) `member:updated` → `room:{ROOM_ID}` `{ roomId, userId, dispNm, roomNickNm }`(대화명 커밋 뒤), `room:member-left` → `room:{ROOM_ID}`·나간 회원 `user:{USER_ID}` `{ roomId, userIds[], newOwnerUserId:null }`(나가기 커밋 뒤). `room:join` 실패 ack `{ error:'4030', reason:'NOT_MEMBER' | 'LEFT' | 'ROOM_CLOSED' }`
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -237,3 +278,4 @@
 | 2026-12-20 | 수정 | F-01·F-05·F-06 반영: 탭 4개·`+` 메뉴, 대화 자동 감지·확인 카드 등록, 할 일·배송·파일 탭, 대화 첨부(`TB_COMM_FILE`)·만료 표시·다운로드 차단, 종료·퇴장 이벤트 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_CHT_ROM_DTL_020000` → `W_MeerKat_CHT_ROM_DTL_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_DTL_020000` → `W_Dawon_CHT_ROM_DTL_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-25 | 수정 | F-16(D-32) 반영·1단계 개발 완료: 대화명·나가기·재연결 보충(`/read`·`/nick`·`/leave`·`afterMsgId`), 소켓 `room:join`·`room:leave`·`message:send`·`message:read`(공통 소켓 서버), Query `_000001`~`_000008` 구현·`_000032`~`_000036` 신규, `_000004` SYSTEM 포함. `_000009`~`_000031`은 다음 단계 | Claude Code |

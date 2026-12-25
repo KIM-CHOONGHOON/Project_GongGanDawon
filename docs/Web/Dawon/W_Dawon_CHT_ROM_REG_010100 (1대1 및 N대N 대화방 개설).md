@@ -47,6 +47,10 @@
 | Query | `Query_W_Dawon_CHT_ROM_REG_010100_000005` | 개설 시스템 메시지 등록 |
 | Query | `Query_W_Dawon_CHT_ROM_REG_010100_000006` | 대화방 최근 메시지 갱신 |
 | Query | `Query_W_Dawon_CHT_ROM_REG_010100_000007` | 친구 여부 확인 (대상 목록, 두 행 ACCEPTED·차단 제외) |
+| Query | `Query_W_Dawon_CHT_ROM_REG_010100_000008` | 직원 회원 검색 (D-32) |
+| Query | `Query_W_Dawon_CHT_ROM_REG_010100_000009` | 대화 상대 후보 — 내 친구 (D-32) |
+| Query | `Query_W_Dawon_CHT_ROM_REG_010100_000010` | 기존 직원 상담 1:1 방 조회 (D-32) |
+| Query | `Query_W_Dawon_CHT_ROM_REG_010100_000011` | 대상·본인 회원 확인 (D-32) |
 
 > 회원 선택 목록 데이터는 이 화면의 BE에서 직접 제공하지 않고, FE가 `W_Dawon_MBR_GRP_LST_010000`의 API를 **호출만** 합니다(코드 import 금지). 이 의존은 삭제·수정 영향도 분석 대상입니다.
 
@@ -88,6 +92,37 @@
 
 **화면 변경**: 대상 선택 목록은 친구 목록(즐겨찾기 먼저)만 보여 주고, "그룹 전체" 탭은 수락한 그룹만 보여 줍니다. 방 이름 입력은 2명 이상 선택 시에만 표시합니다.
 
+### 후속 수정 반영 (F-16, 2026-12-25) — 직원 상담방(D-32)·개발 완료
+
+**이 절이 앞의 내용보다 우선합니다.** 근거: `docs/Design/README.md` D-32.
+
+**방 종류 (서버가 정함)**
+
+| 요청한 사람 | 대상 | 방 종류 | 친구 확인 |
+|---|---|---|---|
+| 공간다원 직원 | `userIds[]` 1명 | `STAFF` 1:1 (방 이름 없음). 같은 두 사람의 상담방이 있으면 그 방(`_000010`, `isExisting=true`), 나간 참여자는 다시 입장 | 안 함 |
+| 공간다원 직원 | `userIds[]` 2명 이상 | `STAFF` 그룹 (방 이름이 없으면 참여자 표시 이름, 100자) | 안 함 |
+| 그 밖의 회원 | `userIds[]` 1명 | `DIRECT` (`DIRECT_KEY`로 기존 방) | `_000007` |
+| 그 밖의 회원 | `userIds[]` 2명 이상 | `GROUP` | `_000007` |
+| 누구나 | `grpId` | `GROUP` + `GRP_ID` (수락 회원) | 안 함 |
+
+- 요청 추가: `myRoomNickNm` string(1~20자, 제어 문자 금지) — 이 방에서 쓸 내 대화명(`TB_CHAT_ROOM_MBR.ROOM_NICK_NM`). `userIds[]`는 1~50명, 회원번호 형식 확인.
+- 응답: `{ roomId, roomTypeCd, isExisting }`. 종료된 1:1 방이 있으면 `4090` `ROOM_CLOSED`, 없는·ACTIVE 아닌 회원은 `4040` `USER_NOT_FOUND`(`_000011`).
+- 시스템 메시지: 상담방은 "OO님이 공간다원 상담 대화방을 열었습니다.", 그 밖에는 "OO님이 대화방을 열었습니다."(OO = 내 표시 이름).
+
+**신규 API ① `GET /api/web/dawon/cht/rom/reg/010100/candidates`** — 대화 상대 후보 `{ staffYn, friends[]{ userId, dispNm, favoriteYn } }`(`_000009`, 내가 붙인 친구 별명 → 대화명 → 실명). 회원 선택 목록을 `W_Dawon_MBR_GRP_LST_010000` API에서 받던 방식은 이 API로 바꿉니다(다른 화면 API 의존 제거).
+
+**신규 API ② `POST /api/web/dawon/cht/rom/reg/010100/users/search`** — 직원 회원 검색 (직원이 아니면 `4030` `STAFF_ONLY`)
+
+| 구분 | 필드 | 설명 |
+|---|---|---|
+| Request | `keyword` | 이름·대화명 2자 이상 부분 일치, 또는 이메일 전체(해시 일치), 휴대전화 전체(`01`로 시작 10~11자리, 해시 일치). 요청 본문으로만 |
+| Response `users[]` | `userId`, `userNm`, `nickNm`, `userTypeCd`, `emailMasked` | 최대 30명, ACTIVE, 나 제외(`_000008`). 회원ID는 개설 요청에만 쓰고 화면에 표시하지 않음 |
+
+**화면 (모달 720px)**: 직원이면 "회원 찾기"(직원 배지, 안내 "직원이 여는 방은 상담방으로 열리며 친구가 아니어도 대화할 수 있습니다") + 친구 목록, 그 밖에는 친구 목록만(친구 0명은 무언 심볼). 오른쪽에 선택 칩·방 종류(1:1 상담 / 상담 그룹 / 1:1 대화 / 그룹 대화)·방 이름(2명 이상)·내 대화명. 공통 라우터가 대화방 목록을 배경으로 띄우고, 열린 뒤 `/web/dawon/cht/rom/lst/010000/{roomId}`로 이동합니다.
+
+**연관 테이블 추가**: `TB_USER`(SELECT — 대상 확인·직원 회원 검색), `TB_CHAT_ROOM_MBR.ROOM_NICK_NM`(INSERT).
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -114,3 +149,4 @@
 | 2026-12-20 | 수정 | F-11 반영: 친구만 개설, 방 종류 자동 결정, 그룹방은 수락 회원만 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_CHT_ROM_REG_010100` → `W_MeerKat_CHT_ROM_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_REG_010100` → `W_Dawon_CHT_ROM_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-25 | 수정 | F-16(D-32) 반영·FE·BE 개발 완료: 직원 상담방(`STAFF`), 후보·직원 회원 검색 API 2개, 내 대화명, Query `_000008`~`_000011` 신규, `_000003` 재입장·대화명 | Claude Code |

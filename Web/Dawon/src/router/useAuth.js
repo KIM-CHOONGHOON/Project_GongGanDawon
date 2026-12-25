@@ -3,6 +3,7 @@
 // - 앱을 처음 열면 /refresh 로 로그인 상태를 복원합니다(쿠키가 없으면 로그인 전 상태).
 // - 401 이면 api/http.js 가 갱신을 시도하고, 실패하면 로그인 전 상태로 돌립니다.
 // - auth:pgm-changed(소켓) 수신 → refreshSession() 호출은 소켓 클라이언트 작성 때 연결합니다.
+// - 2026-12-25(대화방): 소켓 클라이언트가 토큰을 읽는 getAccessToken, 로그아웃 때 연결을 끊는 onSignedOut 추가.
 import { useEffect, useSyncExternalStore } from 'react';
 import { AUTH_LOGOUT_PATH, http, refreshSession, setAccessTokenProvider, setAuthHandlers } from '../api/http.js';
 
@@ -42,10 +43,29 @@ export function signIn(data) {
   });
 }
 
+const signedOutListeners = new Set();
+
+/** 로그아웃(로그인 전 상태로 돌아감) 알림 받기 — 소켓 연결 끊기 등. 해제 함수를 돌려줍니다 */
+export function onSignedOut(fn) {
+  signedOutListeners.add(fn);
+  return () => signedOutListeners.delete(fn);
+}
+
+/** 지금 Access 토큰 (메모리, 소켓 접속 인증용) */
+export function getAccessToken() {
+  return accessToken;
+}
+
 /** 로그인 전 상태로 (서버 호출 없음) */
 function clearSession() {
+  const wasLoggedIn = !!accessToken;
   accessToken = null;
   setState({ ...LOGGED_OUT, ready: true });
+  if (wasLoggedIn) {
+    signedOutListeners.forEach((fn) => {
+      try { fn(); } catch { /* 알림 처리기 오류는 무시 */ }
+    });
+  }
 }
 
 /** 로그아웃 — 서버 세션 종료 + 쿠키 삭제. 서버 호출이 실패해도 화면은 로그인 전 상태로 돌립니다 */

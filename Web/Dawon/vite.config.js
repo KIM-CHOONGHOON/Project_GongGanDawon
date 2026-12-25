@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: env.VITE_API_PROXY_TARGET || 'http://localhost:4000',
           changeOrigin: true,
+          ws: true, // 소켓(/api/socket.io) 연결도 넘김 (2026-12-25)
         },
       },
     },

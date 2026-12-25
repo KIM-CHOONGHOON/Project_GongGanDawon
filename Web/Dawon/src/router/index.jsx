@@ -15,6 +15,10 @@ import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_01
 import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_020000.jsx';
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
+import W_Dawon_CHT_ROM_LST_010000 from '../pages/user/cht/W_Dawon_CHT_ROM_LST_010000.jsx';
+import W_Dawon_CHT_ROM_REG_010100 from '../pages/user/cht/W_Dawon_CHT_ROM_REG_010100.jsx';
+import W_Dawon_CHT_ROM_DTL_020000 from '../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx';
+import { useAuth } from './useAuth.js';
 import W_Dawon_SYS_PGM_MNG_510000 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx';
 import W_Dawon_SYS_PGM_MNG_510100 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx';
 import W_Dawon_SYS_SYM_MNG_530000 from '../pages/admin/sys/W_Dawon_SYS_SYM_MNG_530000.jsx';
@@ -30,6 +34,8 @@ import {
   MEMBER_HOME_PATH,
   STAFF_HOME_PATH,
   INVITE_INBOX_PATH,
+  CHAT_PATH,
+  NEW_CHAT_PATH,
 } from './paths.js';
 
 /** 아직 화면 파일이 없는 경로에 쓰는 자리표시자 */
@@ -49,6 +55,16 @@ function AdminPending() {
   const hit = findMenuByPath(pathname);
   if (!hit) return <NotFound />;
   return <Pending pgmId={hit.item.pgmId} />;
+}
+
+/**
+ * 대화 화면 레이아웃 (2026-12-25, D-32) — 공간다원 직원은 직원 레이아웃(사이드바 '대화방 관리'), 그 밖의 회원은 일반 레이아웃.
+ * 화면 코드는 같고(W_Dawon_CHT_ROM_*), 로그인 확인은 화면이 합니다.
+ */
+function ChatLayout() {
+  const { ready, user } = useAuth();
+  if (!ready) return null;
+  return user?.userTypeCd === 'STAFF' ? <WebAdminLayout /> : <WebUserLayout />;
 }
 
 function NotFound() {
@@ -87,6 +103,26 @@ export const router = createBrowserRouter([
       { path: MEMBER_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_MYP_DSH_020000" /> },
       { path: INVITE_INBOX_PATH, element: <W_Dawon_MBR_INV_LST_020100 /> },
       { path: '*', element: <NotFound /> },
+    ],
+  },
+  // 공간톡 대화 (2026-12-25) — 목록 오른쪽에 대화방 메인(:roomId), 개설은 목록을 배경으로 한 모달
+  {
+    element: <ChatLayout />,
+    children: [
+      {
+        path: CHAT_PATH,
+        element: <W_Dawon_CHT_ROM_LST_010000 />,
+        children: [{ path: ':roomId', element: <W_Dawon_CHT_ROM_DTL_020000 /> }],
+      },
+      {
+        path: NEW_CHAT_PATH,
+        element: (
+          <>
+            <W_Dawon_CHT_ROM_LST_010000 />
+            <W_Dawon_CHT_ROM_REG_010100 />
+          </>
+        ),
+      },
     ],
   },
   // 직원 전용 홈 — 직원 레이아웃(사이드바) + 직원 가드 (PGM_AREA_CD = STAFF, 2026-12-25)
