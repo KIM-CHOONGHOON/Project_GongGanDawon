@@ -2,6 +2,7 @@
 export const HOME_PATH = '/web/dawon/hom/plt/lst/010000';            // W_Dawon_HOM_PLT_LST_010000 공간다원 홈
 export const MEMBER_HOME_PATH = '/web/dawon/hom/myp/dsh/020000';     // W_Dawon_HOM_MYP_DSH_020000 회원 홈
 export const STAFF_HOME_PATH = '/web/dawon/hom/stf/dsh/030000';      // W_Dawon_HOM_STF_DSH_030000 직원 전용 홈
+export const INVITE_INBOX_PATH = '/web/dawon/mbr/inv/lst/020100';    // W_Dawon_MBR_INV_LST_020100 받은 초대·소속 수락 (2026-12-25)
 export const SIGNUP_PATH = '/web/dawon/aut/sgn/reg/010000';          // W_Dawon_AUT_SGN_REG_010000 회원 가입 (모달)
 export const LOGIN_PATH = '/web/dawon/aut/lgn/dtl/020000';           // W_Dawon_AUT_LGN_DTL_020000 로그인 (모달)
 export const FIND_ACCOUNT_PATH = '/web/dawon/aut/lgn/upd/020100';    // W_Dawon_AUT_LGN_UPD_020100 이메일 찾기·비밀번호 변경

@@ -188,3 +188,13 @@ export function maskEncrypted(enc, kind) {
     return '-';
   }
 }
+
+/** 이름 마스킹: 홍*동, 김*, A*** (본인 외 화면, 2026-12-25 일괄 가입 요청 검증 결과) */
+export function maskName(name) {
+  const s = String(name ?? '').trim();
+  if (!s) return '';
+  const chars = [...s];
+  if (chars.length === 1) return '*';
+  if (chars.length === 2) return `${chars[0]}*`;
+  return `${chars[0]}${'*'.repeat(chars.length - 2)}${chars[chars.length - 1]}`;
+}

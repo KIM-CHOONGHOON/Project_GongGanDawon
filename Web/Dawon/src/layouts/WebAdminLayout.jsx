@@ -8,7 +8,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
-import { HOME_PATH, STAFF_HOME_PATH } from '../router/paths.js';
+import { HOME_PATH, INVITE_INBOX_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import { findMenuByPath, visibleMenu } from './staffMenu.js';
 import styles from './WebAdminLayout.module.css';
 
@@ -99,6 +99,8 @@ export default function WebAdminLayout() {
         <header className={styles.topbar}>
           <h1 className={styles.pageTitle}>{current?.item.label ?? '관리자'}</h1>
           <span className={styles.roleBadge}>{isAdmin ? '관리자' : '직원'}</span>
+          {/* 직원도 그룹 가입 요청을 받으므로 받은 초대 링크 (2026-12-25) */}
+          <Link to={INVITE_INBOX_PATH} className={styles.logout}>받은 초대</Link>
           <span className={styles.userName}>{user?.userNm}</span>
           <button type="button" className={styles.logout} onClick={handleLogout}>로그아웃</button>
         </header>

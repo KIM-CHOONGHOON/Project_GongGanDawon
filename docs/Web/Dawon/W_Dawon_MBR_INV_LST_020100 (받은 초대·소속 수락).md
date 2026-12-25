@@ -10,9 +10,9 @@
 | 분류 | 회원(`MBR`) > 초대(`INV`) > 목록(`LST`) |
 | 일련번호 | `020100` (Root 02 / Child 01) |
 | 상위 화면 | `W_Dawon_MBR_INV_REG_020000` 회원 초대 |
-| 진입 | 헤더 알림 메뉴 → "받은 초대" (`WebUserLayout`), 알림(`notice:new`) 탭 |
+| 진입 | 헤더 알림 메뉴 → "받은 초대" (`WebUserLayout`), 알림(`notice:new`) 탭. **현재 구현(2026-12-25)**: 알림 화면이 없어 `WebUserLayout` 헤더(로그인 시 이름 왼쪽)와 `WebAdminLayout` 상단 바(직원도 그룹 요청을 받음)에 "받은 초대" 링크만 둠. 건수 배지는 알림 기능이 생길 때 추가 |
 | 화면 경로 | `/web/dawon/mbr/inv/lst/020100` |
-| 접근 권한 | `requireAuth` (JWT + 세션 `ACTIVE` + 회원 `ACTIVE`). 본인에게 온 요청만 |
+| 접근 권한 | `requireAuth` (JWT + 세션 `ACTIVE` + 회원 `ACTIVE`) + `requirePgmAuth` (일반 회원·직원·플랫폼 거래처 모두 기본 허용). 본인에게 온 요청만 |
 | 근거 설계서 | `docs/Design/` `10_AUTH_MEMBER.md` §8, `11_FRIEND_CHAT.md` §4·§7 (후속 수정 F-07·F-10) |
 | 목적 | 그룹 가입·업체 구성원(관리자·기사)·거래처 직원으로 추가해 달라는 요청을 모아 보고 **본인이 수락·거절**. 수락하면 소속이 생기고 업무 방(거래처 방·업체 공지방)에 자동으로 들어감 |
 
@@ -66,7 +66,8 @@
 |  | `refId`, `refNm` | string |  | 그룹·업체·거래처 ID와 이름 |
 |  | `companyNm` | string |  | 거래처일 때 업체명 |
 |  | `roleCd` | string |  | `GRP_ROLE`·`COMPANY_ROLE`·`PARTNER_ROLE` 값 |
-|  | `reqUserNm` | string |  | 요청한 사람 이름(`REG_USER_ID` 기준) |
+|  | `reqUserNm` | string |  | 요청한 사람 이름. 수락 대기 중이면 마지막으로 요청을 보낸 사람(`MOD_USER_ID`, 거절 후 재요청 시 갱신), 처리 후에는 처음 등록한 사람(`REG_USER_ID`). 시스템 등록이면 NULL(화면 `-`) |
+|  | `companyStsCd` | string |  | 업체·거래처 요청의 업체 상태. `SUSPENDED`이면 화면이 수락 버튼을 막고 안내 (2026-12-25) |
 |  | `joinStsCd`, `reqDt`, `acceptDt` | string |  |  |
 
 **처리 순서 (Service)**
@@ -92,7 +93,11 @@
 2. 유형별 갱신: `_000006` / `_000008` / `_000010` (수락 = `ACCEPTED` + `ACCEPT_DT`, 업체·거래처는 `ACTIVE_YN='Y'`. 거절 = `REJECTED`)
 3. 수락이고 업무 방이 있으면(`TB_DLV_COMPANY.ROOM_ID`·`TB_DLV_PARTNER.ROOM_ID`) `_000011` 참여자 등록 → `_000012` "OO님이 들어왔습니다" → `_000013`. 그룹은 자동 입장하지 않습니다(그룹방은 대화방 개설 화면에서)
 4. `_000014` 요청자 알림("OO님이 수락했어요" / "거절했어요")
-5. 커밋 후 소켓 발신
+5. 커밋 후 소켓 발신 — **소켓 서버 구현 전이라 아직 발신하지 않음(2026-12-25)**. 화면은 처리 후 목록을 다시 받고, 보이는 동안 60초마다 다시 받음
+
+- 응답 코드: 다른 회원의 요청은 본인 행 조회로 찾을 수 없으므로 `4040`(MD 공통 문구의 `4030` 대신), 이미 처리 `4090` `ALREADY_DONE`, 정지 업체 수락 `4090` `COMPANY_SUSPENDED`, 형식 오류 `4000`(그룹 `G`+9, 업체 `B`+9, 거래처 `P`+9)
+- 입장 시스템 메시지 ID는 공통 `idGenerator`(`TB_CHAT_MSG` `M`+12자리, 2026-12-25 규칙 추가)로 채번하고, 보낸 사람은 수락한 회원, 문구 "OO님이 들어왔습니다."
+- 요청자 알림: 요청자가 회원번호(15자리)이고 본인이 아닐 때만. 유형 `SYSTEM`(그룹)·`DLV`(업체·거래처), 제목 "OO님이 소속 요청을 수락했어요 / 거절했어요"
 
 ## 4. 연관 테이블
 
@@ -131,3 +136,4 @@
 | 2026-12-20 | 신규 | 최초 작성 (후속 수정 F-07·F-10 — 소속 본인 수락 화면 신규 채번) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_INV_LST_020100` → `W_MeerKat_MBR_INV_LST_020100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_INV_LST_020100` → `W_Dawon_MBR_INV_LST_020100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-25 | 개발 | Frontend·Backend 개발 완료: API 3개, Query `_000001`~`_000014` 구현(잠금 조회에 본인 이름 추가), 공통 `idGenerator` 메시지ID 규칙, 헤더·상단 바 "받은 초대" 링크, `requirePgmAuth` 적용, 요청자 표시 기준·응답 코드 보완. 소켓 발신은 소켓 서버 구현 때. 신규 채번 없음 | Claude Code |

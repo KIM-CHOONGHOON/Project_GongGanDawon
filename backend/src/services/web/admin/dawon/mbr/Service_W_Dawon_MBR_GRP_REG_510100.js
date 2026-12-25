@@ -1,11 +1,11 @@
 // Service_W_Dawon_MBR_GRP_REG_510100 — 회원·그룹 대리 및 일괄 등록 (WEB 관리자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md §3.3·§3.4·§3.8·§3.9
-// 2026-12-25 구현: 회원 검색, 직원 등록(구분 변경), 관리자 지정(권한 변경), 상태 변경. 그룹 탭은 상위 목록 화면 개발 때.
+// 2026-12-25 구현: 회원 검색, 직원 등록(구분 변경), 관리자 지정(권한 변경), 상태 변경 + 그룹 탭(일괄 가입 요청·그룹 정보 수정, §3.10).
 // 자기 Query 파일만 호출합니다. 변경은 트랜잭션, 대상 회원 알림(사유)을 남깁니다.
 // 소켓 notice:new·auth:pgm-changed 는 소켓 서버 구현 때 추가합니다(구분·권한은 대상자의 다음 요청부터 DB 판정으로 반영).
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
-import { emailHash, maskEncrypted, mobileHash } from '../../../../../common/crypto.js';
+import { emailHash, maskEncrypted, maskName, mobileHash, normalizeEmail, normalizeMobile } from '../../../../../common/crypto.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import * as Q from '../../../../../queries/web/admin/dawon/mbr/Query_W_Dawon_MBR_GRP_REG_510100.js';
 
@@ -124,5 +124,219 @@ export async function changeUserStatus({ auth, userIds, userStsCd, reasonCn }) {
         `${STS_NM[u.userStsCd] ?? u.userStsCd} → ${STS_NM[userStsCd]}\n사유: ${reasonCn}`);
     }
     return { updatedCnt: targets.length, skippedCnt: users.length - targets.length };
+  });
+}
+
+// ---------------------------------------------------------------------
+// 그룹 탭 (2026-12-25, MD §3.1·3.2·3.5·3.6·3.7·3.10)
+// 관리자는 회원을 대신 만들지 않습니다. 가입 회원만 REQUESTED 로 등록하고, 미가입은 결과에 표시만 합니다(문자·번호 저장 없음).
+// ---------------------------------------------------------------------
+
+const GRP_TYPE_NM = { COMPANY: '회사', FRIEND: '친구', CLUB: '동호회' };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MOBILE_RE = /^01\d{8,9}$/;
+
+function toGroup(rows) {
+  const first = rows[0];
+  return { grpId: first.grpId, grpNm: first.grpNm, grpTypeCd: first.grpTypeCd, grpDesc: first.grpDesc };
+}
+
+/** 그룹 행 잠금 조회 — 없으면 4040, 그룹 전체가 삭제되었으면 4090 */
+async function lockGroup(tx, grpId) {
+  const rows = await tx.query(Q.Query_W_Dawon_MBR_GRP_REG_510100_000004, [grpId]);
+  if (!rows.length) throw new AppError(CODE.NOT_FOUND, '그룹을 찾을 수 없습니다.');
+  if (rows.every((r) => r.delYn === 'Y')) throw new AppError(CODE.CONFLICT, '삭제된 그룹입니다.', { detailCd: 'GROUP_DELETED' });
+  return rows;
+}
+
+/**
+ * 행 검증 — 형식·파일 안 중복 확인 → 해시로 가입 회원 찾기 → 그룹 소속 여부 판정
+ * result: OK(요청 가능) / NOT_JOINED(미가입) / ALREADY_MEMBER(이미 소속) / REQUESTED(요청 중) / ERROR
+ */
+async function evaluateRows(run, rows, groupRows) {
+  const seenEmail = new Map();
+  const seenMobile = new Map();
+  const prepared = rows.map((r) => {
+    const email = r.email ? normalizeEmail(r.email) : '';
+    const mobile = r.mobileNo ? normalizeMobile(r.mobileNo) : '';
+    let error = '';
+    if (!r.userNm) error = '이름이 없습니다.';
+    else if (!email && !mobile) error = '휴대전화 또는 이메일이 필요합니다.';
+    else if (email && !EMAIL_RE.test(email)) error = '이메일 형식이 올바르지 않습니다.';
+    else if (mobile && !MOBILE_RE.test(mobile)) error = '휴대전화 형식이 올바르지 않습니다.';
+    else if (email && seenEmail.has(email)) error = `${seenEmail.get(email)}행과 이메일이 같습니다.`;
+    else if (mobile && seenMobile.has(mobile)) error = `${seenMobile.get(mobile)}행과 휴대전화가 같습니다.`;
+    if (!error) {
+      if (email) seenEmail.set(email, r.rowNo);
+      if (mobile) seenMobile.set(mobile, r.rowNo);
+    }
+    return { ...r, eh: email && !error ? emailHash(email) : null, mh: mobile && !error ? mobileHash(mobile) : null, error };
+  });
+
+  const ehs = prepared.filter((p) => p.eh).map((p) => p.eh);
+  const mhs = prepared.filter((p) => p.mh).map((p) => p.mh);
+  const users = ehs.length || mhs.length
+    ? await run(Q.Query_W_Dawon_MBR_GRP_REG_510100_000001, [JSON.stringify(ehs), JSON.stringify(mhs)])
+    : [];
+  const byEmail = new Map(users.filter((u) => u.emailHash).map((u) => [u.emailHash, u]));
+  const byMobile = new Map(users.filter((u) => u.mobileHash).map((u) => [u.mobileHash, u]));
+  const inGroup = new Map((groupRows || []).map((g) => [g.userId, g]));
+  const seenUser = new Map();
+
+  return prepared.map((p) => {
+    const base = { rowNo: p.rowNo, mbrAliasNm: p.mbrAliasNm || null, grpRoleCd: p.grpRoleCd };
+    if (p.error) return { ...base, result: 'ERROR', errorMsg: p.error };
+    const ue = p.eh ? byEmail.get(p.eh) : null;
+    const um = p.mh ? byMobile.get(p.mh) : null;
+    if (ue && um && ue.userId !== um.userId) return { ...base, result: 'ERROR', errorMsg: '이메일과 휴대전화가 서로 다른 회원입니다.' };
+    const u = ue || um;
+    if (!u) return { ...base, result: 'NOT_JOINED' };
+    if (seenUser.has(u.userId)) return { ...base, result: 'ERROR', errorMsg: `${seenUser.get(u.userId)}행과 같은 회원입니다.` };
+    seenUser.set(u.userId, p.rowNo);
+    const g = inGroup.get(u.userId);
+    const out = { ...base, userId: u.userId, userNmMasked: maskName(u.userNm), nameMatchYn: u.userNm === p.userNm ? 'Y' : 'N' };
+    if (g && g.delYn === 'N' && g.joinStsCd === 'ACCEPTED') return { ...out, result: 'ALREADY_MEMBER' };
+    if (g && g.delYn === 'N' && g.joinStsCd === 'REQUESTED') return { ...out, result: 'REQUESTED' };
+    return { ...out, result: 'OK' };
+  });
+}
+
+/** 결과에서 내부 회원번호를 빼고 응답 (회원번호 화면 미표시) */
+const publicRow = ({ userId, ...rest }) => rest; // eslint-disable-line no-unused-vars
+
+function summarize(results) {
+  const cnt = (k) => results.filter((r) => r.result === k).length;
+  return { okCnt: cnt('OK'), notJoinedCnt: cnt('NOT_JOINED'), alreadyCnt: cnt('ALREADY_MEMBER'), requestedCnt: cnt('REQUESTED'), errorCnt: cnt('ERROR') };
+}
+
+/** 3.1 POST /check — 일괄 검증 (grpId 가 있으면 소속 판정 포함) */
+export async function checkRows({ auth, grpId, rows }) {
+  assertStaff(auth);
+  return withTransaction(async (tx) => {
+    const groupRows = grpId ? await lockGroup(tx, grpId) : null;
+    const results = await evaluateRows(tx.query, rows, groupRows);
+    return { ...summarize(results), rows: results.map(publicRow) };
+  });
+}
+
+/** 3.10 GET /group — 그룹 현재 정보·회원 (연락처 마스킹, 회원번호는 행 식별용으로만) */
+export async function getGroup({ auth, grpId }) {
+  assertStaff(auth);
+  return withTransaction(async (tx) => {
+    const rows = await tx.query(Q.Query_W_Dawon_MBR_GRP_REG_510100_000004, [grpId]);
+    if (!rows.length) throw new AppError(CODE.NOT_FOUND, '그룹을 찾을 수 없습니다.');
+    return {
+      group: { ...toGroup(rows), delYn: rows.every((r) => r.delYn === 'Y') ? 'Y' : 'N' },
+      members: rows.map((r) => ({
+        userId: r.userId,
+        userNm: r.userNm,
+        mbrAliasNm: r.mbrAliasNm,
+        grpRoleCd: r.grpRoleCd,
+        joinStsCd: r.joinStsCd,
+        delYn: r.delYn,
+        userStsCd: r.userStsCd,
+        mobileNoMasked: maskEncrypted(r.mobileEnc, 'MOBILE'),
+        emailMasked: maskEncrypted(r.emailEnc, 'EMAIL'),
+        joinDt: r.joinDt,
+      })),
+    };
+  });
+}
+
+/**
+ * 3.2 POST / — 일괄 가입 요청 (새 그룹 또는 기존 그룹). 검증을 다시 하고 OK 행만 REQUESTED 로 등록합니다.
+ * owner: 새 그룹의 그룹장 연락처 { email | mobileNo }
+ */
+export async function registerRequests({ auth, grpMode, grpId, grpNm, grpTypeCd, grpDesc, owner, rows, reasonCn }) {
+  assertStaff(auth);
+  return withTransaction(async (tx) => {
+    let group;
+    let groupRows = null;
+    let ownerUserId = null;
+    if (grpMode === 'EXISTING') {
+      groupRows = await lockGroup(tx, grpId);
+      group = toGroup(groupRows);
+    } else {
+      const [ownerResult] = await evaluateRows(tx.query, [{ rowNo: 0, userNm: '-', email: owner.email, mobileNo: owner.mobileNo }], null);
+      if (ownerResult.result !== 'OK') {
+        throw new AppError(CODE.BAD_REQUEST, ownerResult.errorMsg || '그룹장은 가입한 회원이어야 합니다.', { detailCd: 'OWNER_NOT_JOINED' });
+      }
+      ownerUserId = ownerResult.userId;
+      group = { grpId: await nextId(tx, 'TB_MEMBER_GROUP'), grpNm, grpTypeCd, grpDesc: grpDesc || null };
+      groupRows = [];
+    }
+
+    const results = await evaluateRows(tx.query, rows, groupRows);
+    const targets = results.filter((r) => r.result === 'OK' && r.userId !== ownerUserId);
+    const insert = (userId, role, alias) => tx.query(Q.Query_W_Dawon_MBR_GRP_REG_510100_000003,
+      [group.grpId, userId, group.grpNm, group.grpTypeCd, group.grpDesc, role, alias, auth.userId, auth.userId]);
+    const title = '그룹 가입 요청이 도착했습니다';
+    const cn = (role) => `"${group.grpNm}"(${GRP_TYPE_NM[group.grpTypeCd] ?? group.grpTypeCd}) 그룹의 ${role === 'OWNER' ? '그룹장' : '회원'} 가입 요청입니다. 받은 초대·소속 수락에서 수락하거나 거절해 주세요.\n사유: ${reasonCn}`;
+
+    if (ownerUserId) {
+      await insert(ownerUserId, 'OWNER', null);
+      await notify(tx, auth, ownerUserId, title, cn('OWNER'));
+    }
+    for (const t of targets) {
+      const role = t.grpRoleCd === 'ADMIN' ? 'ADMIN' : 'MEMBER';
+      await insert(t.userId, role, t.mbrAliasNm);
+      await notify(tx, auth, t.userId, title, cn(role));
+    }
+    return {
+      grpId: group.grpId,
+      newGroupYn: grpMode === 'NEW' ? 'Y' : 'N',
+      ownerRequestedYn: ownerUserId ? 'Y' : 'N',
+      requestedNewCnt: targets.length,
+      ...summarize(results),
+      rows: results.map(publicRow),
+    };
+  });
+}
+
+/** 3.5 PUT /group — 그룹명·유형·설명 수정 (같은 GRP_ID 전체 행), 그룹장에게 알림 */
+export async function updateGroup({ auth, grpId, grpNm, grpTypeCd, grpDesc, reasonCn }) {
+  assertStaff(auth);
+  return withTransaction(async (tx) => {
+    const rows = await lockGroup(tx, grpId);
+    const cur = toGroup(rows);
+    const next = {
+      grpNm: grpNm ?? cur.grpNm,
+      grpTypeCd: grpTypeCd ?? cur.grpTypeCd,
+      grpDesc: grpDesc === undefined ? cur.grpDesc : (grpDesc || null),
+    };
+    if (next.grpNm === cur.grpNm && next.grpTypeCd === cur.grpTypeCd && (next.grpDesc || null) === (cur.grpDesc || null)) {
+      throw new AppError(CODE.CONFLICT, '바뀐 내용이 없습니다.', { detailCd: 'NO_CHANGE' });
+    }
+    const res = await tx.query(Q.Query_W_Dawon_MBR_GRP_REG_510100_000007, [next.grpNm, next.grpTypeCd, next.grpDesc, auth.userId, grpId]);
+    const owner = rows.find((r) => r.grpRoleCd === 'OWNER' && r.delYn === 'N');
+    if (owner) {
+      await notify(tx, auth, owner.userId, '그룹 정보가 변경되었습니다',
+        `"${cur.grpNm}" → "${next.grpNm}" (${GRP_TYPE_NM[next.grpTypeCd] ?? next.grpTypeCd})\n사유: ${reasonCn}`);
+    }
+    return { updatedRowCnt: Number(res.affectedRows ?? 0) };
+  });
+}
+
+/** 3.6 PUT /group-member/remove — 그룹 회원 제외 (그룹장 제외 불가), 제외된 회원에게 알림 */
+export async function removeGroupMembers({ auth, grpId, userIds, reasonCn }) {
+  assertStaff(auth);
+  return withTransaction(async (tx) => {
+    const rows = await lockGroup(tx, grpId);
+    const byUser = new Map(rows.map((r) => [r.userId, r]));
+    const missing = userIds.filter((id) => !byUser.has(id) || byUser.get(id).delYn === 'Y');
+    if (missing.length) throw new AppError(CODE.NOT_FOUND, '그룹에 없는 회원이 포함되어 있습니다.');
+    if (userIds.some((id) => byUser.get(id).grpRoleCd === 'OWNER')) {
+      throw new AppError(CODE.BAD_REQUEST, '그룹장은 제외할 수 없습니다.', { detailCd: 'OWNER_REMOVE' });
+    }
+    const grpNm = rows[0].grpNm;
+    let removedCnt = 0;
+    for (const id of userIds) {
+      const res = await tx.query(Q.Query_W_Dawon_MBR_GRP_REG_510100_000008, [auth.userId, grpId, id]);
+      if (Number(res.affectedRows ?? 0) > 0) {
+        removedCnt += 1;
+        await notify(tx, auth, id, '그룹에서 제외되었습니다', `"${grpNm}" 그룹에서 제외되었습니다.\n사유: ${reasonCn}`);
+      }
+    }
+    return { removedCnt };
   });
 }

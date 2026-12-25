@@ -417,7 +417,7 @@
 |---|---|---|---|
 | `W_Dawon_MBR_GRP_LST_510000` | GET | `/api/web/admin/dawon/mbr/grp/lst/510000` | 전체 그룹 목록 (검색·페이징) |
 |  | GET | `/api/web/admin/dawon/mbr/grp/lst/510000/members?grpId=` | 그룹별 회원 목록 |
-|  | GET | `/api/web/admin/dawon/mbr/grp/lst/510000/users` | 전체 회원 목록 (검색·페이징) |
+|  | GET | `/api/web/admin/dawon/mbr/grp/lst/510000/users` | 전체 회원 목록 (검색·페이징, 이름 키워드) |
 |  | POST | `/api/web/admin/dawon/mbr/grp/lst/510000/users/search` | 회원 검색 (이메일·휴대전화 해시 일치, F-07) |
 | `W_Dawon_MBR_GRP_REG_510100` | POST | `/api/web/admin/dawon/mbr/grp/reg/510100/check` | 회원 중복 일괄 확인 |
 |  | POST | `/api/web/admin/dawon/mbr/grp/reg/510100` | 회원·그룹 대리·일괄 등록 (최대 500명) |
@@ -425,7 +425,8 @@
 |  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/user-role` | 회원 권한 변경 |
 |  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/user-type` | 회원 구분 변경 (F-15) |
 |  | POST | `/api/web/admin/dawon/mbr/grp/reg/510100/users/search` | 회원 검색 (이름·이메일/휴대전화 해시 일치, 2026-12-25) |
-|  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/group` | 그룹 정보 수정 |
+|  | GET | `/api/web/admin/dawon/mbr/grp/reg/510100/group?grpId=` | 그룹 정보·회원 조회 (2026-12-25) |
+|  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/group` | 그룹 정보 수정 (사유 필수) |
 |  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/group-member/remove` | 그룹 회원 제외 |
 | `W_Dawon_CHT_ROM_LST_510000` | GET | `/api/web/admin/dawon/cht/rom/lst/510000` | 전체 대화방 목록 (검색·페이징) |
 |  | GET | `/api/web/admin/dawon/cht/rom/lst/510000/members?roomId=` | 대화방 참여자 목록 |
@@ -1843,6 +1844,9 @@
 | 2026-12-25 | `W_Dawon_HOM_STF_DSH_030000` Frontend(사이드바형 직원 전용 홈)·Backend 개발 완료 (API 1개, Query `_000001`~`_000005` 구현, 공통 인프라 `requirePgmAuth` 추가, 신규 채번 없음, 합계 Query 950개 유지) | Claude Code |
 | 2026-12-25 | `W_Dawon_AUT_LGN_DTL_020000` 로그인 후 이동 수정: 공간다원 직원(`STAFF`)은 직원 전용 홈 `W_Dawon_HOM_STF_DSH_030000`으로 (Frontend만, 신규 채번 없음, 합계 Query 950개 유지) | Claude Code |
 | 2026-12-25 | 직원 등록·권한 화면 개발: `W_Dawon_SYS_PGM_MNG_510000`(회원 구분별 화면 권한)·`W_Dawon_SYS_PGM_MNG_510100`(회원별 권한 예외) FE·BE 완료, `W_Dawon_MBR_GRP_REG_510100` 회원 탭(직원 등록·관리자 지정·상태 변경) FE·BE 완료(그룹 탭은 다음 단계). 회원 검색 API 1개·Query `_000012`·`_000013` 신규 채번, 공통 인프라 `requireAdmin`·마스킹·사유 모달·페이지네이션·권한 칩, 합계 Query 952개 | Claude Code |
+| 2026-12-25 | `W_Dawon_MBR_GRP_LST_510000`(전체 그룹·회원 관리 목록) FE·BE 개발 완료 (API 4개, Query `_000001`~`_000006` 구현, 회원ID 화면 미표시, 하위 화면 `W_Dawon_MBR_GRP_REG_510100`으로 선택 회원 전달, 신규 채번 없음, 합계 Query 952개 유지) | Claude Code |
+| 2026-12-25 | `W_Dawon_MBR_GRP_REG_510100` 그룹 탭(일괄 가입 요청·그룹 정보 수정) FE·BE 개발 완료 — 화면 전체 개발완료. 그룹 조회 API 1개 추가, Query `_000001`·`_000003`·`_000004`·`_000007`·`_000008` 구현, 공통 `idGenerator` 그룹ID 규칙·`crypto.js` `maskName`, 신규 채번 없음, 합계 Query 952개 유지 | Claude Code |
+| 2026-12-25 | `W_Dawon_MBR_INV_LST_020100`(받은 초대·소속 수락) FE·BE 개발 완료 — API 3개, Query `_000001`~`_000014` 구현, 공통 `idGenerator` 메시지ID(`TB_CHAT_MSG` `M`+12) 규칙, 헤더·직원 상단 바 "받은 초대" 링크. 소켓 발신은 소켓 서버 구현 때, 신규 채번 없음, 합계 Query 952개 유지 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

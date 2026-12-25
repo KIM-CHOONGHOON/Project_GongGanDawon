@@ -24,3 +24,30 @@ export function changeUserRole(body) {
 export function changeUserStatus(body) {
   return http.put(`${BASE}/user-status`, body);
 }
+
+// ---- 그룹 탭 (2026-12-25) ----
+
+/** 3.1 일괄 검증 — { grpId?, rows[{ rowNo, userNm, mobileNo, email, mbrAliasNm, grpRoleCd }] } → { okCnt, notJoinedCnt, alreadyCnt, requestedCnt, errorCnt, rows[] } */
+export function checkRows(body) {
+  return http.post(`${BASE}/check`, body);
+}
+
+/** 3.2 일괄 가입 요청 — { grpMode, grpId? | grpNm·grpTypeCd·grpDesc·owner{ email|mobileNo }, rows[], reasonCn } */
+export function registerRequests(body) {
+  return http.post(BASE, body);
+}
+
+/** 3.10 그룹 정보·회원 — { group, members[] } */
+export function getGroup(grpId, options = {}) {
+  return http.get(`${BASE}/group`, { ...options, query: { grpId } });
+}
+
+/** 3.5 그룹 정보 수정 — { grpId, grpNm?, grpTypeCd?, grpDesc?, reasonCn } */
+export function updateGroup(body) {
+  return http.put(`${BASE}/group`, body);
+}
+
+/** 3.6 그룹 회원 제외 — { grpId, userIds[], reasonCn } */
+export function removeGroupMembers(body) {
+  return http.put(`${BASE}/group-member/remove`, body);
+}

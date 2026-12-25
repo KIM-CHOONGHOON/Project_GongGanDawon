@@ -1,8 +1,59 @@
 // Query_W_Dawon_MBR_GRP_REG_510100 — 회원·그룹 대리 및 일괄 등록 (WEB 관리자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md §2
 // Query ID 1개 = SQL 1개, Placeholder 바인딩만 씁니다.
-// 2026-12-25 구현 범위: 회원 탭(직원 등록=구분 변경, 관리자 지정=권한 변경, 상태 변경) — _000005·_000006·_000009~_000013.
-// 그룹 탭용 _000001·_000003·_000004·_000007·_000008 은 상위 목록 화면(W_Dawon_MBR_GRP_LST_510000) 개발 때 작성합니다(_000002 폐지).
+// 2026-12-25 구현: 회원 탭(_000005·_000006·_000009~_000013) + 그룹 탭(_000001·_000003·_000004·_000007·_000008). _000002 는 폐지(F-07).
+// 연락처 해시 목록은 JSON_TABLE 로 펼쳐 인덱스(UK EMAIL_HASH·MOBILE_HASH)로 찾습니다. 해시는 Service 안에서만 쓰고 응답하지 않습니다.
+
+/** 가입 회원 일괄 조회 (EMAIL_HASH·MOBILE_HASH 목록, ACTIVE) — 이메일 해시 JSON 배열, 휴대전화 해시 JSON 배열 */
+export const Query_W_Dawon_MBR_GRP_REG_510100_000001 = `
+  SELECT U.USER_ID     AS userId,
+         U.USER_NM     AS userNm,
+         U.EMAIL_HASH  AS emailHash,
+         U.MOBILE_HASH AS mobileHash
+    FROM TB_USER U
+   WHERE U.DEL_YN = 'N'
+     AND U.USER_STS_CD = 'ACTIVE'
+     AND (U.EMAIL_HASH  IN (SELECT J.h FROM JSON_TABLE(?, '$[*]' COLUMNS (h CHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci PATH '$')) J)
+       OR U.MOBILE_HASH IN (SELECT K.h FROM JSON_TABLE(?, '$[*]' COLUMNS (h CHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci PATH '$')) K))`;
+
+/**
+ * 그룹-회원 등록 (REQUESTED, 거절·취소·제외 행은 재요청) — Service 가 ACCEPTED·REQUESTED 인 기존 행은 건너뜁니다.
+ * 바인딩: grpId, userId, grpNm, grpTypeCd, grpDesc, grpRoleCd, mbrAliasNm, 관리자ID×2
+ */
+export const Query_W_Dawon_MBR_GRP_REG_510100_000003 = `
+  INSERT INTO TB_MEMBER_GROUP (GRP_ID, USER_ID, GRP_NM, GRP_TYPE_CD, GRP_DESC, GRP_ROLE_CD, MBR_ALIAS_NM,
+                               JOIN_STS_CD, ACCEPT_DT, DEL_YN, REG_USER_ID, MOD_USER_ID)
+  VALUES (?, ?, ?, ?, ?, ?, ?, 'REQUESTED', NULL, 'N', ?, ?)
+  ON DUPLICATE KEY UPDATE
+         GRP_ROLE_CD  = VALUES(GRP_ROLE_CD),
+         MBR_ALIAS_NM = VALUES(MBR_ALIAS_NM),
+         JOIN_STS_CD  = 'REQUESTED',
+         ACCEPT_DT    = NULL,
+         DEL_YN       = 'N',
+         MOD_USER_ID  = VALUES(MOD_USER_ID),
+         MOD_DT       = CURRENT_TIMESTAMP`;
+
+/** 그룹 정보 조회 (그룹 전체 행 + 회원 이름·연락처 암호문, FOR UPDATE) — grpId */
+export const Query_W_Dawon_MBR_GRP_REG_510100_000004 = `
+  SELECT G.GRP_ID       AS grpId,
+         G.USER_ID      AS userId,
+         U.USER_NM      AS userNm,
+         U.EMAIL_ENC    AS emailEnc,
+         U.MOBILE_ENC   AS mobileEnc,
+         U.USER_STS_CD  AS userStsCd,
+         G.GRP_NM       AS grpNm,
+         G.GRP_TYPE_CD  AS grpTypeCd,
+         G.GRP_DESC     AS grpDesc,
+         G.GRP_ROLE_CD  AS grpRoleCd,
+         G.MBR_ALIAS_NM AS mbrAliasNm,
+         G.JOIN_STS_CD  AS joinStsCd,
+         G.DEL_YN       AS delYn,
+         G.REG_DT       AS joinDt
+    FROM TB_MEMBER_GROUP G
+    JOIN TB_USER U ON U.USER_ID = G.USER_ID
+   WHERE G.GRP_ID = ?
+   ORDER BY FIELD(G.GRP_ROLE_CD, 'OWNER', 'ADMIN', 'MEMBER'), G.DEL_YN, U.USER_NM
+     FOR UPDATE`;
 
 /** 회원 상태 변경 — userStsCd, 관리자ID, userId */
 export const Query_W_Dawon_MBR_GRP_REG_510100_000005 = `
@@ -84,3 +135,24 @@ export const Query_W_Dawon_MBR_GRP_REG_510100_000013 = `
    WHERE DEL_YN = 'N'
      AND JSON_CONTAINS(?, JSON_QUOTE(USER_ID))
      FOR UPDATE`;
+
+/** 그룹명·유형·설명 수정 (같은 GRP_ID 전체 행) — grpNm, grpTypeCd, grpDesc, 관리자ID, grpId */
+export const Query_W_Dawon_MBR_GRP_REG_510100_000007 = `
+  UPDATE TB_MEMBER_GROUP
+     SET GRP_NM = ?,
+         GRP_TYPE_CD = ?,
+         GRP_DESC = ?,
+         MOD_USER_ID = ?,
+         MOD_DT = CURRENT_TIMESTAMP
+   WHERE GRP_ID = ?`;
+
+/** 그룹 회원 제외 (논리 삭제, 그룹장 제외 불가) — 관리자ID, grpId, userId */
+export const Query_W_Dawon_MBR_GRP_REG_510100_000008 = `
+  UPDATE TB_MEMBER_GROUP
+     SET DEL_YN = 'Y',
+         MOD_USER_ID = ?,
+         MOD_DT = CURRENT_TIMESTAMP
+   WHERE GRP_ID = ?
+     AND USER_ID = ?
+     AND DEL_YN = 'N'
+     AND GRP_ROLE_CD <> 'OWNER'`;

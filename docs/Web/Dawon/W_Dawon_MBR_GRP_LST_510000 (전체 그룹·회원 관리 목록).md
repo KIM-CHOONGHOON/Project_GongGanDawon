@@ -112,6 +112,24 @@
 - 회원 목록 검색 바에 "회원 구분"(전체 / 일반 회원 / 공간다원 직원 / 플랫폼 거래처) 필터, 표에 "회원 구분" 열을 추가합니다. 요청 파라미터 `userTypeCd`, 응답 `list[].userTypeCd`.
 - 구분 변경은 `W_Dawon_MBR_GRP_REG_510100`의 회원 구분 변경 API로 이동합니다.
 
+### 3.6 개발 반영 (2026-12-25)
+
+**이 절이 화면 구성 표와 3.1~3.5의 이전 내용보다 우선합니다.**
+
+| 항목 | 내용 |
+|---|---|
+| 접근 | `requireAuth` + `requireAdmin`(DB `USER_ROLE_CD='ADMIN'` 그리고 `USER_TYPE_CD='STAFF'`) + `requirePgmAuth` + Service 직원 재확인. 조회 전용(트랜잭션·알림 없음) |
+| 회원번호 | **회원ID(`USER_ID`)는 화면·주소에 표시하지 않습니다**(`PROJECT_GUIDE.md` §8.3). 회원 표 "회원ID" 열 삭제, 행 식별에만 사용. 그룹ID는 개인정보가 아니어서 표·상세 패널에 표시 |
+| 그룹 보기 | 열: 그룹ID · 그룹명 · 유형 · 그룹장(수락 대기면 "그룹장 수락 대기" 칩) · 수락 회원 수 · 수락 대기 · 등록일. 삭제 포함 시 삭제 그룹은 40% 글자 + "삭제" 칩. 그룹명 클릭 → 우측 480px 패널(그룹 정보 + 회원 표: 이름·표시명·역할·가입 수락 상태·계정 상태, 연락처 미표시) |
+| 패널 버튼 | "그룹 정보 수정"·"가입 요청 보내기" → `W_Dawon_MBR_GRP_REG_510100`의 해당 탭으로 이동(화면 내부 상태로 `{ tab, grpId }` 전달). 그 탭은 다음 단계 개발 전까지 "준비 중" |
+| 회원 보기 | 검색 바(상태 활성/비활성 · 권한 · 회원 구분 · 이름 2자 이상 · 삭제 포함) + "연락처로 찾기" 카드(이메일/휴대전화 전체 값, POST 본문). 열: 이름(별명) · 휴대전화 · 이메일(마스킹) · 회원 구분 · 권한 · 상태 · 소속 그룹(수락) · 최근 로그인 · 가입일 |
+| 하위 화면 이동 | 행 체크 → "구분·권한·상태 변경" → `W_Dawon_MBR_GRP_REG_510100`으로 **화면 내부 상태**(`{ users }`, router state)로 선택 회원을 넘기고 그 화면이 미리 선택합니다(주소에 회원번호 없음, `?userIds=` 폐지) |
+| 검색 조건 | 탭·필터·페이지는 URL 쿼리스트링(`tab`·`grpTypeCd`·`keyword`·`includeDeleted`·`page`·`size` 등)에 두어 새로고침·뒤로 가기에서 유지. 연락처 검색은 URL에 넣지 않음 |
+| 입력 검증 | 키워드 2자 이상(`4000`), size 20·50·100, `grpId` 형식 `G` + 9자리, 회원 상태 `INVITED` 폐지(`4000`), 연락처 검색은 이메일·휴대전화 중 하나만 |
+| 응답 | 그룹 목록 `groups[]`에 `reqCnt`(수락 대기)·`ownerJoinStsCd`·`delYn` 추가(그룹장 ID는 응답하지 않음). 그룹 회원 `members[]`에 `joinStsCd`·`delYn`·`userTypeCd`·`acceptDt` 추가. 회원 목록·연락처 검색 `users[]`에 `userTypeCd`·`delYn` 추가. 암호문·해시 없음 |
+| 갱신 | 화면이 보일 때 60초 폴링 + 새로고침 버튼 |
+| 파일 | FE `Web/Dawon/src/pages/admin/mbr/W_Dawon_MBR_GRP_LST_510000.jsx`(+ `.module.css`), API `Web/Dawon/src/api/W_Dawon_MBR_GRP_LST_510000.api.js`, BE `backend/src/{routes,services,queries}/web/admin/dawon/mbr/*_W_Dawon_MBR_GRP_LST_510000.js` |
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 조건·비고 |
@@ -135,3 +153,4 @@
 | 2026-12-21 | 수정 | F-15 반영: 회원 구분 필터·열 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_GRP_LST_510000` → `W_MeerKat_MBR_GRP_LST_510000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_GRP_LST_510000` → `W_Dawon_MBR_GRP_LST_510000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-25 | 수정 | FE·BE 개발 완료 (API 4개, Query `_000001`~`_000006` 구현, 신규 채번 없음). 회원ID 화면 미표시, 하위 화면 이동은 화면 내부 상태로(§3.6) | Claude Code |

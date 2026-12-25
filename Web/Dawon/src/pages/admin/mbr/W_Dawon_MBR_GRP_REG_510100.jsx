@@ -1,14 +1,17 @@
 // W_Dawon_MBR_GRP_REG_510100 — 회원·그룹 대리 및 일괄 등록 (WEB 관리자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md
-// 2026-12-25 구현 범위: "회원 구분·권한·상태" 탭 — 직원 등록(구분 변경), 관리자 지정(권한 변경), 상태 변경.
-// 그룹 탭(일괄 가입 요청·그룹 정보 수정)은 상위 목록 화면 W_Dawon_MBR_GRP_LST_510000 개발 때 제공합니다.
+// 2026-12-25 구현: "회원 구분·권한·상태" 탭(직원 등록·관리자 지정·상태 변경) + 그룹 탭 2개(하위 컴포넌트 InviteTab·GroupTab).
+// 상위 목록 W_Dawon_MBR_GRP_LST_510000 에서 넘어오면 화면 내부 상태(location.state)로 선택 회원·탭을 받습니다(주소에 회원번호 없음, 2026-12-25).
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { IconAlertTriangle } from '@tabler/icons-react';
 import Card from '../../../components/common/Card.jsx';
 import Button from '../../../components/common/Button.jsx';
 import Pagination from '../../../components/common/Pagination.jsx';
 import ReasonModal from '../../../components/common/ReasonModal.jsx';
 import ui from '../../../components/common/AdminPage.module.css';
+import InviteTab from './W_Dawon_MBR_GRP_REG_510100.InviteTab.jsx';
+import GroupTab from './W_Dawon_MBR_GRP_REG_510100.GroupTab.jsx';
 import { changeUserRole, changeUserStatus, changeUserType, searchUsers } from '../../../api/W_Dawon_MBR_GRP_REG_510100.api.js';
 import styles from './W_Dawon_MBR_GRP_REG_510100.module.css';
 
@@ -17,20 +20,22 @@ const ROLE_NM = { USER: '일반 사용자', ADMIN: '관리자' };
 const STS_NM = { ACTIVE: '활성', INACTIVE: '비활성', INVITED: '초대' };
 const TABS = [
   { id: 'member', nm: '회원 구분·권한·상태' },
-  { id: 'invite', nm: '일괄 가입 요청', soon: true },
-  { id: 'group', nm: '그룹 정보 수정', soon: true },
+  { id: 'invite', nm: '일괄 가입 요청' },
+  { id: 'group', nm: '그룹 정보 수정' },
 ];
 const EMPTY = { keyword: '', email: '', mobile: '', userTypeCd: '', userRoleCd: '', userStsCd: '' };
 const POLL_MS = 60000;
 
 export default function W_Dawon_MBR_GRP_REG_510100() {
-  const [tab, setTab] = useState('member');
+  const { state: navState } = useLocation();
+  const [tab, setTab] = useState(() => (TABS.some((t) => t.id === navState?.tab) ? navState.tab : 'member'));
   const [draft, setDraft] = useState(EMPTY);
   const [cond, setCond] = useState(EMPTY);
   const [paging, setPaging] = useState({ page: 1, size: 20 });
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
-  const [checked, setChecked] = useState(() => new Map()); // userId → 행
+  // userId → 행 (상위 목록에서 고른 회원은 미리 선택)
+  const [checked, setChecked] = useState(() => new Map((navState?.users ?? []).map((u) => [u.userId, u])));
 
   const [modal, setModal] = useState(null); // { kind: 'TYPE'|'ROLE'|'STATUS', value }
   const [saving, setSaving] = useState(false);
@@ -152,14 +157,9 @@ export default function W_Dawon_MBR_GRP_REG_510100() {
         ))}
       </div>
 
-      {tab !== 'member' ? (
-        <Card>
-          <p className={ui.info}>
-            그룹 기능({TABS.find((t) => t.id === tab).nm})은 상위 화면 <b>전체 그룹·회원 관리 목록</b>(W_Dawon_MBR_GRP_LST_510000)과 함께 제공합니다.
-            지금은 &quot;회원 구분·권한·상태&quot; 탭에서 직원 등록·관리자 지정·상태 변경을 할 수 있습니다.
-          </p>
-        </Card>
-      ) : (
+      {tab === 'invite' && <InviteTab initialGrpId={navState?.grpId} />}
+      {tab === 'group' && <GroupTab initialGrpId={navState?.grpId} />}
+      {tab === 'member' && (
         <>
           <Card as="form" className={ui.search} onSubmit={search}>
             <label className={ui.field}>

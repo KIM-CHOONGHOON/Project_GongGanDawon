@@ -14,8 +14,10 @@ import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_01
 import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
 import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_020000.jsx';
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
+import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_SYS_PGM_MNG_510000 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx';
 import W_Dawon_SYS_PGM_MNG_510100 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx';
+import W_Dawon_MBR_GRP_LST_510000 from '../pages/admin/mbr/W_Dawon_MBR_GRP_LST_510000.jsx';
 import W_Dawon_MBR_GRP_REG_510100 from '../pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx';
 
 import {
@@ -26,6 +28,7 @@ import {
   FIND_ACCOUNT_PATH,
   MEMBER_HOME_PATH,
   STAFF_HOME_PATH,
+  INVITE_INBOX_PATH,
 } from './paths.js';
 
 /** 아직 화면 파일이 없는 경로에 쓰는 자리표시자 */
@@ -81,6 +84,7 @@ export const router = createBrowserRouter([
       // 화면 파일이 아직 없는 경로 — 로그인 모달에서 이동하는 곳 (2026-12-23)
       { path: FIND_ACCOUNT_PATH, element: <Pending pgmId="W_Dawon_AUT_LGN_UPD_020100" /> },
       { path: MEMBER_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_MYP_DSH_020000" /> },
+      { path: INVITE_INBOX_PATH, element: <W_Dawon_MBR_INV_LST_020100 /> },
       { path: '*', element: <NotFound /> },
     ],
   },
@@ -104,6 +108,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to={ADMIN_HOME_PATH} replace /> },
       // 관리자 화면 (2026-12-25~) — 경로는 화면 ID 규칙 /web/admin/dawon/{대}/{중}/{소}/{일련번호}
+      { path: 'mbr/grp/lst/510000', element: <W_Dawon_MBR_GRP_LST_510000 /> },
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },
       { path: 'sys/pgm/mng/510000', element: <W_Dawon_SYS_PGM_MNG_510000 /> },
       { path: 'sys/pgm/mng/510100', element: <W_Dawon_SYS_PGM_MNG_510100 /> },

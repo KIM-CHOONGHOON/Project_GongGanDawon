@@ -9,3 +9,32 @@
 .sep { width: 1px; height: 24px; background: var(--color-border); }
 .inactive { color: var(--color-alert); }
 .warn { display: flex; gap: var(--space-1); align-items: flex-start; margin: 0 0 var(--space-2); font: var(--font-caption); color: var(--color-alert); }
+
+/* 그룹 탭 (2026-12-25) */
+.section { display: flex; flex-direction: column; gap: var(--space-3); }
+.h3 { display: flex; align-items: center; gap: var(--space-2); font: var(--font-body-strong); color: var(--color-text); margin: 0; }
+.radios { display: flex; gap: var(--space-4); }
+.grow { flex: 1; min-width: 200px; }
+.groupInfo { margin: 0; font: var(--font-body); color: var(--color-text); align-self: center; }
+.paste { display: flex; gap: var(--space-2); align-items: flex-end; }
+.pasteArea {
+  flex: 1; box-sizing: border-box; padding: var(--space-2) var(--space-3); resize: vertical;
+  border: 1px solid var(--color-border); border-radius: var(--radius-button); font: var(--font-body); color: var(--color-text); background: var(--color-card);
+}
+.pasteArea:focus { outline: none; border-color: var(--color-primary); }
+.editTable td { padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.cell {
+  width: 100%; min-width: 90px; box-sizing: border-box; height: 36px; padding: 0 var(--space-2);
+  border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-card); font: var(--font-body); color: var(--color-text);
+}
+.cell:focus { outline: none; border-color: var(--color-primary); }
+.errRow { background: var(--color-alert-10); }
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.chip { display: inline-flex; padding: 2px var(--space-2); border-radius: var(--radius-pill); font: var(--font-micro); white-space: nowrap; }
+.chip_ok { background: var(--color-success-10); color: var(--color-success); }
+.chip_muted { background: var(--color-text-10); color: var(--color-text); }
+.chip_err { background: var(--color-alert-10); color: var(--color-alert); }
+.errText { font: var(--font-caption); color: var(--color-alert); }
+.link { font: var(--font-caption); color: var(--color-primary); align-self: center; }
+.deletedRow td { color: var(--color-text-40); }
+.gap { margin-left: var(--space-1); }
