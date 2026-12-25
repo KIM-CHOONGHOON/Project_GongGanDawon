@@ -83,6 +83,7 @@ Layout requirements:
 - {예: Fixed status summary bar at the top: Done / Delayed / Incomplete / Pending counts}
 - {화면별 구성 요소}
 - Mascot: the "GongganTalk symbol" image as-is (yellow speech bubble with a navy brush outline and the Hanja 言 filled with Korean folk-painting flower/cloud patterns). Never redraw or recolor it; it has no expressions — show task status only with the status colors and icons
+- Situation symbols (same art style, use as-is, never recolor): "No talk" bubble with the Hanja 無言 for empty chat/friend/invite lists; "No screen" bubble with 無畫面 for not-yet-built screens and 404; "No way" bubble with the Korean "안돼" and a lightning bolt for no-permission/blocked/dangerous-action warnings (pair with coral #FF5A5F text). 96px on empty screens, 64–96px in warning cards
 - Touch targets at least 44x44, contrast 4.5:1
 - (WEB screens only) Always-visible company logo at the TOP-LEFT: the horizontal "공간다원" full logo
   (red square seal + "공간다원 / GONGGAN DAWON / PLATFORM & DEVELOPMENT"), 32px high in the fixed header/sidebar,

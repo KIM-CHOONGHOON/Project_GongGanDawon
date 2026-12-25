@@ -9,3 +9,4 @@
 .title { font: var(--font-body-strong); }
 .desc { font: var(--font-caption); color: var(--color-text-60); }
 .action { margin-top: var(--space-2); }
+.titleAlert { color: var(--color-alert); }

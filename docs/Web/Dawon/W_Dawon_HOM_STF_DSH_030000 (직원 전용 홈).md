@@ -100,3 +100,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_STF_DSH_030000` → `W_Dawon_HOM_STF_DSH_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품(D-29): 영역 `PGM_AREA_CD` USER → STAFF(직원 전용), 직원 전용 목록 `PROGRAM_LIST.md` §4.14 등록 | Claude Code |
 | 2026-12-25 | 개발 | Frontend·Backend 개발(Stitch 시안 반영): 화면 구성을 사이드바형(대분류·중분류·화면 3단계 메뉴)으로 변경, 바로가기를 메뉴 데이터로 생성, 응답 `baseDt`·`serverDt` 추가, 키 건수 정의 명시. 공통 인프라 `requirePgmAuth`(backend `common/auth.js`), `layouts/staffMenu.js`, `router/StaffGuard.jsx` 신규, `WebAdminLayout` 3단계 메뉴·로그아웃, 관리자 미개발 경로 "준비 중". Query `_000001`~`_000005` 구현(신규 채번 없음) | Claude Code |
+| 2026-12-25 | 수정 | 공간톡 상황 심볼 적용(D-30, `DESIGN_SYSTEM.md` §5.2): 권한 없음(`4030`) 화면을 안돼 심볼(`symbol="noWay"`)로 — Frontend만, 신규 채번 없음 | Claude Code |

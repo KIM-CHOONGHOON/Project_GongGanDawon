@@ -264,7 +264,7 @@ function VideoSection({ platforms, videos, filterId, onFilter }) {
 
       {filtered.length === 0 ? (
         <Card className={styles.videoEmpty}>
-          <EmptyState mascot="watch" title="준비 중인 영상입니다" />
+          <EmptyState symbol="noScreen" title="준비 중인 영상입니다" />
         </Card>
       ) : (
         <div className={styles.videoGrid}>
@@ -429,7 +429,7 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
           <h2 id="platforms-title" className={styles.h2}>공간다원 플랫폼</h2>
         </div>
         {platforms.length === 0 ? (
-          <Card><EmptyState mascot="watch" title="준비 중인 플랫폼입니다" /></Card>
+          <Card><EmptyState symbol="noScreen" title="준비 중인 플랫폼입니다" /></Card>
         ) : (
           <div className={styles.platformGrid}>
             {platforms.map((p) => (

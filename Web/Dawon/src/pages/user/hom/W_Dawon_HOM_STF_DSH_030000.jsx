@@ -87,7 +87,7 @@ export default function W_Dawon_HOM_STF_DSH_030000() {
   }, [load]);
 
   if (error?.code === API_CODE.FORBIDDEN) {
-    return <EmptyState title="공간다원 직원만 볼 수 있는 화면입니다" description={error.message} />;
+    return <EmptyState symbol="noWay" title="공간다원 직원만 볼 수 있는 화면입니다" description={error.message} />;
   }
   if (!data) {
     return error

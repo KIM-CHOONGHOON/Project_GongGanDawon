@@ -137,3 +137,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_INV_LST_020100` → `W_MeerKat_MBR_INV_LST_020100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_INV_LST_020100` → `W_Dawon_MBR_INV_LST_020100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-25 | 개발 | Frontend·Backend 개발 완료: API 3개, Query `_000001`~`_000014` 구현(잠금 조회에 본인 이름 추가), 공통 `idGenerator` 메시지ID 규칙, 헤더·상단 바 "받은 초대" 링크, `requirePgmAuth` 적용, 요청자 표시 기준·응답 코드 보완. 소켓 발신은 소켓 서버 구현 때. 신규 채번 없음 | Claude Code |
+| 2026-12-25 | 수정 | 공간톡 상황 심볼 적용(D-30, `DESIGN_SYSTEM.md` §5.2): 빈 목록을 무언 심볼(`symbol="noTalk"`)로 — Frontend만, 신규 채번 없음 | Claude Code |

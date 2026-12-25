@@ -1,7 +1,7 @@
 # TABLE_LIST — 공간다원(GongganDawon) 테이블 목록
 
 > DDL 원본: `docs/Table/CREATE_TABLES.sql` / DBMS: MySQL 8.0, MariaDB 10.6+ / InnoDB, utf8mb4_unicode_ci
-> 최초 작성: 2026-12-20 · 테이블 **45종** (기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
+> 최초 작성: 2026-12-20 · 테이블 **46종** (2026-12-25 공간톡 심볼 `TB_SYMBOL` 1종 추가, 기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
 
 ## 1. 테이블 목록
 
@@ -73,6 +73,12 @@
 | 44 | `TB_HOM_VIDEO` | 플랫폼별 유튜브 영상 (플랫폼·영상 ID 유니크) | `VIDEO_ID` | `HV` + 10자리 (`HV0000000001`) | HOM_PLATFORM | 12 |
 | 45 | `TB_HOM_NOTICE` | 홈페이지 공지 (전체 / 회원 / 직원) | `HOM_NOTICE_ID` | `HN` + 10자리 (`HN0000000001`) | – | 12 |
 | 46 | `TB_HOM_SMS_LOG` | 앱 링크 문자 발송 이력 (**번호 미저장**, 해시만) | `HOM_SMS_LOG_ID` | `HS` + 12자리 (`HS000000000001`) | HOM_PLATFORM | 12 |
+
+### 1.6 2026-12-25 공간톡 심볼 (`DESIGN_SYSTEM.md` §5.2, 결정 D-31)
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
+|---|---|---|---|---|---|---|
+| 47 | `TB_SYMBOL` | 공간톡 심볼 (대표·상황 심볼, 코드 유니크, 원본·웹용 저장 파일 정보·이미지 버전) | `SYMBOL_ID` | `SY` + 8자리 (`SY00000001`) | – | `DESIGN_SYSTEM.md` §5.2 |
 
 ### 1.2 기존 테이블 변경 (2026-12-20)
 
@@ -223,6 +229,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000056 | `NOTICE_TARGET` | ALL(전체), MEMBER(회원), STAFF(공간다원 직원) |
 | CG000057 | `HOM_SMS_STS` | SENT(발송), FAILED(실패), BLOCKED(차단: 한도·봇·발송 중지) |
 | CG000058 | `SVC` | DAWON(공간다원: HOM·AUT·SYS + 공간톡 CHT·TSK·DLV·MBR). MEERKAT은 D-29로 사용 중지(`USE_YN=N`) — `ATTR1`에 ID 표기(`Dawon`) |
+| CG000059 | `SYMBOL_TONE` | NORMAL(기본 `#3D2B1F`), ALERT(경고 `#FF5A5F`) — 심볼 안내 문구 색 (2026-12-25) |
 
 - 기존 그룹 추가 값: `NOTICE_TYPE`에 `DLV`(배송), `MSG_TYPE`에 `DLV`(배송 카드), `PGM_STS`에 `PLANNED`(채번, MD 대기). 상세 코드는 `CD00000105`까지 사용.
 - 회원·인증·친구 확장(2026-12-20): `ROOM_TYPE`에 `PARTNER`·`COMPANY`, `NOTICE_TYPE`에 `FRIEND`·`AUTH`, `PRODUCT_TYPE`에 `WOMEN`(여성의류)·`MEN`(남성의류)·`KIDS`(아동복) 추가, `USER_STS.INVITED`는 사용 중지(`USE_YN = 'N'`). 상세 코드는 `CD00000149`까지 사용.
@@ -268,6 +275,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 회원 구분·화면 권한 | `TB_USER.USER_TYPE_CD`로 회원을 나누고, 화면 권한은 `TB_PGM_AUTH`(구분별) + `TB_USER_PGM_AUTH`(회원별 예외, 기간). 판정: DENY가 하나라도 있으면 차단 → ALLOW가 있으면 허용 → 행이 없으면 차단. 판정은 공통 인프라 `requirePgmAuth`(캐시 + 버전) |
 | 사이트·키 보호 | `TB_SITE_KEY`는 `LOGIN_ID_ENC`·`SECRET_ENC` 암호문만 저장(AES-256-GCM, 사이트 전용 키 `SITE_SECRET_ENC_KEY`). 목록은 `SECRET_TAIL` 마스킹, 원문 보기는 사유 + 비밀번호 재확인 + `TB_SITE_KEY_LOG`. 서버 실행용 비밀값은 저장하지 않고 `ENV_VAR_NM`(변수 이름)만 기록 |
 | 홈페이지 데이터 | 플랫폼·영상·공지는 행만 추가하면 화면이 늘어나는 구조. 로고는 플랫폼별 폴더의 저장 파일을 우선 쓰고 없으면 Tabler 아이콘(`ICON_NM`, D-28), QR은 저장 파일(`QR_SAVE_PATH` + `QR_SAVE_FILE_NM`, 서버가 읽어 전달)을 우선 쓰고 없으면 `PLAY_STORE_URL`로 화면에서 생성(D-27), 영상은 유튜브 영상 ID(11자, CHECK). 앱 링크 문자 이력은 번호 원문·암호문 없이 `MOBILE_HASH`·`REQ_IP_HASH`만(요청 한도 확인용) |
+| 공간톡 심볼 | `TB_SYMBOL`의 이미지는 저장소 밖 `Article\Symbol\{SYMBOL_ID}\`(원본 `{ID}_ORG.{확장자}`, 웹용 `{ID}_WEB.png`)에 두고 서버가 읽어 전달. 화면은 `SYMBOL_CD`로 공개 경로를 부르고 중지·삭제·없는 코드는 `DEFAULT`. 코드는 다시 쓰지 않음, `DEFAULT`는 삭제·중지 불가 |
 
 ## 6. 변경 이력
 
@@ -285,4 +293,5 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-21 | 플랫폼 QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개·`CK_HOM_PLATFORM_01` 추가, 저장 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code` (45종 유지) | Claude Code |
 | 2026-12-21 | ID 채번 체계 변경(D-26): `TB_PGM_MGMT.SVC_CD`·`IX_PGM_MGMT_03`·`CK_PGM_MGMT_01` 추가, 공통 코드 `SVC` 1그룹·2건, 프로그램 210행 새 ID·URL·문서 경로로 변경 (45종 유지) | Claude Code |
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `SVC_CD` 기본값·CHECK `DAWON`, `PGM_AREA` `STAFF`(CD00000204), `SVC.MEERKAT` 사용 중지, 프로그램ID `_MeerKat_` → `_Dawon_`, 플랫폼 `HP00000005` 공간톡 (45종 유지) | Claude Code |
+| 2026-12-25 | 공간톡 심볼(D-31): `TB_SYMBOL` 신규(47번) → 46종, 공통 코드 `SYMBOL_TONE`(CG000059·CD00000205~206), 초기 심볼 4행(`SY00000001`~`004`), 프로그램 `W_Dawon_SYS_SYM_MNG_530000` 2행 + 화면 권한 STAFF | Claude Code |
 | 2026-12-20 | 배송·팀 일정·공통 파일 확장 17종 추가(29종), `TB_TASK_ITEM` 컬럼 2개 추가, `TB_TASK_FILE` DEPRECATED, 공통 코드 19그룹·61건 추가, 키워드 26건, 신규 프로그램 84행(PLANNED) 등록 | Claude Code |

@@ -8,6 +8,7 @@ import express from 'express';
 import cors from 'cors';
 import { env } from './common/env.js';
 import { errorHandler, notFoundHandler } from './common/response.js';
+import { symbolBasePath, symbolRouter } from './common/symbol.js';
 
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
 const routesDir = path.join(srcDir, 'routes');
@@ -37,6 +38,9 @@ export async function createApp() {
     }),
   );
   app.use(express.json({ limit: '100kb' }));
+
+  // 공통 인프라 공개 경로 — 공간톡 심볼 이미지 (모든 화면 공통, 2026-12-25 D-31)
+  app.use(symbolBasePath, symbolRouter);
 
   const routeFiles = await findRouteFiles(routesDir);
   for (const file of routeFiles) {

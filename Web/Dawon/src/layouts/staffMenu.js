@@ -83,6 +83,7 @@ export const STAFF_MENU = [
     groups: [
       { label: '화면 권한', items: [A('W_Dawon_SYS_PGM_MNG_510000', '회원 구분별 화면 권한 관리'), A('W_Dawon_SYS_PGM_MNG_510100', '회원별 권한 예외 관리')] },
       { label: '사이트·키', items: [A('W_Dawon_SYS_SIT_MNG_520000', '사이트·키 관리')] },
+      { label: '디자인', items: [A('W_Dawon_SYS_SYM_MNG_530000', '공간톡 심볼 관리')] },
     ],
   },
 ];

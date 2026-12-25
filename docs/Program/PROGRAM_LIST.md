@@ -2,7 +2,7 @@
 
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-21 (공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-25 (공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -46,7 +46,7 @@
 | `W` | `Dawon` | 일반 사용자 | `HOM` | 01 (Child 00, 01), 02, 03 | 04 | APP과 대응 (홈 `gonggandawon.kr/`). Root 03 직원 전용(`STAFF`) |
 | `W` | `Dawon` | 관리자 | `AUT` | 51, 52 (Child 00, 01), 53 | 54 | 서비스 운영자용 |
 | `W` | `Dawon` | 관리자 | `HOM` | 51 (Child 00, 01), 52, 53 | 54 | 홈페이지 운영 |
-| `W` | `Dawon` | 관리자 | `SYS` | 51 (Child 00, 01), 52 | 53 | 2026-12-21 신설 — 관리자 전용(APP·일반 사용자 대응 없음), 공간다원 직원 관리자만 |
+| `W` | `Dawon` | 관리자 | `SYS` | 51 (Child 00, 01), 52, 53 | 54 | 2026-12-21 신설 — 관리자 전용(APP·일반 사용자 대응 없음), 공간다원 직원 관리자만 |
 | `W` | `Dawon` | 일반 사용자 | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01) | 04 | APP과 대응 |
 | `W` | `Dawon` | 일반 사용자 | `CHT` | 01 (Child 00, 01), 02 | 03 | APP과 대응 |
 | `W` | `Dawon` | 일반 사용자 | `TSK` | 01 (Child 00, 02), 02, 03, 04 | 05 | Root 01의 Child 01은 예약 |
@@ -99,6 +99,7 @@
 | 회원 구분별 화면 권한 관리 | – | – | `W_Dawon_SYS_PGM_MNG_510000` (관리자 전용) |
 | 회원별 권한 예외 관리 | – | – | `W_Dawon_SYS_PGM_MNG_510100` (관리자 전용) |
 | 사이트·키 관리 | – | – | `W_Dawon_SYS_SIT_MNG_520000` (관리자 전용) |
+| 공간톡 심볼 관리 | – | – | `W_Dawon_SYS_SYM_MNG_530000` (관리자 전용, 2026-12-25) |
 
 ## 4. 프로그램 목록
 
@@ -260,6 +261,7 @@
 | 1 | `W_Dawon_SYS_PGM_MNG_510000` | 회원 구분별 화면 권한 관리 | – | – | 공간다원 직원 관리자 | `W_Dawon_SYS_PGM_MNG_510000` | `Route_W_Dawon_SYS_PGM_MNG_510000` | `Service_W_Dawon_SYS_PGM_MNG_510000` | 설계 |
 | 2 | `W_Dawon_SYS_PGM_MNG_510100` | 회원별 권한 예외 관리 | `W_Dawon_SYS_PGM_MNG_510000` | – | 공간다원 직원 관리자 | `W_Dawon_SYS_PGM_MNG_510100` | `Route_W_Dawon_SYS_PGM_MNG_510100` | `Service_W_Dawon_SYS_PGM_MNG_510100` | 설계 |
 | 3 | `W_Dawon_SYS_SIT_MNG_520000` | 사이트·키 관리 | – | – | 공간다원 직원 관리자 | `W_Dawon_SYS_SIT_MNG_520000` | `Route_W_Dawon_SYS_SIT_MNG_520000` | `Service_W_Dawon_SYS_SIT_MNG_520000` | 설계 |
+| 4 | `W_Dawon_SYS_SYM_MNG_530000` | 공간톡 심볼 관리 | – | – | 공간다원 직원 관리자 | `W_Dawon_SYS_SYM_MNG_530000` | `Route_W_Dawon_SYS_SYM_MNG_530000` | `Service_W_Dawon_SYS_SYM_MNG_530000` | 설계 |
 
 ### 4.11 APP — 2026-12-21 공간다원 홈페이지 (`HOM` 4)
 
@@ -305,7 +307,7 @@
 | 1 | `A_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | APP | `requireAuth` + `requirePgmAuth`(STAFF) + Service 직원 재확인 |
 | 2 | `W_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | WEB | `requireAuth` + `requirePgmAuth`(STAFF) + Service 직원 재확인 |
 
-**② 관리자 영역 (`PGM_AREA_CD = ADMIN`, Root 51~99, 37개)**
+**② 관리자 영역 (`PGM_AREA_CD = ADMIN`, Root 51~99, 38개)**
 
 | No | 대분류 | FE ID | 화면명 |
 |---|---|---|---|
@@ -346,6 +348,7 @@
 | 35 | `SYS` | `W_Dawon_SYS_PGM_MNG_510000` | 회원 구분별 화면 권한 관리 |
 | 36 | `SYS` | `W_Dawon_SYS_PGM_MNG_510100` | 회원별 권한 예외 관리 |
 | 37 | `SYS` | `W_Dawon_SYS_SIT_MNG_520000` | 사이트·키 관리 |
+| 38 | `SYS` | `W_Dawon_SYS_SYM_MNG_530000` | 공간톡 심볼 관리 |
 
 ## 5. API 경로
 
@@ -698,7 +701,7 @@
 
 - 소켓 이벤트: `auth:logout`(채널 `session:{SESSION_ID}`), `friend:requested`·`friend:accepted`·`friend:removed`(채널 `user:{USER_ID}`), `notice:new`. 인증번호 문자는 공통 어댑터 `common/sms/smsSender.js`(알리고)로만 발송합니다.
 
-### 5.11 WEB 관리자 시스템 관리 (3개 BE, 모든 경로 `requireAdmin` + `requirePgmAuth` + 직원 확인)
+### 5.11 WEB 관리자 시스템 관리 (4개 BE, 모든 경로 `requireAdmin` + `requirePgmAuth` + 직원 확인)
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
@@ -719,6 +722,13 @@
 |  | POST | `/api/web/admin/dawon/sys/sit/mng/520000/keys/reveal` | 비밀값 원문 보기·복사 |  |
 |  | GET | `/api/web/admin/dawon/sys/sit/mng/520000/logs?siteId=&siteKeyId=&logTypeCd=&fromDt=&toDt=&page=&size=` | 이력 조회 |  |
 |  | GET | `/api/web/admin/dawon/sys/sit/mng/520000/expiring?days=` | 만료 임박 키 |  |
+| `W_Dawon_SYS_SYM_MNG_530000` | GET | `/api/web/admin/dawon/sys/sym/mng/530000` | 심볼 목록 | `requireAdmin` + `USER_TYPE_CD=STAFF` |
+|  | GET | `/api/web/admin/dawon/sys/sym/mng/530000/image?symbolId=&v=` | 미리보기 이미지 |  |
+|  | POST | `/api/web/admin/dawon/sys/sym/mng/530000` | 심볼 등록 (multipart, 이미지 필수) |  |
+|  | PUT | `/api/web/admin/dawon/sys/sym/mng/530000` | 심볼 정보 수정 |  |
+|  | PUT | `/api/web/admin/dawon/sys/sym/mng/530000/image` | 이미지 교체 (multipart) |  |
+|  | PUT | `/api/web/admin/dawon/sys/sym/mng/530000/delete` | 심볼 삭제 |  |
+| (공통 인프라) | GET | `/api/common/dawon/symbol/{SYMBOL_CD}` | 심볼 공개 이미지 (모든 화면 `EmptyState`, `common/symbol.js`, 2026-12-25) | 공개 |
 
 - 소켓 이벤트: `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`), `notice:new`. 비밀값 원문은 `/keys/reveal` 응답에서만 반환하고 어떤 이벤트·로그에도 싣지 않습니다.
 - 로그인·토큰 갱신(`*_AUT_LGN_DTL_020000`) 응답에 `userTypeCd`·`pgmAuth[]`·`pgmAuthVer`가 추가되었습니다(F-15). 홈페이지(`HOM`) API는 §5.12~5.14입니다.
@@ -1674,7 +1684,7 @@
 |  | `Query_W_Dawon_MBR_FRD_REG_530100_000004` | 친구 요청 제한 설정·해제 (FRIEND_REQ_LIMIT_DT) | TB_USER | UPDATE |
 |  | `Query_W_Dawon_MBR_FRD_REG_530100_000005` | 대상 알림 등록 (사유·기간) | TB_NOTICE_MSG | INSERT |
 
-### 6.11 WEB 관리자 시스템 관리 (29개)
+### 6.11 WEB 관리자 시스템 관리 (39개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1707,6 +1717,16 @@
 |  | `Query_W_Dawon_SYS_SIT_MNG_520000_000012` | 이력 목록 (사이트·키·유형·기간, 페이징) | TB_SITE_KEY_LOG, TB_USER | SELECT |
 |  | `Query_W_Dawon_SYS_SIT_MNG_520000_000013` | 만료 임박·만료 키 목록·건수 (기준 일수) | TB_SITE_KEY, TB_SITE | SELECT |
 |  | `Query_W_Dawon_SYS_SIT_MNG_520000_000014` | 본인 비밀번호 해시 조회 (보기 재확인용, 응답 미포함) | TB_USER | SELECT |
+| `W_Dawon_SYS_SYM_MNG_530000` | `Query_W_Dawon_SYS_SYM_MNG_530000_000001` | 심볼 목록 (삭제 제외, 사용 중지 포함, 순서) | TB_SYMBOL, TB_USER | SELECT |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000002` | 심볼 코드 중복 확인 (삭제 행 포함) | TB_SYMBOL | SELECT |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000003` | 심볼 등록 | TB_SYMBOL | INSERT |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000004` | 심볼 잠금 조회 (FOR UPDATE) | TB_SYMBOL | SELECT |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000005` | 심볼 정보 수정 (코드 제외) | TB_SYMBOL | UPDATE |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000006` | 이미지 정보 갱신 (갱신 번호 +1) | TB_SYMBOL | UPDATE |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000007` | 심볼 삭제 (논리 삭제·사용 중지) | TB_SYMBOL | UPDATE |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000008` | 직원 관리자 목록 (변경 알림 대상) | TB_USER | SELECT |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000009` | 직원 관리자 알림 등록 (변경 내용·사유) | TB_NOTICE_MSG | INSERT |
+|  | `Query_W_Dawon_SYS_SYM_MNG_530000_000010` | 미리보기 이미지 파일 조회 | TB_SYMBOL | SELECT |
 
 - 사이트·키 Query는 `LOGIN_ID_ENC`·`SECRET_ENC` 암호문만 다루고, 암호화·복호화는 Service에서 `common/crypto.js`(사이트 전용 키 `SITE_SECRET_ENC_KEY`)로만 합니다. 목록·상세 Query는 암호문을 SELECT하지 않습니다(`_000009` 잠금 조회만 예외).
 
@@ -1815,11 +1835,11 @@
 | APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 102 |
 | WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 103 |
 | WEB 관리자 회원·인증·친구 | 8 | 8 | 47 |
-| WEB 관리자 시스템 관리 (`SYS`) | 3 | 3 | 29 |
+| WEB 관리자 시스템 관리 (`SYS`) | 4 | 4 | 39 |
 | APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
-| **합계** | **105** | **105** | **952** |
+| **합계** | **106** | **106** | **962** |
 
 ## 8. 변경 이력
 
@@ -1847,6 +1867,7 @@
 | 2026-12-25 | `W_Dawon_MBR_GRP_LST_510000`(전체 그룹·회원 관리 목록) FE·BE 개발 완료 (API 4개, Query `_000001`~`_000006` 구현, 회원ID 화면 미표시, 하위 화면 `W_Dawon_MBR_GRP_REG_510100`으로 선택 회원 전달, 신규 채번 없음, 합계 Query 952개 유지) | Claude Code |
 | 2026-12-25 | `W_Dawon_MBR_GRP_REG_510100` 그룹 탭(일괄 가입 요청·그룹 정보 수정) FE·BE 개발 완료 — 화면 전체 개발완료. 그룹 조회 API 1개 추가, Query `_000001`·`_000003`·`_000004`·`_000007`·`_000008` 구현, 공통 `idGenerator` 그룹ID 규칙·`crypto.js` `maskName`, 신규 채번 없음, 합계 Query 952개 유지 | Claude Code |
 | 2026-12-25 | `W_Dawon_MBR_INV_LST_020100`(받은 초대·소속 수락) FE·BE 개발 완료 — API 3개, Query `_000001`~`_000014` 구현, 공통 `idGenerator` 메시지ID(`TB_CHAT_MSG` `M`+12) 규칙, 헤더·직원 상단 바 "받은 초대" 링크. 소켓 발신은 소켓 서버 구현 때, 신규 채번 없음, 합계 Query 952개 유지 | Claude Code |
+| 2026-12-25 | 공간톡 심볼 관리(D-31): `W_Dawon_SYS_SYM_MNG_530000` 신규 채번(`SYS` Root 53, 중분류 `SYM`)·거래별 MD·FE·BE 개발 완료 — API 6개, Query 10개, 테이블 `TB_SYMBOL`, 공통 인프라 공개 경로 `/api/common/dawon/symbol/{SYMBOL_CD}`(`common/symbol.js`). 합계 FE/BE 106개·Query 962개 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

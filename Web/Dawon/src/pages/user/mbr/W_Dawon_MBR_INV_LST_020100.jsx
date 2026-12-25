@@ -117,7 +117,7 @@ export default function W_Dawon_MBR_INV_LST_020100() {
       {error && <p className={styles.error} role="alert">{error}</p>}
 
       {list && list.length === 0 && (
-        <EmptyState title={tab === 'PENDING' ? '받은 초대가 없어요' : '최근 30일 동안 처리한 초대가 없어요'} />
+        <EmptyState symbol="noTalk" title={tab === 'PENDING' ? '받은 초대가 없어요' : '최근 30일 동안 처리한 초대가 없어요'} />
       )}
 
       <ul className={styles.list}>

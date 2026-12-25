@@ -11,6 +11,7 @@ const ID_RULES = {
   TB_USER_SESSION: { column: 'SESSION_ID', prefix: 'SS', digits: 12 },
   TB_NOTICE_MSG: { column: 'NOTICE_ID', prefix: 'N', digits: 11 },
   TB_CHAT_MSG: { column: 'MSG_ID', prefix: 'M', digits: 12 }, // 대화 메시지 (2026-12-25, 업무 방 입장 시스템 메시지)
+  TB_SYMBOL: { column: 'SYMBOL_ID', prefix: 'SY', digits: 8 }, // 공간톡 심볼 (2026-12-25)
   TB_MEMBER_GROUP: { column: 'GRP_ID', prefix: 'G', digits: 9 }, // 그룹 마스터 겸 매핑 — GRP_ID 기준 MAX (2026-12-25)
 };
 

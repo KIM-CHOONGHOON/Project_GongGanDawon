@@ -28,7 +28,7 @@ export default function StaffGuard({ children }) {
   if (user?.userTypeCd !== 'STAFF') {
     return (
       <WebUserLayout>
-        <EmptyState title="공간다원 직원만 볼 수 있는 화면입니다" />
+        <EmptyState symbol="noWay" title="공간다원 직원만 볼 수 있는 화면입니다" />
       </WebUserLayout>
     );
   }

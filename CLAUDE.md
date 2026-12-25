@@ -54,7 +54,7 @@
 | 삭제 | 연관 ID 전수 조사 + 영향도 분석 보고 → 승인 → 삭제 → 목록·MD 갱신 |
 | 스택 | **React Web·React App**(FE, 앱 2개 `Web/Dawon`·`App/Dawon`) / **Node.js 서버 1개**(Express: Router → Service → Query, REST API + Socket.IO) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
 | 폴더 | 화면 `Web/Dawon`·`App/Dawon`(FE만), 서버 `backend/`(`routes·services·queries/{app\|web/user\|web/admin}/dawon/{대}/`), 거래별 MD `docs/{App\|Web}/Dawon/`. URL `/api/{app\|web\|web/admin}/dawon/{대}/{중}/{소}/{일련번호}`. 저장소 밖 자료 `C:\GongGanDaWon_Storage` (`PROJECT_GUIDE.md` §8.6) |
-| DB | 45종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
+| DB | 46종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제, `TB_SYMBOL` 2026-12-25 추가), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
 | 관리자 원칙 | 메시지 본문 비노출, 개인정보 마스킹, 변경 사유 필수, 관리자 화면은 소켓 대신 폴링 |
 | 배송(`DLV`) | 배송업체 사장·관리자·기사 화면은 **APP + WEB 일반 사용자 영역** + `requireCompanyRole`. WEB 관리자 영역은 서비스 운영자 전용. 모든 배송 Query에 `COMPANY_ID` 조건 |
 | 파일 | 대화·업무 파일 `TB_COMM_FILE`(15일 보관), 배송 파일 `TB_DLV_FILE`(업체 설정). `TB_TASK_FILE`은 삭제됨(2026-12-20) — 사용 금지 |
@@ -63,7 +63,7 @@
 | 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력. 서버 실행용 비밀값은 저장 금지(`.env`) |
 | 회사·홈페이지 | 공간다원 플랫폼 5종(하늘꽃송이·쓸고딱고·버스탐스·온암공간갤러리·공간톡). 홈페이지 대분류 `HOM`(12개, 거래별 MD 작성 완료, 앱 링크 문자는 `HOM_SMS_ENABLED`로 기본 중지), 도메인은 `gonggandawon.kr`(홈페이지)·`app.gonggandawon.kr`(로그인 후 화면)·`api.gonggandawon.kr`(API)만 사용(`meerkat.kr` 미사용, D-29). 설계 `docs/Design/12` |
 | 디자인 | Primary `#D99B52` · Text `#3D2B1F` · Alert `#FF5A5F` · Success `#10B981` · BG `#FFF8EE` · Card `#FFFFFF`/`#F0E4D4` · 폰트 `Pretendard` |
-| 로고 (2026-12-21) | 공간다원 로고 2종: **로고 전체**(가로형)는 **모든 WEB 페이지·모달·슬라이드 패널 왼쪽 위에 상시 고정**(헤더·사이드바 32px, 모달 24px, 공통 레이아웃·모달에서만 구현), **로고만**(정사각 인장)은 파비콘·정사각 자리. 로고 고유 색은 이미지 안에서만 예외 허용(다시 칠하기 금지). 원본 경로·가공본 규칙 `DESIGN_SYSTEM.md` §5.1. APP 아이콘·마스코트는 **공간톡 심볼**(言 말풍선 이미지, 원본 `Article\Logo\공간톡_심볼.webp`, 이미지 안 색상 예외, 표정 없음 — 상태는 색·아이콘으로 구분, D-29) |
+| 로고 (2026-12-21) | 공간다원 로고 2종: **로고 전체**(가로형)는 **모든 WEB 페이지·모달·슬라이드 패널 왼쪽 위에 상시 고정**(헤더·사이드바 32px, 모달 24px, 공통 레이아웃·모달에서만 구현), **로고만**(정사각 인장)은 파비콘·정사각 자리. 로고 고유 색은 이미지 안에서만 예외 허용(다시 칠하기 금지). 원본 경로·가공본 규칙 `DESIGN_SYSTEM.md` §5.1. APP 아이콘·마스코트는 **공간톡 심볼**(言 말풍선 이미지, 원본 `Article\Logo\공간톡_심볼.webp`, 이미지 안 색상 예외, 표정 없음 — 상태는 색·아이콘으로 구분, D-29). **상황 심볼 3종**(D-30): 무언(無言, 빈 목록)·무화면(無畫面, 준비 중·404)·안돼(경고, 권한 없음·차단) — 원본 같은 폴더 `무언.png`·`무화면.png`·`않돼.png`, 사용 규칙 `DESIGN_SYSTEM.md` §5.2. 심볼은 `TB_SYMBOL` + 관리 화면 `W_Dawon_SYS_SYM_MNG_530000`에서 관리(D-31) |
 | 문서 동기화 | 코드가 바뀌면 같은 작업 안에서 거래별 MD·`PROGRAM_LIST.md`·`TABLE_LIST.md`를 함께 갱신 |
 
 ---

@@ -32,6 +32,8 @@
 --                  SVC_CD는 DAWON만(DEFAULT 'DAWON', CK_PGM_MGMT_01), 코드 SVC.MEERKAT(CD00000203) 사용 중지,
 --                  영역 PGM_AREA에 STAFF(직원 전용, CD00000204) 추가 — 직원 전용 홈(HOM_STF) 4행 PGM_AREA_CD = 'STAFF',
 --                  플랫폼 HP00000005 미어캣 → 공간톡(아이콘·웹 주소·로고 저장 파일)
+-- 2026-12-25 공간톡 심볼(D-31): TB_SYMBOL 신규(47번, 46종), 공통 코드 SYMBOL_TONE(CG000059·CD00000205~206), 심볼 4행,
+--                  프로그램 W_Dawon_SYS_SYM_MNG_530000 2행 + 화면 권한 STAFF
 -- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
 -- =====================================================================
 
@@ -1228,6 +1230,40 @@ CREATE TABLE IF NOT EXISTS TB_HOM_SMS_LOG (
     CONSTRAINT FK_HOM_SMS_LOG_01 FOREIGN KEY (PLATFORM_ID) REFERENCES TB_HOM_PLATFORM (PLATFORM_ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='앱 링크 문자 발송 이력 (번호 미저장)';
 
+-- ---------------------------------------------------------------------
+-- 47. TB_SYMBOL : 공간톡 심볼 (대표 言·상황 심볼 무언·무화면·안돼, D-30·D-31) — 관리: W_Dawon_SYS_SYM_MNG_530000
+--     이미지 원본·웹용 가공본은 저장소 밖 C:\GongGanDaWon_Storage\gonggandawon\Article\Symbol\{SYMBOL_ID}\ (서버가 읽어 전달)
+--     화면은 SYMBOL_CD 로 공개 경로 GET /api/common/dawon/symbol/{SYMBOL_CD} 를 부름 (공통 인프라 common/symbol.js)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_SYMBOL (
+    SYMBOL_ID        CHAR(10)      NOT NULL COMMENT '심볼ID (SY + 8자리)',
+    SYMBOL_CD        VARCHAR(30)   NOT NULL COMMENT '심볼 코드 (화면이 부르는 값, 영문 대문자·밑줄, 등록 후 변경 불가. 예: DEFAULT/NO_TALK/NO_SCREEN/NO_WAY)',
+    SYMBOL_NM        VARCHAR(50)   NOT NULL COMMENT '심볼 이름 (예: 무언)',
+    SYMBOL_TXT       VARCHAR(20)   NULL     COMMENT '그림 속 글자 (예: 無言)',
+    MEANING_CN       VARCHAR(200)  NOT NULL COMMENT '의미',
+    USE_SITU_CN      VARCHAR(500)  NOT NULL COMMENT '쓰는 상황',
+    ALT_TXT          VARCHAR(50)   NOT NULL COMMENT '화면 대체 문구 (img alt)',
+    TONE_CD          VARCHAR(30)   NOT NULL DEFAULT 'NORMAL' COMMENT '안내 문구 색 (SYMBOL_TONE: NORMAL/ALERT — ALERT 는 제목 #FF5A5F)',
+    SAVE_PATH        VARCHAR(300)  NULL     COMMENT '이미지 저장 폴더 위치 (STORAGE_ROOT 안)',
+    ORG_FILE_NM      VARCHAR(255)  NULL     COMMENT '원본 파일명 (확장자 제외)',
+    FILE_EXT         VARCHAR(10)   NULL     COMMENT '원본 확장자 (png/webp, 소문자)',
+    SAVE_FILE_NM     VARCHAR(100)  NULL     COMMENT '원본 저장 파일명 ({SYMBOL_ID}_ORG.{확장자})',
+    WEB_FILE_NM      VARCHAR(100)  NULL     COMMENT '웹용 가공본 파일명 ({SYMBOL_ID}_WEB.png, 투명 배경 256×256)',
+    IMG_VER          INT           NOT NULL DEFAULT 1 COMMENT '이미지 갱신 번호 (교체 시 +1, 화면 캐시 무효화)',
+    SORT_ORD         INT           NOT NULL DEFAULT 0 COMMENT '정렬 순서',
+    USE_YN           CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용 여부 (N 이면 공개 경로가 대표 심볼로 대신 전달)',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (SYMBOL_ID),
+    UNIQUE KEY UK_SYMBOL_01 (SYMBOL_CD),
+    KEY IX_SYMBOL_01 (USE_YN, DEL_YN, SORT_ORD),
+    CONSTRAINT CK_SYMBOL_01 CHECK (FILE_EXT IS NULL OR FILE_EXT IN ('png', 'webp')),
+    CONSTRAINT CK_SYMBOL_02 CHECK (SYMBOL_CD REGEXP '^[A-Z][A-Z0-9_]{1,29}$')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='공간톡 심볼 (상황별 이미지, 2026-12-25)';
+
 -- =====================================================================
 -- 초기 데이터 (공통 코드)
 -- =====================================================================
@@ -1517,6 +1553,20 @@ INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD
 ('CD00000203', 'CG000058', 'MEERKAT', '(사용 중지 D-29) 미어캣 → 공간다원 통합', 2, 'MeerKat', 'SYSTEM', 'SYSTEM');
 UPDATE TB_COMM_CODE_DTL SET USE_YN = 'N', MOD_USER_ID = 'SYSTEM' WHERE CODE_DTL_ID = 'CD00000203';
 
+-- 2026-12-25 공간톡 심볼 (D-31) — DESIGN_SYSTEM.md §5.2
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000059', 'SYMBOL_TONE', '심볼 안내 문구 색', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000205', 'CG000059', 'NORMAL', '기본 (#3D2B1F)', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000206', 'CG000059', 'ALERT', '경고 (#FF5A5F)', 2, NULL, 'SYSTEM', 'SYSTEM');
+
+-- 공간톡 심볼 초기 4종 (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
+INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
+('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
+('SY00000002', 'NO_TALK', '무언', '無言', '대화가 없다', '대화방 목록·메시지·친구·받은 초대 등 대화·관계 데이터가 0건인 빈 목록, 검색 결과 없음', '대화 없음 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000002', '무언', 'png', 'SY00000002_ORG.png', 'SY00000002_WEB.png', 2, 'SYSTEM', 'SYSTEM'),
+('SY00000003', 'NO_SCREEN', '무화면', '無畫面', '거래 화면이 없다', '아직 개발되지 않은 화면(준비 중), 없는 주소(404), 허용된 화면이 하나도 없는 메뉴', '화면 없음 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000003', '무화면', 'png', 'SY00000003_ORG.png', 'SY00000003_WEB.png', 3, 'SYSTEM', 'SYSTEM'),
+('SY00000004', 'NO_WAY', '안돼', '안돼', '안돼! 경고', '권한 없음(4030), 차단·정지(정지 업체·잠긴 계정·친구 아님), 되돌릴 수 없는 위험 작업 확인', '경고 심볼', 'ALERT', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000004', '않돼', 'png', 'SY00000004_ORG.png', 'SY00000004_WEB.png', 4, 'SYSTEM', 'SYSTEM');
+
 -- 공간다원 플랫폼 초기 데이터 (Google Play 주소는 운영자가 관리자 화면에서 입력) — docs/Design/12 §2
 INSERT INTO TB_HOM_PLATFORM (PLATFORM_ID, PLATFORM_NM, ICON_NM, LOGO_SAVE_PATH, SUMMARY_CN, DESC_CN, PLAY_STORE_URL, WEB_URL, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('HP00000001', '하늘꽃송이', 'ti-flower', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\Logo\\HP00000001', '장례 역경매', '유가족이 장례식장과 장례 방법(무빈소·3일장·4일장)을 입력하면 장례 업체가 역경매로 비용을 제출하고, 유가족이 업체를 선택합니다.', NULL, NULL, 1, 'SYSTEM', 'SYSTEM'),
@@ -1787,7 +1837,7 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_MBR_INV_LST_520100', 'BE', '소속 수락 현황', 'WEB', 'ADMIN', 'MBR', 'INV', 'LST', '520100', 'W_Dawon_MBR_INV_REG_520000', '/api/web/admin/dawon/mbr/inv/lst/520100', 'docs/Web/Dawon/W_Dawon_MBR_INV_LST_520100 (소속 수락 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
 -- =====================================================================
--- 2026-12-21 시스템 관리(SYS) 프로그램 등록부 (관리자 전용 3개 × FE/BE = 6행, 거래별 MD 작성 → ACTIVE) — docs/Design/13
+-- 2026-12-21 시스템 관리(SYS) 프로그램 등록부 (관리자 전용 4개 × FE/BE = 8행, 심볼 관리 2026-12-25 추가, 거래별 MD 작성 → ACTIVE) — docs/Design/13
 -- =====================================================================
 INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
 ('W_Dawon_SYS_PGM_MNG_510000', 'FE', '회원 구분별 화면 권한 관리', 'WEB', 'ADMIN', 'SYS', 'PGM', 'MNG', '510000', NULL, '/web/admin/dawon/sys/pgm/mng/510000', 'docs/Web/Dawon/W_Dawon_SYS_PGM_MNG_510000 (회원 구분별 화면 권한 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
@@ -1795,7 +1845,9 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_SYS_PGM_MNG_510100', 'FE', '회원별 권한 예외 관리', 'WEB', 'ADMIN', 'SYS', 'PGM', 'MNG', '510100', 'W_Dawon_SYS_PGM_MNG_510000', '/web/admin/dawon/sys/pgm/mng/510100', 'docs/Web/Dawon/W_Dawon_SYS_PGM_MNG_510100 (회원별 권한 예외 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_SYS_PGM_MNG_510100', 'BE', '회원별 권한 예외 관리', 'WEB', 'ADMIN', 'SYS', 'PGM', 'MNG', '510100', 'W_Dawon_SYS_PGM_MNG_510000', '/api/web/admin/dawon/sys/pgm/mng/510100', 'docs/Web/Dawon/W_Dawon_SYS_PGM_MNG_510100 (회원별 권한 예외 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_SYS_SIT_MNG_520000', 'FE', '사이트·키 관리', 'WEB', 'ADMIN', 'SYS', 'SIT', 'MNG', '520000', NULL, '/web/admin/dawon/sys/sit/mng/520000', 'docs/Web/Dawon/W_Dawon_SYS_SIT_MNG_520000 (사이트·키 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_Dawon_SYS_SIT_MNG_520000', 'BE', '사이트·키 관리', 'WEB', 'ADMIN', 'SYS', 'SIT', 'MNG', '520000', NULL, '/api/web/admin/dawon/sys/sit/mng/520000', 'docs/Web/Dawon/W_Dawon_SYS_SIT_MNG_520000 (사이트·키 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+('W_Dawon_SYS_SIT_MNG_520000', 'BE', '사이트·키 관리', 'WEB', 'ADMIN', 'SYS', 'SIT', 'MNG', '520000', NULL, '/api/web/admin/dawon/sys/sit/mng/520000', 'docs/Web/Dawon/W_Dawon_SYS_SIT_MNG_520000 (사이트·키 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_SYS_SYM_MNG_530000', 'FE', '공간톡 심볼 관리', 'WEB', 'ADMIN', 'SYS', 'SYM', 'MNG', '530000', NULL, '/web/admin/dawon/sys/sym/mng/530000', 'docs/Web/Dawon/W_Dawon_SYS_SYM_MNG_530000 (공간톡 심볼 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_SYS_SYM_MNG_530000', 'BE', '공간톡 심볼 관리', 'WEB', 'ADMIN', 'SYS', 'SYM', 'MNG', '530000', NULL, '/api/web/admin/dawon/sys/sym/mng/530000', 'docs/Web/Dawon/W_Dawon_SYS_SYM_MNG_530000 (공간톡 심볼 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
 -- =====================================================================
 -- 2026-12-21 공간다원 홈페이지(HOM) 프로그램 등록부 (APP 4 × 3벌 = 12개, 24행) — 거래별 MD 작성 완료(ACTIVE, D-25) — docs/Design/12

@@ -17,6 +17,7 @@ import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_03
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_SYS_PGM_MNG_510000 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx';
 import W_Dawon_SYS_PGM_MNG_510100 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx';
+import W_Dawon_SYS_SYM_MNG_530000 from '../pages/admin/sys/W_Dawon_SYS_SYM_MNG_530000.jsx';
 import W_Dawon_MBR_GRP_LST_510000 from '../pages/admin/mbr/W_Dawon_MBR_GRP_LST_510000.jsx';
 import W_Dawon_MBR_GRP_REG_510100 from '../pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx';
 
@@ -35,7 +36,7 @@ import {
 function Pending({ pgmId }) {
   return (
     <EmptyState
-      mascot="watch"
+      symbol="noScreen"
       title="준비 중인 화면입니다"
       description={pgmId}
     />
@@ -51,7 +52,7 @@ function AdminPending() {
 }
 
 function NotFound() {
-  return <EmptyState mascot="watch" title="페이지를 찾을 수 없습니다" />;
+  return <EmptyState symbol="noScreen" title="페이지를 찾을 수 없습니다" />;
 }
 
 export const router = createBrowserRouter([
@@ -112,6 +113,7 @@ export const router = createBrowserRouter([
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },
       { path: 'sys/pgm/mng/510000', element: <W_Dawon_SYS_PGM_MNG_510000 /> },
       { path: 'sys/pgm/mng/510100', element: <W_Dawon_SYS_PGM_MNG_510100 /> },
+      { path: 'sys/sym/mng/530000', element: <W_Dawon_SYS_SYM_MNG_530000 /> },
       { path: '*', element: <AdminPending /> },
     ],
   },

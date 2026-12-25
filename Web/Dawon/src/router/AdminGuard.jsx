@@ -13,6 +13,7 @@ export default function AdminGuard({ children }) {
     return (
       <WebUserLayout>
         <EmptyState
+          symbol="noWay"
           title="관리자만 볼 수 있는 화면입니다"
           description="공간다원 직원 관리자 계정으로 로그인해 주세요."
         />

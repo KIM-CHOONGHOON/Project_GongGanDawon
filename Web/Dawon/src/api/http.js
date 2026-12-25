@@ -96,12 +96,15 @@ function buildQuery(query) {
  * 공통 요청
  * @param {'GET'|'POST'|'PUT'} method
  * @param {string} path  예: '/api/web/dawon/hom/plt/lst/010000'
- * @param {{ query?: object, body?: object, signal?: AbortSignal }} [options]
- * @returns {Promise<any>} 성공 시 data
+ * @param {{ query?: object, body?: object|FormData, signal?: AbortSignal, responseType?: 'json'|'blob' }} [options]
+ *   body 가 FormData 면 multipart 로 보냅니다(파일 업로드, 2026-12-25).
+ *   responseType 'blob' 이면 성공 응답을 Blob 으로 돌려줍니다(로그인이 필요한 이미지 미리보기, 2026-12-25).
+ * @returns {Promise<any>} 성공 시 data (blob 이면 Blob)
  */
-export async function request(method, path, { query, body, signal, skipAuthRetry = false } = {}) {
-  const headers = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+export async function request(method, path, { query, body, signal, skipAuthRetry = false, responseType = 'json' } = {}) {
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  const headers = { Accept: responseType === 'blob' ? '*/*' : 'application/json' };
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   const token = accessTokenProvider();
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -110,7 +113,7 @@ export async function request(method, path, { query, body, signal, skipAuthRetry
     response = await fetch(`${BASE_URL}${path}${buildQuery(query)}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       credentials: 'include', // Refresh 토큰 HttpOnly 쿠키
       signal,
     });
@@ -118,6 +121,8 @@ export async function request(method, path, { query, body, signal, skipAuthRetry
     if (err && err.name === 'AbortError') throw err;
     throw new ApiError({ code: API_CODE.SERVER_ERROR, message: '서버에 연결할 수 없습니다.' });
   }
+
+  if (responseType === 'blob' && response.ok) return response.blob();
 
   let payload = null;
   try {
@@ -136,7 +141,7 @@ export async function request(method, path, { query, body, signal, skipAuthRetry
       path !== AUTH_REFRESH_PATH
     ) {
       await refreshSession();
-      return request(method, path, { query, body, signal, skipAuthRetry: true });
+      return request(method, path, { query, body, signal, skipAuthRetry: true, responseType });
     }
     throw new ApiError({
       code: payload?.code,
@@ -152,4 +157,6 @@ export const http = {
   get: (path, options) => request('GET', path, options),
   post: (path, body, options) => request('POST', path, { ...options, body }),
   put: (path, body, options) => request('PUT', path, { ...options, body }),
+  /** 로그인이 필요한 파일(이미지 등)을 Blob 으로 받기 */
+  blob: (path, options) => request('GET', path, { ...options, responseType: 'blob' }),
 };

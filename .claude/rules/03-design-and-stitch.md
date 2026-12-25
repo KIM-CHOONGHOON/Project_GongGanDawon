@@ -70,6 +70,17 @@
 - 마스코트·앱 아이콘: **공간톡 심볼**(노란 말풍선 + 민화풍 무늬 "言", D-29). 원본 `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\공간톡_심볼.webp`, 가공본 `Web/Dawon/public/brand/gonggantalk-symbol.png`. 미어캣 마스코트·A안은 폐지
 - 표정이 하나라 상태는 색·아이콘으로만 구분합니다. 빈 목록·완료 축하 96px, 토스트·확인 카드 20~24px. 이미지 고유 색은 이미지 안에서만 허용(다시 칠하기 금지)
 - 앱 아이콘은 **우측 상단에 알림 배지 공간**을 비워 둡니다.
+- **상황 심볼 3종** (2026-12-25, D-30, 원본 `DESIGN_SYSTEM.md` §5.2) — 같은 그림체, WEB·APP 공통, 원본 폴더 `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo`
+
+| 심볼 | 원본 | 가공본 (`public/brand/`) | 쓰는 상황 |
+|---|---|---|---|
+| 대표 (言) | `공간톡_심볼.webp` | `gonggantalk-symbol.png` | 앱 아이콘, 로딩, 완료·축하, 토스트·확인 카드 |
+| 무언 (無言) | `무언.png` | `gonggantalk-no-talk.png` | 대화가 없다 — 대화·관계 데이터 0건 빈 목록, 검색 결과 없음 |
+| 무화면 (無畫面) | `무화면.png` | `gonggantalk-no-screen.png` | 거래 화면이 없다 — 준비 중, 404, 허용 화면 없음 |
+| 안돼 (번개) | `않돼.png` | `gonggantalk-no-way.png` | 경고 — 권한 없음 `4030`, 차단·정지, 위험 작업 확인 (문구·버튼 `#FF5A5F`) |
+
+- 심볼은 `TB_SYMBOL` + 관리 화면 `W_Dawon_SYS_SYM_MNG_530000`에서 등록·교체하고, 화면은 공개 경로 `/api/common/dawon/symbol/{코드}`로 부릅니다(고정 파일은 대체용, D-31)
+- 상황 심볼은 화면 전체의 상황에만 씁니다(업무·배송 상태는 색·아이콘). 96px 빈 화면·64~96px 경고 카드·20~24px 토스트, 공통 `EmptyState`에서 고름
 
 ## 5.1 공간다원 브랜드 로고 (2026-12-21, 원본: `DESIGN_SYSTEM.md` §5.1)
 

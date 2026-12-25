@@ -177,6 +177,7 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_SYS_PGM_MNG_510000` | 회원 구분별 화면 권한 관리 | `W_Dawon_SYS_PGM_MNG_510000 (회원 구분별 화면 권한 관리).md` |
 | `W_Dawon_SYS_PGM_MNG_510100` | 회원별 권한 예외 관리 | `W_Dawon_SYS_PGM_MNG_510100 (회원별 권한 예외 관리).md` |
 | `W_Dawon_SYS_SIT_MNG_520000` | 사이트·키 관리 | `W_Dawon_SYS_SIT_MNG_520000 (사이트·키 관리).md` |
+| `W_Dawon_SYS_SYM_MNG_530000` | 공간톡 심볼 관리 (2026-12-25, D-31) | `W_Dawon_SYS_SYM_MNG_530000 (공간톡 심볼 관리).md` |
 
 ## 11. 2026-12-21 공간다원 홈페이지 (`HOM` — 거래별 MD 작성 완료, D-25)
 
