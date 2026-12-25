@@ -88,6 +88,13 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000048` | 요청 취소 (CANCELED, 버전 비교·증가) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000049` | 배송 취소 알림 등록 (요청자·배정 기사) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000050` | 확정 전 확인 카드 (최근 24시간, 이 방) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000051` | 내 사업자 정보 (회원상세구분·사업자등록번호·확인 상태, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000052` | 같은 사업자등록번호의 거래처 (업체·번호·거래처 유형, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000053` | 요청 상세 (거래처·요청자·기사 이름, 품목·종류, 요청한 쪽·상대 확인 일시, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000054` | 요청 상태 이력 (메모·등록자 대화명, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000055` | 같은 날·같은 구간 요청 (취소 제외, FOR UPDATE — 중복 경고, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000056` | 상대 쪽 같은 건 확인 (`CONFIRM_SIDE_DT`, 버전 +1, 아직 확인 전일 때만, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000057` | 방 이름 변경 (D-34) |
 
 ## 3. 입출력 스펙
 
@@ -252,6 +259,22 @@
 
 **아직 하지 않은 것**: 업체 채널 `company:{COMPANY_ID}`의 `dlv:requested`·`dlv:stats`(현황 화면 개발 때), AI 보조 분석, 알림 단계·초대·할 일·파일 탭.
 
+### 3.7 후속 수정 반영 (F-18, 2026-12-25) — 당일 배송·중복 요청·사업자 회원·방 이름 (D-34)
+
+근거: `docs/Design/README.md` D-34. 3.6의 규칙 가운데 아래를 바꿉니다.
+
+| 항목 | 내용 |
+|---|---|
+| 당일만 등록 | 배송(주문)일자는 **오늘만**, 시간은 받지 않습니다. 약속어의 `@일시`는 무시하고 카드에 `warnings: ['TIME_IGNORED']`. `POST /dlv`에 `dlvModeCd='RESERVED'`나 `hopeDt`가 오면 `4000` `TODAY_ONLY`. 업체 마감 시각(`CUTOFF_TM`) 뒤 요청도 오늘로 받고 응답 `lateYn='Y'`("마감 후 요청" 표시) — 3.6의 "다음 날" 처리는 없앱니다(`nextDayYn` 폐지) |
+| 요청한 쪽 | `TB_DLV_REQ.REQ_SIDE_CD`(`RETAIL` 소매점·`WHOLESALE` 도매점·`COMPANY` 배송업체, 공통 코드 `DLV_REQ_SIDE`). 등록자가 업체 사장·관리자(배송사 회원 포함)면 `COMPANY`, 아니면 내 거래처가 있는 쪽. 카드·응답·상태 이력 메모에 표시 |
+| 중복 요청 | 카드와 등록 때 같은 업체·같은 날·같은 출발→도착의 취소되지 않은 요청을 `_000055`로 찾아 `duplicates[]`로 보여 줍니다. 등록 트랜잭션은 `_000020` 전표 잠금을 먼저 잡아 동시 등록을 한 줄로 세웁니다. 중복이 있는데 선택이 없으면 `4090` `DUPLICATE` + `{ duplicates, reqSideCd }`. **같은 건**(`dupActionCd='SAME'`, `dupDlvReqId`): 새로 등록하지 않고 상대 쪽 요청이면 `_000056`으로 `CONFIRM_SIDE_DT` 기록 + 이력, 카드는 확정, "[같은 건 확인]" 메시지, 응답 `sameYn='Y'`. **추가 요청**(`dupActionCd='ADD'`, `dupReason` 2~100자): 새로 등록하고 사유를 상태 이력 메모에 남김 |
+| 동시 처리 | 같은 순간의 등록·취소가 DB 교착(1213)·"읽은 뒤 바뀜"(1020)으로 되돌려지면 그 트랜잭션만 짧게 기다려 최대 2번 다시 실행합니다. 늦은 쪽은 중복 선택 안내나 `ALREADY_CANCELED`를 받습니다 |
+| 취소 조회·상세 | `/dlv/cancel-search` 날짜가 없으면 **당일**, 가장 늦은 날은 오늘(미래 `4000`). 상태를 고르지 않으면 취소된 건은 빼고 보여 줌. 새 API `GET /dlv/detail?roomId=&dlvReqId=`(`_000053`·`_000054`, 내 거래처 요청만, 3개월 지난 요청은 `cancelableYn='N'` `TOO_OLD`) — 취소 모달은 상세를 보여 준 뒤 사유를 받습니다. 이미 취소된 건 다시 취소하면 `4090` `ALREADY_CANCELED` + `{ cancelDt, cancelReason, canceledByNm }` |
+| 사업자 회원 | 회원상세구분(`TB_USER.USER_BIZ_TYPE_CD`, `W_Dawon_MBR_PRF_UPD_040000`)이 공간다원 직원 **확인 완료**(`BIZ_VERIFY_STS_CD='VERIFIED'`)일 때만: 판매점(SELLER) = 같은 사업자등록번호의 **도매점** 거래처, 구매점(BUYER) = 같은 번호의 **소매점** 거래처를 내 거래처로 봄(`_000051`·`_000052`, `myPartners[].viaBizYn='Y'`) / 배송사(CARRIER) = 방 업체의 사업자등록번호(`_000012` `companyBizRegNo`)와 같으면 업체 사장·관리자와 같은 권한(`managerYn='Y'`, `carrierYn='Y'`). 확인 대기·반려면 권한 없음. `/dlv/info`에 `todayOnlyYn`·`carrierYn`·`myBiz`·`myPartners[].partnerTypeCd` 추가 |
+| 입력 구분 | 입력창 왼쪽 **대화 / 주문** 전환(배송을 쓸 수 있을 때만). `message:send`에 `inputModeCd`: `TALK`(기본)은 줄 앞에 번호(`1.`·`2.`·`3.`)가 붙은 줄만 주문으로 보고, `ORDER`는 모든 줄을 주문으로 읽어 못 읽으면 보낸 사람에게 `dlv:parse-failed`. 메시지는 어느 쪽이든 그대로 저장 |
+| 방 이름 변경 | 새 API `PUT /room-name { roomId, roomNm(1~100자) }` — 나갈 수 있는 방(회원 그룹방·직원 상담방) 중 1:1이 아닌 방의 **방장**만(아니면 `4030` `OWNER_ONLY`·`NOT_RENAMABLE`). `_000057` → 시스템 메시지 → 커밋 뒤 `room:renamed`·`message:new`, 참여자 `room:updated`에 `roomNm`. 화면은 방 이름 옆 연필 버튼 |
+| 카드 표시 | 확인 카드 머리에 요청한 쪽 칩(소매점 주문·도매점 요청·배송업체 등록), "오늘 MM-DD (당일 배송)", 중복 상자(같은 건 고르기 / 추가 요청 + 사유) |
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -281,6 +304,9 @@
 | `TB_TASK_MBR` | SELECT | 할 일 탭 확인 현황 (F-01·F-02) |
 | `TB_CHAT_ROOM_TEAM` | SELECT | 할 일 탭 팀 (F-01) |
 | `TB_COMM_FILE` | SELECT, INSERT | 대화 첨부·파일 탭, 15일 보관 (F-05) |
+| `TB_USER` | SELECT | 회원상세구분·사업자등록번호·확인 상태 (F-18, D-34) |
+| `TB_DLV_REQ` | UPDATE | 요청한 쪽 `REQ_SIDE_CD`·상대 확인 `CONFIRM_SIDE_DT` (F-18) |
+| `TB_CHAT_ROOM` | UPDATE | 방 이름 `ROOM_NM` (F-18) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -315,6 +341,8 @@
 
 - (F-17) 발신(BE) `dlv:parse-card` → 보낸 사람·방에 있는 사장·관리자 `user:{USER_ID}` — 카드 1장(`{ parseLogId, roomId, msgId, regUserId, senderDispNm, action:'CREATE'|'CANCEL', dlvTypeCd, dlvModeCd, hopeDt, fromPartner, toPartner, items, products, memo, missingFields, warnings, confidence, cancelTarget }`), 분석 이력 커밋 뒤 / `dlv:card-closed` → 같은 대상 `{ roomId, parseLogId, parseStsCd, slipDispNo }` / `dlv:changed` → `room:{ROOM_ID}` `{ roomId, reasonCd:'REQUESTED'|'CANCELED'|'COMPANY', dlvReqId, slipDispNo }` / `dlv:canceled` → 요청자·기사 `user:{USER_ID}` `{ dlvReqId, slipDispNo, dlvTypeCd, cancelReason }`. 모두 커밋 뒤. 업체 채널 발신은 다음 단계
 
+- (F-18) 발신(FE) `message:send`에 `inputModeCd: 'TALK' | 'ORDER'`. 발신(BE) `dlv:parse-failed` → 보낸 사람 `user:{USER_ID}` `{ roomId, msgId }`(주문 모드에서 못 읽음) / `room:renamed` → `room:{ROOM_ID}` `{ roomId, roomNm }` / `room:updated`에 `roomNm` / `dlv:parse-card`에 `dlvDt`·`reqSideCd`·`duplicates[]`. 모두 커밋 뒤
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -326,3 +354,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_DTL_020000` → `W_Dawon_CHT_ROM_DTL_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-25 | 수정 | F-16(D-32) 반영·1단계 개발 완료: 대화명·나가기·재연결 보충(`/read`·`/nick`·`/leave`·`afterMsgId`), 소켓 `room:join`·`room:leave`·`message:send`·`message:read`(공통 소켓 서버), Query `_000001`~`_000008` 구현·`_000032`~`_000036` 신규, `_000004` SYSTEM 포함. `_000009`~`_000031`은 다음 단계 | Claude Code |
 | 2026-12-25 | 수정 | F-17(D-33) 2단계 배송 개발: 약속어 자동 감지·확인 카드·확정 등록(자동 분기·전표·자동 접수·마감 후 다음 날)·반품(원 요청)·3개월 취소 조회·취소·요약어/별칭 관리·직원 상담방 업체 연결, API 11개, Query `_000012`~`_000026`·`_000028` 구현·`_000037`~`_000050` 신규(14개), 공통 인프라 `common/dlv/promiseParser.js`, 하위 모듈 `.Dlv.jsx` | Claude Code |
+| 2026-12-25 | 수정 | F-18(D-34): 당일만 배송(예약·시간 입력·다음 날 처리 폐지, 마감 후 표시), 요청한 쪽·중복 요청(같은 건/추가)·동시 등록·취소 재시도, 취소 조회 당일 기본·취소 건 제외·상세 조회, 사업자 회원(판매점·구매점·배송사, 직원 확인 완료) 권한, 대화/주문 입력 구분, 방 이름 변경. API 2개(`PUT /room-name`·`GET /dlv/detail`), Query `_000051`~`_000057` 신규(7개), `_000012`·`_000021`·`_000044`~`_000046` 변경 | Claude Code |

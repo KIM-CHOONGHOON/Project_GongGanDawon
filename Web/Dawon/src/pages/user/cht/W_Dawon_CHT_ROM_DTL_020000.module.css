@@ -164,3 +164,19 @@
   font: var(--font-body); color: var(--color-text-60); cursor: pointer;
 }
 .panelTabs .panelTabOn { border-bottom-color: var(--color-primary); color: var(--color-text); font-weight: 600; }
+
+/* D-34: 입력 구분(대화/주문)·주문 안내 */
+.modeSeg {
+  display: flex; flex-direction: column; gap: 2px; align-self: stretch;
+  border: 1px solid var(--color-border); border-radius: var(--radius-button); padding: 2px; background: var(--color-card);
+}
+.modeSeg button {
+  min-width: 52px; min-height: 22px; flex: 1; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+  font: var(--font-micro); color: var(--color-text-60);
+}
+.modeSeg .modeOn { background: var(--color-primary); color: var(--color-card); }
+.orderHint {
+  padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border);
+  background: var(--color-primary-10); font: var(--font-caption); color: var(--color-text);
+}
+.orderHint code { font: var(--font-caption); font-weight: 600; }

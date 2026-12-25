@@ -123,11 +123,12 @@ Project_GongGanDawon/
       ├─ routes/web/admin/dawon/{대}/Route_{BE_ID}.js
       ├─ services/{app|web/user|web/admin}/dawon/{대}/Service_{BE_ID}.js
       ├─ queries/{app|web/user|web/admin}/dawon/{대}/Query_{BE_ID}.js
-      ├─ common/                 # env.js(환경 변수), storage.js(저장소 밖 이미지 파일), db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
+      ├─ common/                 # env.js(환경 변수), storage.js(저장소 밖 이미지·문서 파일 — 사업자등록증 `Member\Biz\{USER_ID}`, 2026-12-25 D-34), db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
       │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
       │  ├─ dlv/promiseParser.js # 배송 약속어 규칙 분석기 (DB 없는 순수 함수, 2026-12-25 D-33)
       │  ├─ geo/geocoder.js      # 주소 → 좌표 어댑터 (공급자 교체 가능)
-      │  └─ ai/dlvParser.js      # 배송 문구 AI 분석 어댑터 (Claude API)
+      │  ├─ ai/dlvParser.js      # 배송 문구 AI 분석 어댑터 (Claude API)
+      │  └─ ai/bizDocParser.js   # 사업자등록증 항목 추출 어댑터 (Claude API 구조화 출력, 회원 동의 시만, 2026-12-25 D-34)
       ├─ batch/fileExpireBatch.js # 파일 15일 만료 배치 (공통 인프라)
       ├─ batch/authCleanupBatch.js # 인증번호·만료 세션·비밀번호 이력 보관 기간 정리
       ├─ batch/siteKeyExpireBatch.js # 사이트 키 만료 알림·만료 처리 (매일)
@@ -242,6 +243,7 @@ Project_GongGanDawon/
 |  |  | `MYP` | 회원 홈 (`HOM`) |  |  |
 |  |  | `STF` | 직원 전용 (`HOM`) |  |  |
 |  |  | `SYM` | 심볼 (`SYS`, 2026-12-25) |  |  |
+|  |  | `PRF` | 회원 정보 (`MBR`, 2026-12-25 D-34) |  |  |
 
 - `DLV`는 기존 중분류 `GRP`(묶음)·`STS`(현황)도 함께 씁니다. 중분류 코드의 의미는 대분류 문맥으로 구분합니다(`MBR_GRP` = 회원 그룹, `DLV_GRP` = 배송 묶음).
 

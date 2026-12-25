@@ -35,6 +35,9 @@
 -- 2026-12-25 공간톡 심볼(D-31): TB_SYMBOL 신규(47번, 46종), 공통 코드 SYMBOL_TONE(CG000059·CD00000205~206), 심볼 4행,
 --                  프로그램 W_Dawon_SYS_SYM_MNG_530000 2행 + 화면 권한 STAFF
 -- 2026-12-25 대화 배송 처리(D-33): TB_CHAT_ROOM.DLV_COMPANY_ID(직원 상담방의 배송업체, FK는 TB_DLV_COMPANY 생성 뒤 ALTER), TB_DLV_REQ.ORG_DLV_REQ_ID(반품의 원 요청)
+-- 2026-12-25 회원 사업자 정보·당일 배송·중복 요청(D-34): TB_USER 사업자 컬럼 12개(USER_BIZ_TYPE_CD~BIZ_FILE_EXT, IX_USER_07~08, CK_USER_02~04),
+--                  TB_DLV_REQ.REQ_SIDE_CD·CONFIRM_SIDE_DT(IX_DLV_REQ_09), 코드 CG000060~062·CD00000208~217, 프로그램 MBR_PRF 6행
+--                  (이미 만든 DB는 백업 → Drop → Create → 원복 절차 — 파일 맨 아래 "변경분" 참고)
 -- 2026-12-25 직원 상담방·대화명(D-32): TB_CHAT_ROOM_MBR.ROOM_NICK_NM(대화방별 대화명), 대화방 유형 ROOM_TYPE에 STAFF(직원 상담방, CD00000207)
 -- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
 -- =====================================================================
@@ -108,6 +111,18 @@ CREATE TABLE IF NOT EXISTS TB_USER (
     USER_STS_CD      VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '사용자상태 (USER_STS: ACTIVE/INACTIVE, INVITED 사용 중지)',
     USER_ROLE_CD     VARCHAR(30)   NOT NULL DEFAULT 'USER' COMMENT '사용자권한 (USER_ROLE: USER/ADMIN) — WEB 관리자 화면 접근 기준',
     USER_TYPE_CD     VARCHAR(30)   NOT NULL DEFAULT 'GENERAL' COMMENT '회원 구분 (USER_TYPE: GENERAL 일반 회원 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처) — 화면 권한 기준',
+    USER_BIZ_TYPE_CD VARCHAR(30)   NOT NULL DEFAULT 'NONE' COMMENT '회원상세구분 (USER_BIZ_TYPE: NONE 없음 / SELLER 판매점=도매점 / BUYER 구매점=소매점 / CARRIER 배송사, D-34)',
+    BIZ_REG_NO       CHAR(10)      NULL     COMMENT '사업자등록번호 (숫자 10자리, 회원상세구분이 NONE이 아니면 필수)',
+    CEO_NM           VARCHAR(50)   NULL     COMMENT '대표자',
+    BIZ_ADDR         VARCHAR(300)  NULL     COMMENT '업장 주소',
+    BIZ_ADDR_DTL     VARCHAR(200)  NULL     COMMENT '업장 상세 주소',
+    BIZ_COND_NM      VARCHAR(100)  NULL     COMMENT '업태',
+    BIZ_ITEM_NM      VARCHAR(100)  NULL     COMMENT '업종(종목)',
+    BIZ_VERIFY_STS_CD VARCHAR(30)  NULL     COMMENT '사업자 정보 확인 상태 (BIZ_VERIFY_STS: WAIT/VERIFIED/REJECTED, 회원상세구분 NONE이면 NULL)',
+    BIZ_VERIFY_DT    DATETIME      NULL     COMMENT '사업자 정보 확인·반려 일시',
+    BIZ_FILE_SAVE_PATH VARCHAR(300) NULL    COMMENT '사업자등록증 저장 폴더 (STORAGE_ROOT\\gonggandawon\\Member\\Biz\\{USER_ID})',
+    BIZ_FILE_ORG_NM  VARCHAR(200)  NULL     COMMENT '사업자등록증 원본 파일명 (확장자 제외)',
+    BIZ_FILE_EXT     VARCHAR(10)   NULL     COMMENT '사업자등록증 확장자 (png/jpg/jpeg/webp/pdf) — 저장 파일명 {USER_ID}_BIZ.{확장자}',
     LAST_LOGIN_DT    DATETIME      NULL     COMMENT '최종로그인일시',
     DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부 (탈퇴 시 EMAIL_HASH 재계산 불가 값으로 치환·MOBILE_HASH NULL)',
     REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
@@ -122,7 +137,12 @@ CREATE TABLE IF NOT EXISTS TB_USER (
     KEY IX_USER_04 (USER_NM),
     KEY IX_USER_05 (MOBILE_RELEASE_DT),
     KEY IX_USER_06 (USER_TYPE_CD, USER_STS_CD),
-    CONSTRAINT CK_USER_01 CHECK (USER_ID REGEXP '^[0-9]{15}$')
+    KEY IX_USER_07 (BIZ_REG_NO),
+    KEY IX_USER_08 (USER_BIZ_TYPE_CD, BIZ_VERIFY_STS_CD),
+    CONSTRAINT CK_USER_01 CHECK (USER_ID REGEXP '^[0-9]{15}$'),
+    CONSTRAINT CK_USER_02 CHECK (USER_BIZ_TYPE_CD IN ('NONE', 'SELLER', 'BUYER', 'CARRIER')),
+    CONSTRAINT CK_USER_03 CHECK (BIZ_REG_NO IS NULL OR BIZ_REG_NO REGEXP '^[0-9]{10}$'),
+    CONSTRAINT CK_USER_04 CHECK (BIZ_FILE_EXT IS NULL OR BIZ_FILE_EXT IN ('png', 'jpg', 'jpeg', 'webp', 'pdf'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='사용자(회원) — 이메일·휴대전화 암호화, 비밀번호 Argon2id';
 
 -- ---------------------------------------------------------------------
@@ -678,6 +698,8 @@ CREATE TABLE IF NOT EXISTS TB_DLV_REQ (
     CANCEL_DT             DATETIME      NULL     COMMENT '취소일시',
     CANCEL_REASON         VARCHAR(500)  NULL     COMMENT '취소 사유',
     ORG_DLV_REQ_ID        CHAR(12)      NULL     COMMENT '반품의 원 배송 요청ID (D-33)',
+    REQ_SIDE_CD           VARCHAR(30)   NULL     COMMENT '요청한 쪽 (DLV_REQ_SIDE: RETAIL 소매점 / WHOLESALE 도매점 / COMPANY 배송업체, D-34)',
+    CONFIRM_SIDE_DT       DATETIME      NULL     COMMENT '상대 쪽이 같은 건이라고 확인한 일시 (중복 요청 걸러내기, D-34)',
     VERSION_NO            INT           NOT NULL DEFAULT 1 COMMENT '동시 변경 버전',
     DEL_YN                CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
     REG_USER_ID           VARCHAR(20)   NOT NULL COMMENT '등록자ID',
@@ -694,6 +716,7 @@ CREATE TABLE IF NOT EXISTS TB_DLV_REQ (
     KEY IX_DLV_REQ_06 (DRIVER_USER_ID, DLV_DT, DLV_STS_CD),
     KEY IX_DLV_REQ_07 (REQ_USER_ID, REG_DT),
     KEY IX_DLV_REQ_08 (ORG_DLV_REQ_ID),
+    KEY IX_DLV_REQ_09 (COMPANY_ID, DLV_DT, FROM_PARTNER_ID, TO_PARTNER_ID),
     CONSTRAINT FK_DLV_REQ_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
     CONSTRAINT FK_DLV_REQ_02 FOREIGN KEY (FROM_PARTNER_ID) REFERENCES TB_DLV_PARTNER (PARTNER_ID),
     CONSTRAINT FK_DLV_REQ_03 FOREIGN KEY (TO_PARTNER_ID) REFERENCES TB_DLV_PARTNER (PARTNER_ID),
@@ -1575,6 +1598,23 @@ INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD
 INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
 ('CD00000207', 'CG000004', 'STAFF', '직원 상담방', 5, NULL, 'SYSTEM', 'SYSTEM');
 
+-- 회원 사업자 정보·배송 요청한 쪽 (2026-12-25, D-34)
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000060', 'USER_BIZ_TYPE', '회원상세구분', 'SYSTEM', 'SYSTEM'),
+('CG000061', 'BIZ_VERIFY_STS', '사업자 정보 확인 상태', 'SYSTEM', 'SYSTEM'),
+('CG000062', 'DLV_REQ_SIDE', '배송 요청한 쪽', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000208', 'CG000060', 'NONE', '없음', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000209', 'CG000060', 'SELLER', '판매점 (도매점)', 2, 'WHOLESALE', 'SYSTEM', 'SYSTEM'),
+('CD00000210', 'CG000060', 'BUYER', '구매점 (소매점)', 3, 'RETAIL', 'SYSTEM', 'SYSTEM'),
+('CD00000211', 'CG000060', 'CARRIER', '배송사', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000212', 'CG000061', 'WAIT', '확인 대기', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000213', 'CG000061', 'VERIFIED', '확인 완료', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000214', 'CG000061', 'REJECTED', '반려', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000215', 'CG000062', 'RETAIL', '소매점', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000216', 'CG000062', 'WHOLESALE', '도매점', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000217', 'CG000062', 'COMPANY', '배송업체', 3, NULL, 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
@@ -1897,6 +1937,17 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_HOM_STF_DSH_530000', 'FE', '앱 링크 문자 발송 현황', 'WEB', 'ADMIN', 'HOM', 'STF', 'DSH', '530000', NULL, '/web/admin/dawon/hom/stf/dsh/530000', 'docs/Web/Dawon/W_Dawon_HOM_STF_DSH_530000 (앱 링크 문자 발송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_HOM_STF_DSH_530000', 'BE', '앱 링크 문자 발송 현황', 'WEB', 'ADMIN', 'HOM', 'STF', 'DSH', '530000', NULL, '/api/web/admin/dawon/hom/stf/dsh/530000', 'docs/Web/Dawon/W_Dawon_HOM_STF_DSH_530000 (앱 링크 문자 발송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
+-- =====================================================================
+-- 2026-12-25 회원 정보·사업자 정보 (MBR PRF, D-34) — APP 1 × 3벌 = 3개, 6행
+-- =====================================================================
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
+('A_Dawon_MBR_PRF_UPD_040000', 'FE', '회원 정보·사업자 정보', 'APP', 'USER', 'MBR', 'PRF', 'UPD', '040000', NULL, '/app/dawon/mbr/prf/upd/040000', 'docs/App/Dawon/A_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_PRF_UPD_040000', 'BE', '회원 정보·사업자 정보', 'APP', 'USER', 'MBR', 'PRF', 'UPD', '040000', NULL, '/api/app/dawon/mbr/prf/upd/040000', 'docs/App/Dawon/A_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_PRF_UPD_040000', 'FE', '회원 정보·사업자 정보', 'WEB', 'USER', 'MBR', 'PRF', 'UPD', '040000', NULL, '/web/dawon/mbr/prf/upd/040000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_PRF_UPD_040000', 'BE', '회원 정보·사업자 정보', 'WEB', 'USER', 'MBR', 'PRF', 'UPD', '040000', NULL, '/api/web/dawon/mbr/prf/upd/040000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_PRF_UPD_540000', 'FE', '사업자 정보 확인', 'WEB', 'ADMIN', 'MBR', 'PRF', 'UPD', '540000', NULL, '/web/admin/dawon/mbr/prf/upd/540000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_PRF_UPD_540000', 'BE', '사업자 정보 확인', 'WEB', 'ADMIN', 'MBR', 'PRF', 'UPD', '540000', NULL, '/api/web/admin/dawon/mbr/prf/upd/540000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+
 -- 2026-12-21 제품 구분 (D-26 → D-29): 제품은 공간다원 하나 — 모든 프로그램 SVC_CD = 'DAWON' (DEFAULT)
 
 -- =====================================================================
@@ -1967,6 +2018,14 @@ SELECT 'STAFF', P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
 --   UPDATE TB_PGM_AUTH / TB_USER_PGM_AUTH SET PGM_ID = REPLACE(PGM_ID, '_MeerKat_', '_Dawon_'); TB_NOTICE_MSG.LINK_PGM_ID 도 같게
 --   ALTER TABLE TB_PGM_MGMT ALTER SVC_CD SET DEFAULT 'DAWON', DROP CONSTRAINT CK_PGM_MGMT_01, ADD CONSTRAINT CK_PGM_MGMT_01 CHECK (SVC_CD IN ('DAWON'));
 --   코드 CD00000204 INSERT, CD00000203 USE_YN = 'N', HOM_STF 4행 PGM_AREA_CD = 'STAFF', 플랫폼 HP00000005 UPDATE (위 초기 데이터와 같게)
+
+-- [2026-12-25 회원 사업자 정보·중복 요청 (D-34)] 컬럼을 더하는 테이블(TB_USER·TB_DLV_REQ)은 ALTER 대신 아래 절차로 바꿉니다.
+--   ① 데이터 백업: mysqldump 파일(STORAGE_ROOT\gonggandawon\Backup\) + CREATE TABLE {테이블}_BAK_{YYYYMMDD} AS SELECT * FROM {테이블}
+--   ② SET FOREIGN_KEY_CHECKS = 0 → DROP TABLE {테이블} (다른 테이블의 FK 정의는 남아 다시 이어짐: TB_USER 23개, TB_DLV_REQ 5개)
+--   ③ 이 파일의 새 CREATE TABLE 실행
+--   ④ 원복: INSERT INTO {테이블} (기존 컬럼 목록) SELECT 기존 컬럼 목록 FROM {테이블}_BAK_… (새 컬럼은 기본값)
+--   ⑤ 건수·기존 컬럼 값 비교, 참조 FK 수 확인 → SET FOREIGN_KEY_CHECKS = 1 → 백업 테이블 삭제(파일 백업은 보관)
+--   이어서 코드 CG000060~062·CD00000208~217, 프로그램 MBR_PRF 6행, 화면 권한(사용자 화면 3구분 ALLOW·관리자 화면 STAFF) INSERT
 
 -- =====================================================================
 -- 최초 관리자 지정 (운영자가 직접 실행 — 회원가입 후 해당 USER_ID로 변경)

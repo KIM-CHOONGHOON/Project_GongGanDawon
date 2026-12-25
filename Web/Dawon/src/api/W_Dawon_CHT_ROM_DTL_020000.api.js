@@ -25,6 +25,11 @@ export function putNick(body) {
   return http.put(`${BASE}/nick`, body);
 }
 
+/** 방 이름 변경 (방장, D-34) */
+export function putRoomName(roomId, roomNm) {
+  return http.put(`${BASE}/room-name`, { roomId, roomNm });
+}
+
 /** 대화방 나가기 */
 export function putLeave(roomId) {
   return http.put(`${BASE}/leave`, { roomId });
@@ -64,7 +69,12 @@ export function putDlvReject(roomId, parseLogId) {
   return http.put(`${BASE}/dlv/reject`, { roomId, parseLogId });
 }
 
-/** 취소 대상 조회 (오늘~3개월 전, 예약분 포함) */
+/** 요청 상세 (취소 전 확인, D-34) */
+export function getDlvDetail(roomId, dlvReqId) {
+  return http.get(`${BASE}/dlv/detail`, { query: { roomId, dlvReqId } });
+}
+
+/** 취소 대상 조회 (날짜 없으면 당일, 오늘~3개월 전) */
 export function getCancelSearch(params) {
   return http.get(`${BASE}/dlv/cancel-search`, { query: params });
 }

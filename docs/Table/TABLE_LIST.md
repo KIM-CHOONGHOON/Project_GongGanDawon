@@ -101,6 +101,8 @@
 | `TB_DLV_COMPANY_MBR`·`TB_DLV_PARTNER_MBR` (F-10) | `JOIN_STS_CD`·`ACCEPT_DT`, `IX_*_03`. `REQUESTED` 동안 `ACTIVE_YN='N'` → 수락 시 `ACCEPTED` + `ACTIVE_YN='Y'` |
 | `TB_CHAT_ROOM_MBR` (F-11) | `NOTI_LEVEL_CD`(방별 알림 `ALL`/`IMPORTANT`/`OFF`). `NOTI_YN`은 호환용(`OFF`이면 `N`) |
 | `TB_CHAT_ROOM` (D-33, 2026-12-25) | `DLV_COMPANY_ID`(직원 상담방의 배송 처리 업체, FK → `TB_DLV_COMPANY`, `IX_CHAT_ROOM_02`). 거래처 방은 `TB_DLV_PARTNER.ROOM_ID`로 업체를 찾음 |
+| `TB_USER` (D-34, 2026-12-25) | 회원상세구분·사업자 정보 12개: `USER_BIZ_TYPE_CD`(기본 `NONE`, `USER_BIZ_TYPE`: NONE 없음 / SELLER 판매점=도매점 / BUYER 구매점=소매점 / CARRIER 배송사)·`BIZ_REG_NO`(숫자 10자리)·`CEO_NM`·`BIZ_ADDR`·`BIZ_ADDR_DTL`·`BIZ_COND_NM`(업태)·`BIZ_ITEM_NM`(업종)·`BIZ_VERIFY_STS_CD`(`BIZ_VERIFY_STS`: WAIT/VERIFIED/REJECTED)·`BIZ_VERIFY_DT`·`BIZ_FILE_SAVE_PATH`·`BIZ_FILE_ORG_NM`·`BIZ_FILE_EXT`(사업자등록증, 저장소 밖 `Member\Biz\{USER_ID}`), `IX_USER_07`·`IX_USER_08`, `CK_USER_02`~`04`. 개발 DB는 백업 → DROP → CREATE → 원복(참조 FK 23개 유지) |
+| `TB_DLV_REQ` (D-34, 2026-12-25) | `REQ_SIDE_CD`(요청한 쪽 `DLV_REQ_SIDE`: RETAIL/WHOLESALE/COMPANY)·`CONFIRM_SIDE_DT`(상대 쪽 같은 건 확인 일시), `IX_DLV_REQ_09`(업체·일자·출발·도착 — 중복 요청 확인). 같은 방식으로 재생성 |
 | `TB_DLV_REQ` (D-33, 2026-12-25) | `ORG_DLV_REQ_ID`(반품의 원 배송 요청, 자기 참조 FK `FK_DLV_REQ_09`, `IX_DLV_REQ_08`). 배송 완료된 배송은 취소 대신 반품으로 요청 |
 | `TB_CHAT_ROOM_MBR`·`TB_CHAT_ROOM` (D-32, 2026-12-25) | `ROOM_NICK_NM`(대화방별 대화명, 비우면 회원 대화명 `TB_USER.NICK_NM` → 실명). `ROOM_TYPE_CD`에 `STAFF`(직원 상담방, 공간다원 직원이 열고 친구 조건 면제) |
 | `TB_HOM_PLATFORM` (D-28, 2026-12-21) | 로고 저장 파일 컬럼 `LOGO_SAVE_PATH`(저장 폴더 위치)·`LOGO_ORG_FILE_NM`(원본 파일명, 확장자 제외)·`LOGO_FILE_EXT`(원본 확장자)·`LOGO_SAVE_FILE_NM`(저장 파일명 `{PLATFORM_ID}_LOGO.{확장자}`), `CK_HOM_PLATFORM_02`(확장자). 저장 폴더는 플랫폼별 `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` — 플랫폼 등록 시 폴더 생성, 로고 갱신 시 같은 폴더·파일명으로 교체. 초기 5행은 `LOGO_SAVE_PATH`만 입력(폴더 생성 완료). 개발 DB는 DROP 후 CREATE |
@@ -233,6 +235,9 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000057 | `HOM_SMS_STS` | SENT(발송), FAILED(실패), BLOCKED(차단: 한도·봇·발송 중지) |
 | CG000058 | `SVC` | DAWON(공간다원: HOM·AUT·SYS + 공간톡 CHT·TSK·DLV·MBR). MEERKAT은 D-29로 사용 중지(`USE_YN=N`) — `ATTR1`에 ID 표기(`Dawon`) |
 | CG000059 | `SYMBOL_TONE` | NORMAL(기본 `#3D2B1F`), ALERT(경고 `#FF5A5F`) — 심볼 안내 문구 색 (2026-12-25) |
+| CG000060 | `USER_BIZ_TYPE` | NONE(없음), SELLER(판매점 — `ATTR1` WHOLESALE), BUYER(구매점 — `ATTR1` RETAIL), CARRIER(배송사) (2026-12-25, D-34) |
+| CG000061 | `BIZ_VERIFY_STS` | WAIT(확인 대기), VERIFIED(확인 완료), REJECTED(반려) (D-34) |
+| CG000062 | `DLV_REQ_SIDE` | RETAIL(소매점), WHOLESALE(도매점), COMPANY(배송업체) — 배송 요청한 쪽 (D-34) |
 
 - 기존 그룹 추가 값: `NOTICE_TYPE`에 `DLV`(배송), `MSG_TYPE`에 `DLV`(배송 카드), `PGM_STS`에 `PLANNED`(채번, MD 대기). 상세 코드는 `CD00000105`까지 사용.
 - 회원·인증·친구 확장(2026-12-20): `ROOM_TYPE`에 `PARTNER`·`COMPANY`, `NOTICE_TYPE`에 `FRIEND`·`AUTH`, `PRODUCT_TYPE`에 `WOMEN`(여성의류)·`MEN`(남성의류)·`KIDS`(아동복) 추가, `USER_STS.INVITED`는 사용 중지(`USE_YN = 'N'`). 상세 코드는 `CD00000149`까지 사용.
@@ -243,6 +248,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - ID 채번 체계 변경(2026-12-21, D-26): `SVC` 1그룹·2건, 상세 코드는 `CD00000203`까지 사용. D-29로 모든 프로그램이 `SVC_CD = 'DAWON'`(기본값).
 - 공간다원 단일 제품(2026-12-21, D-29): `PGM_AREA`에 `STAFF` 1건(`CD00000204`), 상세 코드는 `CD00000204`까지 사용. `SVC.MEERKAT`(`CD00000203`) 사용 중지.
 - 직원 상담방(2026-12-25, D-32): `ROOM_TYPE`에 `STAFF` 1건(`CD00000207`). `SYMBOL_TONE`(`CD00000205`~`206`)에 이어 상세 코드는 `CD00000207`까지 사용.
+- 회원상세구분·당일 배송(2026-12-25, D-34): `USER_BIZ_TYPE`·`BIZ_VERIFY_STS`·`DLV_REQ_SIDE` 3그룹·10건(`CD00000208`~`217`), 상세 코드는 `CD00000217`까지 사용. 프로그램 `MBR_PRF` 6행·화면 권한 7행.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -279,6 +285,8 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 회원 구분·화면 권한 | `TB_USER.USER_TYPE_CD`로 회원을 나누고, 화면 권한은 `TB_PGM_AUTH`(구분별) + `TB_USER_PGM_AUTH`(회원별 예외, 기간). 판정: DENY가 하나라도 있으면 차단 → ALLOW가 있으면 허용 → 행이 없으면 차단. 판정은 공통 인프라 `requirePgmAuth`(캐시 + 버전) |
 | 사이트·키 보호 | `TB_SITE_KEY`는 `LOGIN_ID_ENC`·`SECRET_ENC` 암호문만 저장(AES-256-GCM, 사이트 전용 키 `SITE_SECRET_ENC_KEY`). 목록은 `SECRET_TAIL` 마스킹, 원문 보기는 사유 + 비밀번호 재확인 + `TB_SITE_KEY_LOG`. 서버 실행용 비밀값은 저장하지 않고 `ENV_VAR_NM`(변수 이름)만 기록 |
 | 홈페이지 데이터 | 플랫폼·영상·공지는 행만 추가하면 화면이 늘어나는 구조. 로고는 플랫폼별 폴더의 저장 파일을 우선 쓰고 없으면 Tabler 아이콘(`ICON_NM`, D-28), QR은 저장 파일(`QR_SAVE_PATH` + `QR_SAVE_FILE_NM`, 서버가 읽어 전달)을 우선 쓰고 없으면 `PLAY_STORE_URL`로 화면에서 생성(D-27), 영상은 유튜브 영상 ID(11자, CHECK). 앱 링크 문자 이력은 번호 원문·암호문 없이 `MOBILE_HASH`·`REQ_IP_HASH`만(요청 한도 확인용) |
+| 회원 사업자 정보 (D-34) | 회원상세구분이 `NONE`이 아니면 사업자등록번호·대표자·업장 주소·업태·업종 필수(번호는 체크 숫자 검증, 하이픈 없이 저장). 공간다원 직원이 확인(`VERIFIED`)해야 대화방 배송 권한(판매점=같은 번호 도매점 거래처, 구매점=소매점 거래처, 배송사=같은 번호 배송업체의 사장·관리자 권한). 확인 항목이 바뀌면 다시 `WAIT` |
+| 당일 배송 (D-34) | 대화방 배송은 배송일자 = 오늘만, 시간 미입력(`HOPE_DT` NULL, `IMMEDIATE`). 같은 날·같은 구간 요청은 경고 후 같은 건 확인(`CONFIRM_SIDE_DT`) 또는 추가 요청 |
 | 공간톡 심볼 | `TB_SYMBOL`의 이미지는 저장소 밖 `Article\Symbol\{SYMBOL_ID}\`(원본 `{ID}_ORG.{확장자}`, 웹용 `{ID}_WEB.png`)에 두고 서버가 읽어 전달. 화면은 `SYMBOL_CD`로 공개 경로를 부르고 중지·삭제·없는 코드는 `DEFAULT`. 코드는 다시 쓰지 않음, `DEFAULT`는 삭제·중지 불가 |
 
 ## 6. 변경 이력
@@ -302,3 +310,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-20 | 배송·팀 일정·공통 파일 확장 17종 추가(29종), `TB_TASK_ITEM` 컬럼 2개 추가, `TB_TASK_FILE` DEPRECATED, 공통 코드 19그룹·61건 추가, 키워드 26건, 신규 프로그램 84행(PLANNED) 등록 | Claude Code |
 | 2026-12-25 | 직원 상담방·대화명(D-32): `TB_CHAT_ROOM_MBR.ROOM_NICK_NM` 추가, 공통 코드 `ROOM_TYPE.STAFF`(CD00000207) (46종 유지) | Claude Code |
 | 2026-12-25 | 대화방 배송 처리(D-33): `TB_CHAT_ROOM.DLV_COMPANY_ID`, `TB_DLV_REQ.ORG_DLV_REQ_ID` 추가 (46종 유지) | Claude Code |
+| 2026-12-25 | 회원상세구분·당일 배송(D-34): `TB_USER` 사업자 컬럼 12개·인덱스 2·CHECK 3, `TB_DLV_REQ.REQ_SIDE_CD`·`CONFIRM_SIDE_DT`·`IX_DLV_REQ_09`, 공통 코드 3그룹·10건(`CG000060`~`062`, `CD00000208`~`217`), 프로그램 `MBR_PRF` 6행 (46종 유지) | Claude Code |

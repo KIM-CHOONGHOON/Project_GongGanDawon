@@ -76,6 +76,16 @@ router.put('/nick', async (req, res) => {
   return ok(res, data, '대화명을 저장했습니다.');
 });
 
+/** PUT /room-name — 방 이름 변경 (방장, D-34) */
+router.put('/room-name', async (req, res) => {
+  const { roomId, roomNm } = req.body || {};
+  if (typeof roomNm !== 'string' || !roomNm.trim() || [...roomNm.trim()].length > 100 || /[\p{Cc}\p{Cf}]/u.test(roomNm)) {
+    throw bad('방 이름은 1~100자로 입력해 주세요.');
+  }
+  const data = await service.renameRoom({ auth: req.auth, roomId: roomIdOf(roomId), roomNm: roomNm.trim() });
+  return ok(res, data, '방 이름을 바꿨습니다.');
+});
+
 /** PUT /leave — 대화방 나가기 D-32 */
 router.put('/leave', async (req, res) => {
   const data = await service.leave({ auth: req.auth, roomId: roomIdOf((req.body || {}).roomId) });
@@ -115,7 +125,9 @@ registerSocketHandler({
     if (typeof p.msgCn !== 'string' || !p.msgCn.trim()) throw bad('메시지를 입력해 주세요.');
     if ([...p.msgCn].length > MSG_MAX) throw bad(`메시지는 ${MSG_MAX}자 이하로 입력해 주세요.`);
     const clientMsgKey = typeof p.clientMsgKey === 'string' ? p.clientMsgKey.slice(0, 40) : null;
-    return service.sendMessage({ auth: ctx.auth, roomId, msgCn: p.msgCn, clientMsgKey });
+    // 입력 구분 (D-34): TALK 대화 / ORDER 주문 / 없으면 자동 감지
+    const inputModeCd = ['TALK', 'ORDER'].includes(p.inputModeCd) ? p.inputModeCd : null;
+    return service.sendMessage({ auth: ctx.auth, roomId, msgCn: p.msgCn, clientMsgKey, inputModeCd });
   },
 });
 
@@ -192,7 +204,7 @@ router.post('/dlv', async (req, res) => {
   if (!f || typeof f !== 'object') throw bad('등록할 내용이 없습니다.');
   const final = {
     dlvTypeCd: f.dlvTypeCd,
-    dlvModeCd: f.dlvModeCd,
+    dlvModeCd: f.dlvModeCd ?? 'IMMEDIATE',
     hopeDt: f.hopeDt ?? null,
     fromPartnerId: idOf(f.fromPartnerId, PARTNER_ID_RE, '출발 거래처'),
     toPartnerId: idOf(f.toPartnerId, PARTNER_ID_RE, '도착 거래처'),
@@ -207,7 +219,12 @@ router.post('/dlv', async (req, res) => {
     orgDlvReqId: idOf(b.orgDlvReqId, DLV_REQ_ID_RE, '원 배송 요청', { optional: true }),
     learnYn: b.learnYn === 'Y' ? 'Y' : 'N',
     final,
+    // 중복 요청 선택 (D-34): SAME 같은 건(기존 요청에 상대 확인) / ADD 추가 요청(사유)
+    dupActionCd: ['SAME', 'ADD'].includes(b.dupActionCd) ? b.dupActionCd : null,
+    dupDlvReqId: idOf(b.dupDlvReqId, DLV_REQ_ID_RE, '같은 건 요청', { optional: true }),
+    dupReason: textOf(b.dupReason, '추가 요청 사유', 2, 100, { optional: true }),
   });
+  if (data.sameYn === 'Y') return ok(res, data, `${data.slipDispNo} 요청과 같은 건으로 확인했습니다.`);
   return ok(res, data, `${data.slipDispNo} 요청을 등록했습니다.`);
 });
 
@@ -217,7 +234,13 @@ router.put('/dlv/reject', async (req, res) => {
   return ok(res, await service.rejectCard({ auth: req.auth, roomId: roomIdOf(roomId), parseLogId: idOf(parseLogId, PARSE_LOG_ID_RE, '확인 카드') }));
 });
 
-/** GET /dlv/cancel-search — 취소 대상 조회 (오늘~3개월 전) */
+/** GET /dlv/detail?roomId=&dlvReqId= — 요청 상세 (취소 전 확인, D-34) */
+router.get('/dlv/detail', async (req, res) => {
+  noStore(res);
+  return ok(res, await service.getDlvDetail({ auth: req.auth, roomId: roomIdOf(req.query.roomId), dlvReqId: idOf(req.query.dlvReqId, DLV_REQ_ID_RE, '배송 요청') }));
+});
+
+/** GET /dlv/cancel-search — 취소 대상 조회 (날짜 없으면 당일, 오늘~3개월 전) */
 router.get('/dlv/cancel-search', async (req, res) => {
   const q = req.query;
   const slipRaw = typeof q.slipNo === 'string' ? q.slipNo.replace(/\D/g, '') : '';

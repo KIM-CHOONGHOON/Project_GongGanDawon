@@ -9,7 +9,7 @@ import Modal from '../../../components/common/Modal.jsx';
 import Pagination from '../../../components/common/Pagination.jsx';
 import SlidePanel from '../../../components/common/SlidePanel.jsx';
 import {
-  getAliases, getCancelSearch, getDlvList, getKeywords, postAlias, postDlv, postKeyword,
+  getAliases, getCancelSearch, getDlvDetail, getDlvList, getKeywords, postAlias, postDlv, postKeyword,
   putAliasDelete, putDlvCancel, putDlvCompany, putDlvReject, putKeywordDelete,
 } from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
 import styles from './W_Dawon_CHT_ROM_DTL_020000.Dlv.module.css';
@@ -34,8 +34,8 @@ const NOT_CANCELABLE = { DELIVERED: '배송 완료 · 취소 불가', CANCELED: 
 const REASON_MIN = 10;
 const REASON_MAX = 500;
 const len = (s) => [...(s ?? '')].length;
-const toLocalInput = (dt) => (dt ? dt.slice(0, 16).replace(' ', 'T') : '');
-const fromLocalInput = (v) => (v ? `${v.replace('T', ' ')}:00` : null);
+// 요청한 쪽 (D-34) — 카드 머리에 '소매점 주문'처럼 보여 줍니다
+const SIDE_TITLE = { DELIVERY: { RETAIL: '소매점 주문', WHOLESALE: '도매점 배송', COMPANY: '배송업체 등록' }, RETURN: { RETAIL: '소매점 반품', WHOLESALE: '도매점 반품 회수', COMPANY: '배송업체 등록' } };
 
 /** 봉투 배지 [대 2][중 1] */
 export function BagBadges({ items }) {
@@ -77,6 +77,7 @@ function CardShell({ card, title, children }) {
           onError={(e) => { e.currentTarget.src = '/brand/gonggantalk-symbol.png'; }} />
         <strong className={styles.cardTitle}>{title}</strong>
         <TypeBadge cd={card.action === 'CANCEL' ? 'CANCEL' : card.dlvTypeCd} />
+        {card.action !== 'CANCEL' && card.reqSideCd && <span className={styles.sideChip}>{SIDE_TITLE[card.dlvTypeCd ?? 'DELIVERY']?.[card.reqSideCd]}</span>}
         {card.senderDispNm && <span className={styles.cardFrom}>{card.manual ? '직접 등록' : `${card.senderDispNm} · ${card.regDt?.slice(11, 16) ?? ''}`}</span>}
       </header>
       {card.rawLine && <p className={styles.rawLine}>“{card.rawLine}”</p>}
@@ -90,18 +91,23 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
   const managerYn = dlvInfo?.managerYn === 'Y';
   const [v, setV] = useState(() => ({
     dlvTypeCd: card.dlvTypeCd ?? 'DELIVERY',
-    dlvModeCd: card.dlvModeCd ?? 'IMMEDIATE',
-    hopeDt: card.hopeDt ?? '',
     fromPartnerId: card.fromPartner?.partnerId ?? '',
     toPartnerId: card.toPartner?.partnerId ?? '',
     items: Object.fromEntries(['L', 'M', 'S'].map((s) => [s, card.items?.find((i) => i.bagSizeCd === s)?.qty ?? ''])),
     products: card.products?.length ? card.products : ['ETC'],
     memo: card.memo ?? '',
   }));
-  const [editing, setEditing] = useState((card.missingFields ?? []).length > 0 || (card.warnings ?? []).length > 0 || card.manual);
+  const [editing, setEditing] = useState((card.missingFields ?? []).length > 0 || (card.warnings ?? []).some((w) => w !== 'TIME_IGNORED') || card.manual);
   const [learn, setLearn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  // 같은 날·같은 구간 중복 요청 (D-34) — SAME 같은 건 / ADD 추가 요청
+  const [dups, setDups] = useState(card.duplicates ?? []);
+  const [dupAction, setDupAction] = useState('');
+  const [dupTarget, setDupTarget] = useState('');
+  const [dupReason, setDupReason] = useState('');
+  useEffect(() => { setDups(card.duplicates ?? []); }, [card.duplicates]);
+  const dupReady = !dups.length || (dupAction === 'SAME' && dupTarget) || (dupAction === 'ADD' && len(dupReason.trim()) >= 2);
 
   const fromType = v.dlvTypeCd === 'DELIVERY' ? 'WHOLESALE' : 'RETAIL';
   const toType = v.dlvTypeCd === 'DELIVERY' ? 'RETAIL' : 'WHOLESALE';
@@ -111,7 +117,6 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
     from: !v.fromPartnerId,
     to: !v.toPartnerId,
     items: !items.length || items.some((i) => !Number.isInteger(i.qty) || i.qty > 999),
-    hopeDt: v.dlvModeCd === 'RESERVED' && !v.hopeDt,
   };
   const ready = !Object.values(missing).some(Boolean) && v.fromPartnerId !== v.toPartnerId;
   const retailNm = nameOf(v.dlvTypeCd === 'DELIVERY' ? v.toPartnerId : v.fromPartnerId);
@@ -126,12 +131,22 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
         parseLogId: card.manual ? undefined : card.parseLogId,
         orgDlvReqId: card.orgDlvReqId,
         learnYn: learn ? 'Y' : 'N',
-        final: { dlvTypeCd: v.dlvTypeCd, dlvModeCd: v.dlvModeCd, hopeDt: v.dlvModeCd === 'RESERVED' ? v.hopeDt : null, fromPartnerId: v.fromPartnerId, toPartnerId: v.toPartnerId, items, products: v.products, memo: v.memo.trim() || null },
+        final: { dlvTypeCd: v.dlvTypeCd, dlvModeCd: 'IMMEDIATE', fromPartnerId: v.fromPartnerId, toPartnerId: v.toPartnerId, items, products: v.products, memo: v.memo.trim() || null },
+        dupActionCd: dups.length ? dupAction || undefined : undefined,
+        dupDlvReqId: dups.length && dupAction === 'SAME' ? dupTarget : undefined,
+        dupReason: dups.length && dupAction === 'ADD' ? dupReason.trim() : undefined,
       });
-      onToast(`${d.slipDispNo} ${TYPE_NM[v.dlvTypeCd]} 요청을 등록했습니다.${d.nextDayYn === 'Y' ? ' (마감 후라 다음 날 처리)' : ''}`);
+      if (d.sameYn === 'Y') onToast(`${d.slipDispNo} 요청과 같은 건으로 확인했습니다. 새로 등록하지 않았습니다.`);
+      else onToast(`${d.slipDispNo} ${TYPE_NM[v.dlvTypeCd]} 요청을 등록했습니다.${d.lateYn === 'Y' ? ' (마감 후 요청)' : ''}`);
       onClosed(card.parseLogId ?? card.localKey);
     } catch (e) {
       if (e.data?.parseStsCd || e.detailCd === 'CARD_DONE') onClosed(card.parseLogId);
+      // 등록하는 사이 같은 구간 요청이 들어온 경우 — 목록을 보여 주고 다시 고르게 합니다
+      if (e.detailCd === 'DUPLICATE' && Array.isArray(e.data?.duplicates)) {
+        setDups(e.data.duplicates);
+        setDupAction('');
+        setDupTarget('');
+      }
       setErr(e.message || '등록하지 못했습니다.');
     } finally {
       setBusy(false);
@@ -169,7 +184,7 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
       {!editing ? (
         <dl className={styles.view}>
           <div><dt>출발 → 도착</dt><dd>{nameOf(v.fromPartnerId)} <IconArrowRight size={14} aria-hidden="true" /> {nameOf(v.toPartnerId)}</dd></div>
-          <div><dt>일시</dt><dd>{v.dlvModeCd === 'RESERVED' ? `예약 ${v.hopeDt.slice(5, 16)}` : '즉시'}</dd></div>
+          <div><dt>배송일</dt><dd>오늘 {dlvInfo?.today?.slice(5) ?? ''} (당일 배송)</dd></div>
           <div><dt>봉투</dt><dd><BagBadges items={items} /></dd></div>
           <div><dt>종류</dt><dd className={styles.prodView}>{v.products.map((p) => <span key={p} className={styles.prod}>{PRODUCT_NM[p]}</span>)}</dd></div>
           {v.memo && <div><dt>메모</dt><dd>{v.memo}</dd></div>}
@@ -187,18 +202,8 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
             {partnerField('도착', 'toPartnerId', toType, card.toPartner, missing.to)}
           </div>
           <div className={styles.cardField}>
-            <span className={styles.cardLabel}>일시</span>
-            <div className={styles.inline}>
-              <div className={styles.seg} role="group" aria-label="즉시·예약">
-                <button type="button" className={v.dlvModeCd === 'IMMEDIATE' ? styles.segOn : ''} onClick={() => set({ dlvModeCd: 'IMMEDIATE' })}>즉시</button>
-                <button type="button" className={v.dlvModeCd === 'RESERVED' ? styles.segOn : ''} onClick={() => set({ dlvModeCd: 'RESERVED' })}>예약</button>
-              </div>
-              {v.dlvModeCd === 'RESERVED' && (
-                <input type="datetime-local" className={missing.hopeDt ? styles.need : ''} value={toLocalInput(v.hopeDt)}
-                  onChange={(e) => set({ hopeDt: fromLocalInput(e.target.value) ?? '' })} aria-label="예약 일시" />
-              )}
-            </div>
-            {missing.hopeDt && <span className={styles.needText}>확인 필요 — 예약 일시</span>}
+            <span className={styles.cardLabel}>배송일</span>
+            <span>오늘 {dlvInfo?.today?.slice(5) ?? ''} — 당일 배송만 요청할 수 있고 시간은 입력하지 않습니다.</span>
           </div>
           <div className={styles.cardField}>
             <span className={styles.cardLabel}>봉투 수량</span>
@@ -239,6 +244,37 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
       {(card.warnings ?? []).includes('DIRECTION') && editing && (
         <p className={styles.needText}>배송은 도매점 → 소매점, 반품은 소매점 → 도매점입니다. 출발·도착을 확인해 주세요.</p>
       )}
+      {(card.warnings ?? []).includes('TIME_IGNORED') && (
+        <p className={styles.muted}>입력한 날짜·시간은 쓰지 않고 오늘 배송으로 등록합니다.</p>
+      )}
+      {dups.length > 0 && (
+        <div className={styles.dupBox} role="group" aria-label="같은 구간 요청 확인">
+          <p className={styles.dupTitle}>오늘 같은 구간 요청이 이미 있습니다. 같은 건인지 골라 주세요.</p>
+          <ul className={styles.dupList}>
+            {dups.map((d) => (
+              <li key={d.dlvReqId}>
+                <label className={styles.dupRow}>
+                  <input type="radio" name={`dup-${card.parseLogId ?? card.localKey}`} checked={dupAction === 'SAME' && dupTarget === d.dlvReqId}
+                    onChange={() => { setDupAction('SAME'); setDupTarget(d.dlvReqId); }} />
+                  <span className={styles.slip}>{d.slipDispNo}</span>
+                  <BagBadges items={d.items} />
+                  <StsChip cd={d.dlvStsCd} />
+                  <span className={styles.muted}>{d.reqSideNm ?? '-'} · {d.reqUserDispNm ?? '-'} · {d.regDt?.slice(11, 16)}</span>
+                  {d.confirmSideDt && <span className={styles.dupConfirmed}>상대 확인됨</span>}
+                </label>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.muted}>위 요청을 고르면 <b>같은 건</b>으로 보고 새로 등록하지 않습니다(상대 쪽이 올린 요청이면 확인 표시).</p>
+          <label className={styles.dupRow}>
+            <input type="radio" name={`dup-${card.parseLogId ?? card.localKey}`} checked={dupAction === 'ADD'} onChange={() => setDupAction('ADD')} />
+            <span>다른 요청이에요 — <b>추가 요청</b>으로 새로 등록</span>
+          </label>
+          {dupAction === 'ADD' && (
+            <input className={styles.dupReason} value={dupReason} onChange={(e) => setDupReason(e.target.value.slice(0, 100))} placeholder="추가 요청 사유 (예: 오후 추가 주문)" aria-label="추가 요청 사유" />
+          )}
+        </div>
+      )}
       {ready && v.fromPartnerId !== v.toPartnerId && <p className={styles.classify}>등록하면 전표번호가 붙고 소매점 <b>{retailNm}</b> 묶음 대상으로 분류됩니다.</p>}
       {managerYn && !card.manual && (card.fromPartner?.text || card.toPartner?.text) && (
         <label className={styles.learn}>
@@ -247,7 +283,9 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
       )}
       {err && <p className={styles.err} role="alert">{err}</p>}
       <footer className={styles.cardFoot}>
-        <Button size="sm" onClick={register} disabled={busy || !ready}>{busy ? '등록 중…' : '요청 등록'}</Button>
+        <Button size="sm" onClick={register} disabled={busy || !ready || !dupReady}>
+          {busy ? '등록 중…' : dups.length && dupAction === 'SAME' ? '같은 건으로 확인' : '요청 등록'}
+        </Button>
         {!editing && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>수정</Button>}
         <Button size="sm" variant="text" onClick={ignore} disabled={busy}>{card.manual ? '닫기' : '무시'}</Button>
       </footer>
@@ -583,7 +621,7 @@ export function KeywordPanel({ open, roomId, onClose, onToast }) {
 }
 
 // =====================================================================
-// 배송 요청 취소 등록 (모달 880px) — 오늘부터 3개월 전까지 + 예약분
+// 배송 요청 취소 등록 (모달 880px) — 날짜를 넣지 않으면 당일, 오늘부터 3개월 전까지. 고른 요청은 상세를 보고 취소 (D-34)
 // =====================================================================
 
 export function CancelModal({ open, roomId, dlvInfo, preset, onClose, onToast, onReturn }) {
@@ -591,10 +629,20 @@ export function CancelModal({ open, roomId, dlvInfo, preset, onClose, onToast, o
   const [res, setRes] = useState(null);
   const [page, setPage] = useState(1);
   const [sel, setSel] = useState(null);
+  const [detail, setDetail] = useState(null);
   const [reason, setReason] = useState('');
   const [memo, setMemo] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+
+  // 고른 요청의 상세를 먼저 보여 준 뒤 취소합니다 (D-34)
+  useEffect(() => {
+    if (!sel) { setDetail(null); return undefined; }
+    let alive = true;
+    setDetail(null);
+    getDlvDetail(roomId, sel.dlvReqId).then((d) => { if (alive) setDetail(d); }).catch((e) => { if (alive) setErr(e.message || '상세를 불러오지 못했습니다.'); });
+    return () => { alive = false; };
+  }, [sel, roomId]);
 
   const search = useCallback(async (c, p) => {
     setErr('');
@@ -620,19 +668,21 @@ export function CancelModal({ open, roomId, dlvInfo, preset, onClose, onToast, o
     search(c, 1);
   }, [open, preset, search]);
 
-  const picked = sel?.dlvStsCd === 'PICKED_UP';
-  const ready = sel && sel.cancelableYn === 'Y' && len(reason.trim()) >= REASON_MIN && len(reason.trim()) <= REASON_MAX && (!picked || len(memo.trim()) >= 2);
+  const picked = detail?.dlvStsCd === 'PICKED_UP';
+  const ready = sel && detail && detail.dlvReqId === sel.dlvReqId && detail.cancelableYn === 'Y' && len(reason.trim()) >= REASON_MIN && len(reason.trim()) <= REASON_MAX && (!picked || len(memo.trim()) >= 2);
 
   const cancel = async () => {
     setBusy(true);
     setErr('');
     try {
-      const d = await putDlvCancel({ roomId, dlvReqId: sel.dlvReqId, versionNo: sel.versionNo, cancelReason: reason.trim(), recoverMemo: picked ? memo.trim() : undefined, parseLogId: preset?.parseLogId });
+      const d = await putDlvCancel({ roomId, dlvReqId: detail.dlvReqId, versionNo: detail.versionNo, cancelReason: reason.trim(), recoverMemo: picked ? memo.trim() : undefined, parseLogId: preset?.parseLogId });
       onToast(`${d.slipDispNo} 요청을 취소했습니다.`);
       onClose(preset?.parseLogId);
     } catch (e) {
-      setErr(e.message || '취소하지 못했습니다.');
-      if (e.code === '4090') search(cond, page);
+      if (e.detailCd === 'ALREADY_CANCELED' && e.data) {
+        setErr(`이미 취소된 요청입니다${e.data.canceledByNm ? ` (${e.data.canceledByNm}` : ' ('}${e.data.cancelDt ? ` · ${String(e.data.cancelDt).slice(5, 16)}` : ''}). 사유: ${e.data.cancelReason ?? '-'}`);
+      } else setErr(e.message || '취소하지 못했습니다.');
+      if (e.code === '4090') { setSel(null); search(cond, page); }
     } finally {
       setBusy(false);
     }
@@ -671,7 +721,7 @@ export function CancelModal({ open, roomId, dlvInfo, preset, onClose, onToast, o
         </label>
         <Button size="sm" onClick={() => search(cond, 1)}><IconSearch size={16} aria-hidden="true" /> 조회</Button>
       </div>
-      <p className={styles.muted}>오늘부터 최대 3개월 전까지(예약은 30일 뒤까지) 조회합니다.{dlvInfo?.managerYn !== 'Y' && ' 내 거래처의 요청만 보입니다.'}</p>
+      <p className={styles.muted}>날짜를 비우면 오늘 요청을 보여 주고, 오늘부터 최대 3개월 전까지 조회할 수 있습니다. 취소된 요청은 상태에서 "취소"를 골라야 보입니다.{dlvInfo?.managerYn !== 'Y' && ' 내 거래처의 요청만 보입니다.'}</p>
       {err && <p className={styles.err} role="alert">{err}</p>}
       <div className={styles.tableWrap}>
         <table className={styles.table}>
@@ -705,6 +755,7 @@ export function CancelModal({ open, roomId, dlvInfo, preset, onClose, onToast, o
         </table>
       </div>
       {res && res.totalCnt > 10 && <Pagination page={page} size={10} totalCnt={res.totalCnt} onChange={({ page: p }) => search(cond, p)} />}
+      {sel && <DetailView detail={detail} />}
       <label className={styles.cardField}>
         <span className={styles.cardLabel}>취소 사유 <span className={styles.count}>{len(reason.trim())}/{REASON_MAX}</span></span>
         <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={`선택한 요청의 취소 사유를 ${REASON_MIN}자 이상 입력해 주세요`} disabled={!sel} />
@@ -716,5 +767,40 @@ export function CancelModal({ open, roomId, dlvInfo, preset, onClose, onToast, o
         </label>
       )}
     </Modal>
+  );
+}
+
+/** 취소 전 요청 상세 (D-34) — 품목·종류·요청한 쪽·기사·메모·상태 이력 */
+function DetailView({ detail }) {
+  if (!detail) return <p className={styles.muted}>상세를 불러오는 중…</p>;
+  const steps = [['요청', detail.regDt], ['접수', detail.acceptDt], ['배차', detail.assignDt], ['수거', detail.pickupDt], ['배송 완료', detail.deliveredDt], ['취소', detail.cancelDt]].filter(([, dt]) => dt);
+  return (
+    <section className={styles.detail} aria-label="요청 상세">
+      <header className={styles.detailHead}>
+        <strong className={styles.slip}>{detail.slipDispNo}</strong>
+        <TypeBadge cd={detail.dlvTypeCd} />
+        <StsChip cd={detail.dlvStsCd} />
+        {detail.reqSideNm && <span className={styles.sideChip}>{detail.reqSideNm} 요청</span>}
+        {detail.confirmSideDt && <span className={styles.dupConfirmed}>상대 확인 {String(detail.confirmSideDt).slice(11, 16)}</span>}
+      </header>
+      <dl className={styles.view}>
+        <div><dt>출발 → 도착</dt><dd>{detail.fromPartnerNm} <IconArrowRight size={14} aria-hidden="true" /> {detail.toPartnerNm}</dd></div>
+        <div><dt>배송일</dt><dd>{detail.dlvDt}</dd></div>
+        <div><dt>봉투</dt><dd><BagBadges items={detail.items} /></dd></div>
+        <div><dt>종류</dt><dd className={styles.prodView}>{detail.products.map((p) => <span key={p} className={styles.prod}>{PRODUCT_NM[p] ?? p}</span>)}</dd></div>
+        <div><dt>요청자</dt><dd>{detail.reqUserDispNm ?? '-'}</dd></div>
+        <div><dt>기사</dt><dd>{detail.driverDispNm ?? '배정 전'}</dd></div>
+        {detail.reqMemo && <div><dt>메모</dt><dd>{detail.reqMemo}</dd></div>}
+        <div><dt>진행</dt><dd>{steps.map(([nm, dt]) => `${nm} ${String(dt).slice(11, 16)}`).join(' → ')}</dd></div>
+      </dl>
+      {detail.logs?.length > 0 && (
+        <ol className={styles.logList}>
+          {detail.logs.map((l, i) => (
+            <li key={i}><span className={styles.muted}>{String(l.regDt).slice(5, 16)}</span> {STS[l.afterStsCd]?.nm ?? l.afterStsCd} · {l.regUserDispNm ?? '-'}{l.stsMemo ? ` · ${l.stsMemo}` : ''}</li>
+          ))}
+        </ol>
+      )}
+      {detail.cancelableYn !== 'Y' && <p className={styles.err}>{detail.notCancelableCd === 'TOO_OLD' ? '3개월이 지난 요청은 취소할 수 없습니다.' : NOT_CANCELABLE[detail.notCancelableCd] ?? '취소할 수 없는 요청입니다.'}</p>}
+    </section>
   );
 }

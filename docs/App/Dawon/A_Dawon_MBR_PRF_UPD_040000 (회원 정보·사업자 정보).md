@@ -1,0 +1,69 @@
+# A_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보)
+
+> APP 화면 · 대응 WEB 일반 사용자 `W_Dawon_MBR_PRF_UPD_040000` · 대응 관리자 `W_Dawon_MBR_PRF_UPD_540000`
+> 상태: 설계(MD) — 코드는 `App/Dawon` 골격을 만든 뒤 작성합니다. 업무 규칙은 WEB 일반 사용자 문서와 같습니다.
+
+## 1. 화면 개요
+
+| 항목 | 내용 |
+|---|---|
+| 채널 / 영역 | APP / 일반 사용자 (`PGM_AREA_CD = USER`) |
+| 분류 | 회원(`MBR`) > 회원 정보(`PRF`) > 수정(`UPD`) |
+| 일련번호 | `040000` (Root 04) |
+| 상위 화면 | 없음 |
+| 진입 | APP 하단 탭 "친구" 상단 내 프로필 → "내 정보" |
+| 화면 경로 | `/app/dawon/mbr/prf/upd/040000` |
+| 접근 권한 | `requireAuth` + `requirePgmAuth` (일반 회원·직원·플랫폼 거래처 모두 기본 허용). 본인 정보만 |
+| 근거 | `docs/Design/README.md` D-34 |
+| 목적 | 기본 대화명, 회원상세구분(없음 / 판매점(도매점) / 구매점(소매점) / 배송사), 사업자 정보 관리. 사업자등록증 사진을 찍거나 골라 올리면(동의 시) AI가 항목을 읽어 채움 |
+
+**화면 구성** (390×844 기준 한 열)
+- 기본 정보 카드(이름·마스킹 이메일·휴대전화 읽기 전용, 기본 대화명)
+- 회원상세구분 4칸 버튼 + 확인 상태 칩
+- 사업자 정보 카드: "사업자등록증 촬영·선택"(카메라·사진첩·파일), AI 읽기 동의 체크, 입력 칸 6개(필수 5개)
+- 하단 고정 "저장" 기본 버튼(높이 48)
+- 동작 규칙(필수 항목·확인 상태·없음으로 변경·AI 추출·배송 권한)은 `docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md` §1과 같습니다
+
+## 2. ID 매핑
+
+| 구분 | ID | 파일 |
+|---|---|---|
+| FE | `A_Dawon_MBR_PRF_UPD_040000` | `App/Dawon/src/pages/mbr/A_Dawon_MBR_PRF_UPD_040000.jsx` (예정), `App/Dawon/src/api/A_Dawon_MBR_PRF_UPD_040000.api.js` (예정) |
+| BE | `A_Dawon_MBR_PRF_UPD_040000` | – |
+| Route | `Route_A_Dawon_MBR_PRF_UPD_040000` | `backend/src/routes/app/dawon/mbr/Route_A_Dawon_MBR_PRF_UPD_040000.js` (예정) |
+| Service | `Service_A_Dawon_MBR_PRF_UPD_040000` | `backend/src/services/app/dawon/mbr/Service_A_Dawon_MBR_PRF_UPD_040000.js` (예정) |
+| Query | `Query_A_Dawon_MBR_PRF_UPD_040000_000001` | 내 정보 |
+| Query | `Query_A_Dawon_MBR_PRF_UPD_040000_000002` | 내 행 잠금 조회 (FOR UPDATE) |
+| Query | `Query_A_Dawon_MBR_PRF_UPD_040000_000003` | 대화명·회원상세구분·사업자 정보·확인 상태 갱신 |
+| Query | `Query_A_Dawon_MBR_PRF_UPD_040000_000004` | 사업자등록증 파일 정보 갱신 |
+| Query | `Query_A_Dawon_MBR_PRF_UPD_040000_000005` | 사업자등록증 파일 정보 지우기 |
+| Query | `Query_A_Dawon_MBR_PRF_UPD_040000_000006` | 직원 관리자 목록 (확인 요청 알림 대상) |
+| Query | `Query_A_Dawon_MBR_PRF_UPD_040000_000007` | 확인 요청 알림 등록 |
+
+## 3. 입출력 스펙
+
+| Method | 경로 | 기능 |
+|---|---|---|
+| GET | `/api/app/dawon/mbr/prf/upd/040000` | 내 정보 |
+| PUT | `/api/app/dawon/mbr/prf/upd/040000` | 저장 |
+| POST | `/api/app/dawon/mbr/prf/upd/040000/file` | 사업자등록증 올리기 (multipart `file`, `aiAgreeYn`) |
+| GET | `/api/app/dawon/mbr/prf/upd/040000/file` | 내 사업자등록증 보기 |
+
+요청·응답·오류 코드는 WEB 문서 §3.1~3.4와 같습니다(격리 원칙상 BE는 따로 둡니다).
+
+## 4. 연관 테이블
+
+| 테이블 | 사용 | 비고 |
+|---|---|---|
+| `TB_USER` | SELECT, UPDATE | 대화명·회원상세구분·사업자 항목·확인 상태·등록증 정보 (D-34) |
+| `TB_NOTICE_MSG` | INSERT | 직원 관리자 확인 요청 알림 |
+
+## 5. 소켓 이벤트 / R2 처리
+
+- 소켓 없음. 사업자등록증은 저장소 밖 폴더(`C:\GongGanDaWon_Storage\gonggandawon\Member\Biz\{USER_ID}`)에 둡니다.
+
+## 6. 수정·삭제 이력
+
+| 일자 | 구분 | 내용 | 작성 |
+|---|---|---|---|
+| 2026-12-25 | 신규 | D-34: APP 회원 정보·사업자 정보 화면 채번·거래별 MD 작성 (코드는 `App/Dawon` 골격 뒤) | Claude Code |

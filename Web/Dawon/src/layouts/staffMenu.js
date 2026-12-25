@@ -31,7 +31,7 @@ export const STAFF_MENU = [
   {
     id: 'member', label: '회원 관리', Icon: IconUsers,
     groups: [
-      { label: '그룹·회원', items: [A('W_Dawon_MBR_GRP_LST_510000', '전체 그룹·회원 관리 목록'), A('W_Dawon_MBR_GRP_REG_510100', '회원·그룹 대리 및 일괄 등록')] },
+      { label: '그룹·회원', items: [A('W_Dawon_MBR_GRP_LST_510000', '전체 그룹·회원 관리 목록'), A('W_Dawon_MBR_GRP_REG_510100', '회원·그룹 대리 및 일괄 등록'), A('W_Dawon_MBR_PRF_UPD_540000', '사업자 정보 확인')] },
       { label: '초대·소속', items: [A('W_Dawon_MBR_INV_REG_520000', '초대 현황'), A('W_Dawon_MBR_INV_LST_520100', '소속 수락 현황')] },
       { label: '친구·신고', items: [A('W_Dawon_MBR_FRD_LST_530000', '친구 요청·신고 현황'), A('W_Dawon_MBR_FRD_REG_530100', '친구 요청 제한 관리')] },
     ],

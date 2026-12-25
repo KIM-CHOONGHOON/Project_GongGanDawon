@@ -189,6 +189,7 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000012 = `
          C.COMPANY_STS_CD AS companyStsCd,
          C.CUTOFF_TM      AS cutoffTm,
          C.AUTO_ACCEPT_YN AS autoAcceptYn,
+         REPLACE(C.BIZ_REG_NO, '-', '') AS companyBizRegNo,
          P.PARTNER_ID     AS roomPartnerId,
          R.ROOM_TYPE_CD   AS roomTypeCd
     FROM TB_CHAT_ROOM R
@@ -300,8 +301,8 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000020 = `
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000021 = `
   INSERT INTO TB_DLV_REQ (DLV_REQ_ID, COMPANY_ID, SLIP_NO, DLV_TYPE_CD, DLV_MODE_CD, DLV_STS_CD,
          FROM_PARTNER_ID, TO_PARTNER_ID, GROUP_BASE_PARTNER_ID, DLV_DT, HOPE_DT, REQ_USER_ID, ROOM_ID, SRC_MSG_ID,
-         PARSE_LOG_ID, ORG_DLV_REQ_ID, TOTAL_BAG_QTY, REQ_MEMO, ACCEPT_DT, REG_USER_ID, MOD_USER_ID)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 'Y', NOW(), NULL), ?, ?)`;
+         PARSE_LOG_ID, ORG_DLV_REQ_ID, REQ_SIDE_CD, TOTAL_BAG_QTY, REQ_MEMO, ACCEPT_DT, REG_USER_ID, MOD_USER_ID)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 'Y', NOW(), NULL), ?, ?)`;
 
 /** 요청 품목 등록 — dlvReqId, itemSeq, bagSizeCd, bagQty, regUserId, modUserId */
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000022 = `
@@ -466,6 +467,7 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000044 = `
      AND (? IS NULL OR R.FROM_PARTNER_ID = ? OR R.TO_PARTNER_ID = ?)
      AND (? IS NULL OR R.SLIP_NO = ?)
      AND (? IS NULL OR R.DLV_STS_CD = ?)
+     AND (? = 'N' OR R.DLV_STS_CD <> 'CANCELED')
    ORDER BY R.DLV_DT DESC, R.SLIP_NO DESC
    LIMIT ? OFFSET ?`;
 
@@ -479,7 +481,8 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000045 = `
      AND (? IS NULL OR FIND_IN_SET(R.FROM_PARTNER_ID, ?) > 0 OR FIND_IN_SET(R.TO_PARTNER_ID, ?) > 0)
      AND (? IS NULL OR R.FROM_PARTNER_ID = ? OR R.TO_PARTNER_ID = ?)
      AND (? IS NULL OR R.SLIP_NO = ?)
-     AND (? IS NULL OR R.DLV_STS_CD = ?)`;
+     AND (? IS NULL OR R.DLV_STS_CD = ?)
+     AND (? = 'N' OR R.DLV_STS_CD <> 'CANCELED')`;
 
 /** 요청 잠금 조회 (FOR UPDATE) — dlvReqId, companyId */
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000046 = `
@@ -494,6 +497,11 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000046 = `
          R.DRIVER_USER_ID  AS driverUserId,
          R.DLV_GROUP_ID    AS dlvGroupId,
          R.VERSION_NO      AS versionNo,
+         R.REQ_SIDE_CD     AS reqSideCd,
+         R.CONFIRM_SIDE_DT AS confirmSideDt,
+         R.CANCEL_DT       AS cancelDt,
+         R.CANCEL_REASON   AS cancelReason,
+         R.MOD_USER_ID     AS modUserId,
          (SELECT GROUP_CONCAT(CONCAT(I.BAG_SIZE_CD, ':', I.BAG_QTY) ORDER BY I.ITEM_SEQ SEPARATOR ',')
             FROM TB_DLV_REQ_ITEM I WHERE I.DLV_REQ_ID = R.DLV_REQ_ID) AS itemsTxt
     FROM TB_DLV_REQ R
@@ -556,3 +564,125 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000050 = `
      AND REG_DT >= DATE_SUB(NOW(), INTERVAL 1 DAY)
    ORDER BY PARSE_LOG_ID
    LIMIT 50`;
+
+// ---------------------------------------------------------------------
+// 2026-12-25 D-34: 당일 배송·중복 요청·사업자 회원·취소 상세·방 이름 변경
+// ---------------------------------------------------------------------
+
+/** 내 사업자 정보 (회원상세구분·사업자등록번호·확인 상태) — userId */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000051 = `
+  SELECT USER_BIZ_TYPE_CD  AS userBizTypeCd,
+         BIZ_REG_NO        AS bizRegNo,
+         BIZ_VERIFY_STS_CD AS bizVerifyStsCd
+    FROM TB_USER
+   WHERE USER_ID = ?
+     AND DEL_YN = 'N'`;
+
+/** 사업자등록번호가 같은 거래처 (업체 단위, 사용 중, 판매점 = 도매점 / 구매점 = 소매점) — companyId, bizRegNo, partnerTypeCd */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000052 = `
+  SELECT P.PARTNER_ID      AS partnerId,
+         P.PARTNER_NM      AS partnerNm,
+         P.PARTNER_TYPE_CD AS partnerTypeCd
+    FROM TB_DLV_PARTNER P
+   WHERE P.COMPANY_ID = ?
+     AND REPLACE(P.BIZ_REG_NO, '-', '') = ?
+     AND P.PARTNER_TYPE_CD = ?
+     AND P.USE_YN = 'Y'
+     AND P.DEL_YN = 'N'
+   ORDER BY P.PARTNER_NM`;
+
+/** 요청 상세 (취소 전 확인, 업체 조건) — companyId, dlvReqId */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000053 = `
+  SELECT R.DLV_REQ_ID      AS dlvReqId,
+         R.SLIP_NO         AS slipNo,
+         R.DLV_DT          AS dlvDt,
+         R.DLV_TYPE_CD     AS dlvTypeCd,
+         R.DLV_STS_CD      AS dlvStsCd,
+         R.FROM_PARTNER_ID AS fromPartnerId,
+         F.PARTNER_NM      AS fromPartnerNm,
+         R.TO_PARTNER_ID   AS toPartnerId,
+         T.PARTNER_NM      AS toPartnerNm,
+         R.TOTAL_BAG_QTY   AS totalBagQty,
+         R.REQ_MEMO        AS reqMemo,
+         R.REQ_SIDE_CD     AS reqSideCd,
+         R.CONFIRM_SIDE_DT AS confirmSideDt,
+         R.ORG_DLV_REQ_ID  AS orgDlvReqId,
+         R.ACCEPT_DT       AS acceptDt,
+         R.ASSIGN_DT       AS assignDt,
+         R.PICKUP_DT       AS pickupDt,
+         R.DELIVERED_DT    AS deliveredDt,
+         R.CANCEL_DT       AS cancelDt,
+         R.CANCEL_REASON   AS cancelReason,
+         R.VERSION_NO      AS versionNo,
+         R.REG_DT          AS regDt,
+         COALESCE(NULLIF(U.NICK_NM, ''), U.USER_NM) AS reqUserDispNm,
+         COALESCE(NULLIF(D.NICK_NM, ''), D.USER_NM) AS driverDispNm,
+         (SELECT GROUP_CONCAT(CONCAT(I.BAG_SIZE_CD, ':', I.BAG_QTY) ORDER BY I.ITEM_SEQ SEPARATOR ',')
+            FROM TB_DLV_REQ_ITEM I WHERE I.DLV_REQ_ID = R.DLV_REQ_ID) AS itemsTxt,
+         (SELECT GROUP_CONCAT(X.PRODUCT_TYPE_CD ORDER BY X.SORT_ORD SEPARATOR ',')
+            FROM TB_DLV_REQ_PRODUCT X WHERE X.DLV_REQ_ID = R.DLV_REQ_ID) AS productsTxt
+    FROM TB_DLV_REQ R
+    JOIN TB_DLV_PARTNER F ON F.PARTNER_ID = R.FROM_PARTNER_ID
+    JOIN TB_DLV_PARTNER T ON T.PARTNER_ID = R.TO_PARTNER_ID
+    LEFT JOIN TB_USER U ON U.USER_ID = R.REQ_USER_ID
+    LEFT JOIN TB_USER D ON D.USER_ID = R.DRIVER_USER_ID
+   WHERE R.COMPANY_ID = ?
+     AND R.DLV_REQ_ID = ?
+     AND R.DEL_YN = 'N'`;
+
+/** 요청 상태 이력 (상세) — companyId, dlvReqId */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000054 = `
+  SELECT L.BEFORE_STS_CD AS beforeStsCd,
+         L.AFTER_STS_CD  AS afterStsCd,
+         L.STS_MEMO      AS stsMemo,
+         L.REG_DT        AS regDt,
+         COALESCE(NULLIF(U.NICK_NM, ''), U.USER_NM) AS regUserDispNm
+    FROM TB_DLV_STATUS_LOG L
+    LEFT JOIN TB_USER U ON U.USER_ID = L.REG_USER_ID
+   WHERE L.COMPANY_ID = ?
+     AND L.DLV_REQ_ID = ?
+   ORDER BY L.DLV_STS_LOG_ID`;
+
+/** 같은 날·같은 구간 요청 (중복 의심, 취소 제외, 잠금 조회 — 등록 트랜잭션에서 최신 값) — companyId, dlvDt, fromPartnerId, toPartnerId, dlvTypeCd */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000055 = `
+  SELECT R.DLV_REQ_ID      AS dlvReqId,
+         R.SLIP_NO         AS slipNo,
+         R.DLV_DT          AS dlvDt,
+         R.DLV_STS_CD      AS dlvStsCd,
+         R.REQ_SIDE_CD     AS reqSideCd,
+         R.CONFIRM_SIDE_DT AS confirmSideDt,
+         R.VERSION_NO      AS versionNo,
+         R.REG_DT          AS regDt,
+         COALESCE(NULLIF(U.NICK_NM, ''), U.USER_NM) AS reqUserDispNm,
+         (SELECT GROUP_CONCAT(CONCAT(I.BAG_SIZE_CD, ':', I.BAG_QTY) ORDER BY I.ITEM_SEQ SEPARATOR ',')
+            FROM TB_DLV_REQ_ITEM I WHERE I.DLV_REQ_ID = R.DLV_REQ_ID) AS itemsTxt
+    FROM TB_DLV_REQ R
+    LEFT JOIN TB_USER U ON U.USER_ID = R.REQ_USER_ID
+   WHERE R.COMPANY_ID = ?
+     AND R.DLV_DT = ?
+     AND R.FROM_PARTNER_ID = ?
+     AND R.TO_PARTNER_ID = ?
+     AND R.DLV_TYPE_CD = ?
+     AND R.DLV_STS_CD <> 'CANCELED'
+     AND R.DEL_YN = 'N'
+   ORDER BY R.SLIP_NO
+     FOR UPDATE`;
+
+/** 상대 쪽 같은 건 확인 (버전 증가, 아직 확인 전일 때만) — modUserId, dlvReqId, companyId */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000056 = `
+  UPDATE TB_DLV_REQ
+     SET CONFIRM_SIDE_DT = NOW(),
+         VERSION_NO = VERSION_NO + 1,
+         MOD_USER_ID = ?
+   WHERE DLV_REQ_ID = ?
+     AND COMPANY_ID = ?
+     AND CONFIRM_SIDE_DT IS NULL
+     AND DLV_STS_CD <> 'CANCELED'`;
+
+/** 방 이름 변경 — roomNm, modUserId, roomId */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000057 = `
+  UPDATE TB_CHAT_ROOM
+     SET ROOM_NM = ?,
+         MOD_USER_ID = ?
+   WHERE ROOM_ID = ?
+     AND DEL_YN = 'N'`;
