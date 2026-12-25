@@ -1,5 +1,5 @@
 // 슬라이드 패널 — 공통 인프라 (우측 480px, 모달과 같은 규격, 왼쪽 위 로고 24px, DESIGN_SYSTEM.md §7.1)
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { IconX } from '@tabler/icons-react';
 import BrandLogo from './BrandLogo.jsx';
@@ -7,13 +7,16 @@ import styles from './SlidePanel.module.css';
 
 export default function SlidePanel({ open, title, onClose, children, footer }) {
   const titleId = useId();
+  // onClose가 매번 새로 만들어져도 Esc 처리기를 다시 등록하지 않도록 ref로 보관
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current?.(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

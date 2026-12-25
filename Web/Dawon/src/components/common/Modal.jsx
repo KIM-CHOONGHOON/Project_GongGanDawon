@@ -10,6 +10,9 @@ import styles from './Modal.module.css';
 export default function Modal({ open, title, onClose, children, footer, width = 480, closeOnDim = true }) {
   const titleId = useId();
   const dialogRef = useRef(null);
+  // 화면이 onClose를 매번 새로 만들어도 효과가 다시 돌지 않게 ref로 보관 (입력 중 포커스가 빠지는 문제 방지)
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -17,14 +20,14 @@ export default function Modal({ open, title, onClose, children, footer, width = 
     const prevFocus = document.activeElement;
     document.body.style.overflow = 'hidden';
     dialogRef.current?.focus();
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current?.(); };
     document.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', onKey);
       if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
