@@ -1,0 +1,62 @@
+/* W_Dawon_HOM_STF_DSH_030000 — 직원 전용 홈
+ * 색·글꼴은 styles/tokens.css 변수만 씁니다 (DESIGN_SYSTEM.md §1·§2·§7.2). HEX 하드코딩 금지. */
+.page { max-width: var(--content-max-width); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-6); }
+.loading { font: var(--font-body); color: var(--color-text-60); padding: var(--space-6) 0; text-align: center; }
+.errorText { font: var(--font-caption); color: var(--color-alert); margin: 0; }
+.h2 { font: var(--font-h2); color: var(--color-text); margin: 0; }
+.body { font: var(--font-body); color: var(--color-text); margin: 0; }
+.section { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.success { color: var(--color-success); }
+.primary { color: var(--color-primary); }
+.alert { color: var(--color-alert); }
+
+/* KPI — 상태색 상단 4px 바 + 큰 숫자 28px 700 (§7.2) */
+.kpiGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 1279px) { .kpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-2); padding-top: calc(var(--space-4) + 4px); }
+.kpiBar { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+.barText { background: var(--color-text); }
+.barPrimary { background: var(--color-primary); }
+.barAlert { background: var(--color-alert); }
+.kpiTitle { font: var(--font-body-strong); color: var(--color-text); margin: 0; }
+.kpiNumber { font: 700 28px/36px var(--font-family); color: var(--color-text); margin: 0; font-variant-numeric: tabular-nums; }
+.kpiNumber.alert { color: var(--color-alert); }
+.kpiCaption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
+.kpiList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); font: var(--font-caption); }
+.kpiList li { display: flex; justify-content: space-between; color: var(--color-text-60); }
+.kpiList li span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+.textLink { font: var(--font-body-strong); color: var(--color-primary); min-height: var(--touch-min); display: inline-flex; align-items: center; }
+.textLink:hover { text-decoration: underline; }
+
+/* 7일 막대 — 상태색만, 격자선은 테두리색 */
+.chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-1); align-items: end; }
+.chartCol { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.chartTrack {
+  width: 100%; height: 56px; display: flex; flex-direction: column; justify-content: flex-end;
+  border-bottom: 1px solid var(--color-border); border-radius: 4px 4px 0 0; overflow: hidden;
+}
+.segSent { background: var(--color-success); }
+.segFailed { background: var(--color-primary); }
+.segBlocked { background: var(--color-alert); }
+.chartLabel { font: var(--font-micro); color: var(--color-text-60); min-height: 14px; }
+
+/* 바로가기 — 플랫폼이 늘어도 구조 유지 (auto-fill) */
+.shortcutGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4); }
+.shortcut { display: flex; flex-direction: column; gap: var(--space-3); }
+.shortcutTitle { display: flex; align-items: center; gap: var(--space-2); font: var(--font-body-strong); color: var(--color-text); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.chip {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 var(--space-2);
+  border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-card);
+  font: var(--font-micro); color: var(--color-text);
+}
+.chip:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* 직원 공지 */
+.noticeList { list-style: none; margin: 0; padding: 0; }
+.noticeRow { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; border-bottom: 1px solid var(--color-border); }
+.noticeRow:last-child { border-bottom: 0; }
+.noticeTitle { flex: 1; font: var(--font-body-strong); color: var(--color-text); }
+
+.refreshed { align-self: flex-end; font: var(--font-caption); color: var(--color-text-60); margin: 0; }

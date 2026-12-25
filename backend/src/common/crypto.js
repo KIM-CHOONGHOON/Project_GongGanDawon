@@ -1,7 +1,7 @@
 // 개인정보 암호화·검색 해시 — 공통 인프라 (PROJECT_GUIDE.md §8.3)
 // 이메일·휴대전화·IP 의 암호화·복호화·해시는 이 파일에서만 합니다. 원문을 로그에 남기지 않습니다.
 // 현재 구현: 검색 해시(HMAC-SHA256), AES-256-GCM 암호화·복호화, 인증번호·인증 토큰 생성·해시,
-// 이메일 해시, 비밀번호 Argon2id, Refresh 토큰, 친구 코드. 마스킹은 관리자 화면 작업 때 추가합니다.
+// 이메일 해시, 비밀번호 Argon2id, Refresh 토큰, 친구 코드, 마스킹(2026-12-25 관리자 화면 작업 때 추가).
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { Algorithm, hash as argon2Hash, verify as argon2Verify } from '@node-rs/argon2';
 import { requireEnv } from './env.js';
@@ -155,4 +155,36 @@ export function safeEqualHex(a, b) {
   const x = Buffer.from(String(a ?? ''), 'utf8');
   const y = Buffer.from(String(b ?? ''), 'utf8');
   return x.length === y.length && timingSafeEqual(x, y);
+}
+
+// ---------------------------------------------------------------------
+// 마스킹 (2026-12-25, 관리자 화면) — 본인 외 화면에는 마스킹한 값만 보냅니다(PROJECT_GUIDE.md §8.3)
+// 암호문을 받아 복호화 후 마스킹합니다. 복호화에 실패하면 원문 대신 '-'를 돌려줍니다.
+// ---------------------------------------------------------------------
+
+/** 이메일 마스킹: ab***@example.com (아이디 앞 2자만) */
+export function maskEmail(plain) {
+  const s = String(plain ?? '');
+  const at = s.indexOf('@');
+  if (at < 1) return s ? '***' : '';
+  const id = s.slice(0, at);
+  return `${id.slice(0, Math.min(2, id.length - 1) || 1)}***${s.slice(at)}`;
+}
+
+/** 휴대전화 마스킹: 010-****-1234 */
+export function maskMobile(plain) {
+  const d = String(plain ?? '').replace(/\D/g, '');
+  if (d.length < 8) return d ? '***' : '';
+  return `${d.slice(0, 3)}-****-${d.slice(-4)}`;
+}
+
+/** 암호문 → 마스킹 값 (값이 없으면 '', 복호화 실패면 '-') */
+export function maskEncrypted(enc, kind) {
+  if (!enc) return '';
+  try {
+    const plain = decrypt(enc);
+    return kind === 'EMAIL' ? maskEmail(plain) : maskMobile(plain);
+  } catch {
+    return '-';
+  }
 }

@@ -1,0 +1,5 @@
+.keyword { flex: 1; min-width: 200px; }
+.info { display: flex; gap: var(--space-2); align-items: flex-start; }
+.infoIcon { color: var(--color-primary); flex: none; margin-top: 2px; }
+.warn { color: var(--color-alert); }
+.id { font: var(--font-caption); color: var(--color-text); white-space: nowrap; }

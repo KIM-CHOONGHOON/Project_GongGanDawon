@@ -424,6 +424,7 @@
 |  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/user-status` | 회원 상태 변경 |
 |  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/user-role` | 회원 권한 변경 |
 |  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/user-type` | 회원 구분 변경 (F-15) |
+|  | POST | `/api/web/admin/dawon/mbr/grp/reg/510100/users/search` | 회원 검색 (이름·이메일/휴대전화 해시 일치, 2026-12-25) |
 |  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/group` | 그룹 정보 수정 |
 |  | PUT | `/api/web/admin/dawon/mbr/grp/reg/510100/group-member/remove` | 그룹 회원 제외 |
 | `W_Dawon_CHT_ROM_LST_510000` | GET | `/api/web/admin/dawon/cht/rom/lst/510000` | 전체 대화방 목록 (검색·페이징) |
@@ -926,7 +927,7 @@
 |  | `Query_W_Dawon_TSK_STS_DSH_020000_000006` | 팀 목록 (필터용) | TB_CHAT_ROOM_TEAM | SELECT |
 |  | `Query_W_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (미확인·불참이 있는 일정) | TB_TASK_MBR, TB_TASK_ITEM, TB_USER | SELECT |
 
-### 6.3 WEB 관리자 (62개)
+### 6.3 WEB 관리자 (64개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -947,6 +948,8 @@
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000009` | 대상 회원 알림 등록 (변경 사유) | TB_NOTICE_MSG | INSERT |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000010` | 회원 구분 변경 (USER_TYPE_CD) | TB_USER | UPDATE |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000011` | 직원 관리자 수 (ADMIN·STAFF·ACTIVE, 마지막 직원 관리자 보호) | TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_GRP_REG_510100_000012` | 회원 검색 (이름 부분·이메일/휴대전화 해시 일치, 구분·권한·상태, 페이징, 전체 건수) | TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_GRP_REG_510100_000013` | 대상 회원 잠금 조회 (구분·권한·상태, FOR UPDATE) | TB_USER | SELECT |
 | `W_Dawon_CHT_ROM_LST_510000` | `Query_W_Dawon_CHT_ROM_LST_510000_000001` | 전체 대화방 목록 (유형 DIRECT·GROUP·PARTNER·COMPANY·키워드·기간·상태, 페이징, 참여자 수·메시지 수·최근 활동) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR, TB_CHAT_MSG | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_LST_510000_000002` | 전체 대화방 건수 | TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_LST_510000_000003` | 대화방 참여자 목록 | TB_CHAT_ROOM_MBR, TB_USER | SELECT |
@@ -1804,7 +1807,7 @@
 |---|---|---|---|
 | APP | 8 | 8 | 73 |
 | WEB 일반 사용자 | 8 | 8 | 73 |
-| WEB 관리자 | 8 | 8 | 62 |
+| WEB 관리자 | 8 | 8 | 64 |
 | APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 154 |
 | WEB 일반 사용자 확장 | 14 | 14 | 154 |
 | WEB 관리자 확장 | 14 | 14 | 78 |
@@ -1815,7 +1818,7 @@
 | APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
-| **합계** | **105** | **105** | **950** |
+| **합계** | **105** | **105** | **952** |
 
 ## 8. 변경 이력
 
@@ -1837,6 +1840,9 @@
 | 2026-12-23 | `W_Dawon_AUT_LGN_DTL_020000` Frontend(로그인 모달)·Backend 개발 완료 (API 3개, Query `_000001`~`_000012` 구현, 신규 채번 없음, 합계 Query 950개 유지) | Claude Code |
 | 2026-12-23 | `W_Dawon_AUT_SGN_REG_010000` Backend 개발 완료(이메일 중복 확인·초대 코드 확인·가입, Query `_000006`~`_000019` 구현, 신규 채번 없음, 합계 Query 950개 유지) | Claude Code |
 | 2026-12-23 | `W_Dawon_AUT_SGN_REG_010000` Backend 일부 개발(인증번호 발송·확인, 알리고): Query `_000020` 인증번호 무효화 신규 채번, `_000004` 설명 보정, 합계 Query 950개 | Claude Code |
+| 2026-12-25 | `W_Dawon_HOM_STF_DSH_030000` Frontend(사이드바형 직원 전용 홈)·Backend 개발 완료 (API 1개, Query `_000001`~`_000005` 구현, 공통 인프라 `requirePgmAuth` 추가, 신규 채번 없음, 합계 Query 950개 유지) | Claude Code |
+| 2026-12-25 | `W_Dawon_AUT_LGN_DTL_020000` 로그인 후 이동 수정: 공간다원 직원(`STAFF`)은 직원 전용 홈 `W_Dawon_HOM_STF_DSH_030000`으로 (Frontend만, 신규 채번 없음, 합계 Query 950개 유지) | Claude Code |
+| 2026-12-25 | 직원 등록·권한 화면 개발: `W_Dawon_SYS_PGM_MNG_510000`(회원 구분별 화면 권한)·`W_Dawon_SYS_PGM_MNG_510100`(회원별 권한 예외) FE·BE 완료, `W_Dawon_MBR_GRP_REG_510100` 회원 탭(직원 등록·관리자 지정·상태 변경) FE·BE 완료(그룹 탭은 다음 단계). 회원 검색 API 1개·Query `_000012`·`_000013` 신규 채번, 공통 인프라 `requireAdmin`·마스킹·사유 모달·페이지네이션·권한 칩, 합계 Query 952개 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

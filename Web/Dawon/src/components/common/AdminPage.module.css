@@ -1,0 +1,49 @@
+/* 관리자 화면 공통 스타일 — 공통 인프라 (DESIGN_SYSTEM.md §7.2 검색 바·표·위험 영역)
+ * 관리자 화면(pages/admin/…)이 함께 씁니다. 색·글꼴은 tokens.css 변수만. */
+.page { max-width: var(--content-max-width); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.h2 { font: var(--font-h2); color: var(--color-text); margin: 0; }
+.caption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
+.error { font: var(--font-caption); color: var(--color-alert); margin: 0; }
+.success { font: var(--font-caption); color: var(--color-success); margin: 0; }
+
+/* 검색 바 (카드 규격, 필드 높이 40, 버튼 오른쪽) */
+.search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 140px; }
+.fieldLabel { font: var(--font-caption); color: var(--color-text-60); }
+.input, .select {
+  height: var(--field-height-admin); box-sizing: border-box; padding: 0 var(--space-3);
+  border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-card);
+  font: var(--font-body); color: var(--color-text);
+}
+.input:focus, .select:focus { outline: none; border-color: var(--color-primary); }
+.searchButtons { display: flex; gap: var(--space-2); margin-left: auto; }
+.check { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--field-height-admin); font: var(--font-body); color: var(--color-text); }
+
+/* 표 (머리글 #FFF8EE 13px 600, 행 48, 구분선, hover) */
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th {
+  background: var(--color-bg); font: 600 13px/18px var(--font-family); color: var(--color-text);
+  text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); white-space: nowrap;
+}
+.table td { height: 48px; padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--color-border); font: var(--font-body); color: var(--color-text); }
+.table tbody tr:hover { background: var(--color-bg); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table .center { text-align: center; }
+.selectedRow { background: var(--color-primary-10); }
+.muted { color: var(--color-text-60); }
+.mono { font-variant-numeric: tabular-nums; }
+.empty { text-align: center; color: var(--color-text-60); padding: var(--space-6) 0; }
+.rowButton { border: 0; background: transparent; padding: 0; font: inherit; color: var(--color-primary); cursor: pointer; text-align: left; }
+.rowButton:hover { text-decoration: underline; }
+
+/* 일괄 변경 바 · 안내 카드 · 위험 영역 */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.barText { font: var(--font-body-strong); color: var(--color-text); margin-right: auto; }
+.info { font: var(--font-caption); color: var(--color-text-60); margin: 0; line-height: 20px; }
+.danger { border: 1px solid var(--color-alert); }
+.badge {
+  display: inline-flex; align-items: center; padding: 2px var(--space-2); border-radius: var(--radius-pill);
+  font: var(--font-micro); background: var(--color-text-10); color: var(--color-text);
+}
+.badgeDark { background: var(--color-text); color: var(--color-card); }

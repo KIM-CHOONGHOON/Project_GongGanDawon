@@ -1,0 +1,115 @@
+// 직원·관리자 메뉴 데이터 — 공통 인프라 (DESIGN_SYSTEM.md §7.2, PROGRAM_LIST.md §4.14)
+// 대분류(category) → 중분류(group) → 화면(item) 3단계. 사이드바(WebAdminLayout)와
+// 직원 전용 홈(W_Dawon_HOM_STF_DSH_030000)의 바로가기가 이 목록 하나로 그립니다.
+// 화면이 늘면 이 파일에 항목만 추가합니다.
+//   area: 'STAFF' = 직원 전용 영역(일반 경로) / 'ADMIN' = 관리자 영역(USER_ROLE_CD='ADMIN' 도 필요)
+import {
+  IconLayoutDashboard,
+  IconUsers,
+  IconLock,
+  IconMessages,
+  IconCalendarCheck,
+  IconTruck,
+  IconWorld,
+  IconSettings,
+} from '@tabler/icons-react';
+import { STAFF_HOME_PATH } from '../router/paths.js';
+
+const A = (pgmId, label) => {
+  // W_Dawon_DLV_REQ_LST_530000 → /web/admin/dawon/dlv/req/lst/530000
+  const [, , lrg, mid, sml, seq] = pgmId.split('_');
+  return { pgmId, label, area: 'ADMIN', path: `/web/admin/dawon/${lrg}/${mid}/${sml}/${seq}`.toLowerCase() };
+};
+
+export const STAFF_MENU = [
+  {
+    id: 'dashboard', label: '현황', Icon: IconLayoutDashboard,
+    groups: [
+      { label: '홈', items: [{ pgmId: 'W_Dawon_HOM_STF_DSH_030000', label: '직원 전용 홈', area: 'STAFF', path: STAFF_HOME_PATH }] },
+    ],
+  },
+  {
+    id: 'member', label: '회원 관리', Icon: IconUsers,
+    groups: [
+      { label: '그룹·회원', items: [A('W_Dawon_MBR_GRP_LST_510000', '전체 그룹·회원 관리 목록'), A('W_Dawon_MBR_GRP_REG_510100', '회원·그룹 대리 및 일괄 등록')] },
+      { label: '초대·소속', items: [A('W_Dawon_MBR_INV_REG_520000', '초대 현황'), A('W_Dawon_MBR_INV_LST_520100', '소속 수락 현황')] },
+      { label: '친구·신고', items: [A('W_Dawon_MBR_FRD_LST_530000', '친구 요청·신고 현황'), A('W_Dawon_MBR_FRD_REG_530100', '친구 요청 제한 관리')] },
+    ],
+  },
+  {
+    id: 'auth', label: '인증·로그인 관리', Icon: IconLock,
+    groups: [
+      { label: '가입', items: [A('W_Dawon_AUT_SGN_REG_510000', '가입·인증 현황')] },
+      { label: '로그인', items: [A('W_Dawon_AUT_LGN_DTL_520000', '로그인 이력 조회·잠금 해제'), A('W_Dawon_AUT_LGN_UPD_520100', '비밀번호 변경 이력 조회')] },
+      { label: '기기', items: [A('W_Dawon_AUT_DEV_LST_530000', '회원 기기 조회·강제 로그아웃')] },
+    ],
+  },
+  {
+    id: 'chat', label: '대화방 관리', Icon: IconMessages,
+    groups: [
+      { label: '대화방', items: [A('W_Dawon_CHT_ROM_LST_510000', '전체 대화방 목록'), A('W_Dawon_CHT_ROM_REG_510100', '그룹 공지 대화방 일괄 개설'), A('W_Dawon_CHT_ROM_DTL_520000', '대화방 운영 관리')] },
+    ],
+  },
+  {
+    id: 'task', label: '업무·일정 관리', Icon: IconCalendarCheck,
+    groups: [
+      { label: '업무 배정', items: [A('W_Dawon_TSK_SHR_REG_510000', '관리자 업무 배정 등록')] },
+      { label: '업무 상태', items: [A('W_Dawon_TSK_STS_REG_510200', '업무 상태 이력·증빙 관리'), A('W_Dawon_TSK_STS_DSH_520000', '전체 업무 현황 대시보드')] },
+      { label: '팀·일정', items: [A('W_Dawon_TSK_TEM_REG_530000', '전체 팀 관리'), A('W_Dawon_TSK_CAL_LST_540000', '전체 팀 일정 현황')] },
+    ],
+  },
+  {
+    id: 'delivery', label: '배송 관리', Icon: IconTruck,
+    groups: [
+      { label: '업체', items: [A('W_Dawon_DLV_CMP_REG_570000', '배송업체 승인·정지 관리')] },
+      { label: '거래처', items: [A('W_Dawon_DLV_PRT_LST_510000', '전체 거래처 조회'), A('W_Dawon_DLV_PRT_REG_510100', '거래처 정보 정정')] },
+      { label: '기사', items: [A('W_Dawon_DLV_DRV_LST_520000', '전체 기사 조회'), A('W_Dawon_DLV_DRV_REG_520100', '기사 소속·상태 정정')] },
+      { label: '배송 요청', items: [A('W_Dawon_DLV_REQ_LST_530000', '전체 배송 요청 조회'), A('W_Dawon_DLV_REQ_REG_530100', '배송 요청 장애 대응 대리 등록'), A('W_Dawon_DLV_REQ_DTL_530200', '배송 요청 이력·강제 취소')] },
+      { label: '묶음·배차', items: [A('W_Dawon_DLV_GRP_MNG_540000', '전체 묶음·배차 현황')] },
+      { label: '기사 처리', items: [A('W_Dawon_DLV_WRK_LST_560000', '기사 처리 이력 조회'), A('W_Dawon_DLV_WRK_REG_560100', '기사 확인 정정')] },
+      { label: '현황', items: [A('W_Dawon_DLV_STS_DSH_550000', '전체 업체 배송 현황 대시보드')] },
+    ],
+  },
+  {
+    id: 'homepage', label: '홈페이지 관리', Icon: IconWorld,
+    groups: [
+      { label: '플랫폼', items: [A('W_Dawon_HOM_PLT_LST_510000', '홈페이지 플랫폼 노출 관리'), A('W_Dawon_HOM_PLT_DTL_510100', '플랫폼 영상 관리')] },
+      { label: '공지', items: [A('W_Dawon_HOM_MYP_DSH_520000', '홈페이지 공지 관리')] },
+      { label: '문자', items: [A('W_Dawon_HOM_STF_DSH_530000', '앱 링크 문자 발송 현황')] },
+    ],
+  },
+  {
+    id: 'system', label: '시스템 관리', Icon: IconSettings,
+    groups: [
+      { label: '화면 권한', items: [A('W_Dawon_SYS_PGM_MNG_510000', '회원 구분별 화면 권한 관리'), A('W_Dawon_SYS_PGM_MNG_510100', '회원별 권한 예외 관리')] },
+      { label: '사이트·키', items: [A('W_Dawon_SYS_SIT_MNG_520000', '사이트·키 관리')] },
+    ],
+  },
+];
+
+/**
+ * 로그인한 사람이 볼 수 있는 메뉴만 남깁니다.
+ * - 화면은 로그인 응답 pgmAuth[] 에 있어야 하고(서버가 다시 확인), 관리자 영역은 USER_ROLE_CD='ADMIN' 도 필요합니다.
+ * - 화면이 하나도 없는 중분류·대분류는 뺍니다.
+ */
+export function visibleMenu(user, pgmAuth) {
+  const allowed = new Set(Array.isArray(pgmAuth) ? pgmAuth : []);
+  const isAdmin = user?.userRoleCd === 'ADMIN';
+  return STAFF_MENU.map((cat) => {
+    const groups = cat.groups
+      .map((g) => ({ ...g, items: g.items.filter((i) => allowed.has(i.pgmId) && (i.area !== 'ADMIN' || isAdmin)) }))
+      .filter((g) => g.items.length);
+    return { ...cat, groups, screenCnt: groups.reduce((n, g) => n + g.items.length, 0) };
+  }).filter((cat) => cat.screenCnt);
+}
+
+/** 경로로 메뉴 위치 찾기 — { cat, group, item } 또는 null */
+export function findMenuByPath(pathname) {
+  for (const cat of STAFF_MENU) {
+    for (const group of cat.groups) {
+      const item = group.items.find((i) => pathname === i.path || pathname.startsWith(`${i.path}/`));
+      if (item) return { cat, group, item };
+    }
+  }
+  return null;
+}

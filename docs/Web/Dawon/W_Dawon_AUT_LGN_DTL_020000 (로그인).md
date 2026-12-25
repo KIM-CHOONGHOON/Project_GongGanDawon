@@ -14,7 +14,7 @@
 | 상위 화면 | – |
 | 주 사용자 | 미로그인 회원 |
 | 진입 | 앱 실행 시 Refresh 실패, 로그아웃 후, 가입 화면 "로그인" |
-| 이동 화면 | 성공 → 로그인 모달을 열기 전 화면(헤더가 넘긴 `returnTo`), 없으면 공간다원 홈 `W_Dawon_HOM_PLT_LST_010000`. 번호 재인증 필요 → 안내 화면에서 "번호 인증하기" → `W_Dawon_AUT_LGN_UPD_020100`(휴대전화 변경 모드, 화면 준비 중) / "나중에 하기" → 이전 화면. "이메일 찾기·비밀번호 재설정" → `W_Dawon_AUT_LGN_UPD_020100`. "회원 가입" → `W_Dawon_AUT_SGN_REG_010000` |
+| 이동 화면 | 성공 → **공간다원 직원(`TB_USER.USER_TYPE_CD='STAFF'`, 응답 `user.userTypeCd`)이면 직원 전용 홈 `W_Dawon_HOM_STF_DSH_030000`**(단, 직원·관리자 화면 `/web/dawon/hom/stf/…`·`/web/admin/dawon/…`에서 로그인하러 왔으면 그 화면으로 돌아감, 2026-12-25). 그 밖의 회원은 로그인 모달을 열기 전 화면(헤더가 넘긴 `returnTo`), 없으면 공간다원 홈 `W_Dawon_HOM_PLT_LST_010000`. 이미 로그인한 상태로 이 주소에 들어와도 같은 규칙. 번호 재인증 필요 → 안내 화면에서 "번호 인증하기" → `W_Dawon_AUT_LGN_UPD_020100`(휴대전화 변경 모드, 화면 준비 중) / "나중에 하기" → 위 성공 규칙과 같은 화면. "이메일 찾기·비밀번호 재설정" → `W_Dawon_AUT_LGN_UPD_020100`. "회원 가입" → `W_Dawon_AUT_SGN_REG_010000` |
 | 화면 경로 | `/web/dawon/aut/lgn/dtl/020000` |
 | 접근 권한 | 공개(로그인 전) + 요청 한도 `common/rateLimit.js` (IP·번호 기준). 로그아웃 API만 `requireAuth` (JWT + 세션 `ACTIVE` + 회원 `ACTIVE`) |
 | 근거 설계서 | `docs/Design/` `10_AUTH_MEMBER.md` §4.3·§5·§7 |
@@ -167,3 +167,4 @@
 | 2026-12-21 | 수정 | F-15 반영: 회원 구분(`userTypeCd`)·허용 화면 목록(`pgmAuth[]`) 응답, JWT `utp` 클레임, `auth:pgm-changed` 수신 | Claude Code |
 | 2026-12-23 | 개발 | Frontend·Backend 개발: 화면을 **모달(480px)** 로 변경(①로그인 폼 ②기기 한도 초과 ③번호 재인증 안내, Stitch 시안 기준), 이동 화면을 WEB 기준(이전 화면·홈)으로 정리, API 3개(로그인·갱신·로그아웃)와 Query `_000001`~`_000012` 구현(신규 채번 없음), 오류 `detailCd`·탭 동시 갱신(`REFRESH_RACE`)·요청 한도 기록. 공통 인프라 `common/auth.js`(`requireAuth`·Refresh 쿠키 읽기·삭제·JWT `utp`), `common/crypto.js`(`needsPasswordRehash`), `api/http.js`(401 자동 갱신), `router/useAuth.js`(로그인 상태), `layouts/WebUserLayout.jsx`(로그아웃·`returnTo`), `router/index.jsx`·`paths.js` 함께 수정. 소켓 `auth:logout`·`notice:new` 발신은 소켓 서버 작성 때 추가, `pgmAuthVer`는 0 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_AUT_LGN_DTL_020000` → `W_Dawon_AUT_LGN_DTL_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2026-12-25 | 수정 | 로그인 후 이동: 공간다원 직원(`USER_TYPE_CD='STAFF'`)은 직원 전용 홈 `W_Dawon_HOM_STF_DSH_030000`으로 이동(직원·관리자 화면에서 온 경우는 그 화면으로). 일반 회원·플랫폼 거래처는 그대로. 로그인 성공·기기 선택 후 로그인·번호 재인증 "나중에 하기"·이미 로그인한 상태로 들어온 경우 모두 적용. Backend 변경 없음 | Claude Code |

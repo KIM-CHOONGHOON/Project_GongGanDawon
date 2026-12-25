@@ -28,7 +28,8 @@ const COMPANY = {
   since: 2026,
 };
 
-export default function WebUserLayout() {
+// children 을 주면 Outlet 대신 그립니다 — 직원·관리자 가드의 안내 화면도 로고가 있는 헤더 안에 보이게 (2026-12-25)
+export default function WebUserLayout({ children }) {
   const { user, isLoggedIn } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -73,7 +74,7 @@ export default function WebUserLayout() {
       </header>
 
       <main className={styles.main}>
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
 
       <footer className={styles.footer} id="about">

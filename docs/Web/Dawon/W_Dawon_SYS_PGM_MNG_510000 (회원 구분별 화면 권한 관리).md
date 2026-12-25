@@ -85,6 +85,18 @@
 4. `_000006` → `_000007` 다른 직원 관리자 알림(변경 건수·구분·사유)
 5. 커밋 후 권한 캐시 버전 증가, `auth:pgm-changed` 발신
 
+### 3.3 개발 반영 (2026-12-25)
+
+| 항목 | 내용 |
+|---|---|
+| 접근 | `requireAuth` + `requireAdmin`(ADMIN·STAFF, 아니면 `4030 ADMIN_ONLY`) + `requirePgmAuth` + Service 직원 재확인 |
+| 목록 | 검색 바(채널·영역·대분류·화면 ID·이름·권한 미지정만) + 표(체크 선택, 구분 3개 칸 권한 칩) + 페이지네이션(20/50/100). `DELETED` 화면은 제외 |
+| 일괄 변경 | 선택한 화면 × 대상 구분 → "허용"/"차단" + 사유 모달. 값이 같은 행은 건너뛰고 실제로 바뀐 건수(`changedCnt`)를 돌려줌. 직원 × `W_Dawon_SYS_*` 차단·사용 중지는 `4090 SYS_SELF_LOCK`(화면에서도 버튼 비활성), 등록되지 않은 화면은 `4000 PGM_NOT_FOUND` |
+| 알림 | 실제 변경이 있을 때 요청자를 뺀 직원 관리자에게 `_000007`(`LINK_PGM_ID` = 이 화면) |
+| 반영 시점 | `requirePgmAuth`가 요청마다 DB를 읽으므로 다음 API 요청부터 즉시. 메뉴는 다음 로그인·토큰 갱신 때. 권한 캐시 버전·`auth:pgm-changed` 발신은 캐시·소켓 서버 구현 때 추가 |
+| 갱신 | 화면이 보일 때 60초 폴링 |
+| 파일 | FE `Web/Dawon/src/pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx`(+ `.module.css`), API `Web/Dawon/src/api/W_Dawon_SYS_PGM_MNG_510000.api.js`, BE `backend/src/{routes,services,queries}/web/admin/dawon/sys/*_W_Dawon_SYS_PGM_MNG_510000.js` |
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -116,3 +128,4 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | WEB 관리자 전용 화면 최초 작성 (회원 구분·화면 권한·사이트 관리, 결정 D-24) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_SYS_PGM_MNG_510000` → `W_Dawon_SYS_PGM_MNG_510000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2026-12-25 | 수정 | FE·BE 개발 완료 (API 2개, Query `_000001`~`_000007` 구현, 공통 인프라 `requireAdmin`·사유 모달·권한 칩·페이지네이션, 신규 채번 없음, §3.3) | Claude Code |

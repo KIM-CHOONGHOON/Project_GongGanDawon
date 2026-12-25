@@ -59,6 +59,8 @@
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000009` | 대상 회원 알림 등록 (변경 사유) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000010` | 회원 구분 변경 (USER_TYPE_CD) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000011` | 직원 관리자 수 (ADMIN·STAFF·ACTIVE, 마지막 직원 관리자 보호) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000012` | (2026-12-25 신규) 회원 검색 (이름 부분·이메일/휴대전화 해시 일치, 구분·권한·상태, 페이징, 전체 건수 `COUNT(*) OVER()`) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000013` | (2026-12-25 신규) 대상 회원 잠금 조회 (구분·권한·상태, FOR UPDATE) |
 
 ## 3. 입출력 스펙
 
@@ -159,6 +161,39 @@
 **처리 순서 (단일 트랜잭션)**: 회원 상태 변경과 같은 잠금 조회 → 자기 자신이면 `4090` → `STAFF`에서 다른 구분으로 바꾸는 대상이 관리자이면 `_000011`로 남은 직원 관리자 수 확인(1명이면 `4090`) → `_000010` → `_000009` 대상 알림(사유) → 커밋 후 권한 캐시 버전 증가, `auth:pgm-changed`·`notice:new` 발신.
 - 관리자 화면·사이트 관리는 `USER_ROLE_CD='ADMIN'` **그리고** `USER_TYPE_CD='STAFF'`인 회원만 쓸 수 있으므로, 직원이 아닌 회원에게 관리자 권한을 줄 때는 화면에 경고를 표시합니다.
 
+### 3.9 개발 반영 (2026-12-25) — 회원 탭(직원 등록·관리자 지정·상태 변경)
+
+**이 절이 화면 구성 표와 3.3·3.4·3.8의 이전 내용보다 우선합니다.**
+
+| 항목 | 내용 |
+|---|---|
+| 구현 범위 | 탭 "회원 구분·권한·상태"(직원 등록 = 구분 변경, 관리자 지정·해제 = 권한 변경, 활성·비활성 = 상태 변경). 탭 "일괄 가입 요청"·"그룹 정보 수정"은 "준비 중" 표시만 하고, 상위 화면 `W_Dawon_MBR_GRP_LST_510000` 개발 때 함께 제공(API `/check`·`/`·`/group`·`/group-member/remove`, Query `_000001`·`_000003`·`_000004`·`_000007`·`_000008` 미작성) |
+| 접근 | `requireAuth` + `requireAdmin`(DB `USER_ROLE_CD='ADMIN'` 그리고 `USER_TYPE_CD='STAFF'`, 아니면 `4030 ADMIN_ONLY`) + `requirePgmAuth` + Service 직원 재확인(`STAFF_ONLY`) |
+| 회원 찾기 | 상위 목록 화면이 아직 없어 이 화면에 회원 검색 표를 둡니다(이름·이메일·휴대전화·구분·권한·상태, 행 체크 선택). 연락처는 마스킹 값만 표시, 회원번호는 행 식별에만 사용 |
+| 자기 보호 | 자기 자신의 구분 변경 `4090 SELF_CHANGE`, 자기 권한·상태 변경 `4000 SELF_CHANGE`. 직원 관리자에서 빠지는 변경(구분 STAFF→다른 구분, 권한 ADMIN→USER, 상태 ACTIVE→INACTIVE) 후 직원 관리자가 0명이면 `4090 LAST_STAFF_ADMIN` |
+| 변경 없음 | 같은 구분으로 바꾸면 `4090 NO_CHANGE`. 권한·상태는 이미 같은 값인 회원을 건너뛰고 `skippedCnt`로 알려 줌 |
+| 경고 | 직원이 아닌 회원을 관리자로 지정하면 모달·결과에 "관리자 화면은 관리자이면서 직원인 회원만" 경고(`nonStaffAdminCnt`), 관리자 권한이 있는 직원을 다른 구분으로 바꾸면 `adminWithoutStaffYn='Y'` |
+| 반영 시점 | 서버 권한 판정은 요청마다 DB를 읽으므로 대상 회원의 **다음 API 요청부터 즉시** 반영(비활성 회원은 `4010`). 메뉴(`pgmAuth[]`)는 다음 로그인·토큰 갱신 때 바뀜. 소켓 `notice:new`·`auth:pgm-changed` 발신은 소켓 서버 구현 때 추가 |
+| 갱신 | 화면이 보일 때 60초 폴링 |
+
+**신규 API `POST /api/web/admin/dawon/mbr/grp/reg/510100/users/search` — 회원 검색**
+
+| 구분 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| Request | `keyword` | string(50) | N | 이름 부분 일치 |
+|  | `email` / `mobile` | string | N | 전체 값 일치(서버가 `common/crypto.js`로 해시). 요청 본문으로만 |
+|  | `userTypeCd`·`userRoleCd`·`userStsCd` | string | N | 필터 |
+|  | `page`·`size` | number | N | size 20·50·100 |
+| Response `data` | `totalCnt`, `list[]` |  |  | `{ userId, userNm, emailMasked, mobileMasked, userTypeCd, userRoleCd, userStsCd, regDt, lastLoginDt }` |
+
+- `_000012` 한 번으로 목록·전체 건수를 함께 받습니다. 응답에 암호문·해시는 없습니다.
+- 3.3·3.4·3.8의 처리 순서: `_000013` 대상 잠금 → 자기·마지막 직원 관리자 확인(`_000011`) → `_000005`/`_000006`/`_000010` → 대상마다 `_000009` 알림(변경 전→후 + 사유) → 커밋. `user-role` 응답 `{ updatedCnt, skippedCnt, nonStaffAdminCnt }`, `user-status` 응답 `{ updatedCnt, skippedCnt }`, `user-type` 응답 `{ userTypeCd, adminWithoutStaffYn }`
+
+| 파일 | 경로 |
+|---|---|
+| FE | `Web/Dawon/src/pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx` (+ `.module.css`), API `Web/Dawon/src/api/W_Dawon_MBR_GRP_REG_510100.api.js` |
+| BE | `backend/src/routes/web/admin/dawon/mbr/Route_W_Dawon_MBR_GRP_REG_510100.js`, `services/…/Service_W_Dawon_MBR_GRP_REG_510100.js`, `queries/…/Query_W_Dawon_MBR_GRP_REG_510100.js` |
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -188,3 +223,4 @@
 | 2026-12-21 | 수정 | F-15 반영: 회원 구분 변경 API, 마지막 직원 관리자 보호 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_GRP_REG_510100` → `W_MeerKat_MBR_GRP_REG_510100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_GRP_REG_510100` → `W_Dawon_MBR_GRP_REG_510100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-25 | 수정 | 개발(회원 탭): 직원 등록(구분 변경)·관리자 지정(권한 변경)·상태 변경 FE·BE, 회원 검색 API·Query `_000012`·대상 잠금 Query `_000013` 신규 채번, 그룹 탭은 상위 목록 화면과 함께(§3.9) | Claude Code |

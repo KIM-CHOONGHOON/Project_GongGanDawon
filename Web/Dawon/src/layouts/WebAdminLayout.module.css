@@ -1,20 +1,44 @@
-.page { min-height: 100vh; display: flex; }
+/* WEB 관리자·직원 레이아웃 — DESIGN_SYSTEM.md §7.2 (색은 tokens.css 변수만) */
+.page { min-height: 100vh; min-width: var(--min-page-width); display: flex; background: var(--color-bg); }
 
 .sidebar {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto; flex: 0 0 var(--sidebar-width);
+  position: sticky; top: 0; height: 100vh; flex: 0 0 var(--sidebar-width); width: var(--sidebar-width);
+  display: flex; flex-direction: column;
   background: var(--color-card); border-right: 1px solid var(--color-border);
-  padding: var(--space-4) var(--space-3);
 }
-.logo { display: inline-flex; padding: var(--space-2); }
-.sidebarTitle { margin: var(--space-2) var(--space-2) var(--space-4); font: var(--font-caption); color: var(--color-text-60); }
-.group { margin-bottom: var(--space-4); }
-.groupTitle { padding: var(--space-1) var(--space-2); font: var(--font-micro); color: var(--color-text-60); }
+.brand {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+  padding: var(--space-4); border-bottom: 1px solid var(--color-border);
+}
+.logo { display: inline-flex; }
+.badge, .roleBadge {
+  display: inline-flex; align-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill);
+  background: var(--color-text); color: var(--color-card); font: var(--font-micro);
+}
+.nav { flex: 1; overflow-y: auto; padding: var(--space-3) var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); }
+
+.catButton {
+  width: 100%; min-height: var(--touch-min); padding: 0 var(--space-2);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  border: 0; border-radius: 8px; background: transparent; color: var(--color-text); cursor: pointer; text-align: left;
+}
+.catButton:hover { background: var(--color-bg); }
+.catButton:focus-visible, .menuItem:focus-visible, .logout:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.catLabel { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font: var(--font-body-strong); }
+.catMeta { display: flex; align-items: center; gap: var(--space-1); color: var(--color-text-60); flex: 0 0 auto; }
+.count {
+  min-width: 20px; padding: 2px var(--space-1); text-align: center; border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border); background: var(--color-card); font: var(--font-micro); font-variant-numeric: tabular-nums;
+}
+
+.groupTitle { padding: var(--space-2) var(--space-2) var(--space-1) 12px; font: var(--font-micro); color: var(--color-text-60); }
 .menuItem {
-  display: flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-3);
-  border-radius: var(--radius-button); font: var(--font-body);
+  display: flex; align-items: center; min-height: 40px; padding: var(--space-1) var(--space-2) var(--space-1) 24px;
+  border-left: 4px solid transparent; border-radius: 0 8px 8px 0; font: var(--font-body); color: var(--color-text);
 }
 .menuItem:hover { background: var(--color-bg); }
-.active { background: var(--color-primary-10); color: var(--color-primary); font-weight: 600; }
+.active { background: var(--color-primary-10); border-left-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+.active:hover { background: var(--color-primary-10); }
 
 .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar {
@@ -23,14 +47,10 @@
   background: var(--color-card); border-bottom: 1px solid var(--color-border);
 }
 .pageTitle { flex: 1; font: var(--font-h1); }
-.adminBadge {
-  padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill);
-  background: var(--color-text); color: var(--color-card); font: var(--font-micro);
-}
 .userName { font: var(--font-body-strong); }
 .logout {
   min-height: var(--touch-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-button);
-  background: transparent; cursor: pointer;
+  background: transparent; color: var(--color-primary); font: var(--font-body-strong); cursor: pointer;
 }
-.logout:disabled { cursor: not-allowed; color: var(--color-text-40); }
+.logout:hover { text-decoration: underline; }
 .main { flex: 1; padding: var(--space-6); }

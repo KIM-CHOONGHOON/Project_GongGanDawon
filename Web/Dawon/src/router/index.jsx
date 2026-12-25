@@ -3,14 +3,20 @@
 //   일반 사용자 : /web/dawon/{대}/{중}/{소}/{일련번호}       → WebUserLayout
 //   관리자      : /web/admin/dawon/{대}/{중}/{소}/{일련번호} → AdminGuard + WebAdminLayout
 // 화면(FE ID) 파일이 생기면 해당 경로의 element 를 그 화면 컴포넌트로 바꿉니다.
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, useLocation } from 'react-router-dom';
 import WebUserLayout from '../layouts/WebUserLayout.jsx';
 import WebAdminLayout from '../layouts/WebAdminLayout.jsx';
 import AdminGuard from './AdminGuard.jsx';
+import StaffGuard from './StaffGuard.jsx';
+import { findMenuByPath } from '../layouts/staffMenu.js';
 import EmptyState from '../components/common/EmptyState.jsx';
 import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_010000.jsx';
 import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
 import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_020000.jsx';
+import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
+import W_Dawon_SYS_PGM_MNG_510000 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx';
+import W_Dawon_SYS_PGM_MNG_510100 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx';
+import W_Dawon_MBR_GRP_REG_510100 from '../pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx';
 
 import {
   HOME_PATH,
@@ -31,6 +37,14 @@ function Pending({ pgmId }) {
       description={pgmId}
     />
   );
+}
+
+/** 관리자 영역에서 화면 파일이 아직 없는 경로 — 메뉴 데이터로 화면 ID를 찾아 보여 줍니다 (2026-12-25) */
+function AdminPending() {
+  const { pathname } = useLocation();
+  const hit = findMenuByPath(pathname);
+  if (!hit) return <NotFound />;
+  return <Pending pgmId={hit.item.pgmId} />;
 }
 
 function NotFound() {
@@ -67,9 +81,18 @@ export const router = createBrowserRouter([
       // 화면 파일이 아직 없는 경로 — 로그인 모달에서 이동하는 곳 (2026-12-23)
       { path: FIND_ACCOUNT_PATH, element: <Pending pgmId="W_Dawon_AUT_LGN_UPD_020100" /> },
       { path: MEMBER_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_MYP_DSH_020000" /> },
-      { path: STAFF_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_STF_DSH_030000" /> },
       { path: '*', element: <NotFound /> },
     ],
+  },
+  // 직원 전용 홈 — 직원 레이아웃(사이드바) + 직원 가드 (PGM_AREA_CD = STAFF, 2026-12-25)
+  {
+    path: STAFF_HOME_PATH,
+    element: (
+      <StaffGuard>
+        <WebAdminLayout />
+      </StaffGuard>
+    ),
+    children: [{ index: true, element: <W_Dawon_HOM_STF_DSH_030000 /> }],
   },
   {
     path: '/web/admin/dawon',
@@ -80,7 +103,11 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Navigate to={ADMIN_HOME_PATH} replace /> },
-      { path: '*', element: <NotFound /> },
+      // 관리자 화면 (2026-12-25~) — 경로는 화면 ID 규칙 /web/admin/dawon/{대}/{중}/{소}/{일련번호}
+      { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },
+      { path: 'sys/pgm/mng/510000', element: <W_Dawon_SYS_PGM_MNG_510000 /> },
+      { path: 'sys/pgm/mng/510100', element: <W_Dawon_SYS_PGM_MNG_510100 /> },
+      { path: '*', element: <AdminPending /> },
     ],
   },
 ]);

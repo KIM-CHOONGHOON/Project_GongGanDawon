@@ -18,7 +18,7 @@ import Modal from '../../../components/common/Modal.jsx';
 import Button from '../../../components/common/Button.jsx';
 import { API_CODE, ApiError } from '../../../api/http.js';
 import { signIn, useAuth } from '../../../router/useAuth.js';
-import { FIND_ACCOUNT_PATH, HOME_PATH, SIGNUP_PATH } from '../../../router/paths.js';
+import { FIND_ACCOUNT_PATH, HOME_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../../../router/paths.js';
 import { login } from '../../../api/W_Dawon_AUT_LGN_DTL_020000.api.js';
 import styles from './W_Dawon_AUT_LGN_DTL_020000.module.css';
 
@@ -203,8 +203,16 @@ export default function W_Dawon_AUT_LGN_DTL_020000() {
   const [selectedId, setSelectedId] = useState(null);
   const loggedInHere = useRef(false);
 
-  // 로그인을 마친 뒤 이동: 들어오기 전 화면, 없으면 공간다원 홈
-  const goAfterLogin = useCallback(() => {
+  // 로그인을 마친 뒤 이동 (2026-12-25)
+  // - 공간다원 직원(USER_TYPE_CD='STAFF'): 직원 전용 홈 W_Dawon_HOM_STF_DSH_030000.
+  //   단, 직원·관리자 화면에서 로그인하러 왔으면 그 화면으로 돌아갑니다.
+  // - 그 밖의 회원: 들어오기 전 화면, 없으면 공간다원 홈
+  const goAfterLogin = useCallback((user) => {
+    if (user?.userTypeCd === 'STAFF') {
+      const backToStaffArea = returnTo && (returnTo.startsWith(STAFF_HOME_PATH) || returnTo.startsWith('/web/admin/dawon/'));
+      navigate(backToStaffArea ? returnTo : STAFF_HOME_PATH, { replace: true });
+      return;
+    }
     navigate(returnTo || HOME_PATH, { replace: true });
   }, [navigate, returnTo]);
 
@@ -217,8 +225,8 @@ export default function W_Dawon_AUT_LGN_DTL_020000() {
 
   // 이미 로그인한 상태로 이 주소에 들어오면 바로 돌려보냄
   useEffect(() => {
-    if (auth.ready && auth.isLoggedIn && !loggedInHere.current) goAfterLogin();
-  }, [auth.ready, auth.isLoggedIn, goAfterLogin]);
+    if (auth.ready && auth.isLoggedIn && !loggedInHere.current) goAfterLogin(auth.user);
+  }, [auth.ready, auth.isLoggedIn, auth.user, goAfterLogin]);
 
   const doLogin = async (revokeSessionId) => {
     setError('');
@@ -229,7 +237,7 @@ export default function W_Dawon_AUT_LGN_DTL_020000() {
       signIn(data);
       setPassword('');
       if (data.mobileVerifyRequiredYn === 'Y') setView('reverify');
-      else goAfterLogin();
+      else goAfterLogin(data.user);
     } catch (err) {
       if (err instanceof ApiError && err.code === API_CODE.CONFLICT && err.data?.deviceLimit) {
         setDeviceLimit(err.data.deviceLimit);
@@ -288,7 +296,7 @@ export default function W_Dawon_AUT_LGN_DTL_020000() {
       {view === 'reverify' && (
         <Reverify
           onVerify={() => navigate(FIND_ACCOUNT_PATH, { replace: true, state: { mode: 'MOBILE', returnTo } })}
-          onLater={goAfterLogin}
+          onLater={() => goAfterLogin(auth.user)}
         />
       )}
     </Modal>

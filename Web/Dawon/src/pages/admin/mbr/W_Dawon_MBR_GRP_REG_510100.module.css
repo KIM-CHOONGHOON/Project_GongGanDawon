@@ -1,0 +1,11 @@
+.tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.tab {
+  display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--touch-min); padding: 0 var(--space-1);
+  border: 0; border-bottom: 2px solid transparent; background: transparent; cursor: pointer;
+  font: var(--font-body); color: var(--color-text-60);
+}
+.tabOn { border-bottom-color: var(--color-primary); color: var(--color-text); font-weight: 600; }
+.soon { font: var(--font-micro); color: var(--color-text-60); background: var(--color-text-10); border-radius: var(--radius-pill); padding: 1px var(--space-2); }
+.sep { width: 1px; height: 24px; background: var(--color-border); }
+.inactive { color: var(--color-alert); }
+.warn { display: flex; gap: var(--space-1); align-items: flex-start; margin: 0 0 var(--space-2); font: var(--font-caption); color: var(--color-alert); }

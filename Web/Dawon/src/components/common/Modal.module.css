@@ -1,5 +1,5 @@
 .dim {
-  position: fixed; inset: 0; z-index: 100;
+  position: fixed; inset: 0; z-index: 110; /* 슬라이드 패널(100) 위에서 여는 사유 모달도 덮도록 */
   display: flex; align-items: center; justify-content: center;
   background: var(--color-dim);
 }
