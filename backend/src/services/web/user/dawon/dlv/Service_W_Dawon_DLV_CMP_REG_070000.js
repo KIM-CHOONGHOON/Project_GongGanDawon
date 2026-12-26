@@ -4,7 +4,7 @@
 // - 개설은 공간다원 직원이 확인(VERIFIED)한 배송사(CARRIER) 회원만, 사업자등록번호는 회원 정보에서 가져옵니다(입력받지 않음).
 // - 구성원 변경은 사장·관리자만 대상(기사는 기사 메뉴). 활동을 해제하면 업체 공지방에서도 나가게 합니다.
 // - 권역 좌표는 지오코딩 어댑터(common/geo)가 없어 비워 두고 주소만 저장합니다.
-import { query, withTransaction } from '../../../../../common/db.js';
+import { query, withTransaction, withTransactionRetry } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import { maskEncrypted, mobileHash, normalizeMobile } from '../../../../../common/crypto.js';
@@ -171,7 +171,7 @@ export async function inviteMember({ auth, company, mobileNo, companyRoleCd }) {
 export async function updateMember({ auth, company, userId, companyRoleCd, activeYn }) {
   const me = auth.userId;
   if (userId === me) throw new AppError(CODE.FORBIDDEN, '본인의 역할과 활동은 바꿀 수 없습니다.', { detailCd: 'SELF' });
-  const saved = await withTransaction(async (tx) => {
+  const saved = await withTransactionRetry(async (tx) => {
     const members = await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000023, [company.companyId]);
     assertActiveOwner(members, me);
     const cur = members.find((m) => m.userId === userId);
@@ -192,18 +192,19 @@ export async function updateMember({ auth, company, userId, companyRoleCd, activ
 
     if (activeYn === 'N') {
       await write(cur.companyRoleCd, 'N', 'ACCEPTED');
-      let room = null;
-      if (row.roomId) {
-        const left = await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000024, [me, row.roomId, userId]);
-        if (left.affectedRows) {
-          const msgId = await nextId(tx, 'TB_CHAT_MSG');
-          const text = `${cur.userNm}님이 업체 구성원에서 제외되었습니다.`;
-          await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000019, [msgId, row.roomId, me, text, me, me]);
-          await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000020, [msgId, me, row.roomId]);
-          room = { roomId: row.roomId, msgId, text };
-        }
+      // 업체 공지방과 이 업체의 거래처 방에서 함께 퇴장 (D-35·D-38)
+      const partnerRooms = await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000025, [userId, userId, company.companyId]);
+      const text = `${cur.userNm}님이 업체 구성원에서 제외되었습니다.`;
+      const rooms = [];
+      for (const roomId of [row.roomId, ...partnerRooms.map((p) => p.roomId)].filter(Boolean)) {
+        const left = await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000024, [me, roomId, userId]);
+        if (!left.affectedRows) continue;
+        const msgId = await nextId(tx, 'TB_CHAT_MSG');
+        await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000019, [msgId, roomId, me, text, me, me]);
+        await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000020, [msgId, me, roomId]);
+        rooms.push({ roomId, msgId, text });
       }
-      return { resultCd: 'DEACTIVATED', room, notices: [await notify('배송업체 구성원 해제', `"${row.companyNm}" 구성원에서 해제되었습니다.`, null)] };
+      return { resultCd: 'DEACTIVATED', rooms, notices: [await notify('배송업체 구성원 해제', `"${row.companyNm}" 구성원에서 해제되었습니다.`, null)] };
     }
     if (companyRoleCd === cur.companyRoleCd) return { resultCd: 'NO_CHANGE', notices: [] };
     await write(companyRoleCd, 'Y', 'ACCEPTED');
@@ -211,8 +212,7 @@ export async function updateMember({ auth, company, userId, companyRoleCd, activ
   });
 
   // 커밋 뒤 발신
-  if (saved.room) {
-    const { roomId, msgId, text } = saved.room;
+  for (const { roomId, msgId, text } of saved.rooms ?? []) {
     removeUserFromRoom(userId, roomId);
     const left = { roomId, userIds: [userId], newOwnerUserId: null };
     emitToRoom(roomId, 'message:new', { msgId, roomId, sendUserId: me, sendDispNm: '', msgTypeCd: 'SYSTEM', msgCn: text, regDt: nowKst() });

@@ -41,6 +41,7 @@
 | Query 파일 | `Query_W_Dawon_DLV_DRV_LST_020000` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_DRV_LST_020000.js` |
 | Query | `Query_W_Dawon_DLV_DRV_LST_020000_000001` | 기사 목록 (활동 여부·키워드, 차량번호, 소속 수락 상태·MOBILE_ENC) |
 | Query | `Query_W_Dawon_DLV_DRV_LST_020000_000002` | 기사별 배정·수거·완료 건수 (일자) |
+| Query | `Query_W_Dawon_DLV_DRV_LST_020000_000003` | 내 업체 목록 (사장·관리자, 업체 선택용) |
 
 ## 3. 입출력 스펙
 
@@ -66,6 +67,18 @@
 - 키워드 검색은 **이름 부분 일치만** 지원합니다(휴대전화 부분 검색 불가, `10_AUTH_MEMBER.md` §6).
 - 응답에 `joinStsCd` 추가. 수락 대기 기사는 목록 아래 "수락 대기" 묶음에 회색(`#3D2B1F` 40%)으로 보이고 배정·현황 건수는 0입니다 (F-10).
 
+### 3.3 개발 확정 사항 (D-37, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+- `GET /companies` 신규: 내가 활동 중인 사장·관리자인 업체 `list[]`(`companyId`·`companyNm`·`companyRoleCd`·`companyStsCd`). 업체가 2곳 이상이면 화면 위에서 고르고, 고른 업체는 주소 `?companyId=`로 유지
+- 목록은 **운영(`ACTIVE`) 업체만**. 승인 대기·정지 업체는 화면에 안내만 표시(서버도 `4030`)
+- `activeYn`: `Y`(기본) = 활동 + 수락 대기, `N` = 해제 + 거절, 빈 값 = 전체. 취소한 초대는 어디에도 나오지 않음
+- 건수는 취소 제외: `assignedCnt` = 그날 맡은 전체, `pickedUpCnt` = 수거를 마친 건(배송 완료 포함), `deliveredCnt` = 배송 완료. 진행률 막대는 수거(골드) 위에 완료(그린)
+- 응답 `mobileNoMasked`·`joinStsCd`(`phoneMasked`는 쓰지 않음). 회원번호는 화면·주소에 드러내지 않음
+- 기사 이름을 누르면 `W_Dawon_DLV_DRV_REG_020100`가 이 화면 위에 슬라이드 패널로 열림(라우터 중첩, 코드는 import하지 않음). "배차 보기"는 `W_Dawon_DLV_WRK_LST_060000` 개발 때 연결
+- 진입: `W_Dawon_DLV_CMP_REG_070000`의 "기사 관리" 버튼(운영 업체)
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -73,6 +86,7 @@
 | `TB_DLV_COMPANY_MBR` | SELECT | `COMPANY_ROLE_CD='DRIVER'` |
 | `TB_USER` | SELECT | 휴대전화 마스킹 |
 | `TB_DLV_REQ` | SELECT |  |
+| `TB_DLV_COMPANY` | SELECT | 업체 선택 목록 |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -92,3 +106,4 @@
 | 2026-12-20 | 수정 | F-09·F-10 반영: 연락처 복호화·마스킹, 수락 대기 기사 표시 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_DRV_LST_020000` → `W_MeerKat_DLV_DRV_LST_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_DRV_LST_020000` → `W_Dawon_DLV_DRV_LST_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-37 확정·FE·BE 개발 완료: 업체 선택 `GET /companies`, 활동 여부 조건·건수 기준 확정. Query `_000001`·`_000002` 구현·`_000003` 신규 | Claude Code |

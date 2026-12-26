@@ -17,6 +17,10 @@ import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_03
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_MBR_PRF_UPD_040000 from '../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx';
 import W_Dawon_DLV_CMP_REG_070000 from '../pages/user/dlv/W_Dawon_DLV_CMP_REG_070000.jsx';
+import W_Dawon_DLV_PRT_LST_010000 from '../pages/user/dlv/W_Dawon_DLV_PRT_LST_010000.jsx';
+import W_Dawon_DLV_PRT_REG_010100 from '../pages/user/dlv/W_Dawon_DLV_PRT_REG_010100.jsx';
+import W_Dawon_DLV_DRV_LST_020000 from '../pages/user/dlv/W_Dawon_DLV_DRV_LST_020000.jsx';
+import W_Dawon_DLV_DRV_REG_020100 from '../pages/user/dlv/W_Dawon_DLV_DRV_REG_020100.jsx';
 import W_Dawon_CHT_ROM_LST_010000 from '../pages/user/cht/W_Dawon_CHT_ROM_LST_010000.jsx';
 import W_Dawon_CHT_ROM_REG_010100 from '../pages/user/cht/W_Dawon_CHT_ROM_REG_010100.jsx';
 import W_Dawon_CHT_ROM_DTL_020000 from '../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx';
@@ -40,6 +44,10 @@ import {
   INVITE_INBOX_PATH,
   PROFILE_PATH,
   DLV_COMPANY_PATH,
+  DLV_PARTNER_PATH,
+  DLV_PARTNER_REG_PATH,
+  DLV_DRIVER_PATH,
+  DLV_DRIVER_REG_PATH,
   CHAT_PATH,
   NEW_CHAT_PATH,
 } from './paths.js';
@@ -110,6 +118,22 @@ export const router = createBrowserRouter([
       { path: INVITE_INBOX_PATH, element: <W_Dawon_MBR_INV_LST_020100 /> },
       { path: PROFILE_PATH, element: <W_Dawon_MBR_PRF_UPD_040000 /> },
       { path: DLV_COMPANY_PATH, element: <W_Dawon_DLV_CMP_REG_070000 /> },
+      // 거래처 목록 — 등록·수정은 목록을 그대로 둔 채 슬라이드 패널로 (2026-12-26, D-38)
+      {
+        element: <W_Dawon_DLV_PRT_LST_010000 />,
+        children: [
+          { path: DLV_PARTNER_PATH, element: null },
+          { path: DLV_PARTNER_REG_PATH, element: <W_Dawon_DLV_PRT_REG_010100 /> },
+        ],
+      },
+      // 기사 목록 — 등록·수정은 목록을 그대로 둔 채 슬라이드 패널로 (2026-12-26, D-37)
+      {
+        element: <W_Dawon_DLV_DRV_LST_020000 />,
+        children: [
+          { path: DLV_DRIVER_PATH, element: null },
+          { path: DLV_DRIVER_REG_PATH, element: <W_Dawon_DLV_DRV_REG_020100 /> },
+        ],
+      },
       { path: '*', element: <NotFound /> },
     ],
   },

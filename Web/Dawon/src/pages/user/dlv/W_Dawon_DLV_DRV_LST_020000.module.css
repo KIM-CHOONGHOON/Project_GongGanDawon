@@ -1,0 +1,39 @@
+/* W_Dawon_DLV_DRV_LST_020000 — 기사 목록. 색·글꼴은 tokens.css 변수만 씁니다. */
+.page { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.topRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.topRight { display: flex; align-items: center; gap: var(--space-2); }
+.title { font: var(--font-h1); color: var(--color-text); margin: 0; }
+.caption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
+.ok { font: var(--font-caption); color: var(--color-success); margin: 0; }
+.error { font: var(--font-caption); color: var(--color-alert); margin: 0; }
+.band { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-button); background: var(--color-primary-10); font: var(--font-body); color: var(--color-text); }
+
+/* 검색 바 */
+.search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.field { display: flex; flex-direction: column; gap: var(--space-1); font: var(--font-caption); color: var(--color-text-60); }
+.input { box-sizing: border-box; min-height: var(--touch-min); max-width: 320px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); font: var(--font-body); color: var(--color-text); }
+.input:focus { outline: none; border-color: var(--color-primary); }
+.seg { display: flex; border: 1px solid var(--color-border); border-radius: var(--radius-button); overflow: hidden; }
+.seg button { min-width: 64px; min-height: 42px; padding: 0 var(--space-3); border: 0; background: var(--color-card); font: var(--font-body); color: var(--color-text); cursor: pointer; }
+.seg .segOn { background: var(--color-primary); color: var(--color-card); font: var(--font-body-strong); }
+
+/* 표 */
+.tableCard { padding: 0; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th { background: var(--color-bg); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); font: 600 13px/18px var(--font-family); color: var(--color-text); text-align: left; white-space: nowrap; }
+.table td { height: 48px; padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--color-border); font: var(--font-body); color: var(--color-text); white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover td { background: var(--color-bg); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table .muted, .muted { color: var(--color-text-60); }
+.table .rowOff td { color: var(--color-text-60); }
+.rowButton { min-height: var(--touch-min); padding: 0; border: 0; background: transparent; font: var(--font-body); color: var(--color-primary); cursor: pointer; text-align: left; }
+.rowButton:hover { text-decoration: underline; }
+.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font: var(--font-micro); white-space: nowrap; }
+.active { background: var(--color-success-10); color: var(--color-success); }
+.wait { background: var(--color-text-10); color: var(--color-text); }
+.rejected { background: var(--color-alert-10); color: var(--color-alert); }
+.progress { position: relative; width: 120px; height: 8px; border-radius: var(--radius-pill); background: var(--color-text-10); overflow: hidden; }
+.barPicked, .barDone { position: absolute; top: 0; left: 0; height: 100%; }
+.barPicked { background: var(--color-primary); }
+.barDone { background: var(--color-success); }

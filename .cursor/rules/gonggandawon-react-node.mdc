@@ -21,6 +21,9 @@ alwaysApply: false
 - 배송 API: `requireCompanyRole`(또는 `requirePartnerMember`) + 헤더 `X-Company-Id` 검증, 모든 배송 Query에 `COMPANY_ID = ?`, 요청·묶음 변경은 `VERSION_NO` 비교(불일치 `4090`)
 - 배송업체 개설(D-35): 직원 확인(`VERIFIED`)된 배송사(`CARRIER`) 회원만, 사업자등록번호는 회원 정보 값만 사용. `requireCompanyRole(roles, { allowSts })` 기본 `ACTIVE`. 구성원 활동 해제 시 업체 공지방에서도 퇴장
 - 배송업체 승인·정지(D-36): 사유는 `TB_DLV_COMPANY.STS_REASON_CN`에 저장해 사장 화면에 표시, 승인·재개는 확인 완료된 배송사 회원이 사장일 때만, 본인 소속 업체는 처리 불가
+- 기사(D-37): 초대 → 본인 수락 후 활동, 해제하면 공지방 퇴장·재초대 필요, 배차·수거 상태 배송이 남으면 해제 불가, 사장·관리자 겸직 불가. 배차 BE는 배정 전에 기사 활동 여부를 잠금 조회로 확인
+- 거래처(D-38): 등록 시 거래처 방 자동 개설, 직원은 본인 수락 후 참여, 해제한 직원·업체 관리자는 거래처 방에서도 퇴장. 중복은 같은 유형 안에서만, 별칭 비교는 `promiseParser.normalizeName`. 진행 중 배송이 있으면 사용 중지·유형 변경 불가. 거래처 방 약속어 배송 등록은 D-34 조건 때문에 안 됨
+- 동시 변경이 잦은 트랜잭션은 공통 `withTransactionRetry`(교착 1213·1020만 재시도, 소켓 발신은 커밋 뒤)
 - 소속 본인 수락(D-21): 그룹·업체·거래처 소속은 `REQUESTED`로 등록 → 본인이 `*_MBR_INV_LST_020100`에서 수락. 권한은 `JOIN_STS_CD='ACCEPTED'` + `ACTIVE_YN='Y'`
 - 사업자 회원·당일 배송(D-34): 회원상세구분 `TB_USER.USER_BIZ_TYPE_CD`(NONE/SELLER 판매점=도매점/BUYER 구매점=소매점/CARRIER 배송사) + 사업자 정보, 공간다원 직원 확인(`VERIFIED`) 후에만 같은 사업자등록번호의 거래처·배송업체로 배송 권한. 대화방 배송은 당일만·시간 없음, 취소는 당일 이후 요청만(반품 조회 3개월), 같은 구간 중복은 경고 후 같은 건 확인/추가 요청, 대화방 참여자 모두 사업자등록증·직원 확인이어야 등록, 출발·도착은 참여자 대화방 별명 → 저장은 회원ID(`FROM_USER_ID`·`TO_USER_ID`)
 - Claude API·지오코딩은 `common/ai`, `common/geo` 어댑터로만 호출 (FE 직접 호출 금지, 개인정보 전송 금지 — 예외: 사업자등록증 추출 `common/ai/bizDocParser.js`는 회원 동의 시만, 로그 금지)

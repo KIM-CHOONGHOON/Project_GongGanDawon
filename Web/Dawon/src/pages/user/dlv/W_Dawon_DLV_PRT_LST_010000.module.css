@@ -1,0 +1,38 @@
+/* W_Dawon_DLV_PRT_LST_010000 — 거래처 목록. 색·글꼴은 tokens.css 변수만 씁니다. */
+.page { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.topRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.topRight { display: flex; align-items: center; gap: var(--space-2); }
+.title { font: var(--font-h1); color: var(--color-text); margin: 0; }
+.caption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
+.ok { font: var(--font-caption); color: var(--color-success); margin: 0; }
+.error { font: var(--font-caption); color: var(--color-alert); margin: 0; }
+.band { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-button); background: var(--color-primary-10); font: var(--font-body); color: var(--color-text); }
+
+/* 검색 바 */
+.search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.field { display: flex; flex-direction: column; gap: var(--space-1); font: var(--font-caption); color: var(--color-text-60); }
+.grow { flex: 1; min-width: 180px; }
+.input { box-sizing: border-box; min-height: var(--touch-min); max-width: 320px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); font: var(--font-body); color: var(--color-text); }
+.grow .input { width: 100%; max-width: none; }
+.input:focus { outline: none; border-color: var(--color-primary); }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); font: var(--font-body); color: var(--color-text); cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+
+/* 표 */
+.tableCard { padding: 0; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th { background: var(--color-bg); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); font: 600 13px/18px var(--font-family); color: var(--color-text); text-align: left; white-space: nowrap; }
+.table td { height: 48px; padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--color-border); font: var(--font-body); color: var(--color-text); white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover td { background: var(--color-bg); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table .muted, .muted { color: var(--color-text-60); }
+.table .addr { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.table .rowOff td { color: var(--color-text-60); }
+.rowButton { min-height: var(--touch-min); max-width: 220px; padding: 0; border: 0; background: transparent; font: var(--font-body); color: var(--color-primary); cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.rowButton:hover { text-decoration: underline; }
+.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font: var(--font-micro); white-space: nowrap; }
+.offChip { margin-left: var(--space-1); }
+.gray { background: var(--color-text-10); color: var(--color-text); }
+.green { background: var(--color-success-10); color: var(--color-success); }
+.gold { background: var(--color-primary-10); color: var(--color-text); }

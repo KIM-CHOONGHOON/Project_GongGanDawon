@@ -261,3 +261,20 @@ export const Query_W_Dawon_DLV_CMP_REG_070000_000024 = `
    WHERE ROOM_ID = ?
      AND USER_ID = ?
      AND LEAVE_YN = 'N'`;
+
+/** 해제한 구성원이 나가야 할 거래처 방 (이 업체의 거래처 방 중 참여 중, 그 거래처의 활동 소속이면 제외) — userId ×2, companyId (D-38) */
+export const Query_W_Dawon_DLV_CMP_REG_070000_000025 = `
+  SELECT P.ROOM_ID AS roomId
+    FROM TB_DLV_PARTNER P
+    JOIN TB_CHAT_ROOM_MBR R
+      ON R.ROOM_ID = P.ROOM_ID
+     AND R.USER_ID = ?
+     AND R.LEAVE_YN = 'N'
+    LEFT JOIN TB_DLV_PARTNER_MBR M
+      ON M.PARTNER_ID = P.PARTNER_ID
+     AND M.USER_ID = ?
+     AND M.JOIN_STS_CD = 'ACCEPTED'
+     AND M.ACTIVE_YN = 'Y'
+   WHERE P.COMPANY_ID = ?
+     AND M.USER_ID IS NULL
+   ORDER BY P.ROOM_ID`;

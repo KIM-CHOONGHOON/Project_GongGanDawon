@@ -45,6 +45,7 @@
 | Query | `Query_W_Dawon_DLV_PRT_LST_010000_000001` | 거래처 목록 (유형·권역·키워드·위치 미확인, 페이징, 별칭 수·활동·수락 소속 사용자 수) |
 | Query | `Query_W_Dawon_DLV_PRT_LST_010000_000002` | 거래처 건수 |
 | Query | `Query_W_Dawon_DLV_PRT_LST_010000_000003` | 권역 목록 (거래처 수) |
+| Query | `Query_W_Dawon_DLV_PRT_LST_010000_000004` | 내 업체 목록 (사장·관리자, 업체 선택용) |
 
 ## 3. 입출력 스펙
 
@@ -78,6 +79,17 @@
 - 소속 판정(결정 D-21): 업체·거래처 구성원은 `ACTIVE_YN='Y'`·`JOIN_STS_CD='ACCEPTED'`, 그룹 회원은 `JOIN_STS_CD='ACCEPTED'`·`DEL_YN='N'`인 행만 소속으로 봅니다. 수락 대기(`REQUESTED`)·거절·취소 행은 권한·목록·알림·대화방 참여 어디에도 쓰지 않습니다.
 - `mbrCnt`는 활동·수락한 소속 사용자만 셉니다. 수락 대기 수는 거래처 등록 화면 상세에서 봅니다.
 
+### 3.4 개발 확정 사항 (D-38, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+- `GET /companies` 신규: 내가 활동 중인 사장·관리자인 업체 `list[]`. 2곳 이상이면 화면 위에서 고르고 주소 `?companyId=`로 유지. 목록·권역은 **운영(`ACTIVE`) 업체만**
+- 화면은 위쪽 검색 바(유형·권역·사용 여부·거래처명/별칭·위치 미확인만) + 표 + 페이지네이션. **좌측 필터와 우측 요약 패널은 두지 않음** — 거래처명을 누르면 `W_Dawon_DLV_PRT_REG_010100`가 이 화면 위에 슬라이드 패널로 열림
+- `zoneId=NONE`은 권역 없음, `useYn` 기본 `Y`(빈 값 = 전체). 응답은 `roomId` 대신 `roomYn`
+- 키워드는 거래처명·별칭 부분 일치
+- 좌표 변환 어댑터(`common/geo`)가 없어 새 거래처는 모두 "위치 미확인"으로 표시
+- 진입: `W_Dawon_DLV_CMP_REG_070000`의 "거래처 관리" 버튼(운영 업체)
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -86,6 +98,7 @@
 | `TB_DLV_ZONE` | SELECT |  |
 | `TB_DLV_PARTNER_ALIAS` | SELECT | 키워드 검색·별칭 수 |
 | `TB_DLV_PARTNER_MBR` | SELECT | 소속 사용자 수 |
+| `TB_DLV_COMPANY_MBR`·`TB_DLV_COMPANY` | SELECT | 업체 선택 목록 |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -105,3 +118,4 @@
 | 2026-12-20 | 수정 | F-14 반영: 소속 사용자 수를 수락 소속으로 한정 (D-21) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_PRT_LST_010000` → `W_MeerKat_DLV_PRT_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_PRT_LST_010000` → `W_Dawon_DLV_PRT_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-38 확정·FE·BE 개발 완료: 업체 선택 `GET /companies`, 검색 바 구성·요약 패널 제외. Query `_000001`~`_000003` 구현·`_000004` 신규 | Claude Code |

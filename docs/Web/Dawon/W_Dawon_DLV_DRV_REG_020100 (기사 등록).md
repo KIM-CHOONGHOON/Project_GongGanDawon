@@ -47,6 +47,9 @@
 | Query | `Query_W_Dawon_DLV_DRV_REG_020100_000005` | 대상 회원 알림 등록 |
 | Query | `Query_W_Dawon_DLV_DRV_REG_020100_000006` | 기사 상세 (소속 수락 상태·MOBILE_ENC) |
 | Query | `Query_W_Dawon_DLV_DRV_REG_020100_000007` | 남은 배정 건수 (배차·수거 상태) |
+| Query | `Query_W_Dawon_DLV_DRV_REG_020100_000008` | 공지방 퇴장 (해제된 기사) |
+| Query | `Query_W_Dawon_DLV_DRV_REG_020100_000009` | 공지방 퇴장 시스템 메시지 등록 |
+| Query | `Query_W_Dawon_DLV_DRV_REG_020100_000010` | 대화방 최근 메시지 갱신 |
 
 ## 3. 입출력 스펙
 
@@ -113,6 +116,24 @@
 - 소속 판정(결정 D-21): 업체·거래처 구성원은 `ACTIVE_YN='Y'`·`JOIN_STS_CD='ACCEPTED'`, 그룹 회원은 `JOIN_STS_CD='ACCEPTED'`·`DEL_YN='N'`인 행만 소속으로 봅니다. 수락 대기(`REQUESTED`)·거절·취소 행은 권한·목록·알림·대화방 참여 어디에도 쓰지 않습니다.
 - `_000002` 결과 처리: 이미 `ACCEPTED`이면 `4090`("이미 업체 구성원입니다"), `REQUESTED`이면 `4090`("수락 대기 중입니다"), `REJECTED`·`CANCELED`이면 `_000003`으로 다시 요청(`REQUESTED`, `ACTIVE_YN='N'`). 다른 역할(사장·관리자)로 수락된 회원은 기사로 등록하지 않습니다(`4090`).
 
+### 3.7 개발 확정 사항 (D-37, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.** 모든 API는 운영(`ACTIVE`) 업체의 사장·관리자만 씁니다.
+
+| API | 확정 내용 |
+|---|---|
+| `POST /lookup` | 요청 `mobileNo`. 응답 `joinedYn`, `userNmMasked`, `canInviteYn`, `reasonCd`(`SELF`·`ALREADY_MEMBER`·`ALREADY_REQUESTED`), `companyRoleCd`. **`userId`는 내려 주지 않음.** 10분 30회 |
+| `GET ?userId=` | 이 업체의 기사만(사장·관리자·취소한 초대는 `4040`). `openAssignCnt` = 날짜와 관계없이 배차·수거 상태 건수 |
+| `POST /` | `mobileNo`(새 초대) **또는** `userId`(해제·거절한 기사 다시 초대) 중 하나 + `vehicleNo`(다시 초대 때 안 보내면 유지). 10분 20회. 미가입은 `joinedYn='N'` |
+| `PUT /` | `vehicleNo` 수정 **또는** `activeYn='N'` 중 하나. `activeYn='N'`은 활동 기사면 해제(`DEACTIVATED`), 수락 대기면 초대 취소(`CANCELED`). `activeYn='Y'`는 받지 않음(`4000`) |
+
+- **해제**: 업체 공지방에서도 퇴장(시스템 메시지·`room:member-left`)하고 기사에게 알림. 다시 함께하려면 재초대와 본인 수락(사장·관리자와 같은 D-35 규칙)
+- 배차·수거 상태 배송이 남으면 해제 불가 `4090` `OPEN_ASSIGN`
+- 사장·관리자는 같은 업체의 기사를 겸할 수 없음 `4090` `ALREADY_MEMBER`
+- 변경은 업체 행부터 잠가 한 줄로 처리(동시 초대 1건만 성공). **배차 화면(`W_Dawon_DLV_GRP_MNG_040000`)도 배정 전에 기사의 활동 여부를 잠금 조회로 확인해야** 해제와 배정이 겹치지 않음
+- 미가입 번호는 안내만 표시. "초대" 버튼은 `W_Dawon_MBR_INV_REG_020000` 개발 때 연결
+- 화면은 `W_Dawon_DLV_DRV_LST_020000` 위의 슬라이드 패널이고, 고른 기사는 라우터 state로 넘김(주소에 회원번호 없음). 새 탭에서 주소로 바로 열면 새 기사 등록
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -121,6 +142,8 @@
 | `TB_USER` | SELECT |  |
 | `TB_DLV_REQ` | SELECT |  |
 | `TB_NOTICE_MSG` | INSERT | `NOTICE_TYPE_CD='DLV'` |
+| `TB_DLV_COMPANY` | SELECT | 업체명·공지방ID (잠금) |
+| `TB_CHAT_ROOM_MBR`·`TB_CHAT_MSG`·`TB_CHAT_ROOM` | UPDATE, INSERT | 해제한 기사 공지방 퇴장 |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -128,7 +151,8 @@
 
 | 방향 | 이벤트 | 채널 | Payload | 시점 |
 |---|---|---|---|---|
-| 발신(BE) | `notice:new` | 대상 `user:{USER_ID}` | `{ noticeId, noticeTitle }` | 기사 등록 커밋 후 |
+| 발신(BE) | `notice:new` | 대상 `user:{USER_ID}` | `{ noticeId, noticeTitle }` | 기사 초대·해제 커밋 후 |
+| 발신(BE) | `message:new`, `room:member-left` | 업체 공지방 `room:{ROOM_ID}`(퇴장자는 `user:{USER_ID}`에도) | 시스템 메시지 / `{ roomId, userIds, newOwnerUserId }` | 기사 해제 커밋 후 |
 
 ### 5.2 R2
 
@@ -143,3 +167,5 @@
 | 2026-12-20 | 수정 | F-14 반영: 구성원 여부 확인의 수락 상태별 처리 명시 (D-21) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_DRV_REG_020100` → `W_MeerKat_DLV_DRV_REG_020100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_DRV_REG_020100` → `W_Dawon_DLV_DRV_REG_020100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-37 확정·FE·BE 개발 완료: 회원번호 미응답, 다시 초대·초대 취소, 해제 시 공지방 퇴장. Query `_000001`~`_000007` 구현·`_000008`~`_000010` 신규 | Claude Code |
+| 2026-12-26 | 수정 | D-38: 공통 `withTransactionRetry` 사용(동시 변경으로 되돌려진 트랜잭션만 다시 실행, 동작 변화 없음) | Claude Code |

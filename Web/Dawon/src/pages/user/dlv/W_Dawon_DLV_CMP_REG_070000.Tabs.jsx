@@ -59,7 +59,7 @@ export function MemberTab({ companyId, canEdit }) {
 
   const confirmText = confirm && {
     ROLE: `${confirm.member.userNm}님의 역할을 ${ROLE_NM[confirm.roleCd]}(으)로 바꿉니다.`,
-    OFF: `${confirm.member.userNm}님의 활동을 해제합니다. 업체 공지방에서도 나가게 되고, 다시 함께하려면 초대해야 합니다.`,
+    OFF: `${confirm.member.userNm}님의 활동을 해제합니다. 업체 공지방과 거래처 대화방에서도 나가게 되고, 다시 함께하려면 초대해야 합니다.`,
     CANCEL: `${confirm.member.userNm}님에게 보낸 초대를 취소합니다.`,
   }[confirm.kind];
 
@@ -68,7 +68,7 @@ export function MemberTab({ companyId, canEdit }) {
       <div className={styles.sectionHead}>
         <div>
           <h3 className={styles.h3}>사장·관리자</h3>
-          <p className={styles.caption}>기사는 기사 메뉴에서 관리합니다.</p>
+          <p className={styles.caption}>기사는 위쪽 "기사 관리"에서 따로 관리합니다(운영 중인 업체).</p>
         </div>
         {canEdit && <Button size="sm" onClick={() => setInviteOpen(true)}>+ 관리자 초대</Button>}
       </div>

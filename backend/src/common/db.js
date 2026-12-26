@@ -52,6 +52,22 @@ export async function withTransaction(fn) {
   }
 }
 
+/**
+ * 트랜잭션 실행 + 동시 변경 재시도 (2026-12-26, D-38)
+ * 교착(1213)·'읽은 뒤 바뀜'(1020, MariaDB 스냅샷 격리)으로 되돌려진 트랜잭션만 잠깐 뒤 다시 실행합니다(최대 3회).
+ * fn 은 여러 번 불릴 수 있으므로 DB 작업만 두고, 소켓 발신 같은 바깥 동작은 커밋 뒤에 합니다.
+ */
+export async function withTransactionRetry(fn) {
+  for (let i = 0; ; i += 1) {
+    try {
+      return await withTransaction(fn);
+    } catch (err) {
+      if (i >= 2 || (err?.errno !== 1213 && err?.errno !== 1020)) throw err;
+      await new Promise((r) => setTimeout(r, 30 + Math.floor(Math.random() * 70)));
+    }
+  }
+}
+
 /** 서버 시작 시 연결 확인 */
 export async function pingDb() {
   const conn = await pool.getConnection();
