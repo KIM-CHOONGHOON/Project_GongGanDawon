@@ -1,0 +1,41 @@
+/* W_Dawon_DLV_REQ_DTL_030200 — 배송 요청 상세·취소. 색·글꼴은 tokens.css 변수만 씁니다 (DESIGN_SYSTEM.md §4.2·§4.3). */
+.page { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.topRow, .between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.inline { display: flex; align-items: center; gap: var(--space-2); }
+.title { font: var(--font-h1); color: var(--color-text); margin: 0; }
+.h2 { font: var(--font-h2); color: var(--color-text); margin: 0; }
+.caption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
+.text { font: var(--font-body); color: var(--color-text); margin: 0; }
+.error { font: var(--font-caption); color: var(--color-alert); margin: 0; }
+.done { font: var(--font-body); color: var(--color-text); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-button); background: var(--color-success-10); }
+
+.block { display: flex; flex-direction: column; gap: var(--space-4); font: var(--font-body); color: var(--color-text); }
+.places { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.place { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: anywhere; }
+.placeNm { font: var(--font-h2); }
+.tel { display: inline-flex; align-items: center; min-height: var(--touch-min); color: var(--color-text); }
+.dl { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--space-3); margin: 0; }
+.dl dt { color: var(--color-text-60); }
+.dl dd { margin: 0; overflow-wrap: anywhere; }
+.memo { white-space: pre-wrap; }
+.logs { list-style: none; margin: 0; padding: 0; }
+.logs li { padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+
+.bags { display: flex; gap: var(--space-1); }
+.bag { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-pill); font: var(--font-micro); }
+.bag b { font: 700 15px/22px var(--font-family); }
+.badge { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 var(--space-2); border: 1px solid var(--color-text); border-radius: var(--radius-pill); background: var(--color-card); font: var(--font-micro); color: var(--color-text); }
+.sts { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-pill); font: var(--font-micro); white-space: nowrap; }
+.stsRequested { background: var(--color-text-10); color: var(--color-text); }
+.stsAccepted { background: var(--color-card); border-color: var(--color-text); color: var(--color-text); }
+.stsAssigned { background: var(--color-card); border-color: var(--color-primary); color: var(--color-text); }
+.stsPicked { background: var(--color-primary-10); color: var(--color-text); }
+.stsDelivered { background: var(--color-success-10); color: var(--color-success); }
+.stsCanceled { background: var(--color-alert-10); color: var(--color-alert); }
+
+.form { display: flex; flex-direction: column; gap: var(--space-4); }
+.field { display: flex; flex-direction: column; gap: var(--space-1); font: var(--font-caption); color: var(--color-text-60); }
+.input, .textarea { box-sizing: border-box; width: 100%; min-height: var(--touch-min); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); font: var(--font-body); color: var(--color-text); }
+.textarea { padding: var(--space-2) var(--space-3); resize: vertical; }
+.input:focus, .textarea:focus { outline: none; border-color: var(--color-primary); }

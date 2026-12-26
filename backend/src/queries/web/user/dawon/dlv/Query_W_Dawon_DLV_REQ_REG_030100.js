@@ -97,8 +97,8 @@ export const Query_W_Dawon_DLV_REQ_REG_030100_000006 = `
 export const Query_W_Dawon_DLV_REQ_REG_030100_000007 = `
   INSERT INTO TB_DLV_REQ (DLV_REQ_ID, COMPANY_ID, SLIP_NO, DLV_TYPE_CD, DLV_MODE_CD, DLV_STS_CD,
          FROM_PARTNER_ID, TO_PARTNER_ID, GROUP_BASE_PARTNER_ID, DLV_DT, REQ_USER_ID, FROM_USER_ID, TO_USER_ID,
-         PARSE_LOG_ID, REQ_SIDE_CD, TOTAL_BAG_QTY, REQ_MEMO, ACCEPT_DT, REG_USER_ID, MOD_USER_ID)
-  VALUES (?, ?, ?, ?, 'IMMEDIATE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 'Y', NOW(), NULL), ?, ?)`;
+         PARSE_LOG_ID, ORG_DLV_REQ_ID, REQ_SIDE_CD, TOTAL_BAG_QTY, REQ_MEMO, ACCEPT_DT, REG_USER_ID, MOD_USER_ID)
+  VALUES (?, ?, ?, ?, 'IMMEDIATE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 'Y', NOW(), NULL), ?, ?)`;
 
 /** 요청 품목 등록 */
 export const Query_W_Dawon_DLV_REQ_REG_030100_000008 = `
@@ -158,7 +158,7 @@ export const Query_W_Dawon_DLV_REQ_REG_030100_000017 = `
   INSERT INTO TB_DLV_REQ_PRODUCT (DLV_REQ_ID, PRODUCT_TYPE_CD, COMPANY_ID, SORT_ORD, REG_USER_ID, MOD_USER_ID)
   VALUES (?, ?, ?, ?, ?, ?)`;
 
-/** 전표번호로 요청 조회 + 내가 참여 중인 거래처 방(취소하러 갈 곳) (USER_ID, COMPANY_ID, DLV_DT, SLIP_NO) */
+/** 전표번호로 요청 조회 — 취소 약속어 안내용 (COMPANY_ID, DLV_DT, SLIP_NO) */
 export const Query_W_Dawon_DLV_REQ_REG_030100_000018 = `
   SELECT R.DLV_REQ_ID      AS dlvReqId,
          R.SLIP_NO         AS slipNo,
@@ -168,15 +168,7 @@ export const Query_W_Dawon_DLV_REQ_REG_030100_000018 = `
          R.FROM_PARTNER_ID AS fromPartnerId,
          F.PARTNER_NM      AS fromPartnerNm,
          R.TO_PARTNER_ID   AS toPartnerId,
-         T.PARTNER_NM      AS toPartnerNm,
-         (SELECT M.ROOM_ID
-            FROM TB_CHAT_ROOM_MBR M
-            JOIN TB_CHAT_ROOM CR ON CR.ROOM_ID = M.ROOM_ID AND CR.DEL_YN = 'N'
-           WHERE M.USER_ID = ?
-             AND M.LEAVE_YN = 'N'
-             AND M.ROOM_ID IN (F.ROOM_ID, T.ROOM_ID)
-           ORDER BY M.ROOM_ID
-           LIMIT 1) AS roomId
+         T.PARTNER_NM      AS toPartnerNm
     FROM TB_DLV_REQ R
     JOIN TB_DLV_PARTNER F ON F.PARTNER_ID = R.FROM_PARTNER_ID
     JOIN TB_DLV_PARTNER T ON T.PARTNER_ID = R.TO_PARTNER_ID
@@ -305,3 +297,17 @@ export const Query_W_Dawon_DLV_REQ_REG_030100_000026 = `
       ON M.USER_ID = U.USER_ID
      AND M.ROOM_ID = ?
    WHERE U.USER_ID = ?`;
+
+/** 반품할 원 배송 잠금 조회 (DLV_REQ_ID, COMPANY_ID) — D-43 */
+export const Query_W_Dawon_DLV_REQ_REG_030100_000027 = `
+  SELECT DLV_REQ_ID      AS dlvReqId,
+         DLV_DT          AS dlvDt,
+         DLV_TYPE_CD     AS dlvTypeCd,
+         DLV_STS_CD      AS dlvStsCd,
+         FROM_PARTNER_ID AS fromPartnerId,
+         TO_PARTNER_ID   AS toPartnerId
+    FROM TB_DLV_REQ
+   WHERE DLV_REQ_ID = ?
+     AND COMPANY_ID = ?
+     AND DEL_YN = 'N'
+     FOR UPDATE`;

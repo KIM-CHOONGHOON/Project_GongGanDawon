@@ -222,3 +222,4 @@
 | 2026-12-20 | 수정 | F-14 반영: 배정 후보 기사에 소속 수락 조건 명시 (D-21) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_DLV_GRP_MNG_040000` → `A_MeerKat_DLV_GRP_MNG_040000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `App/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/App/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_DLV_GRP_MNG_040000` → `A_Dawon_DLV_GRP_MNG_040000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-41 결정 기록: APP 코드 개발 때 `W_Dawon_DLV_GRP_MNG_040000` §3.11의 확정 사항을 같게 적용 (문서만) | Claude Code |

@@ -83,6 +83,7 @@ router.post('/', async (req, res) => {
       products: b.products,
       memo: b.memo,
     },
+    orgDlvReqId: idOf(b.orgDlvReqId, /^D\d{11}$/, '원 배송'),
     learnYn: b.learnYn === 'Y' ? 'Y' : 'N',
     dupActionCd,
     dupDlvReqId: idOf(b.dupDlvReqId, /^D\d{11}$/, '배송 요청'),

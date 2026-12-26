@@ -23,6 +23,11 @@ import W_Dawon_DLV_DRV_LST_020000 from '../pages/user/dlv/W_Dawon_DLV_DRV_LST_02
 import W_Dawon_DLV_DRV_REG_020100 from '../pages/user/dlv/W_Dawon_DLV_DRV_REG_020100.jsx';
 import W_Dawon_DLV_REQ_LST_030000 from '../pages/user/dlv/W_Dawon_DLV_REQ_LST_030000.jsx';
 import W_Dawon_DLV_REQ_REG_030100 from '../pages/user/dlv/W_Dawon_DLV_REQ_REG_030100.jsx';
+import W_Dawon_DLV_REQ_DTL_030200 from '../pages/user/dlv/W_Dawon_DLV_REQ_DTL_030200.jsx';
+import W_Dawon_DLV_GRP_MNG_040000 from '../pages/user/dlv/W_Dawon_DLV_GRP_MNG_040000.jsx';
+import W_Dawon_DLV_STS_DSH_050000 from '../pages/user/dlv/W_Dawon_DLV_STS_DSH_050000.jsx';
+import W_Dawon_DLV_WRK_LST_060000 from '../pages/user/dlv/W_Dawon_DLV_WRK_LST_060000.jsx';
+import W_Dawon_DLV_WRK_REG_060100 from '../pages/user/dlv/W_Dawon_DLV_WRK_REG_060100.jsx';
 import W_Dawon_CHT_ROM_LST_010000 from '../pages/user/cht/W_Dawon_CHT_ROM_LST_010000.jsx';
 import W_Dawon_CHT_ROM_REG_010100 from '../pages/user/cht/W_Dawon_CHT_ROM_REG_010100.jsx';
 import W_Dawon_CHT_ROM_DTL_020000 from '../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx';
@@ -52,6 +57,11 @@ import {
   DLV_DRIVER_REG_PATH,
   DLV_REQUEST_PATH,
   DLV_REQUEST_REG_PATH,
+  DLV_REQUEST_DTL_PATH,
+  DLV_GROUP_PATH,
+  DLV_STATUS_PATH,
+  DLV_WORK_PATH,
+  DLV_WORK_REG_PATH,
   CHAT_PATH,
   NEW_CHAT_PATH,
 } from './paths.js';
@@ -124,6 +134,17 @@ export const router = createBrowserRouter([
       { path: DLV_COMPANY_PATH, element: <W_Dawon_DLV_CMP_REG_070000 /> },
       { path: DLV_REQUEST_PATH, element: <W_Dawon_DLV_REQ_LST_030000 /> },
       { path: DLV_REQUEST_REG_PATH, element: <W_Dawon_DLV_REQ_REG_030100 /> },
+      { path: DLV_REQUEST_DTL_PATH, element: <W_Dawon_DLV_REQ_DTL_030200 /> },
+      { path: DLV_GROUP_PATH, element: <W_Dawon_DLV_GRP_MNG_040000 /> },
+      { path: DLV_STATUS_PATH, element: <W_Dawon_DLV_STS_DSH_050000 /> },
+      {
+        // 기사 배차 목록 위에 수거·배송 확인 모달을 띄움
+        element: <W_Dawon_DLV_WRK_LST_060000 />,
+        children: [
+          { path: DLV_WORK_PATH, element: null },
+          { path: DLV_WORK_REG_PATH, element: <W_Dawon_DLV_WRK_REG_060100 /> },
+        ],
+      },
       // 거래처 목록 — 등록·수정은 목록을 그대로 둔 채 슬라이드 패널로 (2026-12-26, D-38)
       {
         element: <W_Dawon_DLV_PRT_LST_010000 />,

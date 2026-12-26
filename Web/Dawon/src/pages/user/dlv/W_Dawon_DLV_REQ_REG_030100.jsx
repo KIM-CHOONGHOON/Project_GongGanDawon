@@ -3,13 +3,13 @@
 // 거래처 직원이나 업체 사장·관리자(대신 등록)가 약속어 또는 직접 입력으로 오늘 배송·반품을 요청합니다.
 // 왼쪽에 입력·최근 등록, 오른쪽에 확인 카드를 둡니다. 카드에서 확정해야 등록됩니다(자동 등록 없음, D-06).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { IconArrowBackUp, IconArrowRight, IconX } from '@tabler/icons-react';
 import Card from '../../../components/common/Card.jsx';
 import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import { useAuth } from '../../../router/useAuth.js';
-import { CHAT_PATH, DLV_REQUEST_PATH, DLV_REQUEST_REG_PATH, INVITE_INBOX_PATH, LOGIN_PATH } from '../../../router/paths.js';
+import { DLV_REQUEST_DTL_PATH, DLV_REQUEST_PATH, DLV_REQUEST_REG_PATH, INVITE_INBOX_PATH, LOGIN_PATH } from '../../../router/paths.js';
 import { getCompanies, getInit, getRecent, postParse, postRequest, putReject } from '../../../api/W_Dawon_DLV_REQ_REG_030100.api.js';
 import styles from './W_Dawon_DLV_REQ_REG_030100.module.css';
 
@@ -63,6 +63,7 @@ function makeCard(info, src = {}) {
   return {
     key: `c${keySeq}`,
     parseLogId: src.parseLogId ?? null,
+    org: src.org ?? null, // 반품할 원 배송 { dlvReqId, slipDispNo } — 있으면 유형·구간을 바꿀 수 없습니다
     rawLine: src.rawLine ?? null,
     fromPartner: src.fromPartner ?? null,
     toPartner: src.toPartner ?? null,
@@ -154,6 +155,8 @@ export default function W_Dawon_DLV_REQ_REG_030100() {
 
 /** 한 업체의 요청 작업대 — 업체를 바꾸면 새로 만듭니다 */
 function RequestDesk({ companyId }) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [info, setInfo] = useState(null);
   const [recent, setRecent] = useState([]);
   const [error, setError] = useState('');
@@ -185,6 +188,15 @@ function RequestDesk({ companyId }) {
     }
   }, [companyId, loadRecent]);
   useEffect(() => { load(); }, [load]);
+
+  // 상세 화면의 "반품 요청"으로 들어오면 반대 방향 카드를 미리 채웁니다. 새로 고침 때 또 생기지 않게 state 는 바로 비웁니다
+  const returnOf = location.state?.returnOf;
+  useEffect(() => {
+    if (!info || !returnOf) return;
+    const { dlvReqId, slipDispNo, ...rest } = returnOf;
+    setCards((prev) => (prev.some((c) => c.org?.dlvReqId === dlvReqId) ? prev : [...prev, makeCard(info, { ...rest, dlvTypeCd: 'RETURN', org: { dlvReqId, slipDispNo } })]));
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [info, returnOf, navigate, location.pathname, location.search]);
 
   if (!info) {
     return error ? <EmptyState symbol="noWay" title={error} action={<Button variant="secondary" onClick={load}>다시 불러오기</Button>} /> : null;
@@ -229,6 +241,7 @@ function RequestDesk({ companyId }) {
     try {
       const d = await postRequest(companyId, {
         parseLogId: c.parseLogId ?? undefined,
+        orgDlvReqId: c.org?.dlvReqId,
         dlvTypeCd: c.v.dlvTypeCd, fromPartnerId: c.v.fromPartnerId, toPartnerId: c.v.toPartnerId,
         items: itemsOf(c), products: c.v.products, memo: c.v.memo.trim() || null,
         learnYn: c.learn ? 'Y' : 'N',
@@ -308,7 +321,7 @@ function RequestDesk({ companyId }) {
           <ul className={styles.recent}>
             {recent.map((r) => (
               <li key={r.dlvReqId}>
-                <div className={styles.recentHead}><b>{r.slipDispNo}</b><TypeBadge cd={r.dlvTypeCd} /><StsChip cd={r.dlvStsCd} />
+                <div className={styles.recentHead}><Link className={styles.link} to={`${DLV_REQUEST_DTL_PATH}?companyId=${companyId}&dlvReqId=${r.dlvReqId}`}>{r.slipDispNo}</Link><TypeBadge cd={r.dlvTypeCd} /><StsChip cd={r.dlvStsCd} />
                   <button type="button" className={styles.again} onClick={() => addCard({ ...r, memo: r.memo ?? '' })}>다시 쓰기</button>
                 </div>
                 <p className={styles.caption}>{r.fromPartnerNm} → {r.toPartnerNm} · {r.items.map((i) => `${BAG_NM[i.bagSizeCd]}${i.qty}`).join(' ')}</p>
@@ -321,7 +334,7 @@ function RequestDesk({ companyId }) {
       <div className={styles.right}>
         {info.lateYn === 'Y' && <p className={styles.band} role="status">접수 마감 시각({info.company.cutoffTm})이 지났습니다. 오늘 요청으로 받고 &quot;마감 후 요청&quot;으로 표시합니다.</p>}
         {done.length > 0 && <div className={styles.done} role="status">{done.map((t) => <p key={t}>{t}</p>)}</div>}
-        {cancels.map((c, i) => <CancelNote key={`${c.slipDispNo}-${i}`} card={c} onClose={() => setCancels((prev) => prev.filter((x) => x !== c))} />)}
+        {cancels.map((c, i) => <CancelNote key={`${c.slipDispNo}-${i}`} companyId={companyId} card={c} onClose={() => setCancels((prev) => prev.filter((x) => x !== c))} />)}
         {cards.map((c) => (
           <RequestCard key={c.key} c={c} info={info} disabled={c.busy || allBusy} onPatch={(n) => patch(c.key, n)} onValue={(n) => patchV(c, n)}
             onRegister={() => registerOne(c)} onDrop={() => drop(c)} />
@@ -355,7 +368,7 @@ function RequestCard({ c, info, disabled, onPatch, onValue, onRegister, onDrop }
       <div className={styles.field}>
         <label className={styles.field}>
           <span>{label} ({PARTNER_TYPE_NM[typeCd]})</span>
-          <select className={`${styles.input} ${v[key] ? '' : styles.need}`} value={v[key]} disabled={disabled} onChange={(e) => onValue({ [key]: e.target.value })}>
+          <select className={`${styles.input} ${v[key] ? '' : styles.need}`} value={v[key]} disabled={disabled || !!c.org} onChange={(e) => onValue({ [key]: e.target.value })}>
             <option value="">고르세요</option>
             {opts.map((p) => <option key={p.partnerId} value={p.partnerId}>{p.partnerNm}</option>)}
           </select>
@@ -378,10 +391,11 @@ function RequestCard({ c, info, disabled, onPatch, onValue, onRegister, onDrop }
         <button type="button" className={styles.iconButton} aria-label="이 요청 제외" onClick={onDrop} disabled={disabled}><IconX size={18} aria-hidden="true" /></button>
       </header>
       {c.rawLine && <p className={styles.raw}>“{c.rawLine}”</p>}
+      {c.org && <p className={styles.caption}>{c.org.slipDispNo} 배송의 반품입니다. 돌려보낼 봉투 수량을 확인해 주세요.</p>}
       {c.timeIgnored && <p className={styles.caption}>입력한 날짜·시간은 쓰지 않고 오늘 배송으로 등록합니다.</p>}
       <div className={styles.seg} role="group" aria-label="유형">
         {['DELIVERY', 'RETURN'].map((t) => (
-          <button type="button" key={t} aria-pressed={v.dlvTypeCd === t} className={v.dlvTypeCd === t ? styles.segOn : ''} disabled={disabled}
+          <button type="button" key={t} aria-pressed={v.dlvTypeCd === t} className={v.dlvTypeCd === t ? styles.segOn : ''} disabled={disabled || !!c.org}
             onClick={() => { if (t !== v.dlvTypeCd) onValue({ dlvTypeCd: t, fromPartnerId: v.toPartnerId, toPartnerId: v.fromPartnerId }); }}>{TYPE_NM[t]}</button>
         ))}
       </div>
@@ -458,8 +472,8 @@ function RequestCard({ c, info, disabled, onPatch, onValue, onRegister, onDrop }
   );
 }
 
-/** 취소 약속어 안내 — 취소는 거래처 방의 배송 탭에서 합니다 */
-function CancelNote({ card, onClose }) {
+/** 취소 약속어 안내 — 취소는 상세 화면에서 합니다 */
+function CancelNote({ companyId, card, onClose }) {
   const t = card.cancelTarget;
   return (
     <section className={styles.card} aria-label="취소 안내">
@@ -472,8 +486,8 @@ function CancelNote({ card, onClose }) {
       {t && <p className={styles.body}>{t.fromPartnerNm} → {t.toPartnerNm} {TYPE_NM[t.dlvTypeCd]} 요청입니다.</p>}
       {t && t.dlvStsCd !== 'CANCELED' && (
         <p className={styles.caption}>
-          취소는 거래처 방의 배송 탭에서 할 수 있습니다.{' '}
-          {t.roomId ? <Link className={styles.link} to={`${CHAT_PATH}/${t.roomId}`}>거래처 방 열기</Link> : '참여 중인 거래처 방이 없으면 배송업체에 요청해 주세요.'}
+          취소할 요청이 맞는지 확인한 뒤 상세 화면에서 취소해 주세요.{' '}
+          <Link className={styles.link} to={`${DLV_REQUEST_DTL_PATH}?companyId=${companyId}&dlvReqId=${t.dlvReqId}`}>상세 보기</Link>
         </p>
       )}
     </section>

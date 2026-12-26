@@ -44,20 +44,26 @@
 | Route | `Route_W_Dawon_DLV_REQ_DTL_030200` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_REQ_DTL_030200.js` |
 | Service | `Service_W_Dawon_DLV_REQ_DTL_030200` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_REQ_DTL_030200.js` |
 | Query 파일 | `Query_W_Dawon_DLV_REQ_DTL_030200` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_REQ_DTL_030200.js` |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000001` | 요청 상세 (거래처·묶음·기사, 전표번호) |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000002` | 품목 목록 |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000001` | 요청 상세 (거래처·묶음·기사, 품목·종류, 원 배송 전표) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000002` | (폐지 2026-12-26, `_000001`에 합침) 품목 목록 |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000003` | 상태 이력 목록 |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000004` | 증빙 파일 목록 (만료 상태 포함) |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000005` | 조회 권한 확인 (요청 거래처 수락·활동 소속 여부) |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000006` | 요청 잠금 조회 (FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000004` | (보류 2026-12-26, R2 연결 뒤) 증빙 파일 목록 (만료 상태 포함) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000005` | 내 거래처 확인 (수락·활동 소속 또는 직원 확인된 사업자 회원) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000006` | 요청 잠금 조회 (거래처 방 포함, FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000007` | 요청 취소 (CANCELED, 버전 증가) |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000008` | 상태 이력 등록 |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000009` | 기사·요청자 알림 등록 |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000010` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000010` | (보류 2026-12-26, 소켓 현황을 만들 때) 당일 현황 집계 |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000011` | 거래 대화방 취소 안내 메시지 등록 |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000012` | 대화방 최근 메시지 갱신 |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000013` | 요청 단위 종류 목록 |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000014` | 전표번호로 요청ID 조회 (같은 업체·배송일자) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000013` | (폐지 2026-12-26, `_000001`에 합침) 요청 단위 종류 목록 |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000014` | (폐지 2026-12-26) 전표번호로 요청ID 조회 (같은 업체·배송일자) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000015` | 이 업체에서 내 역할·업체 상태 |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000016` | 묶음 잠금 조회 (FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000017` | 묶음 안 요청 상태 (취소 제외, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000018` | 묶음 상태 갱신 (취소 뒤 마감·편성 중) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000019` | 거래처 방 참여자별 안 읽은 수 (room:updated 발신용) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000020` | 거래처 방에서 보일 내 이름 |
 
 ## 3. 입출력 스펙
 
@@ -111,6 +117,21 @@
 - 취소 시 거래 대화방 안내 메시지(`_000011`)와 알림(`_000009`) 문구에 전표번호를 넣습니다.
 - 조회 권한의 거래처 소속은 `ACCEPTED`·활동 중인 소속만 인정합니다(F-10).
 
+### 3.4 개발 확정 사항 (D-43, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+| API | 확정 내용 |
+|---|---|
+| `GET /?dlvReqId=` | 전표번호 조회는 없앰. `req`·`logs[]`·`roleCd`(`MANAGER`·`PARTNER`·`DRIVER`)·`canCancelYn`·`cancelBlockNm`·`canReturnYn`. 볼 수 없는 사람에게는 `4040` |
+| `PUT /cancel` | `dlvReqId`·`versionNo`·`cancelReason`(10~500자)·`recoverMemo`(수거 뒤 필수, 2~200자) |
+
+- **볼 수 있는 사람**: 업체 사장·관리자, 출발·도착 거래처의 수락한 직원 또는 같은 번호로 확인된 사업자 회원, 배정 기사(보기만). 거래처의 주소·전화는 업체 사람에게만
+- **취소**: 배송일자가 오늘 이후인 요청만(`PAST_DATE`). 거래처는 수거 전까지, 사장·관리자는 배송 완료 전까지. 기사와 요청자에게 알리고 출발·도착 거래처 방에 사유를 남김
+- **반품**: 배송 완료 뒤 3개월 안이면 "반품 요청" → `W_Dawon_DLV_REQ_REG_030100`에 반대 방향 카드를 채워 열고 `ORG_DLV_REQ_ID`로 연결
+- **화면**: 슬라이드 패널 대신 한 장짜리 화면(역할마다 들어오는 곳이 달라서). 주소 `?companyId=&dlvReqId=`, "돌아가기"는 보던 화면으로
+- 증빙 사진 목록은 R2 연결 뒤. 대화방 배송 탭의 취소는 그대로 유지
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -128,6 +149,7 @@
 | `TB_CHAT_MSG` | INSERT |  |
 | `TB_CHAT_ROOM` | UPDATE |  |
 | `TB_DLV_REQ_PRODUCT` | SELECT | 요청 단위 종류 (F-13) |
+| `TB_DLV_COMPANY`·`TB_CHAT_ROOM_MBR` | SELECT | 업체 역할·상태, 거래처 방 알림용 (D-43) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -157,3 +179,4 @@
 | 2026-12-20 | 수정 | F-13 반영: 전표번호 표시·전표번호 조회, 요청 단위 종류, 약속어 취소 카드 연결 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_REQ_DTL_030200` → `W_MeerKat_DLV_REQ_DTL_030200` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_REQ_DTL_030200` → `W_Dawon_DLV_REQ_DTL_030200` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-43 확정·FE·BE 개발 완료: 역할별 상세·취소·반품 연결, 한 장짜리 화면, Query `_000015`~`_000020` 신규. 증빙 사진은 R2 연결 뒤로 보류 | Claude Code |

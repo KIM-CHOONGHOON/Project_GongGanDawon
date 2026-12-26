@@ -41,11 +41,14 @@
 | Route | `Route_W_Dawon_DLV_WRK_LST_060000` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_WRK_LST_060000.js` |
 | Service | `Service_W_Dawon_DLV_WRK_LST_060000` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_WRK_LST_060000.js` |
 | Query 파일 | `Query_W_Dawon_DLV_WRK_LST_060000` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_WRK_LST_060000.js` |
-| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000001` | 내 배차 묶음 목록 (일자) |
-| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000002` | 묶음별 요청·거래처 (단계 기준, 주소·전화·메모·전표번호) |
-| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000003` | 품목 목록 (요청ID 목록) |
-| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000004` | 묶음 없는 개별 배정 요청 (전표번호) |
-| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000005` | 요청 단위 종류 목록 (요청ID 목록) |
+| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000001` | (폐지 2026-12-26, `_000002`에 합침) 내 배차 묶음 목록 |
+| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000002` | 기사가 그날 맡은 요청 (묶음, 출발·도착 주소·전화·메모, 품목·종류, 되돌릴 이력) |
+| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000003` | (폐지 2026-12-26, `_000002`에 합침) 품목 목록 |
+| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000004` | (폐지 2026-12-26, `_000002`에 합침) 묶음 없는 개별 배정 요청 |
+| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000005` | (폐지 2026-12-26, `_000002`에 합침) 요청 단위 종류 목록 |
+| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000006` | 활동 기사 목록 (사장·관리자의 기사 선택용) |
+| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000007` | 내가 속한 업체 (사장·관리자·기사) |
+| Query | `Query_W_Dawon_DLV_WRK_LST_060000_000008` | 끝나지 않은 지난 날짜 (날짜별 건수, 최근 5일치) |
 
 ## 3. 입출력 스펙
 
@@ -75,6 +78,20 @@
 - 배차 카드에 전표번호 `slipNo`(4자리)·`slipDispNo`(`MMDD-0000`), 요청 단위 종류 `products[]`(`TB_DLV_REQ_PRODUCT`)를 추가합니다(`_000005`). 카드 좌측 상단 "1220-0015", 봉투 배지 아래 종류 칩.
 - 기사가 전화로 문의받을 때 전표번호로 찾을 수 있도록 상단 검색에 4자리 입력을 둡니다(FE 필터, 서버 조건 없음).
 
+### 3.3 개발 확정 사항 (D-42, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+| API | 확정 내용 |
+|---|---|
+| `GET /companies` | 신규. 내가 속한 업체와 역할(기사·사장·관리자) |
+| `GET /?dlvDt=&driverUserId=` | `stepCd`는 없앰 — 그날 맡은 요청을 한 번에 주고 화면이 단계별로 나눔. `canConfirmYn`·`requests[]`·`past[]`·`drivers[]`. 기사는 본인 것만(`driverUserId`를 다르게 주면 `4030`), 사장·관리자는 기사를 골라 **보기만** |
+
+- **화면**: 수거할 곳 / 배송할 곳 / 완료 3단계. 수거는 출발지, 배송은 도착지별로 모으고 전화 걸기·주소·거래처 메모를 표시. 한 곳 전체 또는 고른 요청만 확인
+- 확인·되돌리기는 `W_Dawon_DLV_WRK_REG_060100` 모달(라우터 state로 전달). 되돌리기 버튼은 5분 안에만 보임
+- 끝나지 않은 지난 날짜 배송이 있으면 위쪽에 안내. 30초마다 다시 조회
+- 진입: 헤더 "기사 배차", 배송 현황의 "기사별 목록"
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -84,6 +101,7 @@
 | `TB_DLV_REQ_ITEM` | SELECT |  |
 | `TB_DLV_PARTNER` | SELECT | 기사에게 전화번호 노출 |
 | `TB_DLV_REQ_PRODUCT` | SELECT | 요청 단위 종류 (F-13) |
+| `TB_DLV_COMPANY_MBR`·`TB_DLV_COMPANY`·`TB_DLV_STATUS_LOG` | SELECT | 업체·기사 선택, 되돌릴 이력 (D-42) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -106,3 +124,4 @@
 | 2026-12-20 | 수정 | F-13 반영: 배차 카드 전표번호·종류 표시 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_WRK_LST_060000` → `W_MeerKat_DLV_WRK_LST_060000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_WRK_LST_060000` → `W_Dawon_DLV_WRK_LST_060000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-42 확정·FE·BE 개발 완료: 단계별·갈 곳별 목록, 사장·관리자 조회, 지난 날짜 안내, `GET /companies` 신규, Query `_000006`~`_000008` 신규(`_000001`·`_000003`~`_000005`는 `_000002`에 합침) | Claude Code |

@@ -9,7 +9,7 @@ import Card from '../../../components/common/Card.jsx';
 import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import { useAuth } from '../../../router/useAuth.js';
-import { CHAT_PATH, DLV_COMPANY_PATH, DLV_DRIVER_PATH, DLV_PARTNER_PATH, DLV_REQUEST_PATH, LOGIN_PATH, PROFILE_PATH } from '../../../router/paths.js';
+import { CHAT_PATH, DLV_COMPANY_PATH, DLV_DRIVER_PATH, DLV_GROUP_PATH, DLV_PARTNER_PATH, DLV_REQUEST_PATH, DLV_STATUS_PATH, LOGIN_PATH, PROFILE_PATH } from '../../../router/paths.js';
 import { getCompanyInfo, postCompany, postRoom, putSetting } from '../../../api/W_Dawon_DLV_CMP_REG_070000.api.js';
 import { MemberTab, ZoneTab } from './W_Dawon_DLV_CMP_REG_070000.Tabs.jsx';
 import styles from './W_Dawon_DLV_CMP_REG_070000.module.css';
@@ -118,7 +118,9 @@ export default function W_Dawon_DLV_CMP_REG_070000() {
               {myCompanies.map((c) => <option key={c.companyId} value={c.companyId}>{c.companyNm} ({ROLE_NM[c.companyRoleCd]})</option>)}
             </select>
           )}
+          {company.companyStsCd === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_STATUS_PATH}?companyId=${company.companyId}`)}>배송 현황</Button>}
           {company.companyStsCd === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_REQUEST_PATH}?companyId=${company.companyId}`)}>배송 요청 목록</Button>}
+          {company.companyStsCd === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_GROUP_PATH}?companyId=${company.companyId}`)}>묶음·배차</Button>}
           {company.companyStsCd === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_PARTNER_PATH}?companyId=${company.companyId}`)}>거래처 관리</Button>}
           {company.companyStsCd === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_DRIVER_PATH}?companyId=${company.companyId}`)}>기사 관리</Button>}
           {open.canOpenYn === 'Y' && <Button size="sm" variant="secondary" onClick={() => setOpening(true)}>+ 업체 개설</Button>}

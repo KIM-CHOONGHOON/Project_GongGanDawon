@@ -44,19 +44,22 @@
 | Route | `Route_W_Dawon_DLV_WRK_REG_060100` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_WRK_REG_060100.js` |
 | Service | `Service_W_Dawon_DLV_WRK_REG_060100` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_WRK_REG_060100.js` |
 | Query 파일 | `Query_W_Dawon_DLV_WRK_REG_060100` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_WRK_REG_060100.js` |
-| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000001` | 업체 설정 조회 (배송 파일 보관 일수) |
-| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000002` | 요청 잠금 조회 (본인 배정, 전표번호, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000001` | (보류 2026-12-26, R2 연결 뒤) 업체 설정 조회 (배송 파일 보관 일수) |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000002` | 요청 잠금 조회 (본인 배정, 거래처 방, FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000003` | 요청 상태 갱신 (수거·배송 완료, 버전 증가) |
-| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000004` | 상태 이력 등록 (위치·기기 시각·메모) |
-| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000005` | 배송 증빙 파일 등록 |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000004` | 상태 이력 등록 (메모) |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000005` | (보류 2026-12-26, R2 연결 뒤) 배송 증빙 파일 등록 |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000006` | 되돌리기 대상 이력 조회 (본인, 5분 이내) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000007` | 요청 상태 되돌리기 |
-| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000008` | 묶음 잔여 건수 (완료·취소 제외) |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000008` | 묶음 안 요청 상태 (취소 제외, FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000009` | 묶음 상태 갱신 (마감·복원) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000010` | 요청자 알림 등록 |
-| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000011` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000011` | (보류 2026-12-26, 소켓 현황을 만들 때) 당일 현황 집계 |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000012` | 거래 대화방 안내 메시지 등록 |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000013` | 대화방 최근 메시지 갱신 |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000014` | 묶음 잠금 조회 (FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000015` | 거래처 방 참여자별 안 읽은 수 (room:updated 발신용) |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000016` | 거래처 방에서 보일 내 이름 |
 
 ## 3. 입출력 스펙
 
@@ -109,6 +112,20 @@
 
 - 확인 응답에 `slipDispNo`를 추가하고, 요청자 알림(`_000010`)·거래 대화방 안내(`_000012`) 문구에 전표번호를 넣습니다("전표 1220-0015 배송 완료").
 
+### 3.5 개발 확정 사항 (D-42, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+| API | 확정 내용 |
+|---|---|
+| `POST /presign` | **보류**. Cloudflare R2가 연결되지 않아 증빙 사진은 이번에 넣지 않음 |
+| `POST /confirm` | `actionCd` `PICKUP`(배차 → 수거)·`DELIVER`(수거 → 배송 완료), 1~100건, 메모 0~200자. 건별 `OK`·`CONFLICT`·`INVALID_STATUS`·`NOT_FOUND`와 `okCnt`. 위치·기기 시각·파일은 받지 않음 |
+| `PUT /undo` | `dlvStsLogId`. 본인이 남긴 그 요청의 마지막 처리만, 5분 이내(`UNDO_EXPIRED`·`CHANGED`). 되돌린 기록도 이력에 남김 |
+
+- 기사 본인 배정 건만. 사장·관리자는 대신 확인할 수 없음
+- 묶음이 모두 배송 완료되면 마감, 되돌리면 다시 배차 상태
+- 한 번 확인할 때 요청자 알림은 사람마다 하나, 출발·도착 **거래처 방 메시지도 방마다 하나**로 묶음
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -122,6 +139,7 @@
 | `TB_NOTICE_MSG` | INSERT |  |
 | `TB_CHAT_MSG` | INSERT |  |
 | `TB_CHAT_ROOM` | UPDATE |  |
+| `TB_CHAT_ROOM_MBR`·`TB_USER` | SELECT | 거래처 방 알림용 (D-42) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -153,3 +171,4 @@
 | 2026-12-20 | 수정 | F-13 반영: 확인 결과·안내 문구 전표번호 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_WRK_REG_060100` → `W_MeerKat_DLV_WRK_REG_060100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_WRK_REG_060100` → `W_Dawon_DLV_WRK_REG_060100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-42 확정·FE·BE 개발 완료: 수거·배송 완료 확인, 5분 되돌리기. 증빙 사진(`/presign`, `_000001`·`_000005`)은 R2 연결 뒤로 보류, Query `_000014`~`_000016` 신규 | Claude Code |

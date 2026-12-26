@@ -1,7 +1,7 @@
 // W_Dawon_DLV_REQ_LST_030000 — 배송 요청 통합 목록 (WEB 일반 사용자, 2026-12-26, D-40)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록).md
 // 업체 사장·관리자가 들어온 배송·반품 요청을 전체·소매점별·도매점별로 보고 접수합니다.
-// 화면이 보이는 동안 30초마다 다시 조회합니다. 취소는 대화방에서 합니다(상세 화면 030200 개발 전).
+// 화면이 보이는 동안 30초마다 다시 조회합니다. 취소는 상세 화면(030200)에서 합니다.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { IconArrowBackUp, IconArrowRight } from '@tabler/icons-react';
@@ -11,7 +11,7 @@ import EmptyState from '../../../components/common/EmptyState.jsx';
 import Pagination from '../../../components/common/Pagination.jsx';
 import SlidePanel from '../../../components/common/SlidePanel.jsx';
 import { useAuth } from '../../../router/useAuth.js';
-import { CHAT_PATH, DLV_COMPANY_PATH, DLV_REQUEST_PATH, DLV_REQUEST_REG_PATH, LOGIN_PATH } from '../../../router/paths.js';
+import { DLV_COMPANY_PATH, DLV_GROUP_PATH, DLV_REQUEST_DTL_PATH, DLV_REQUEST_PATH, DLV_REQUEST_REG_PATH, DLV_STATUS_PATH, LOGIN_PATH } from '../../../router/paths.js';
 import { getCompanies, getDetail, getRequests, getSummary, putAccept } from '../../../api/W_Dawon_DLV_REQ_LST_030000.api.js';
 import styles from './W_Dawon_DLV_REQ_LST_030000.module.css';
 
@@ -101,6 +101,8 @@ export default function W_Dawon_DLV_REQ_LST_030000() {
             </select>
           )}
           <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_COMPANY_PATH}${search}`)}>배송업체 설정</Button>
+          {company.companyStsCd === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_STATUS_PATH}${search}`)}>배송 현황</Button>}
+          {company.companyStsCd === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_GROUP_PATH}${search}`)}>묶음·배차</Button>}
           {company.companyStsCd === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => navigate(`${DLV_REQUEST_REG_PATH}${search}`)}>+ 대신 등록</Button>}
         </div>
       </div>
@@ -329,7 +331,7 @@ function RequestBoard({ companyId }) {
   );
 }
 
-/** 요청 상세 — 품목·메모·상태 이력. 취소는 대화방 링크로 안내합니다 */
+/** 요청 상세 — 품목·메모·상태 이력. 취소·반품은 상세 화면에서 합니다 */
 function DetailPanel({ companyId, dlvReqId, busy, onClose, onAccept }) {
   const [d, setD] = useState(null);
   const [error, setError] = useState('');
@@ -368,11 +370,7 @@ function DetailPanel({ companyId, dlvReqId, busy, onClose, onAccept }) {
               </li>
             ))}
           </ol>
-          {r.cancelableYn === 'Y' && (
-            <p className={styles.caption}>
-              취소는 대화방의 배송 탭에서 합니다. {r.roomId ? <Link className={styles.link} to={`${CHAT_PATH}/${r.roomId}`}>대화방 열기</Link> : '참여 중인 관련 대화방이 없습니다.'}
-            </p>
-          )}
+          <Link className={styles.link} to={`${DLV_REQUEST_DTL_PATH}?companyId=${companyId}&dlvReqId=${r.dlvReqId}`}>{r.cancelableYn === 'Y' ? '전체 보기·취소' : '전체 보기'}</Link>
         </div>
       )}
     </SlidePanel>

@@ -1,0 +1,35 @@
+/* W_Dawon_DLV_WRK_LST_060000 — 기사 배차 목록. 색·글꼴은 tokens.css 변수만 씁니다 (DESIGN_SYSTEM.md §4.2·§4.3). */
+.page { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.topRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.inline, .toolbar { display: flex; align-items: center; gap: var(--space-2); }
+.title { font: var(--font-h1); color: var(--color-text); margin: 0; }
+.h2 { font: var(--font-h2); color: var(--color-text); margin: 0; }
+.caption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
+.error { font: var(--font-body); color: var(--color-alert); margin: 0; }
+.done { font: var(--font-body); color: var(--color-text); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-button); background: var(--color-success-10); }
+.band { margin: 0; padding: var(--space-2) var(--space-4); border-radius: var(--radius-button); background: var(--color-primary-10); font: var(--font-body); color: var(--color-text); }
+.linkButton { min-height: var(--touch-min); margin-left: var(--space-2); padding: 0 var(--space-1); border: 0; background: transparent; font: var(--font-body-strong); color: var(--color-text); text-decoration: underline; cursor: pointer; }
+.input { box-sizing: border-box; min-height: var(--touch-min); max-width: 320px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); font: var(--font-body); color: var(--color-text); }
+.input:focus { outline: none; border-color: var(--color-primary); }
+
+.tabs { display: flex; border-bottom: 1px solid var(--color-border); }
+.tabs button { min-height: var(--touch-min); padding: 0 var(--space-6); border: 0; border-bottom: 2px solid transparent; background: transparent; font: var(--font-body); color: var(--color-text-60); cursor: pointer; }
+.tabs .tabOn { border-bottom-color: var(--color-primary); font: var(--font-body-strong); color: var(--color-text); }
+
+.place { display: flex; flex-direction: column; gap: var(--space-2); }
+.placeHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.placeInfo { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); font: var(--font-body); color: var(--color-text); }
+.contact svg { vertical-align: -3px; color: var(--color-text-60); }
+.tel { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--touch-min); font: var(--font-body-strong); color: var(--color-text); }
+.memo { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-button); background: var(--color-bg); font: var(--font-caption); color: var(--color-text); white-space: pre-wrap; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; border-top: 1px solid var(--color-border); font: var(--font-body); color: var(--color-text); }
+.list input { flex: none; width: 22px; height: 22px; accent-color: var(--color-primary); cursor: pointer; }
+.slip { flex: none; padding: var(--space-3) 0; font: var(--font-body-strong); color: var(--color-text); }
+.route { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.bags { display: inline-flex; gap: var(--space-1); }
+.bag { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-pill); font: var(--font-micro); }
+.bag b { font: 700 15px/22px var(--font-family); }
+.badge { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 var(--space-2); border: 1px solid var(--color-text); border-radius: var(--radius-pill); font: var(--font-micro); }
+.actionBar { position: sticky; bottom: var(--space-4); display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-primary); border-radius: var(--radius-card); background: var(--color-card); box-shadow: var(--shadow-modal); font: var(--font-body); color: var(--color-text); }

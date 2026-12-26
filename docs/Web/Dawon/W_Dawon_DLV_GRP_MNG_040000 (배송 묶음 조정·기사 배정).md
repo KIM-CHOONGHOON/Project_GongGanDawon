@@ -46,26 +46,31 @@
 | Route | `Route_W_Dawon_DLV_GRP_MNG_040000` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_GRP_MNG_040000.js` |
 | Service | `Service_W_Dawon_DLV_GRP_MNG_040000` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_GRP_MNG_040000.js` |
 | Query 파일 | `Query_W_Dawon_DLV_GRP_MNG_040000` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_GRP_MNG_040000.js` |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000001` | 묶음 목록 (일자, 기사·봉투 합계·건수) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000002` | 묶음별 요청 목록 (거래처 순, 전표번호) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000003` | 미배정 요청 목록 (추천 권역 포함, 전표번호) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000001` | 묶음 목록 (일자, 기사·상태, 순서) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000002` | 그날의 요청 (취소 제외, 미배정 포함, 권역·품목·종류) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000003` | (폐지 2026-12-26, `_000002`에 합침) 미배정 요청 목록 |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000004` | 활동 기사 목록 (당일 배정 수, 활동·수락 기사만) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000005` | 업체 설정 조회 (묶음 반경·상한) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000006` | 자동 묶음 대상 요청 (묶음 기준 거래처 좌표·권역) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000005` | 업체 설정 잠금 조회 (봉투 상한, 묶음 변경을 한 줄로 세움, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000006` | 권역 확인 (같은 업체, 사용 중) |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000007` | 묶음 등록 |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000008` | 묶음 잠금 조회 (FOR UPDATE) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000009` | 묶음 정보 수정 (이름·순서·중심, 버전 증가) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000009` | 묶음 이름 변경 (버전 증가) |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000010` | 묶음 삭제 (논리 삭제, 빈 묶음) |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000011` | 요청 잠금 조회 (FOR UPDATE) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000012` | 요청 묶음 변경 (버전 증가) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000013` | 배차 확정 (묶음 DISPATCHED·기사) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000014` | 묶음 요청 일괄 배정 (ASSIGNED·기사) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000015` | 배차 해제 (ACCEPTED·묶음·기사 해제) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000012` | 요청의 묶음·상태·기사 변경 (배차·배차 해제, 버전 증가) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000013` | 묶음 상태·기사 변경 (배차 확정·편성 중·마감, 버전 증가) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000014` | (폐지 2026-12-26, `_000012`에 합침) 묶음 요청 일괄 배정 |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000015` | (폐지 2026-12-26, `_000012`에 합침) 배차 해제 |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000016` | 상태 이력 등록 |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000017` | 거래처 기본 권역 변경 |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000018` | 기사 알림 등록 |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000019` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000020` | 요청 단위 종류 목록 (요청ID 목록) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000019` | (보류 2026-12-26, 소켓 현황을 만들 때) 당일 현황 집계 |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000020` | (폐지 2026-12-26, `_000002`에 합침) 요청 단위 종류 목록 |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000021` | 묶음 안 요청 잠금 조회 (취소 제외, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000022` | 기사 활동 여부 잠금 확인 (배차 직전, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000023` | 내 업체 목록 (사장·관리자, 업체 선택용) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000024` | 업체 봉투 상한 조회 (화면 표시용) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000025` | 사용 중인 권역 목록 (새 묶음용) |
 
 ## 3. 입출력 스펙
 
@@ -183,6 +188,27 @@
 - 소속 판정(결정 D-21): 업체·거래처 구성원은 `ACTIVE_YN='Y'`·`JOIN_STS_CD='ACCEPTED'`, 그룹 회원은 `JOIN_STS_CD='ACCEPTED'`·`DEL_YN='N'`인 행만 소속으로 봅니다. 수락 대기(`REQUESTED`)·거절·취소 행은 권한·목록·알림·대화방 참여 어디에도 쓰지 않습니다.
 - 배정 후보 기사(`_000004`)는 활동·수락한 기사만입니다. 배차 확정 시 서비스는 기사 행을 다시 확인하고, 수락 전이거나 활동 해제면 `4090`.
 
+### 3.11 개발 확정 사항 (D-41, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+| API | 확정 내용 |
+|---|---|
+| `GET /companies` | 신규. 내가 활동 중인 사장·관리자인 업체 |
+| `GET /?dlvDt=` | 비우면 오늘. `groups[]`·`requests[]`(취소 제외, `dlvGroupId`가 null이면 미배정, `recommendGroupId`)·`drivers[]`(그날 맡은 건수)·`zones[]`·`groupMaxBag`. 요청은 한 목록으로 주고 화면이 묶음별로 나눔 |
+| `POST /auto` | 묶음에 없는 요청·접수 건만 **소매점 권역별** 편성 중 묶음에 넣음. 같은 소매점은 나누지 않고, 봉투 상한을 넘으면 "강남권 2"처럼 새 묶음. 권역이 없으면 "권역 미지정". 직접 옮긴 요청과 배차된 묶음은 그대로 |
+| `POST /group`·`PUT /group` | 이름 1~30자, 같은 날 같은 이름 불가(`DUP_NAME`). 순서 변경은 제외 |
+| `PUT /group/delete` | 빈 묶음만(`NOT_EMPTY`) |
+| `PUT /move` | 1~200건, 하나라도 어긋나면 전부 되돌림. **배차된 묶음에 넣으면 그 기사에게 바로 배정**, 미배정·편성 중 묶음으로 옮기면 배차 해제. 수거한 뒤에는 불가(`NOT_MOVABLE`) |
+| `PUT /dispatch` | 배차 확정. 수거 전이면 기사 변경도 가능(`PICKED_UP`·`SAME_DRIVER`·`EMPTY_GROUP`). 배정 직전에 기사 활동 여부를 잠금 조회(`DRIVER_INACTIVE`) |
+| ~~`PUT /release`~~ | 폐지. `/move`에서 `toGroupId`를 비우면 배차 해제 |
+
+- **거리 기준 묶음 제외**: 주소를 좌표로 바꾸는 기능(`common/geo`)이 없어 업체 설정의 묶음 반경은 아직 쓰지 않음
+- **묶음 상태**: 안의 요청이 모두 배송 완료면 마감(`CLOSED`), 되돌리면 다시 배차, 모두 빠지면 편성 중(`DRAFT`)
+- **동시 변경**: 업체 행부터 잠가 한 줄로 세우고 묶음·요청 버전을 비교. 다르면 `VERSION` 안내 뒤 최신 내용을 다시 표시
+- **알림**: 기사마다 하나로 묶음(배정·추가·배차 해제). 소켓은 `notice:new`와 대화방 요청의 `dlv:changed`만 발신
+- **화면**: 끌어 놓기와 "선택 → 옮기기"를 함께 제공(키보드로도 가능), 30초마다 다시 조회(끌거나 저장하는 중에는 쉼)
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -198,6 +224,7 @@
 | `TB_USER` | SELECT |  |
 | `TB_NOTICE_MSG` | INSERT |  |
 | `TB_DLV_REQ_PRODUCT` | SELECT | 요청 단위 종류 (F-13) |
+| `TB_DLV_COMPANY_MBR`·`TB_USER` | SELECT | 업체 선택, 기사 활동 확인 (D-41) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -227,3 +254,4 @@
 | 2026-12-20 | 수정 | F-14 반영: 배정 후보 기사에 소속 수락 조건 명시 (D-21) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_GRP_MNG_040000` → `W_MeerKat_DLV_GRP_MNG_040000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_GRP_MNG_040000` → `W_Dawon_DLV_GRP_MNG_040000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-41 확정·FE·BE 개발 완료: 권역·봉투 상한 기준 자동 묶음, 이동·배차·기사 변경, `/release` 폐지(`/move`로 합침), `GET /companies` 신규, Query `_000021`~`_000025` 신규 | Claude Code |
