@@ -133,7 +133,15 @@ export default function W_Dawon_DLV_CMP_REG_070000() {
           승인 대기 중입니다. 승인되면 배송 요청을 받을 수 있어요. 설정·구성원·권역은 지금 준비할 수 있습니다.
         </p>
       )}
-      {company.companyStsCd === 'SUSPENDED' && <p className={styles.error} role="alert">정지된 업체입니다. 내용을 볼 수만 있습니다. 알림의 사유를 확인해 주세요.</p>}
+      {company.companyStsCd === 'SUSPENDED' && <p className={styles.error} role="alert">정지된 업체입니다. 내용을 볼 수만 있습니다.</p>}
+      {/* 관리자(W_Dawon_DLV_CMP_REG_570000)가 남긴 보완 요청·정지 사유 (D-36) */}
+      {company.companyStsCd !== 'ACTIVE' && company.stsReasonCn && (
+        <div className={styles.reasonBox}>
+          <strong>{company.companyStsCd === 'PENDING' ? '보완 요청' : '정지 사유'}</strong>
+          <span className={styles.caption}>{String(company.stsChgDt).slice(0, 16)}</span>
+          <p>{company.stsReasonCn}</p>
+        </div>
+      )}
       {company.companyRoleCd === 'MANAGER' && <p className={styles.caption}>관리자는 보기만 할 수 있습니다. 변경은 사장에게 요청해 주세요.</p>}
 
       <div className={styles.tabs} role="tablist" aria-label="배송업체 설정">

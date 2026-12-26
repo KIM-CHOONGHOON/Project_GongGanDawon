@@ -26,6 +26,8 @@ export const Query_W_Dawon_DLV_CMP_REG_070000_000002 = `
          TEL_NO              AS telNo,
          ADDR                AS addr,
          COMPANY_STS_CD      AS companyStsCd,
+         STS_REASON_CN       AS stsReasonCn,
+         STS_CHG_DT          AS stsChgDt,
          CUTOFF_TM           AS cutoffTm,
          AUTO_ACCEPT_YN      AS autoAcceptYn,
          GROUP_RADIUS_M      AS groupRadiusM,

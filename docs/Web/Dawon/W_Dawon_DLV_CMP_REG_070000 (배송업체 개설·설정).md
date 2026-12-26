@@ -212,6 +212,7 @@
 - 권한: 조회는 사장·관리자(`PENDING`·`ACTIVE`·`SUSPENDED`), 변경은 사장만(`PENDING`·`ACTIVE`). 공통 인프라 `requireCompanyRole(roles, { allowSts })`(`common/auth.js`).
 - 공지방 이름은 만들 때의 업체명이며, 업체명을 바꿔도 따라 바뀌지 않습니다.
 - 대화방 배송(D-34)은 같은 사업자등록번호의 확인된 배송사 회원을 업체 관리자로 인정하므로, 이 화면에서 활동을 해제해도 그 회원의 회원 정보가 같은 번호로 남아 있으면 참여 중인 다른 대화방의 배송 권한은 유지됩니다(후속 검토).
+- (D-36) `GET /`의 `company`에 `stsReasonCn`·`stsChgDt` 추가. 승인 대기면 "보완 요청", 정지면 "정지 사유"로 화면 위쪽에 표시(처리자는 내려 주지 않음).
 
 ## 4. 연관 테이블
 
@@ -252,3 +253,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_CMP_REG_070000` → `W_MeerKat_DLV_CMP_REG_070000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_CMP_REG_070000` → `W_Dawon_DLV_CMP_REG_070000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-35 확정·FE·BE 개발 완료: 직원 확인을 마친 배송사 회원만 개설(번호는 회원 정보), `/check` 폐지·`/room` 신규, 활동 해제 시 공지방 퇴장, 기사 행 제외, 권역 중심 주소 저장, 초대 한도. Query `_000001`~`_000021` 구현·`_000022`~`_000024` 신규 | Claude Code |
+| 2026-12-26 | 수정 | D-36: 관리자가 남긴 보완 요청·정지 사유 표시(`_000002`에 사유·일시 추가) | Claude Code |

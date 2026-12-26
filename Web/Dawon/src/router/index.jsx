@@ -24,6 +24,7 @@ import { useAuth } from './useAuth.js';
 import W_Dawon_SYS_PGM_MNG_510000 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx';
 import W_Dawon_SYS_PGM_MNG_510100 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx';
 import W_Dawon_SYS_SYM_MNG_530000 from '../pages/admin/sys/W_Dawon_SYS_SYM_MNG_530000.jsx';
+import W_Dawon_DLV_CMP_REG_570000 from '../pages/admin/dlv/W_Dawon_DLV_CMP_REG_570000.jsx';
 import W_Dawon_MBR_GRP_LST_510000 from '../pages/admin/mbr/W_Dawon_MBR_GRP_LST_510000.jsx';
 import W_Dawon_MBR_GRP_REG_510100 from '../pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx';
 import W_Dawon_MBR_PRF_UPD_540000 from '../pages/admin/mbr/W_Dawon_MBR_PRF_UPD_540000.jsx';
@@ -155,6 +156,7 @@ export const router = createBrowserRouter([
       { path: 'mbr/grp/lst/510000', element: <W_Dawon_MBR_GRP_LST_510000 /> },
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },
       { path: 'mbr/prf/upd/540000', element: <W_Dawon_MBR_PRF_UPD_540000 /> },
+      { path: 'dlv/cmp/reg/570000', element: <W_Dawon_DLV_CMP_REG_570000 /> },
       { path: 'sys/pgm/mng/510000', element: <W_Dawon_SYS_PGM_MNG_510000 /> },
       { path: 'sys/pgm/mng/510100', element: <W_Dawon_SYS_PGM_MNG_510100 /> },
       { path: 'sys/sym/mng/530000', element: <W_Dawon_SYS_SYM_MNG_530000 /> },

@@ -52,6 +52,7 @@
 | Query | `Query_W_Dawon_DLV_CMP_REG_570000_000005` | 업체 상태 변경 |
 | Query | `Query_W_Dawon_DLV_CMP_REG_570000_000006` | 업체 사장 목록 (활동·수락 구성원만) |
 | Query | `Query_W_Dawon_DLV_CMP_REG_570000_000007` | 사장 알림 등록 (사유) |
+| Query | `Query_W_Dawon_DLV_CMP_REG_570000_000008` | 진행 중 배송 건수·내 소속 여부 |
 
 ## 3. 입출력 스펙
 
@@ -97,6 +98,21 @@
 - 소속 판정(결정 D-21): 업체·거래처 구성원은 `ACTIVE_YN='Y'`·`JOIN_STS_CD='ACCEPTED'`, 그룹 회원은 `JOIN_STS_CD='ACCEPTED'`·`DEL_YN='N'`인 행만 소속으로 봅니다. 수락 대기(`REQUESTED`)·거절·취소 행은 권한·목록·알림·대화방 참여 어디에도 쓰지 않습니다.
 - 상태 변경 알림 대상 사장(`_000006`)은 활동·수락 구성원만입니다. 승인 대기 업체에 수락한 사장이 없으면 개설자(최초 `OWNER` 행)에게 보냅니다.
 
+### 3.6 개발 확정 사항 (D-36, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+| API | 확정 내용 |
+|---|---|
+| `GET /` | 승인 대기 → 정지 → 운영 순, 개설일 최신순. `supplementYn`(보완 요청한 대기 업체), `pendingCnt`(검색과 관계없는 전체 대기 수). 키워드는 업체명 부분 일치 또는 사업자등록번호 앞자리 일치. 이번 달 요청 수는 배송일자 기준. 화면에 업체ID는 표시하지 않음 |
+| `GET /detail` | `company`에 `stsReasonCn`·`stsChgDt`·`stsChgUserNm`·`roomYn`·`openReqCnt`(요청~수거 건수)·`selfYn`(내가 소속된 업체)·`ownerBizOkYn`. `members[]`는 마스킹한 휴대전화와 `bizOkYn`만, 회원번호는 내려 주지 않음 |
+| `PUT /status` | 요청은 `companyStsCd` 대신 **`actionCd`**: `APPROVE` 승인(대기→운영) / `SUPPLEMENT` **보완 요청**(대기 유지, 사유만 전달) / `SUSPEND` 정지(운영→정지) / `RESUME` 재개(정지→운영). 상태가 다르면 `4090` `BAD_STATUS` |
+
+- 승인·재개 조건: 활동 중인 사장 가운데 업체와 **같은 사업자등록번호로 확인 완료(`VERIFIED`)된 배송사 회원**이 있어야 함(`4090` `OWNER_BIZ_NOT_VERIFIED`)
+- 본인이 소속된 업체는 처리 불가(`4030` `SELF`) — 다른 직원 관리자가 처리
+- 사유·일시·처리자는 `TB_DLV_COMPANY.STS_REASON_CN`·`STS_CHG_DT`·`STS_CHG_USER_ID`에 저장(최근 1건)하고, 보완 요청·정지 사유는 사장 화면 `W_Dawon_DLV_CMP_REG_070000`에 표시. 지난 사유는 알림(`TB_NOTICE_MSG`)에 남음
+- 진행 중인 배송이 있으면 정지 전에 건수를 경고하고 막지는 않음
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -130,3 +146,4 @@
 | 2026-12-20 | 수정 | F-14 반영: 알림 대상에 소속 수락 조건 명시 (D-21) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_CMP_REG_570000` → `W_MeerKat_DLV_CMP_REG_570000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_CMP_REG_570000` → `W_Dawon_DLV_CMP_REG_570000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-36 확정·FE·BE 개발 완료: 보완 요청 추가(`actionCd`), 사유·일시·처리자 저장, 승인·재개 시 사장 사업자 확인, 본인 소속 업체 처리 차단, 진행 중 배송 경고. Query `_000001`~`_000007` 구현·`_000008` 신규 | Claude Code |
