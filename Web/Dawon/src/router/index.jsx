@@ -16,6 +16,7 @@ import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_02
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_MBR_PRF_UPD_040000 from '../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx';
+import W_Dawon_DLV_CMP_REG_070000 from '../pages/user/dlv/W_Dawon_DLV_CMP_REG_070000.jsx';
 import W_Dawon_CHT_ROM_LST_010000 from '../pages/user/cht/W_Dawon_CHT_ROM_LST_010000.jsx';
 import W_Dawon_CHT_ROM_REG_010100 from '../pages/user/cht/W_Dawon_CHT_ROM_REG_010100.jsx';
 import W_Dawon_CHT_ROM_DTL_020000 from '../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx';
@@ -37,6 +38,7 @@ import {
   STAFF_HOME_PATH,
   INVITE_INBOX_PATH,
   PROFILE_PATH,
+  DLV_COMPANY_PATH,
   CHAT_PATH,
   NEW_CHAT_PATH,
 } from './paths.js';
@@ -106,6 +108,7 @@ export const router = createBrowserRouter([
       { path: MEMBER_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_MYP_DSH_020000" /> },
       { path: INVITE_INBOX_PATH, element: <W_Dawon_MBR_INV_LST_020100 /> },
       { path: PROFILE_PATH, element: <W_Dawon_MBR_PRF_UPD_040000 /> },
+      { path: DLV_COMPANY_PATH, element: <W_Dawon_DLV_CMP_REG_070000 /> },
       { path: '*', element: <NotFound /> },
     ],
   },

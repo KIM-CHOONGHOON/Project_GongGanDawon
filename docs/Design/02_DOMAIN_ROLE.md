@@ -69,7 +69,7 @@ erDiagram
 | 미들웨어 | 검사 | 사용처 |
 |---|---|---|
 | `requireAuth` | JWT, `USER_STS_CD = ACTIVE` | 모든 API |
-| `requireCompanyRole(roles[])` | 헤더 `X-Company-Id`의 업체에서 `TB_DLV_COMPANY_MBR.COMPANY_ROLE_CD ∈ roles`, `ACTIVE_YN='Y'`, `JOIN_STS_CD='ACCEPTED'`(본인 수락, F-10), 업체 `COMPANY_STS_CD='ACTIVE'` | 배송 관리 화면 (APP·WEB 일반 사용자) |
+| `requireCompanyRole(roles[])` | 헤더 `X-Company-Id`의 업체에서 `TB_DLV_COMPANY_MBR.COMPANY_ROLE_CD ∈ roles`, `ACTIVE_YN='Y'`, `JOIN_STS_CD='ACCEPTED'`(본인 수락, F-10), 업체 `COMPANY_STS_CD='ACTIVE'`(업체 설정 화면만 `{ allowSts }`로 승인 대기 허용, D-35) | 배송 관리 화면 (APP·WEB 일반 사용자) |
 | `requirePartnerMember` | 요청한 거래처가 사용자 소속(`TB_DLV_PARTNER_MBR`, `ACTIVE_YN='Y'`·`JOIN_STS_CD='ACCEPTED'`)이며 같은 업체 소속인지 | 배송 요청 등록·취소 |
 | `requireAdmin` | `USER_ROLE_CD = ADMIN` | WEB 관리자 영역 (`/api/web/admin/...`) |
 
@@ -85,7 +85,7 @@ erDiagram
 | 묶음·배차 (`GRP_MNG`) | ● | ● | – | – | |
 | 실시간 현황 (`STS_DSH`) | ● | ● | – | – | |
 | 기사 배차 목록·확인 (`WRK`) | ○ 조회 | ○ 조회 | ● | – | |
-| 업체 개설·설정 (`CMP`) | ● | ○ 조회 | – | – | 개설은 누구나, 승인은 서비스 운영자 |
+| 업체 개설·설정 (`CMP`) | ● | ○ 조회 | – | – | 개설은 직원 확인을 마친 배송사 회원(D-35), 승인은 서비스 운영자 |
 | 팀 등록 (`TEM`) | 대화방 개설자 | | | | 대화방 권한 |
 | 팀 일정 달력 (`CAL`) | 대화방 참여자 | | | | 대화방 권한 |
 

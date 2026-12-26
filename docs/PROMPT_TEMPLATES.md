@@ -324,6 +324,118 @@ Empty states: no rooms → the "No talk" symbol image (speech bubble with Hanja 
 Never redraw or recolor symbol images. Never show member IDs; show masked email/phone only in search results.
 ```
 
+### 4.4 공간톡 배송 — 배송업체 개설·설정 Web 화면 (`W_Dawon_DLV_CMP_REG_070000`, 2026-12-26)
+
+> 근거: 거래별 MD `docs/Web/Dawon/W_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md` §1·§3, 설계 `docs/Design/02_DOMAIN_ROLE.md` §3~§5, `04_DLV_GROUP_DISPATCH.md` §1, 결정 D-34. 결과 HEX는 반영 전에 `tokens.css` 변수로 바꿉니다(`DESIGN_SYSTEM.md` §6).
+> **2026-12-26 개발 완료(D-35)**: 시안 없이 이 구성으로 개발했습니다. 사업자등록번호는 회원 정보 값을 읽기 전용으로 보이고, "주소 찾기"와 "초대 코드 보내기" 버튼은 넣지 않았습니다. 다시 시안을 만들 때 쓰도록 아래 프롬프트도 맞췄습니다.
+
+```
+Design a desktop web page (1440x900 base, min width 1024) for "GongganTalk (공간톡)" inside the
+"GongGanDawon (공간다원)" Korean web app. All UI copy in Korean.
+
+Screen ID: W_Dawon_DLV_CMP_REG_070000
+Screen name: 배송업체 개설·설정
+User: the owner (사장) of a delivery company.
+Purpose: Open a delivery company (it then waits for operator approval), and manage its basic info,
+delivery settings, managers and delivery zones.
+
+Show 7 separate frames:
+ 1) Open a company (개설 form)      2) Tab "기본 정보", approval pending
+ 3) Tab "설정"                      4) Tab "구성원"
+ 5) "관리자 초대" modal             6) Tab "권역" with the edit panel
+ 7) First visit, no company yet
+
+FIXED DESIGN TOKENS (use ONLY these 7 colors; no gradients, no other colors):
+- Primary #D99B52: primary buttons, selected tab, focus border, switch ON
+- Text #3D2B1F: body and icons (secondary text 60% opacity, disabled 40%)
+- Alert #FF5A5F: errors, suspended status, danger buttons
+- Success #10B981: active status, success messages
+- Background #FFF8EE / Card #FFFFFF / Border and divider #F0E4D4
+Font: Pretendard only. H1 20/28 700, H2 18/26 700, Body 15/22 400, Strong 15/22 600,
+Caption 13/18 400, Micro 11/14 600.
+Card: white, 1px #F0E4D4, radius 16, padding 16-24.
+Buttons (height 48, radius 12): primary = #D99B52 + white text; secondary = white + 1px #D99B52 +
+#D99B52 text; danger = #FF5A5F + white text.
+Inputs: white, 1px #F0E4D4, radius 12, height 48, focus border #D99B52, label above, helper or error
+caption below. Required fields have "*". Click targets at least 44x44. Body text contrast at least 4.5:1.
+
+GLOBAL LAYOUT
+- Fixed header, 64px, white, bottom 1px #F0E4D4. TOP-LEFT: the horizontal "공간다원" full logo image,
+  32px high, used as-is (never recolor; its red and navy may appear only inside the logo).
+  Menu: 친구 · 대화 · 일정 · 배송 (배송 selected). Right: 받은 초대, user name, 로그아웃.
+- Page background #FFF8EE. Content centered, max width 960px.
+- Every modal and slide panel shows the same logo, 24px high, at its top-left, without a link.
+
+PAGE TOP (frames 2, 3, 4, 6)
+- H1 "배송업체 설정". On the right: company dropdown (company name + my role chip 사장 / 관리자;
+  last item "+ 업체 개설").
+- Company summary row: company name (H2) + status chip:
+  승인 대기 = #3D2B1F 10% background + #3D2B1F text / 운영 = #10B981 10% + #10B981 text /
+  정지 = #FF5A5F 10% + #FF5A5F text.
+- When pending, show an info band (#D99B52 10% background, clock icon):
+  "승인 대기 중입니다. 승인되면 배송 요청을 받을 수 있어요. 설정·구성원·권역은 지금 준비할 수 있습니다."
+- 4 tabs: 기본 정보 / 설정 / 구성원 / 권역. Selected tab = #D99B52 text + 2px underline.
+
+FRAME 1: 업체 개설 (no tabs, one centered card, 640px wide)
+- H1 "배송업체 개설", caption "개설하면 공간다원 확인 후 배송 업무를 시작할 수 있습니다".
+- Fields: 업체명* (max 100 chars) / 사업자등록번호 (000-00-00000, read-only, filled from the member profile) /
+  대표 전화 / 주소.
+- Caption under 사업자등록번호: "회원 정보에서 확인된 번호를 씁니다. 이 번호로 대화방 배송과 연결됩니다".
+- Info box (#FFF8EE): "개설하면 업체 공지 대화방이 자동으로 만들어집니다".
+- Bottom right: "취소" (secondary), "업체 개설" (primary, disabled until 업체명 is filled).
+
+FRAME 2: 기본 정보
+- One card, two-column form: 업체명*, 사업자등록번호 (read-only, lock icon), 대표 전화, 주소 (full width).
+- Read-only row "업체 공지 대화방" with text link "대화방 열기".
+- Bottom right primary button "저장", disabled until something changes.
+
+FRAME 3: 설정 (three cards, one shared "저장" button at the bottom right)
+- Card "접수": 당일 접수 마감 시각 (time input, default 18:00; caption "마감 뒤 요청도 오늘 요청으로 받고
+  '마감 후 요청'으로 표시합니다"), 자동 접수 (switch, default OFF; caption "요청이 오면 바로 접수 상태로 바꿉니다").
+- Card "배송 묶음": 자동 묶음 반경 (number, unit m, default 2000, range 100~20000),
+  묶음 최대 봉투 수 (number, unit 개, default 60, range 1~999).
+- Card "문구 분석·파일": AI 문구 분석 (switch, default ON; caption "약속어로 읽지 못한 문장을 AI가 도와 읽습니다"),
+  배송 파일 보관 일수 (number, unit 일, default 15, range 1~90; caption "바꾼 값은 이후 올리는 파일부터 적용됩니다").
+- Show one out-of-range error example in #FF5A5F: "100~20000 사이로 입력해 주세요".
+
+FRAME 4: 구성원
+- Title row: H2 "사장·관리자", caption "기사는 기사 메뉴에서 관리합니다", right primary button "+ 관리자 초대".
+- Table (header background #FFF8EE, 13px 600; row 48px; row divider #F0E4D4):
+  이름 / 휴대전화 (masked, e.g. 010-****-1234) / 역할 / 상태 / 합류일 / 관리.
+- 역할: dropdown 사장 / 관리자. 상태 chips: 활동 (#10B981 10%), 수락 대기 (#3D2B1F 10%), 해제 (#3D2B1F 40% text).
+- 관리: active member = "활동 해제" text button in #FF5A5F; waiting member = "요청 취소" text button.
+- My own row: "나" tag, role dropdown and "활동 해제" disabled, caption "본인 역할은 바꿀 수 없습니다".
+
+FRAME 5: "관리자 초대" modal
+- 480px, radius 16, shadow 0 8px 24px rgba(61,43,31,0.12), dim rgba(61,43,31,0.4), page behind it.
+- Fields: 휴대전화 번호*, 역할* (radio cards: 관리자 = default / 사장).
+- Info text: "상대방이 받은 초대에서 수락해야 구성원이 됩니다".
+- Also show the not-a-member state inside the modal: "아직 가입하지 않은 번호입니다" (#FF5A5F caption).
+- Footer: "취소" / "초대하기".
+
+FRAME 6: 권역 (two columns: table left, edit panel card right, 320px)
+- Title row: H2 "배송 권역", caption "거래처를 가까운 지역끼리 묶는 기준입니다", right primary button "+ 권역 추가".
+- Table: 순서 / 권역명 / 반경 / 거래처 수 / 위치 / 상태. Example rows: 동대문권 2,000m 12곳, 강남권 3,000m 8곳,
+  홍대권 1,500m 5곳. 위치 chip: 확인됨 (#10B981 10%) or 위치 확인 필요 (#D99B52 10%).
+  상태: 사용 / 사용 중지 (whole row at 40% opacity). Selected row: #FFF8EE background + left 4px #D99B52 bar.
+- Edit panel "권역 수정": 권역명*, 중심 주소, 반경 (m), 순서, primary "저장",
+  and at the bottom a danger text button "사용 중지" with caption
+  "중지해도 거래처의 권역은 그대로 남고, 자동 묶음에서만 빠집니다".
+- No map in this version.
+
+FRAME 7: First visit, no company
+- Centered empty state: 96px "No talk" symbol image (yellow speech bubble with the Hanja 無言, use as-is, never
+  redraw or recolor), text "아직 등록된 배송업체가 없어요", primary button "업체 개설".
+
+RULES
+- Status is shown only by chip color, icon and text, never by changing the symbol image.
+- Never show member IDs, company IDs or full phone numbers. Use placeholder data only.
+- A user with the 관리자 role sees all tabs read-only: inputs disabled, no save, invite or edit buttons.
+- 1024-1279px: keep the same layout; the zone edit panel moves below the table.
+```
+
+- 시안 HTML은 파일로 저장한 뒤 §8 형식(`신규 : W_Dawon_DLV_CMP_REG_070000 … HTML 파일: {경로}`)으로 React 화면 작성을 요청합니다.
+
 ## 5. Claude Code 실행 요청 (일괄 작업)
 
 ```

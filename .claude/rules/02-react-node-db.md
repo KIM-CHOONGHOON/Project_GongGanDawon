@@ -34,6 +34,7 @@
 - 관리자 변경 API는 `reasonCn`(10~500자)을 필수로 받고, 대상자 알림(`TB_NOTICE_MSG`)으로 사유를 기록합니다.
 - 관리자 Query는 `TB_CHAT_MSG.MSG_CN`(메시지 본문)을 SELECT하지 않습니다.
 - 배송(`DLV`) API는 `requireAuth` + `requireCompanyRole(roles)`(또는 `requirePartnerMember`)를 적용하고, 헤더 `X-Company-Id`를 검증한 값으로만 `COMPANY_ID` 조건을 겁니다. 모든 배송 Query에 `COMPANY_ID = ?` 필수.
+- 배송업체 개설(D-35): 직원 확인(`VERIFIED`)된 배송사(`CARRIER`) 회원만, 사업자등록번호는 회원 정보 값만 사용. `requireCompanyRole(roles, { allowSts })` 기본 `ACTIVE`. 구성원 활동 해제 시 업체 공지방에서도 퇴장
 - 배송 요청·묶음 변경은 `VERSION_NO` 비교(낙관적 잠금), 불일치 시 `4090`.
 - Claude API·지오코딩은 공통 어댑터(`common/ai`, `common/geo`)로만 호출하고 FE에서 직접 호출하지 않습니다. AI에는 전화번호·상세 주소를 보내지 않습니다.
 - 배송 약속어 규칙 분석은 공통 인프라 `common/dlv/promiseParser.js`(DB 없는 순수 함수)만 씁니다. 사전(키워드·거래처·별칭)은 각 화면 BE가 자기 Query로 읽어 넘깁니다. 직원 상담방의 배송업체는 `TB_CHAT_ROOM.DLV_COMPANY_ID`(D-33). 대화방 배송은 **당일만·시간 없음**, 취소는 배송일자 당일 이후 요청만(반품 대상 조회는 3개월 전까지), 같은 날·같은 구간 요청은 경고 후 같은 건 확인 또는 추가 요청(D-34). 배송 등록은 대화방 참여자(방장·구성원) 모두 사업자등록증·사업자 정보·직원 확인일 때만, 약속어 출발·도착은 참여자 대화방 별명으로 찾고 `TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`에 회원ID 저장(D-34 보완)

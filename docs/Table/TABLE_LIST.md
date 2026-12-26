@@ -101,6 +101,7 @@
 | `TB_DLV_COMPANY_MBR`·`TB_DLV_PARTNER_MBR` (F-10) | `JOIN_STS_CD`·`ACCEPT_DT`, `IX_*_03`. `REQUESTED` 동안 `ACTIVE_YN='N'` → 수락 시 `ACCEPTED` + `ACTIVE_YN='Y'` |
 | `TB_CHAT_ROOM_MBR` (F-11) | `NOTI_LEVEL_CD`(방별 알림 `ALL`/`IMPORTANT`/`OFF`). `NOTI_YN`은 호환용(`OFF`이면 `N`) |
 | `TB_CHAT_ROOM` (D-33, 2026-12-25) | `DLV_COMPANY_ID`(직원 상담방의 배송 처리 업체, FK → `TB_DLV_COMPANY`, `IX_CHAT_ROOM_02`). 거래처 방은 `TB_DLV_PARTNER.ROOM_ID`로 업체를 찾음 |
+| `TB_DLV_ZONE` (D-35, 2026-12-26) | `CENTER_ADDR`(중심 주소 — 좌표 변환 원본, 수정 화면에 다시 표시). 개발 DB는 행 0건에서 `ALTER … AFTER ZONE_NM` |
 | `TB_USER` (D-34, 2026-12-25) | 회원상세구분·사업자 정보 12개: `USER_BIZ_TYPE_CD`(기본 `NONE`, `USER_BIZ_TYPE`: NONE 없음 / SELLER 판매점=도매점 / BUYER 구매점=소매점 / CARRIER 배송사)·`BIZ_REG_NO`(숫자 10자리)·`CEO_NM`·`BIZ_ADDR`·`BIZ_ADDR_DTL`·`BIZ_COND_NM`(업태)·`BIZ_ITEM_NM`(업종)·`BIZ_VERIFY_STS_CD`(`BIZ_VERIFY_STS`: WAIT/VERIFIED/REJECTED)·`BIZ_VERIFY_DT`·`BIZ_FILE_SAVE_PATH`·`BIZ_FILE_ORG_NM`·`BIZ_FILE_EXT`(사업자등록증, 저장소 밖 `Member\Biz\{USER_ID}`), `IX_USER_07`·`IX_USER_08`, `CK_USER_02`~`04`. 개발 DB는 백업 → DROP → CREATE → 원복(참조 FK 23개 유지) |
 | `TB_DLV_REQ` (D-34 보완, 2026-12-25) | `FROM_USER_ID`·`TO_USER_ID`(출발·도착 회원 — 대화방 참여자 중 그 거래처의 사업자 회원, FK → `TB_USER` `FK_DLV_REQ_10`·`11`, `IX_DLV_REQ_10`·`11`). 대화방 약속어는 참여자 별명으로 쓰고 저장은 회원ID. 개발 DB는 행 0건에서 `ALTER … AFTER REQ_USER_ID`(컬럼 순서 DDL과 같음) |
 | `TB_DLV_REQ` (D-34, 2026-12-25) | `REQ_SIDE_CD`(요청한 쪽 `DLV_REQ_SIDE`: RETAIL/WHOLESALE/COMPANY)·`CONFIRM_SIDE_DT`(상대 쪽 같은 건 확인 일시), `IX_DLV_REQ_09`(업체·일자·출발·도착 — 중복 요청 확인). 같은 방식으로 재생성 |
@@ -314,3 +315,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-25 | 대화방 배송 처리(D-33): `TB_CHAT_ROOM.DLV_COMPANY_ID`, `TB_DLV_REQ.ORG_DLV_REQ_ID` 추가 (46종 유지) | Claude Code |
 | 2026-12-25 | 회원상세구분·당일 배송(D-34): `TB_USER` 사업자 컬럼 12개·인덱스 2·CHECK 3, `TB_DLV_REQ.REQ_SIDE_CD`·`CONFIRM_SIDE_DT`·`IX_DLV_REQ_09`, 공통 코드 3그룹·10건(`CG000060`~`062`, `CD00000208`~`217`), 프로그램 `MBR_PRF` 6행 (46종 유지) | Claude Code |
 | 2026-12-25 | 대화방 배송 회원 기준(D-34 보완): `TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`·FK 2·인덱스 2 (46종 유지) | Claude Code |
+| 2026-12-26 | 배송업체 개설·설정(D-35): `TB_DLV_ZONE.CENTER_ADDR` 추가 (46종 유지) | Claude Code |

@@ -4,6 +4,7 @@
 // 2026-12-25 보강(직원 전용 홈 W_Dawon_HOM_STF_DSH_030000): requirePgmAuth (요청마다 DB 판정, pgmAuthVer 캐시는 추후).
 // 2026-12-25 보강(관리자 화면 SYS_PGM_MNG·MBR_GRP_REG): requireAdmin.
 // 2026-12-25 보강(대화방 CHT_ROM, 소켓 서버): verifyAccessToken — requireAuth 와 소켓 접속이 같은 판정을 씁니다.
+// 2026-12-26 보강(배송업체 개설·설정 DLV_CMP_REG_070000, D-35): requireCompanyRole.
 import jwt from 'jsonwebtoken';
 import { requireEnv } from './env.js';
 import { query } from './db.js';
@@ -154,6 +155,48 @@ export function requirePgmAuth(pgmId) {
       if (!effects.length || effects.includes('DENY') || !effects.includes('ALLOW')) {
         return next(new AppError(CODE.FORBIDDEN, '이 화면을 사용할 권한이 없습니다.', { detailCd: 'PGM_FORBIDDEN' }));
       }
+      return next();
+    } catch (err) {
+      return next(err);
+    }
+  };
+}
+
+// 업체 역할 판정 SQL — 공통 인프라 전용 (본인이 수락한 활동 구성원만, D-21)
+const SQL_COMPANY_ROLE = `
+SELECT M.COMPANY_ID      AS companyId,
+       M.COMPANY_ROLE_CD AS companyRoleCd,
+       C.COMPANY_STS_CD  AS companyStsCd
+  FROM TB_DLV_COMPANY_MBR M
+  JOIN TB_DLV_COMPANY C
+    ON C.COMPANY_ID = M.COMPANY_ID
+   AND C.DEL_YN = 'N'
+ WHERE M.COMPANY_ID = ?
+   AND M.USER_ID = ?
+   AND M.ACTIVE_YN = 'Y'
+   AND M.JOIN_STS_CD = 'ACCEPTED'
+`;
+
+/**
+ * requireCompanyRole(roles, { allowSts }) — 배송업체 역할 확인 (requireAuth 뒤에 둡니다, docs/Design/02_DOMAIN_ROLE.md §5)
+ * 헤더 X-Company-Id 의 업체에서 역할이 roles 안에 있어야 통과하고, req.company = { companyId, companyRoleCd, companyStsCd } 를 남깁니다.
+ * 업체 상태는 기본 ACTIVE 만 허용하고, 승인 대기 중에도 써야 하는 화면(업체 설정)만 allowSts 로 넓힙니다(D-35).
+ */
+export function requireCompanyRole(roles, { allowSts = ['ACTIVE'] } = {}) {
+  return async function companyRoleMiddleware(req, res, next) {
+    if (!req.auth) return next(new AppError(CODE.UNAUTHORIZED, '로그인이 필요합니다.', { detailCd: 'NO_TOKEN' }));
+    const companyId = String(req.headers['x-company-id'] || '').trim();
+    if (!/^B\d{9}$/.test(companyId)) return next(new AppError(CODE.BAD_REQUEST, '배송업체를 선택해 주세요.', { detailCd: 'NO_COMPANY' }));
+    try {
+      const [row] = await query(SQL_COMPANY_ROLE, [companyId, req.auth.userId]);
+      if (!row || !roles.includes(row.companyRoleCd)) {
+        return next(new AppError(CODE.FORBIDDEN, '이 배송업체에서 할 수 없는 작업입니다.', { detailCd: 'COMPANY_FORBIDDEN' }));
+      }
+      if (!allowSts.includes(row.companyStsCd)) {
+        const msg = row.companyStsCd === 'PENDING' ? '승인 대기 중인 배송업체입니다.' : '정지된 배송업체입니다.';
+        return next(new AppError(CODE.FORBIDDEN, msg, { detailCd: `COMPANY_${row.companyStsCd}` }));
+      }
+      req.company = row;
       return next();
     } catch (err) {
       return next(err);

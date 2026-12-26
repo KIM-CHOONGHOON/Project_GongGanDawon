@@ -1,0 +1,91 @@
+/* W_Dawon_DLV_CMP_REG_070000 — 배송업체 개설·설정. 색·글꼴은 tokens.css 변수만 씁니다. */
+.page { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.openPage { max-width: 640px; }
+.topRow, .sectionHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.topRight { display: flex; align-items: center; gap: var(--space-2); }
+.title { font: var(--font-h1); color: var(--color-text); margin: 0; }
+.h2 { font: var(--font-h2); color: var(--color-text); margin: 0; }
+.h3 { font: var(--font-body-strong); color: var(--color-text); margin: 0; }
+.body { font: var(--font-body); color: var(--color-text); margin: 0; }
+.caption, .hint { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
+.error { font: var(--font-caption); color: var(--color-alert); margin: 0; }
+.ok { font: var(--font-caption); color: var(--color-success); margin: 0; }
+.summary { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.band {
+  display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-button); background: var(--color-primary-10); font: var(--font-caption); color: var(--color-text);
+}
+
+/* 상태 칩 */
+.chip, .roleChip { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font: var(--font-micro); white-space: nowrap; }
+.roleChip { border: 1px solid var(--color-text); color: var(--color-text); background: var(--color-card); }
+.stsPENDING { background: var(--color-text-10); color: var(--color-text); }
+.stsACTIVE { background: var(--color-success-10); color: var(--color-success); }
+.stsSUSPENDED { background: var(--color-alert-10); color: var(--color-alert); }
+.stsGeo { background: var(--color-primary-10); color: var(--color-text); }
+.stsOff { background: var(--color-text-10); color: var(--color-text-60); }
+
+/* 탭 */
+.tabs { display: flex; gap: var(--space-2); border-bottom: 1px solid var(--color-border); }
+.tab { min-height: var(--touch-min); padding: 0 var(--space-4); border: 0; border-bottom: 2px solid transparent; background: transparent; font: var(--font-body-strong); color: var(--color-text-60); cursor: pointer; }
+.tab:hover { color: var(--color-text); }
+.tabOn, .tabOn:hover { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+
+/* 입력 */
+.section { display: flex; flex-direction: column; gap: var(--space-3); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.full { grid-column: 1 / -1; }
+.short { max-width: 280px; }
+.field { display: flex; flex-direction: column; gap: var(--space-1); font: var(--font-caption); color: var(--color-text); }
+.field input, .select, .selectSm {
+  box-sizing: border-box; min-height: 48px; padding: 0 var(--space-3); border: 1px solid var(--color-border);
+  border-radius: var(--radius-button); background: var(--color-card); font: var(--font-body); color: var(--color-text);
+}
+.select { min-height: var(--touch-min); max-width: 320px; }
+.selectSm { min-height: var(--touch-min); }
+.field input:focus, .select:focus, .selectSm:focus { outline: none; border-color: var(--color-primary); }
+.field input[readonly] { background: var(--color-bg); color: var(--color-text-60); }
+.need input { border-color: var(--color-alert); }
+.req { color: var(--color-alert); }
+.infoBox { margin: 0; padding: var(--space-3); border-radius: var(--radius-button); background: var(--color-bg); font: var(--font-caption); color: var(--color-text); }
+.actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.roomRow { display: flex; align-items: center; justify-content: space-between; min-height: var(--touch-min); padding-top: var(--space-3); border-top: 1px solid var(--color-border); font: var(--font-body); color: var(--color-text); }
+.link { display: inline-flex; align-items: center; min-height: var(--touch-min); color: var(--color-primary); font: var(--font-body-strong); }
+
+/* 스위치 */
+.switchRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--touch-min); }
+.switchLabel { margin: 0; font: var(--font-body); color: var(--color-text); }
+.switch { flex: none; display: inline-flex; align-items: center; width: 52px; height: var(--touch-min); padding: 0; border: 0; background: transparent; cursor: pointer; }
+.switch > span { position: relative; display: block; width: 52px; height: 28px; border-radius: var(--radius-pill); background: var(--color-text-40); }
+.switch > span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-card); transition: transform 0.15s; }
+.switchOn > span { background: var(--color-primary); }
+.switchOn > span::after { transform: translateX(24px); }
+.switch:disabled { cursor: not-allowed; opacity: 0.4; }
+
+/* 표 */
+.tableCard { padding: 0; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th { background: var(--color-bg); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); font: 600 13px/18px var(--font-family); color: var(--color-text); text-align: left; white-space: nowrap; }
+.table td { height: 48px; padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--color-border); font: var(--font-body); color: var(--color-text); }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table .muted { color: var(--color-text-60); }
+.table .emptyRow { text-align: center; color: var(--color-text-60); }
+.rowOff td { opacity: 0.4; }
+.rowOn td { background: var(--color-bg); }
+.rowOn td:first-child { box-shadow: inset 4px 0 0 var(--color-primary); }
+.rowButton, .dangerText, .plainText { min-height: var(--touch-min); padding: 0; border: 0; background: transparent; font: var(--font-body); cursor: pointer; text-align: left; }
+.rowButton { color: var(--color-primary); }
+.dangerText { color: var(--color-alert); }
+.plainText { color: var(--color-text); text-decoration: underline; }
+.meTag { margin-left: var(--space-1); padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--color-text-10); font: var(--font-micro); }
+
+/* 초대 역할 · 권역 편집 */
+.roleSeg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.roleBtn { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); color: var(--color-text); text-align: left; cursor: pointer; }
+.roleBtn strong { font: var(--font-body-strong); }
+.roleBtn span { font: var(--font-caption); color: var(--color-text-60); }
+.roleOn { border-color: var(--color-primary); background: var(--color-primary-10); }
+.zoneSplit { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); align-items: start; }
+.offBox { padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
+@media (max-width: 900px) { .grid, .zoneSplit { grid-template-columns: 1fr; } }

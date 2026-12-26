@@ -17,6 +17,8 @@ const ID_RULES = {
   TB_DLV_REQ: { column: 'DLV_REQ_ID', prefix: 'D', digits: 11 },
   TB_DLV_STATUS_LOG: { column: 'DLV_STS_LOG_ID', prefix: 'L', digits: 11 },
   TB_DLV_KEYWORD: { column: 'KEYWORD_ID', prefix: 'W', digits: 9 },
+  TB_DLV_COMPANY: { column: 'COMPANY_ID', prefix: 'B', digits: 9 }, // 배송업체 (2026-12-26, D-35)
+  TB_DLV_ZONE: { column: 'ZONE_ID', prefix: 'Z', digits: 9 }, // 배송 권역 (2026-12-26, D-35)
   TB_DLV_PARTNER_ALIAS: { column: 'ALIAS_ID', prefix: 'A', digits: 11 },
   TB_SYMBOL: { column: 'SYMBOL_ID', prefix: 'SY', digits: 8 }, // 공간톡 심볼 (2026-12-25)
   TB_MEMBER_GROUP: { column: 'GRP_ID', prefix: 'G', digits: 9 }, // 그룹 마스터 겸 매핑 — GRP_ID 기준 MAX (2026-12-25)

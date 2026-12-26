@@ -13,8 +13,8 @@
 | 대응 관리자 | `W_Dawon_DLV_CMP_REG_570000` 배송업체 승인·정지 관리 |
 | 상위 화면 | – |
 | 주 사용자 | 업체 사장 |
-| 진입 | 내 정보 "배송업체", 업체 선택 드롭다운 "업체 개설" |
-| 이동 화면 | 개설 후 `W_Dawon_DLV_PRT_LST_010000` |
+| 진입 | 헤더 "배송업체", 화면 오른쪽 위 "+ 업체 개설" |
+| 이동 화면 | 개설 후 이 화면의 기본 정보 탭 (거래처 목록 `W_Dawon_DLV_PRT_LST_010000`은 개발 뒤 연결, D-35) |
 | 화면 경로 | `/web/dawon/dlv/cmp/reg/070000` |
 | 접근 권한 | 개설·내 업체 조회: `requireAuth` / 설정·구성원·권역: `requireCompanyRole(OWNER)` (관리자는 조회만) |
 | 근거 설계서 | `docs/Design/` `02_DOMAIN_ROLE.md` §3~§5, `04_DLV_GROUP_DISPATCH.md` §1 |
@@ -38,7 +38,7 @@
 
 | 구분 | ID | 파일 |
 |---|---|---|
-| FE | `W_Dawon_DLV_CMP_REG_070000` | `Web/Dawon/src/pages/user/dlv/W_Dawon_DLV_CMP_REG_070000.jsx` |
+| FE | `W_Dawon_DLV_CMP_REG_070000` | `Web/Dawon/src/pages/user/dlv/W_Dawon_DLV_CMP_REG_070000.jsx` (하위 모듈 `.Tabs.jsx` 구성원·권역 탭, `.module.css`), `Web/Dawon/src/api/W_Dawon_DLV_CMP_REG_070000.api.js` |
 | BE | `W_Dawon_DLV_CMP_REG_070000` | – |
 | Route | `Route_W_Dawon_DLV_CMP_REG_070000` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_CMP_REG_070000.js` |
 | Service | `Service_W_Dawon_DLV_CMP_REG_070000` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_CMP_REG_070000.js` |
@@ -64,6 +64,9 @@
 | Query | `Query_W_Dawon_DLV_CMP_REG_070000_000019` | 공지방 개설 시스템 메시지 등록 |
 | Query | `Query_W_Dawon_DLV_CMP_REG_070000_000020` | 대화방 최근 메시지 갱신 |
 | Query | `Query_W_Dawon_DLV_CMP_REG_070000_000021` | 업체 공지방ID 갱신 |
+| Query | `Query_W_Dawon_DLV_CMP_REG_070000_000022` | 내 사업자 정보 (개설 자격) |
+| Query | `Query_W_Dawon_DLV_CMP_REG_070000_000023` | 구성원 잠금 조회 (역할·활동·수락 상태, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_CMP_REG_070000_000024` | 공지방 퇴장 (활동 해제된 구성원) |
 
 ## 3. 입출력 스펙
 
@@ -190,6 +193,26 @@
 
 - 업체가 `PENDING`(승인 대기)이어도 공지방은 개설합니다. 기사·관리자는 수락 시점에 공지방에 들어갑니다.
 
+### 3.13 개발 확정 사항 (D-35, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+| API | 확정 내용 |
+|---|---|
+| `GET /` | `myCompanies[]`(내가 활동 중인 사장·관리자 업체) + `open` `{ canOpenYn, reasonCd, bizRegNo, addr }` + `company`(`companyId` 지정 시, `companyRoleCd` 포함). `reasonCd`: `NOT_CARRIER` 배송사 회원 아님 / `NOT_VERIFIED` 직원 확인 전 / `DUP_BIZ` 같은 번호 업체 있음. 내 업체가 아니면 `4030` |
+| `POST /check` | **폐지** — 사업자등록번호를 입력받지 않아 `GET /`의 `open`으로 대신 |
+| `POST /` (개설) | **공간다원 직원이 확인(`VERIFIED`)한 배송사(`CARRIER`) 회원만**(`_000022`). 사업자등록번호는 회원 정보 값을 저장하고 입력받지 않음. 요청은 `companyNm`(필수)·`telNo`·`addr`. 채번 잠금 뒤 `_000003` 중복 확인으로 동시 개설도 1건만 |
+| `PUT /setting` | 보낸 항목만 수정. `telNo`·`addr`은 빈 값이면 지움. 사업자등록번호는 바꿀 수 없음 |
+| `POST /room` (신규) | 공지방이 없는 업체에 공지방 만들기(활동 구성원 모두 참여). 이미 있으면 `4090` `ROOM_EXISTS` |
+| `GET /members` | 사장·관리자만(취소한 요청 제외), `mobileNoMasked`·`meYn` |
+| `POST /members` | 요청 `mobileNo`·`companyRoleCd`. 미가입이면 `joinedYn='N'` 안내만(회원 초대 화면은 개발 뒤 연결). `4090`: `SELF`·`ALREADY_REQUESTED`·`ALREADY_MEMBER`. 해제·거절·취소 회원은 다시 초대. IP당 10분 20회 한도 |
+| `PUT /members` | 역할 변경(`companyRoleCd`) 또는 활동 해제·초대 취소(`activeYn='N'`) 중 하나. **기사 행은 대상 아님**(`4040`). 구성원을 `_000023`으로 잠그고 요청자가 아직 활동 중인 사장인지 다시 확인(두 사장이 서로 해제해도 1명은 남음). **활동 해제하면 업체 공지방에서도 퇴장**(`_000024`) |
+| `GET·POST·PUT /zones` | 중심 주소를 `TB_DLV_ZONE.CENTER_ADDR`에 저장. 지오코딩 어댑터가 없어 좌표는 비우고 "위치 확인 필요"(`geoYn='N'`)로 표시, 주소를 바꾸면 기존 좌표를 지움. 수정·중지는 사용 중인 권역만 |
+
+- 권한: 조회는 사장·관리자(`PENDING`·`ACTIVE`·`SUSPENDED`), 변경은 사장만(`PENDING`·`ACTIVE`). 공통 인프라 `requireCompanyRole(roles, { allowSts })`(`common/auth.js`).
+- 공지방 이름은 만들 때의 업체명이며, 업체명을 바꿔도 따라 바뀌지 않습니다.
+- 대화방 배송(D-34)은 같은 사업자등록번호의 확인된 배송사 회원을 업체 관리자로 인정하므로, 이 화면에서 활동을 해제해도 그 회원의 회원 정보가 같은 번호로 남아 있으면 참여 중인 다른 대화방의 배송 권한은 유지됩니다(후속 검토).
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -198,10 +221,10 @@
 | `TB_DLV_COMPANY_MBR` | SELECT, INSERT, UPDATE |  |
 | `TB_DLV_ZONE` | SELECT, INSERT, UPDATE |  |
 | `TB_DLV_PARTNER` | SELECT | 권역별 거래처 수 |
-| `TB_USER` | SELECT | `USER_ROLE_CD='ADMIN'` 조회 포함 |
+| `TB_USER` | SELECT | `USER_ROLE_CD='ADMIN'` 조회, 내 사업자 정보(D-35) 포함 |
 | `TB_NOTICE_MSG` | INSERT |  |
 | `TB_CHAT_ROOM` | INSERT, UPDATE | 업체 공지방 (F-10) |
-| `TB_CHAT_ROOM_MBR` | INSERT | 공지방 개설자 (F-10) |
+| `TB_CHAT_ROOM_MBR` | INSERT, UPDATE | 공지방 개설자 (F-10), 활동 해제 시 퇴장 (D-35) |
 | `TB_CHAT_MSG` | INSERT | 공지방 개설 메시지 (F-10) |
 
 ## 5. 소켓 이벤트 / R2 처리
@@ -218,6 +241,8 @@
 
 - 발신(BE) `room:created` → 개설자 `user:{USER_ID}` `{ roomId, roomTypeCd:'COMPANY', roomNm }`, 업체 개설 커밋 후 (F-10)
 
+- (D-35) 발신(BE) `message:new`·`room:member-left` → `room:{ROOM_ID}`, `room:member-left` → 해제된 회원 `user:{USER_ID}` `{ roomId, userIds[], newOwnerUserId:null }`, 활동 해제 커밋 후. `POST /room`은 참여자 모두에게 `room:created`
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -226,3 +251,4 @@
 | 2026-12-20 | 수정 | F-08·F-09·F-10 반영: 업체 공지방(`COMPANY`) 자동 개설, 해시 조회·미가입 초대, 구성원 본인 수락, 연락처 마스킹 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_CMP_REG_070000` → `W_MeerKat_DLV_CMP_REG_070000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_CMP_REG_070000` → `W_Dawon_DLV_CMP_REG_070000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-35 확정·FE·BE 개발 완료: 직원 확인을 마친 배송사 회원만 개설(번호는 회원 정보), `/check` 폐지·`/room` 신규, 활동 해제 시 공지방 퇴장, 기사 행 제외, 권역 중심 주소 저장, 초대 한도. Query `_000001`~`_000021` 구현·`_000022`~`_000024` 신규 | Claude Code |

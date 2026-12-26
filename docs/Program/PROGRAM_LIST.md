@@ -2,7 +2,7 @@
 
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-25 (대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-26 (배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -580,7 +580,7 @@
 |  | POST | `/api/web/dawon/dlv/wrk/reg/060100/confirm` | 수거·배송 확인 |  |
 |  | PUT | `/api/web/dawon/dlv/wrk/reg/060100/undo` | 확인 되돌리기 (5분 이내) |  |
 | `W_Dawon_DLV_CMP_REG_070000` | GET | `/api/web/dawon/dlv/cmp/reg/070000?companyId=` | 내 업체 목록·상세 | 개설·내 업체 조회: `requireAuth` / 설정·구성원·권역: `requireCompanyRole(OWNER)` (관리자는 조회만) |
-|  | POST | `/api/web/dawon/dlv/cmp/reg/070000/check` | 사업자번호 중복 확인 |  |
+|  | POST | `/api/web/dawon/dlv/cmp/reg/070000/check` | (폐지 2026-12-26, D-35) 사업자번호 중복 확인 |  |
 |  | POST | `/api/web/dawon/dlv/cmp/reg/070000` | 업체 개설 |  |
 |  | PUT | `/api/web/dawon/dlv/cmp/reg/070000/setting` | 업체 정보·설정 수정 |  |
 |  | GET | `/api/web/dawon/dlv/cmp/reg/070000/members` | 구성원 목록 |  |
@@ -590,6 +590,7 @@
 |  | POST | `/api/web/dawon/dlv/cmp/reg/070000/zones` | 권역 추가 |  |
 |  | PUT | `/api/web/dawon/dlv/cmp/reg/070000/zones` | 권역 수정 |  |
 |  | PUT | `/api/web/dawon/dlv/cmp/reg/070000/zones/disable` | 권역 사용 중지 |  |
+|  | POST | `/api/web/dawon/dlv/cmp/reg/070000/room` | 업체 공지방 만들기 (2026-12-26, D-35) |  |
 | `W_Dawon_TSK_TEM_REG_030000` | GET | `/api/web/dawon/tsk/tem/reg/030000?roomId=` | 팀 목록 | 대화방 참여자(조회) / 대화방 `ROOM_ROLE_CD='OWNER'`(등록·수정·삭제) |
 |  | POST | `/api/web/dawon/tsk/tem/reg/030000` | 팀 등록 |  |
 |  | PUT | `/api/web/dawon/tsk/tem/reg/030000` | 팀 수정 |  |
@@ -1244,7 +1245,7 @@
 |  | `Query_A_Dawon_TSK_CAL_LST_040000_000005` | 내 참석 응답 갱신 | TB_TASK_MBR | UPDATE |
 |  | `Query_A_Dawon_TSK_CAL_LST_040000_000006` | 참석 응답 대상 조회 (본인 행, FOR UPDATE) | TB_TASK_MBR, TB_TASK_ITEM | SELECT |
 
-### 6.6 WEB 일반 사용자 확장 (154개)
+### 6.6 WEB 일반 사용자 확장 (157개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1384,6 +1385,9 @@
 |  | `Query_W_Dawon_DLV_CMP_REG_070000_000019` | 공지방 개설 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_W_Dawon_DLV_CMP_REG_070000_000020` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_W_Dawon_DLV_CMP_REG_070000_000021` | 업체 공지방ID 갱신 | TB_DLV_COMPANY | UPDATE |
+|  | `Query_W_Dawon_DLV_CMP_REG_070000_000022` | 내 사업자 정보 (개설 자격) | TB_USER | SELECT |
+|  | `Query_W_Dawon_DLV_CMP_REG_070000_000023` | 구성원 잠금 조회 (역할·활동·수락 상태, FOR UPDATE) | TB_DLV_COMPANY_MBR, TB_USER | SELECT |
+|  | `Query_W_Dawon_DLV_CMP_REG_070000_000024` | 공지방 퇴장 (활동 해제된 구성원) | TB_CHAT_ROOM_MBR | UPDATE |
 | `W_Dawon_TSK_TEM_REG_030000` | `Query_W_Dawon_TSK_TEM_REG_030000_000001` | 방장 여부 확인 | TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_W_Dawon_TSK_TEM_REG_030000_000002` | 대화방 참여자 목록 | TB_CHAT_ROOM_MBR, TB_USER | SELECT |
 |  | `Query_W_Dawon_TSK_TEM_REG_030000_000003` | 팀 목록 (팀원 수·팀장) | TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM_TEAM_MBR, TB_USER | SELECT |
@@ -1926,7 +1930,7 @@
 | WEB 일반 사용자 | 8 | 8 | 104 |
 | WEB 관리자 | 8 | 8 | 64 |
 | APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 154 |
-| WEB 일반 사용자 확장 | 14 | 14 | 154 |
+| WEB 일반 사용자 확장 | 14 | 14 | 157 |
 | WEB 관리자 확장 | 14 | 14 | 78 |
 | APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 102 |
 | WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 103 |
@@ -1936,7 +1940,7 @@
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
 | 회원 정보·사업자 정보 (`MBR_PRF` APP 1 · WEB 1 · 관리자 1, D-34) | 3 | 3 | 20 |
-| **합계** | **109** | **109** | **1013** |
+| **합계** | **109** | **109** | **1016** |
 
 ## 8. 변경 이력
 
@@ -1970,6 +1974,7 @@
 | 2026-12-25 | 당일 배송·중복 요청·사업자 회원(D-34·F-18): 신규 채번 `A_Dawon_MBR_PRF_UPD_040000`(MD만)·`W_Dawon_MBR_PRF_UPD_040000`·`W_Dawon_MBR_PRF_UPD_540000`(개발 완료, 중분류 `PRF`, API 7개, Query 20개), `W_Dawon_CHT_ROM_DTL_020000` 당일만 등록·요청한 쪽·중복 경고(같은 건/추가)·동시 처리 재시도·취소 상세·당일 기본 조회·대화/주문 입력 구분·방 이름 변경(API 2개, Query `_000051`~`_000057` 신규), `TB_USER` 사업자 컬럼 12개·`TB_DLV_REQ.REQ_SIDE_CD`·`CONFIRM_SIDE_DT`, 공통 코드 3그룹, 공통 인프라 `common/ai/bizDocParser.js`. 합계 FE/BE 109개·Query 1012개 | Claude Code |
 | 2026-12-25 | D-34 보완: `W_Dawon_CHT_ROM_DTL_020000` 배송 취소는 배송일자 당일 이후 요청만(3개월 취소 폐지), 취소·반품 조회 구분 `modeCd`(반품 대상은 오늘~3개월 전 배송 완료 건), 반품 원 배송 3개월 제한. 신규 채번 없음, 합계 Query 1012개 유지 | Claude Code |
 | 2026-12-25 | D-34 보완 2: `W_Dawon_CHT_ROM_DTL_020000` 배송 등록은 대화방 참여자 모두 사업자등록증·직원 확인일 때만, 약속어 출발·도착은 참여자 대화방 별명으로 찾고 `TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`에 회원ID 저장. Query `_000058` 신규 채번·`_000021` 변경, 합계 Query 1013개 | Claude Code |
+| 2026-12-26 | `W_Dawon_DLV_CMP_REG_070000`(배송업체 개설·설정) FE·BE 개발 완료(D-35) — API 11개(`/check` 폐지, `/room` 신규), Query `_000001`~`_000021` 구현·`_000022`~`_000024` 신규, 공통 인프라 `requireCompanyRole`·업체/권역 채번. 신규 화면 채번 없음, 합계 Query 1016개 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

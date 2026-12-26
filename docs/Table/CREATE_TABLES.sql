@@ -516,6 +516,7 @@ CREATE TABLE IF NOT EXISTS TB_DLV_ZONE (
     ZONE_ID           CHAR(10)      NOT NULL COMMENT '권역ID (Z + 9자리)',
     COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
     ZONE_NM           VARCHAR(100)  NOT NULL COMMENT '권역명',
+    CENTER_ADDR       VARCHAR(300)  NULL     COMMENT '중심 주소 (좌표 변환 원본, D-35)',
     CENTER_LAT        DECIMAL(10,7) NULL     COMMENT '중심 위도',
     CENTER_LNG        DECIMAL(10,7) NULL     COMMENT '중심 경도',
     RADIUS_M          INT           NULL     COMMENT '반경(m)',
