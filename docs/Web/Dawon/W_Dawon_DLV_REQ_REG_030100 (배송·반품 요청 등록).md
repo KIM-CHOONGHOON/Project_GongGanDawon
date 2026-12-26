@@ -46,7 +46,7 @@
 | Route | `Route_W_Dawon_DLV_REQ_REG_030100` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_REQ_REG_030100.js` |
 | Service | `Service_W_Dawon_DLV_REQ_REG_030100` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_REQ_REG_030100.js` |
 | Query 파일 | `Query_W_Dawon_DLV_REQ_REG_030100` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_REQ_REG_030100.js` |
-| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000001` | 내 소속 거래처·업체 조회 (수락·활동 소속만) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000001` | 내 거래처 조회 (수락·활동 소속 또는 직원 확인된 사업자 회원) |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000002` | 업체 설정 조회 (마감 시각·자동 접수·AI 사용) |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000003` | 거래처·별칭 사전 조회 (업체 단위, 사용 중) |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000004` | 약속어 키워드 조회 (시스템 기본 + 업체) |
@@ -57,13 +57,21 @@
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000009` | 상태 이력 등록 |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000010` | 거래 대화방 안내 메시지 등록 |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000011` | 대화방 최근 메시지 갱신 |
-| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000012` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000012` | (보류 2026-12-26, 현황 화면 개발 때) 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000013` | 출발·도착 거래처 확인 (같은 업체·사용 여부·유형·대화방ID) |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000014` | 거래처 별칭 등록 (관리자 학습) |
-| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000015` | 업체 키워드 등록 (관리자 학습) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000015` | (폐지 2026-12-26) 업체 키워드 등록 (관리자 학습) |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000016` | 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_REQ_REG_030100_000017` | 요청 단위 종류 등록 |
-| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000018` | 전표번호로 요청 조회 (취소 약속어, 같은 업체·일자) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000018` | 전표번호로 요청 조회 (취소 약속어, 같은 업체·일자, 내가 참여 중인 거래처 방) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000019` | 업체 설정 잠금 조회 (등록을 한 줄로 세움, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000020` | 내가 활동 중인 사장·관리자인 업체 목록 |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000021` | 같은 날·같은 구간 요청 (취소 제외, 중복 확인) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000022` | 상대 쪽 같은 건 확인 (CONFIRM_SIDE_DT) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000023` | 내 분석 이력 잠금 조회 (FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000024` | 내가 최근 등록한 요청 5건 |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000025` | 거래처 방 참여자별 안 읽은 수 (room:updated 발신용) |
+| Query | `Query_W_Dawon_DLV_REQ_REG_030100_000026` | 거래처 방에서 보일 내 이름 |
 
 ## 3. 입출력 스펙
 
@@ -163,11 +171,44 @@
 **등록 처리 순서 추가 (같은 트랜잭션)**: `_000007` 직전에 `_000016`로 `(COMPANY_ID, DLV_DT)` 기준 `MAX(SLIP_NO)+1`(4자리, `9999` 초과 시 `4090`) → `_000007`에 `SLIP_NO` 저장 → `_000008` 품목 → `_000017` 종류 등록.
 - 접근 권한: `requirePartnerMember`는 `TB_DLV_PARTNER_MBR.ACTIVE_YN='Y'` AND `JOIN_STS_CD='ACCEPTED'`만 통과합니다(F-10). 수락 전 소속은 요청할 수 없습니다.
 
+### 3.6 개발 확정 사항 (D-39, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+**등록할 수 있는 사람** — `X-Company-Id`의 운영(`ACTIVE`) 업체에서 아래 중 하나. Service가 요청마다 DB로 확인하고, 아니면 `4030` `NOT_DLV_MEMBER`(없는 업체도 같은 응답)
+- 그 업체의 활동 사장·관리자 (대신 등록, 모든 거래처)
+- 그 업체 거래처의 수락·활동 소속. 내 거래처가 출발 또는 도착이어야 함(`NOT_OWN_PARTNER`)
+- 직원 확인(`VERIFIED`)을 마친 판매점·구매점 회원 — 같은 사업자등록번호의 도매점·소매점 거래처를 내 거래처로 봄(D-34)
+- 대화방 배송의 조건(참여자 모두 사업자 확인, 출발·도착 회원 모두 참여)은 이 화면에 적용하지 않음. 대화방 규칙은 바꾸지 않음
+
+| API | 확정 내용 |
+|---|---|
+| `GET /companies` | 신규. 요청할 수 있는 업체 `list[]`(`companyId`·`companyNm`·`companyStsCd`·`managerYn`). 2곳 이상이면 화면에서 고르고 주소 `?companyId=`로 유지 |
+| `GET /init` | `company`(`cutoffTm` 포함)·`managerYn`·`myPartners[]`·`partners[]`·`today`·`lateYn`. 거래처는 **이름·유형만**(주소·전화·별칭 제외) |
+| `GET /recent` | 신규. 내가 이 업체에 최근 등록한 5건 — "다시 쓰기"용 |
+| `POST /parse` | 규칙 분석만(AI 없음), 최대 10줄(`TOO_MANY_LINES`). 응답 `detectedYn`·`cards[]`. **한 줄 = 카드 1장 = 분석 이력 1행**(`cards[].parseLogId`), 못 읽으면 `FAILED` 1행. 카드에 `duplicates[]`·`reqSideCd`·`warnings[]` |
+| `POST /` | **1건씩** 등록. `parseLogId`·`dlvTypeCd`·`fromPartnerId`·`toPartnerId`·`items[{bagSizeCd, qty}]`(크기마다 한 줄, 1~999)·`products[]`(5개까지, 없으면 `ETC`)·`memo`(200자)·`learnYn`·`dupActionCd`·`dupDlvReqId`·`dupReason`. 응답 `dlvReqId`·`slipDispNo`·`dlvStsCd`·`lateYn`·`sameYn`·`confirmedYn`·`reqSideCd`·`roomCnt` |
+| `PUT /parse/reject` | 내가 이 화면에서 만든 카드만 |
+
+- **당일만**(D-34): 예약·희망 일시는 `4000` `TODAY_ONLY`, 약속어의 `@일시`는 무시(`TIME_IGNORED`). 마감 시각 뒤에도 오늘로 받고 `lateYn='Y'`. `nextDayYn` 폐지
+- **중복**: 같은 날·같은 구간이 있으면 `4090` `DUPLICATE` → 같은 건 확인(`SAME`, 새로 등록하지 않음) 또는 추가 요청(`ADD`, 사유 2자 이상). 업체 행과 전표 범위를 잠가 동시 등록도 한 줄로 처리
+- **저장**: `REQ_USER_ID`는 등록한 사람. `FROM_USER_ID`·`TO_USER_ID`는 등록한 사람의 거래처 쪽만 채우고 모르는 쪽은 NULL. `ROOM_ID`는 NULL
+- **거래처 방 알림**: 출발·도착 거래처의 열린 거래처 방 **두 곳**에 배송 카드 메시지(`DLV`). 메모는 넣지 않음. 등록한 사람이 참여하지 않는 상대 거래처 방에도 보낸 사람 이름(대화명, 없으면 실명)이 보임
+- **학습**: 사장·관리자만, 거래처 별칭만(`learnYn`). 다른 거래처가 이미 쓰는 이름이면 저장하지 않음. 키워드 학습(`_000015`)은 폐지 — 대화방의 요약어 관리에서 추가
+- **취소 약속어**(`2.0015`): 내 거래처 요청이면 내용과 거래처 방 링크를 보여 줌. 취소는 거래처 방 배송 탭에서 하고, `W_Dawon_DLV_REQ_DTL_030200`을 개발하면 그 화면으로 바꿈
+- **반품**: 직접 입력·약속어로 등록. 배송 완료된 원 배송을 골라 연결(`ORG_DLV_REQ_ID`)하는 기능은 상세 화면 개발 때 추가
+- **화면**: 상위 목록(`W_Dawon_DLV_REQ_LST_030000`)이 없어 모달 대신 독립 페이지. 왼쪽 입력·최근 등록 / 오른쪽 확인 카드. "모두 등록"은 등록할 수 있는 카드를 한 건씩 차례로 등록하고 막힌 카드는 이유와 함께 남김
+- **진입**: 헤더 "배송 요청", `W_Dawon_DLV_REQ_LST_030000`의 "대신 등록" 버튼(운영 업체, D-40)
+- `dlv:requested`·`dlv:stats`(업체 채널)와 현황 집계 `_000012`는 현황 화면 개발 때 구현
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
 |---|---|---|
-| `TB_DLV_REQ` | INSERT |  |
+| `TB_DLV_REQ` | SELECT, INSERT, UPDATE | 중복 확인·최근 등록, 같은 건 확인 `CONFIRM_SIDE_DT` (D-39) |
+| `TB_DLV_COMPANY_MBR` | SELECT | 사장·관리자 확인 (D-39) |
+| `TB_USER` | SELECT | 확인된 사업자 회원, 표시 이름 (D-39) |
+| `TB_CHAT_ROOM_MBR` | SELECT | 거래처 방 참여자·취소 안내 (D-39) |
 | `TB_DLV_REQ_ITEM` | INSERT |  |
 | `TB_DLV_STATUS_LOG` | INSERT | `BEFORE_STS_CD` NULL |
 | `TB_DLV_PARSE_LOG` | INSERT, UPDATE | 원문 1년 보관 |
@@ -190,6 +231,8 @@
 | 발신(BE) | `dlv:stats` | `company:{COMPANY_ID}` | 당일 현황 집계 객체 (`06_REALTIME_DASHBOARD.md` §3) | 커밋 후, 업체별 1초 디바운스 |
 | 발신(BE) | `message:new`, `room:updated` | `room:{ROOM_ID}`, 참여자 `user:{USER_ID}` | 안내 메시지 | 거래 대화방이 있을 때 |
 
+- (D-39) 현재 발신: 거래처 방 두 곳에 `message:new`·`dlv:changed`, 참여자 `user:{USER_ID}`에 `room:updated`. 커밋 뒤 발신하며, 발신에 실패해도 등록은 유지. 업체 채널 이벤트 두 개는 현황 화면 개발 때 추가
+
 ### 5.2 R2
 
 - R2 처리 없음.
@@ -204,3 +247,5 @@
 | 2026-12-20 | 수정 | F-10·F-13 반영: 약속어 v1.1(번호형·구분 기호·전표 취소), 전표번호 채번, 요청 단위 종류, 수락 소속만 요청 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_REQ_REG_030100` → `W_MeerKat_DLV_REQ_REG_030100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_REQ_REG_030100` → `W_Dawon_DLV_REQ_REG_030100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-39 확정·FE·BE 개발 완료: 등록 자격, 당일만·중복 확인, 카드별 1건 등록, 거래처 방 두 곳 알림, `GET /companies`·`GET /recent` 신규. Query 16개 구현·`_000019`~`_000026` 신규, `_000012` 보류·`_000015` 폐지 | Claude Code |
+| 2026-12-26 | 수정 | D-40: 사장·관리자에게 요청 목록 이동 버튼 추가 | Claude Code |

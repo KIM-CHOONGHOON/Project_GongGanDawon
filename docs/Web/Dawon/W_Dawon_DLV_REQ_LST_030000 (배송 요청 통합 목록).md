@@ -44,9 +44,9 @@
 | Route | `Route_W_Dawon_DLV_REQ_LST_030000` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_REQ_LST_030000.js` |
 | Service | `Service_W_Dawon_DLV_REQ_LST_030000` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_REQ_LST_030000.js` |
 | Query 파일 | `Query_W_Dawon_DLV_REQ_LST_030000` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_REQ_LST_030000.js` |
-| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000001` | 요청 목록 (일자·보기 기준·거래처·상태·유형·방식·전표번호, 페이징) |
+| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000001` | 요청 목록 (일자·보기 기준·거래처·상태·유형·전표번호, 품목·종류·마감 후 여부, 페이징) |
 | Query | `Query_W_Dawon_DLV_REQ_LST_030000_000002` | 요청 건수 (전표번호 조건 포함) |
-| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000003` | 품목 목록 (요청ID 목록) |
+| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000003` | (폐지 2026-12-26, `_000001`에 합침) 품목 목록 (요청ID 목록) |
 | Query | `Query_W_Dawon_DLV_REQ_LST_030000_000004` | 소매점별 집계 (묶음 기준 거래처, 건수·봉투 합계·미배차) |
 | Query | `Query_W_Dawon_DLV_REQ_LST_030000_000005` | 도매점별 집계 (배송=출발지, 반품=도착지) |
 | Query | `Query_W_Dawon_DLV_REQ_LST_030000_000006` | 접수 대상 잠금 조회 (FOR UPDATE) |
@@ -54,7 +54,11 @@
 | Query | `Query_W_Dawon_DLV_REQ_LST_030000_000008` | 상태 이력 등록 |
 | Query | `Query_W_Dawon_DLV_REQ_LST_030000_000009` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
 | Query | `Query_W_Dawon_DLV_REQ_LST_030000_000010` | 요청자 알림 등록 (접수 안내) |
-| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000011` | 요청 단위 종류 목록 (요청ID 목록) |
+| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000011` | (폐지 2026-12-26, `_000001`에 합침) 요청 단위 종류 목록 (요청ID 목록) |
+| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000012` | 요청 상세 (메모·취소 사유, 내가 참여 중인 관련 대화방) |
+| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000013` | 요청 상태 이력 (메모·처리자) |
+| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000014` | 접수하지 않은 지난 날짜 (날짜별 건수, 최근 5일치) |
+| Query | `Query_W_Dawon_DLV_REQ_LST_030000_000015` | 내 업체 목록 (사장·관리자, 업체 선택용) |
 
 ## 3. 입출력 스펙
 
@@ -111,6 +115,26 @@
 - 응답 `requests[]`에 전표번호 `slipNo`(4자리)·`slipDispNo`(`MMDD-0000`), 요청 단위 종류 `products[]`(`TB_DLV_REQ_PRODUCT`)를 추가합니다(`_000011`). 행 첫 열에 `1220-0015`를 11px 600으로 표시합니다.
 - 접수 안내 알림(`_000010`) 문구에 전표번호를 넣습니다.
 
+### 3.5 개발 확정 사항 (D-40, 2026-12-26)
+
+**이 절이 앞 절의 내용보다 우선합니다.** 업체 선택용 목록을 뺀 모든 API는 운영(`ACTIVE`) 업체의 사장·관리자만 씁니다.
+
+| API | 확정 내용 |
+|---|---|
+| `GET /companies` | 신규. 내가 활동 중인 사장·관리자인 업체 `list[]`. 2곳 이상이면 화면에서 고르고 주소 `?companyId=`로 유지 |
+| `GET /` | `dlvModeCd` 조건은 없앰(당일 배송만). `slipNo`는 1~4자리(앞자리 0 생략 가능), `dlvStsCd`는 콤마 구분. 새 전표부터, 20·50·100건(기본 50). 응답 행에 `slipDispNo`·`products[]`·`reqSideCd`·`reqUserDispNm`·`lateYn`(마감 후 요청)·`items[{ bagSizeCd, qty }]` |
+| `GET /summary` | `viewCd` `DATE`(거래처 집계 없음)·`RETAIL`·`WHOLESALE`. `today`·`stats`(`reqCnt`·`cancelCnt`·`requestedCnt`·`unassignedCnt`·`pickup`·`delivered` 대·중·소)·`partners[]`(취소 제외, `bagQty` 합계)·`past[]`(접수하지 않은 지난 날짜와 건수, 최근 5일치) |
+| `GET /detail?dlvReqId=` | 신규. `req`(메모·취소 사유·`cancelableYn`·`roomId`)와 상태 이력 `logs[]` |
+| `PUT /accept` | 1~100건. 건별 `OK`·`CONFLICT`(버전 다름)·`INVALID_STATUS`·`NOT_FOUND`와 최신 상태, `okCnt`. 알림은 **요청자마다 1개**로 묶고 본인이 올린 요청은 알리지 않음 |
+
+- **새 요청 반영**: 화면이 보이는 동안 **30초마다 다시 조회**하고, 새로 들어온 행은 다음 조회까지 강조. 업체 소켓 채널(`company:*`)과 `dlv:requested`·`dlv:status`·`dlv:stats`는 현황 화면 개발 때 구현
+- **접수 버튼**은 자동 접수 설정과 관계없이 접수할 요청이 있으면 표시(설정을 켜기 전에 들어온 요청 대비)
+- **지난 날짜**의 요청도 접수할 수 있고, 남아 있으면 위쪽에 날짜별로 안내
+- 수거 수량에는 배송 완료 건도 포함(`06_REALTIME_DASHBOARD.md` §3)
+- **화면**: 보기 기준(전체·소매점별·도매점별), 거래처 목록은 소매점별·도매점별에서만 왼쪽에 표시. 상세는 줄을 누르면 슬라이드 패널로 열고 그 안에서도 접수 가능
+- **취소는 없음**: 대화방 링크로 안내(배송일자가 오늘 이후이고 끝나지 않은 요청만). `W_Dawon_DLV_REQ_DTL_030200`을 개발하면 그 화면으로 바꿈
+- 진입: `W_Dawon_DLV_CMP_REG_070000`의 "배송 요청 목록" 버튼, `W_Dawon_DLV_REQ_REG_030100`의 "요청 목록" 버튼(사장·관리자). 묶음·배차, 현황 이동은 화면 개발 때 연결
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -118,8 +142,10 @@
 | `TB_DLV_REQ` | SELECT, UPDATE | 인덱스 `IX_DLV_REQ_01~04` |
 | `TB_DLV_REQ_ITEM` | SELECT |  |
 | `TB_DLV_PARTNER` | SELECT |  |
-| `TB_DLV_STATUS_LOG` | INSERT |  |
-| `TB_USER` | SELECT | 기사명 |
+| `TB_DLV_STATUS_LOG` | SELECT, INSERT | 상태 이력, 마감 후 여부 (D-40) |
+| `TB_USER` | SELECT | 기사명, 요청자·처리자 표시 이름 |
+| `TB_DLV_COMPANY_MBR`·`TB_DLV_COMPANY` | SELECT | 업체 선택 목록 (D-40) |
+| `TB_CHAT_ROOM_MBR`·`TB_CHAT_ROOM` | SELECT | 취소 안내용 대화방 (D-40) |
 | `TB_NOTICE_MSG` | INSERT |  |
 | `TB_DLV_REQ_PRODUCT` | SELECT | 요청 단위 종류 (F-13) |
 
@@ -136,6 +162,8 @@
 | 발신(BE) | `dlv:stats` | `company:{COMPANY_ID}` | 당일 현황 집계 객체 (`06_REALTIME_DASHBOARD.md` §3) | 커밋 후, 업체별 1초 디바운스 |
 | 발신(BE) | `notice:new` | 요청자 `user:{USER_ID}` | `{ noticeId, noticeTitle }` | 커밋 후 |
 
+- (D-40) 현재 발신: 접수 커밋 뒤 요청자 `user:{USER_ID}`에 `notice:new`, 대화방에서 올린 요청이면 그 방에 `dlv:changed`(`reasonCd='ACCEPTED'`). 위 표의 업체 채널 이벤트는 아직 없음
+
 ### 5.2 R2
 
 - R2 처리 없음.
@@ -150,3 +178,4 @@
 | 2026-12-20 | 수정 | F-13 반영: 전표번호 표시·검색, 요청 단위 종류 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_REQ_LST_030000` → `W_MeerKat_DLV_REQ_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_REQ_LST_030000` → `W_Dawon_DLV_REQ_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-40 확정·FE·BE 개발 완료: 30초 조회, 요청자별 알림 묶음, 지난 날짜 미접수 안내, 상세 패널. `GET /companies`·`GET /detail` 신규. Query 9개 구현·`_000012`~`_000015` 신규, `_000003`·`_000011` 폐지 | Claude Code |

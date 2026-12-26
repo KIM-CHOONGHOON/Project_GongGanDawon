@@ -1,0 +1,85 @@
+/* W_Dawon_DLV_REQ_REG_030100 — 배송·반품 요청 등록. 색·글꼴은 tokens.css 변수만 씁니다 (DESIGN_SYSTEM.md §4.2~§4.4). */
+.page { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.topRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.title { font: var(--font-h1); color: var(--color-text); margin: 0; }
+.h2 { font: var(--font-h2); color: var(--color-text); margin: 0; }
+.body { font: var(--font-body); color: var(--color-text); margin: 0; }
+.caption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
+.error { font: var(--font-caption); color: var(--color-alert); margin: 0; }
+.warn { font: var(--font-caption); color: var(--color-text); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-button); background: var(--color-primary-10); }
+.band { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-button); background: var(--color-primary-10); font: var(--font-body); color: var(--color-text); }
+.link { color: var(--color-primary); }
+
+.desk { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.left, .right { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.block { display: flex; flex-direction: column; gap: var(--space-3); }
+.mine { margin: 0; font: var(--font-body-strong); color: var(--color-text); }
+
+.field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; font: var(--font-caption); color: var(--color-text-60); }
+.between { display: flex; justify-content: space-between; }
+.input, .textarea { box-sizing: border-box; width: 100%; min-height: var(--touch-min); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); font: var(--font-body); color: var(--color-text); }
+.topRight { display: flex; align-items: center; gap: var(--space-2); }
+.topRow .input { width: auto; max-width: 320px; }
+.textarea { padding: var(--space-3); resize: vertical; }
+.input:focus, .textarea:focus { outline: none; border-color: var(--color-primary); }
+.need { border-bottom: 2px solid var(--color-primary); }
+.needText { font: var(--font-micro); color: var(--color-text); }
+.buttons { display: flex; gap: var(--space-2); }
+
+.help { padding: var(--space-3); border-radius: var(--radius-button); background: var(--color-bg); display: flex; flex-direction: column; gap: var(--space-1); }
+.helpTitle { margin: 0; font: var(--font-body-strong); color: var(--color-text); }
+.helpLine { margin: 0; font: var(--font-caption); color: var(--color-text); }
+
+.recent { list-style: none; margin: 0; padding: 0; }
+.recent li { padding: var(--space-2) 0; border-top: 1px solid var(--color-border); }
+.recent li:first-child { border-top: 0; }
+.recentHead { display: flex; align-items: center; gap: var(--space-2); font: var(--font-body); color: var(--color-text); }
+.again { margin-left: auto; min-height: var(--touch-min); padding: 0 var(--space-2); border: 0; background: transparent; font: var(--font-caption); color: var(--color-primary); cursor: pointer; }
+.again:hover { text-decoration: underline; }
+
+/* 아래쪽 "모두 등록"을 눌러도 결과가 보이게 헤더 밑에 붙입니다 */
+.done { position: sticky; top: calc(var(--header-height) + var(--space-2)); z-index: 1; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-success); border-radius: var(--radius-button); background: var(--color-card); }
+.done p { margin: 0; font: var(--font-body); color: var(--color-text); }
+.empty { padding: var(--space-6); text-align: center; }
+.emptyTitle { margin: 0 0 var(--space-1); font: var(--font-body-strong); color: var(--color-text); }
+
+/* 확인 카드 */
+.card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border); border-top: 1px solid var(--color-primary); border-radius: var(--radius-card); background: var(--color-card); }
+.cardHead { display: flex; align-items: center; gap: var(--space-2); }
+.iconButton { margin-left: auto; width: var(--touch-min); height: var(--touch-min); display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--color-text-60); cursor: pointer; }
+.raw { margin: 0; font: var(--font-caption); color: var(--color-text-60); overflow-wrap: anywhere; }
+.twoCol { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--color-border); border-radius: var(--radius-button); overflow: hidden; }
+.seg button { min-width: 72px; min-height: var(--touch-min); border: 0; background: var(--color-card); font: var(--font-body); color: var(--color-text); cursor: pointer; }
+.seg .segOn { background: var(--color-primary); color: var(--color-card); font: var(--font-body-strong); }
+.qtyRow { display: flex; gap: var(--space-4); }
+.qty { display: flex; align-items: center; gap: var(--space-2); font: var(--font-body-strong); color: var(--color-text); }
+.qty .input { width: 72px; text-align: right; }
+.picks { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pick { min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-card); font: var(--font-caption); color: var(--color-text); cursor: pointer; }
+.pick:disabled { color: var(--color-text-40); cursor: default; }
+.pickOn, .pickOn:disabled { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-card); }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); font: var(--font-caption); color: var(--color-text); cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+
+.dupBox { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--color-primary); border-radius: var(--radius-button); background: var(--color-bg); }
+.dupTitle { margin: 0; font: var(--font-body-strong); color: var(--color-text); }
+.dupRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--touch-min); font: var(--font-body); color: var(--color-text); cursor: pointer; }
+.dupRow input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+
+.allRow { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+
+/* 배지·상태 칩 */
+.bags { display: inline-flex; gap: var(--space-1); }
+.bag { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-card); font: var(--font-micro); color: var(--color-text); }
+.bag b { font: 700 15px/22px var(--font-family); }
+.typeBadge { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 var(--space-2); border: 1px solid var(--color-text); border-radius: var(--radius-pill); background: var(--color-card); font: var(--font-micro); color: var(--color-text); white-space: nowrap; }
+.sts { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-pill); font: var(--font-micro); white-space: nowrap; }
+.stsRequested { background: var(--color-text-10); color: var(--color-text); }
+.stsAccepted { background: var(--color-card); border-color: var(--color-text); color: var(--color-text); }
+.stsAssigned { background: var(--color-card); border-color: var(--color-primary); color: var(--color-text); }
+.stsPicked { background: var(--color-primary-10); color: var(--color-text); }
+.stsDelivered { background: var(--color-success-10); color: var(--color-success); }
+.stsCanceled { background: var(--color-alert-10); color: var(--color-alert); }
+
+@media (max-width: 1080px) { .desk { grid-template-columns: 360px minmax(0, 1fr); } }

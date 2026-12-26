@@ -13,9 +13,11 @@
 .nav { display: flex; gap: var(--space-1); }
 .navItem {
   display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-3);
-  border-radius: var(--radius-button); font: var(--font-body-strong);
+  border-radius: var(--radius-button); font: var(--font-body-strong); white-space: nowrap;
 }
 .navItem:hover { background: var(--color-bg); }
+/* 최소 너비(1024px)에서도 로그인 메뉴가 한 줄에 들어가게 간격만 줄입니다 */
+@media (max-width: 1200px) { .navItem { padding: 0 var(--space-2); } }
 .user { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 .loginButton {
   display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-4);
@@ -27,7 +29,7 @@
   border: 1px solid var(--color-primary); border-radius: var(--radius-button);
   background: var(--color-primary); color: var(--color-card); font: var(--font-body-strong);
 }
-.logoutButton {
+.logoutButton { white-space: nowrap;
   display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-3);
   border: 0; border-radius: var(--radius-button); background: transparent;
   color: var(--color-text-60); font: var(--font-body); cursor: pointer;

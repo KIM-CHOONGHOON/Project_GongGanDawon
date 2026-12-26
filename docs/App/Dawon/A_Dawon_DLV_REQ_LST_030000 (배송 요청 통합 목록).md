@@ -146,3 +146,4 @@
 | 2026-12-20 | 수정 | F-13 반영: 전표번호 표시·검색, 요청 단위 종류 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_DLV_REQ_LST_030000` → `A_MeerKat_DLV_REQ_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `App/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/App/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_DLV_REQ_LST_030000` → `A_Dawon_DLV_REQ_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2026-12-26 | 수정 | D-40: 개발할 때 WEB `W_Dawon_DLV_REQ_LST_030000` §3.5 확정 규칙(접수 결과·요청자별 알림 묶음·지난 날짜 미접수 안내)을 같게 적용 | Claude Code |

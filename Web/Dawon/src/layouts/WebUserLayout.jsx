@@ -4,7 +4,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
-import { CHAT_PATH, DLV_COMPANY_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../router/paths.js';
+import { CHAT_PATH, DLV_COMPANY_PATH, DLV_REQUEST_REG_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
 
 // 홈페이지 메뉴 — 공간다원 홈 화면의 구역으로 이동합니다(구역 id는 홈 화면이 정함).
@@ -62,6 +62,8 @@ export default function WebUserLayout({ children }) {
                 )}
                 {/* 공간톡 대화 (2026-12-25) */}
                 <NavLink to={CHAT_PATH} className={styles.navItem}>대화</NavLink>
+                {/* 배송·반품 요청 등록 — 거래처 직원·업체 관리자 (2026-12-26, D-39) */}
+                <NavLink to={DLV_REQUEST_REG_PATH} className={styles.navItem}>배송 요청</NavLink>
                 {/* 배송업체 개설·설정 (2026-12-26, D-35) — 배송 메뉴가 생기면 그 아래로 옮깁니다 */}
                 <NavLink to={DLV_COMPANY_PATH} className={styles.navItem}>배송업체</NavLink>
                 {/* 받은 초대 — 건수 배지는 알림 기능이 생길 때 추가 (2026-12-25) */}

@@ -21,6 +21,8 @@ import W_Dawon_DLV_PRT_LST_010000 from '../pages/user/dlv/W_Dawon_DLV_PRT_LST_01
 import W_Dawon_DLV_PRT_REG_010100 from '../pages/user/dlv/W_Dawon_DLV_PRT_REG_010100.jsx';
 import W_Dawon_DLV_DRV_LST_020000 from '../pages/user/dlv/W_Dawon_DLV_DRV_LST_020000.jsx';
 import W_Dawon_DLV_DRV_REG_020100 from '../pages/user/dlv/W_Dawon_DLV_DRV_REG_020100.jsx';
+import W_Dawon_DLV_REQ_LST_030000 from '../pages/user/dlv/W_Dawon_DLV_REQ_LST_030000.jsx';
+import W_Dawon_DLV_REQ_REG_030100 from '../pages/user/dlv/W_Dawon_DLV_REQ_REG_030100.jsx';
 import W_Dawon_CHT_ROM_LST_010000 from '../pages/user/cht/W_Dawon_CHT_ROM_LST_010000.jsx';
 import W_Dawon_CHT_ROM_REG_010100 from '../pages/user/cht/W_Dawon_CHT_ROM_REG_010100.jsx';
 import W_Dawon_CHT_ROM_DTL_020000 from '../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx';
@@ -48,6 +50,8 @@ import {
   DLV_PARTNER_REG_PATH,
   DLV_DRIVER_PATH,
   DLV_DRIVER_REG_PATH,
+  DLV_REQUEST_PATH,
+  DLV_REQUEST_REG_PATH,
   CHAT_PATH,
   NEW_CHAT_PATH,
 } from './paths.js';
@@ -118,6 +122,8 @@ export const router = createBrowserRouter([
       { path: INVITE_INBOX_PATH, element: <W_Dawon_MBR_INV_LST_020100 /> },
       { path: PROFILE_PATH, element: <W_Dawon_MBR_PRF_UPD_040000 /> },
       { path: DLV_COMPANY_PATH, element: <W_Dawon_DLV_CMP_REG_070000 /> },
+      { path: DLV_REQUEST_PATH, element: <W_Dawon_DLV_REQ_LST_030000 /> },
+      { path: DLV_REQUEST_REG_PATH, element: <W_Dawon_DLV_REQ_REG_030100 /> },
       // 거래처 목록 — 등록·수정은 목록을 그대로 둔 채 슬라이드 패널로 (2026-12-26, D-38)
       {
         element: <W_Dawon_DLV_PRT_LST_010000 />,
