@@ -57,6 +57,7 @@
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000012` | 알림 등록 (친구 수락 안내) |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000013` | 신고 중복·당일 건수 확인 (같은 대상 24시간) |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000014` | 내 행 잠금과 표시 이름 (같은 회원의 신고·수락을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000015` | 신고 접수 알림을 받을 직원 관리자 (신고한 사람과 신고당한 사람 제외) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -122,6 +123,10 @@
 - **삭제·차단 해제는 상대의 차단을 지우지 않습니다.** 상대가 나를 차단했으면 내 행만 지웁니다(위의 "두 행 논리 삭제"를 바꿈).
 - 거절하거나 차단당한 쪽에는 그 사실을 알리지 않습니다. 보낸 요청에는 "요청됨"으로 계속 보입니다.
 
+### 3.5 신고 접수 알림 (D-68)
+
+- 신고를 저장하면 직원 관리자에게 "새 회원 신고가 들어왔습니다"(`MBR_I_0012`)를 보냅니다. 이름과 내용은 넣지 않고 등록자는 `SYSTEM`입니다. 신고한 사람과 신고당한 사람이 직원 관리자이면 그 사람은 뺍니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -158,3 +163,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_FRD_LST_030000` → `W_MeerKat_MBR_FRD_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_FRD_LST_030000` → `W_Dawon_MBR_FRD_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-64: Frontend·Backend 개발 완료 (API 5개 — `/setting`·`/report` 신규, Query `_000014` 신규, `_000002`~`_000004` 폐지). 상대 차단 보존 | Claude Code |
+| 2027-01-01 | 수정 | D-68: 신고 접수를 직원 관리자에게 알림 (Query `_000015` 신규) | Claude Code |

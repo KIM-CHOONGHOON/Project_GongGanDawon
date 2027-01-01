@@ -111,6 +111,7 @@
 |---|---|
 | `TB_COMM_CODE_GRP` (D-60, 2027-01-01) | `EXT_YN`(화면에서 항목 추가·사용 중지 허용, 기본 `N`). `Y` 8개: `STS_REASON`·`REPORT_REASON`·`SITE_TYPE`·`PRJ_LRG`·`STACK_WEB`·`STACK_APP`·`STACK_BACK`·`STACK_DB`. 서버가 값을 직접 비교하는 그룹은 `Y`로 바꾸지 않음 |
 | `TB_COMM_FILE` (D-63, 2027-01-01) | `R2_OBJECT_KEY` → `SAVE_KEY`(저장소 기본 폴더 아래 상대 경로, 유니크, 나중에 R2 객체 키로 그대로 사용), `FILE_STORE_CD`(기본 `LOCAL`) 추가. 개발 DB는 행 0건에서 변경 |
+| `TB_USER_REPORT` (D-68, 2027-01-01) | `PROC_CN`(처리 사유, 관리자만 봄) 추가. 개발 DB는 행 0건에서 `ALTER … AFTER PROC_DT` |
 | `TB_TASK_ITEM` | `TEAM_ID`(팀 일정, FK → `TB_CHAT_ROOM_TEAM`), `ALL_DAY_YN`(종일) 추가, `IX_TASK_ITEM_04` 추가. `ASSIGNEE_USER_ID`는 대표 담당자로 유지 |
 | `TB_TASK_FILE` | **삭제 (2026-12-20, F-05)** — 업무 증빙·대화 첨부는 모두 `TB_COMM_FILE` (`docs/Design/07_FILE_RETENTION.md` §6) |
 | `TB_CHAT_MSG` | `FILE_ID` FK → `TB_COMM_FILE` (F-05, `FK_CHAT_MSG_04`는 `TB_COMM_FILE` 생성 뒤 ALTER로 추가) |
@@ -313,6 +314,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 홈페이지(2027-01-01, D-65): 메시지 17건(`HOM_E_0002`~`0015`, `HOM_I_0001`~`0003`) → 168건. 테이블·공통 코드 변경 없음.
 - 관리자 운영 7-1(2027-01-01, D-66): 메시지 33건(`COM_E_0015`~`0016`, `AUT_E_0035`, `AUT_I_0007`~`0012`, `HOM_E_0016`~`0023`, `HOM_I_0004`~`0007`, `SYS_E_0009`~`0014`(0012 제외), `SYS_I_0004`~`0010`) → 201건. 테이블·공통 코드 변경 없음.
 - 관리자 운영 7-2(2027-01-01, D-67): 메시지 29건(`CHT_E_0001`~`0005`, `CHT_I_0001`~`0010`, `TSK_E_0019`~`0022`, `TSK_I_0012`~`0021`) → 230건. 테이블·공통 코드 변경 없음.
+- 관리자 운영 7-3(2027-01-01, D-68): 메시지 25건(`MBR_E_0024`~`0030`, `MBR_I_0012`~`0029`) → 255건. 공통 코드 변경 없음.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -392,3 +394,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2027-01-01 | 홈페이지 단계(D-65): 메시지 17건 (55종 유지). `TB_HOM_PLATFORM` 로고·QR 저장 파일은 관리 화면에서 등록 | Claude Code |
 | 2027-01-01 | 관리자 운영 7-1(D-66): 메시지 33건 (55종 유지) | Claude Code |
 | 2027-01-01 | 관리자 운영 7-2(D-67): 메시지 29건 (55종 유지) | Claude Code |
+| 2027-01-01 | 관리자 운영 7-3(D-68): `TB_USER_REPORT.PROC_CN` 추가, 메시지 25건 (55종 유지) | Claude Code |

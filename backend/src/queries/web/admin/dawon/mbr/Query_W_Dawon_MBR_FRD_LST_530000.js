@@ -1,0 +1,67 @@
+// Query_W_Dawon_MBR_FRD_LST_530000 — 친구 요청·신고 현황 (WEB 관리자)
+// 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_FRD_LST_530000 (친구 요청·신고 현황).md §2 · 2027-01-01 작성 (D-68)
+// 누가 누구와 친구인지는 조회하지 않고 건수만 셉니다. 관계는 마지막 상태만 저장되므로 요청했다가 취소하고 다시 보내면 한 번으로 셉니다.
+// 초대로 자동 연결된 친구(FRIEND_SRC_CD = 'INVITE')는 요청이 아니므로 뺍니다.
+
+const PAIR = `CONCAT(LEAST(USER_ID, FRIEND_USER_ID), GREATEST(USER_ID, FRIEND_USER_ID))`;
+// reportStsCd ×2, reportReasonCd ×2
+const WHERE = `
+   WHERE P.DEL_YN = 'N' AND (? IS NULL OR P.REPORT_STS_CD = ?) AND (? IS NULL OR P.REPORT_REASON_CD = ?)`;
+
+/** 일자별 요청·수락·거절·차단 건수 (기간, 집계만) — (fromDt, toDt) ×4 */
+export const Query_W_Dawon_MBR_FRD_LST_530000_000001 = `
+  SELECT 'requestCnt' AS kind, DATE_FORMAT(REQ_DT, '%Y-%m-%d') AS dt, COUNT(DISTINCT ${PAIR}) AS cnt
+    FROM TB_USER_FRIEND WHERE FRIEND_SRC_CD <> 'INVITE' AND REQ_DT >= ? AND REQ_DT < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY dt
+  UNION ALL
+  SELECT 'acceptCnt', DATE_FORMAT(ACCEPT_DT, '%Y-%m-%d') AS dt, COUNT(DISTINCT ${PAIR})
+    FROM TB_USER_FRIEND WHERE FRIEND_SRC_CD <> 'INVITE' AND ACCEPT_DT >= ? AND ACCEPT_DT < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY dt
+  UNION ALL
+  SELECT 'rejectCnt', DATE_FORMAT(MOD_DT, '%Y-%m-%d') AS dt, COUNT(*)
+    FROM TB_USER_FRIEND WHERE FRIEND_STS_CD = 'REJECTED' AND DEL_YN = 'N' AND MOD_DT >= ? AND MOD_DT < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY dt
+  UNION ALL
+  SELECT 'blockCnt', DATE_FORMAT(MOD_DT, '%Y-%m-%d') AS dt, COUNT(*)
+    FROM TB_USER_FRIEND WHERE FRIEND_STS_CD = 'BLOCKED' AND DEL_YN = 'N' AND MOD_DT >= ? AND MOD_DT < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY dt`;
+
+/** 요청이 많은 회원 상위 20 (최근 7일에 보낸 요청, 거절·차단당한 수, 제한 여부) */
+export const Query_W_Dawon_MBR_FRD_LST_530000_000002 = `
+  SELECT F.USER_ID AS userId, U.USER_NM AS userNm, COUNT(*) AS reqCnt7d, COALESCE(SUM(B.FRIEND_STS_CD = 'REJECTED'), 0) AS rejectCnt, COALESCE(SUM(B.FRIEND_STS_CD = 'BLOCKED'), 0) AS blockCnt,
+         CASE WHEN U.FRIEND_REQ_LIMIT_DT > NOW() THEN U.FRIEND_REQ_LIMIT_DT END AS friendReqLimitDt
+    FROM TB_USER_FRIEND F
+    JOIN TB_USER U ON U.USER_ID = F.USER_ID
+    LEFT JOIN TB_USER_FRIEND B ON B.USER_ID = F.FRIEND_USER_ID AND B.FRIEND_USER_ID = F.USER_ID AND B.DEL_YN = 'N'
+   WHERE F.FRIEND_SRC_CD <> 'INVITE' AND F.REQ_DT >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+     AND (F.FRIEND_STS_CD = 'REQUESTED' OR (F.FRIEND_STS_CD = 'ACCEPTED' AND F.REG_USER_ID = F.USER_ID))
+   GROUP BY F.USER_ID, U.USER_NM, U.FRIEND_REQ_LIMIT_DT
+   ORDER BY reqCnt7d DESC, SUM(B.FRIEND_STS_CD IN ('REJECTED', 'BLOCKED')) DESC, F.USER_ID
+   LIMIT 20`;
+
+/** 신고 목록 (상태·사유, 접수한 것 먼저, 대상이 받은 신고 수, 페이징) — 조건 4개, size, offset */
+export const Query_W_Dawon_MBR_FRD_LST_530000_000003 = `
+  SELECT P.REPORT_ID AS reportId, P.REG_DT AS regDt, P.REPORTER_USER_ID AS reporterUserId, A.USER_NM AS reporterNm, P.TARGET_USER_ID AS targetUserId, T.USER_NM AS targetNm,
+         CASE WHEN T.FRIEND_REQ_LIMIT_DT > NOW() THEN T.FRIEND_REQ_LIMIT_DT END AS targetLimitDt,
+         P.REPORT_REASON_CD AS reportReasonCd, P.REPORT_CN AS reportCn, P.REPORT_STS_CD AS reportStsCd, P.PROC_DT AS procDt, P.PROC_CN AS procCn,
+         CASE WHEN P.PROC_DT IS NOT NULL THEN M.USER_NM END AS procUserNm,
+         (SELECT COUNT(*) FROM TB_USER_REPORT X WHERE X.TARGET_USER_ID = P.TARGET_USER_ID AND X.DEL_YN = 'N' AND X.REPORT_STS_CD <> 'DISMISSED') AS targetReportCnt
+    FROM TB_USER_REPORT P
+    JOIN TB_USER A ON A.USER_ID = P.REPORTER_USER_ID
+    JOIN TB_USER T ON T.USER_ID = P.TARGET_USER_ID
+    LEFT JOIN TB_USER M ON M.USER_ID = P.MOD_USER_ID${WHERE}
+   ORDER BY (P.REPORT_STS_CD = 'RECEIVED') DESC, P.REPORT_ID DESC
+   LIMIT ? OFFSET ?`;
+
+/** 신고 건수와 접수 상태 건수 — 조건 4개 */
+export const Query_W_Dawon_MBR_FRD_LST_530000_000004 = `
+  SELECT COUNT(*) AS totalCnt, (SELECT COUNT(*) FROM TB_USER_REPORT WHERE REPORT_STS_CD = 'RECEIVED' AND DEL_YN = 'N') AS waitCnt FROM TB_USER_REPORT P${WHERE}`;
+
+/** 신고 잠금 조회 (FOR UPDATE) — reportId */
+export const Query_W_Dawon_MBR_FRD_LST_530000_000005 = `
+  SELECT REPORTER_USER_ID AS reporterUserId, TARGET_USER_ID AS targetUserId, REPORT_STS_CD AS reportStsCd FROM TB_USER_REPORT WHERE REPORT_ID = ? AND DEL_YN = 'N' FOR UPDATE`;
+
+/** 신고 처리 (상태·처리일시·처리 사유) — reportStsCd, procCn, 관리자ID, reportId */
+export const Query_W_Dawon_MBR_FRD_LST_530000_000006 = `
+  UPDATE TB_USER_REPORT SET REPORT_STS_CD = ?, PROC_DT = NOW(), PROC_CN = ?, MOD_USER_ID = ? WHERE REPORT_ID = ?`;
+
+/** 신고자 알림 등록 (처리 결과) — noticeId, rcvUserId, title, cn, 관리자ID ×2 */
+export const Query_W_Dawon_MBR_FRD_LST_530000_000007 = `
+  INSERT INTO TB_NOTICE_MSG (NOTICE_ID, RCV_USER_ID, NOTICE_TYPE_CD, NOTICE_TITLE, NOTICE_CN, LINK_PGM_ID, READ_YN, REG_USER_ID, MOD_USER_ID)
+  VALUES (?, ?, 'FRIEND', ?, ?, NULL, 'N', ?, ?)`;

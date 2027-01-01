@@ -73,10 +73,14 @@ async function resolveMembers(tx, auth, members) {
   }
   if (!byId.size) return [];
   const states = await tx.query(Q.Query_W_Dawon_MBR_GRP_REG_010100_000008, [auth.userId, auth.userId, [...byId.keys()].join(',')]);
+  const [me] = await tx.query(Q.Query_W_Dawon_MBR_GRP_REG_010100_000009, [auth.userId]);
   const out = [];
   for (const m of byId.values()) {
     const s = states.find((x) => x.userId === m.userId);
-    if (!m.found && (!s || relationOf(s.myStsCd, s.peerStsCd) !== 'FRIEND')) throw await badInput('MBR_E_0023');
+    const friend = Boolean(s) && relationOf(s.myStsCd, s.peerStsCd) === 'FRIEND';
+    if (!m.found && !friend) throw await badInput('MBR_E_0023');
+    // 관리자가 친구 요청을 제한한 동안에는 친구가 아닌 회원을 그룹에도 초대할 수 없음 (D-68)
+    if (!friend && me.limitDt) throw await msgError(CODE.FORBIDDEN, 'MBR_E_0024', [String(me.limitDt).slice(0, 16)]);
     out.push({ ...m, ok: Boolean(s) && s.myStsCd !== 'BLOCKED' && s.peerStsCd !== 'BLOCKED' });
   }
   return out;

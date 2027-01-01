@@ -43,7 +43,7 @@
 | Route | `Route_W_Dawon_MBR_FRD_REG_530100` | `backend/src/routes/web/admin/dawon/mbr/Route_W_Dawon_MBR_FRD_REG_530100.js` |
 | Service | `Service_W_Dawon_MBR_FRD_REG_530100` | `backend/src/services/web/admin/dawon/mbr/Service_W_Dawon_MBR_FRD_REG_530100.js` |
 | Query 파일 | `Query_W_Dawon_MBR_FRD_REG_530100` | `backend/src/queries/web/admin/dawon/mbr/Query_W_Dawon_MBR_FRD_REG_530100.js` |
-| Query | `Query_W_Dawon_MBR_FRD_REG_530100_000001` | 제한 대상 목록 (이름·제한 중, 7일 요청 수·신고 수, 페이징) |
+| Query | `Query_W_Dawon_MBR_FRD_REG_530100_000001` | 제한 대상 목록 (이름 부분·이메일/휴대전화 해시 일치·제한 중, 7일 요청 수·받은 신고 수, 페이징) |
 | Query | `Query_W_Dawon_MBR_FRD_REG_530100_000002` | 제한 대상 건수 |
 | Query | `Query_W_Dawon_MBR_FRD_REG_530100_000003` | 회원 잠금 조회 (FOR UPDATE) |
 | Query | `Query_W_Dawon_MBR_FRD_REG_530100_000004` | 친구 요청 제한 설정·해제 (FRIEND_REQ_LIMIT_DT) |
@@ -78,6 +78,16 @@
 3. `_000005` 대상 알림(사유·기간)
 4. 커밋 후 `notice:new`
 
+### 3.3 개발 반영 (D-68)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/11_FRIEND_CHAT.md` §12.
+
+- 회원 찾기는 `GET` 대신 **`POST …/users/search`** `{ keyword, email, mobileNo, limitYn, page, size }`입니다(공통 `UserFinder`). 이메일·휴대전화는 전체 값만, 본문으로만 받습니다.
+- 제한 중인 회원, 신고를 많이 받은 회원, 요청을 많이 보낸 회원 순서로 보입니다.
+- `limitDays`는 1·7·30·90, 없으면 해제. 제한 중에 다시 정하면 지금부터 새로 셉니다. 본인은 `MBR_E_0029`, 제한 중이 아닌데 해제하면 `MBR_E_0030`.
+- **제한 중에는 친구가 아닌 회원을 그룹에 초대하는 것도 막습니다**(`W_Dawon_MBR_GRP_REG_010100`, `MBR_E_0024`). 기존 친구와 대화, 친구를 그룹에 넣는 것은 그대로입니다.
+- 사유는 대상 회원에게 전달되므로 화면에서 신고한 사람을 짐작할 내용을 쓰지 않도록 안내합니다. 60초 자동 갱신은 두지 않았습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -108,3 +118,4 @@
 | 2026-12-20 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_MeerKat_MBR_FRD_REG_030100` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_FRD_REG_530100` → `W_MeerKat_MBR_FRD_REG_530100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_FRD_REG_530100` → `W_Dawon_MBR_FRD_REG_530100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-68: Frontend·Backend 개발 완료 (API 2개, Query `_000001`~`_000005`). 회원 찾기를 `POST /users/search`로 변경 | Claude Code |

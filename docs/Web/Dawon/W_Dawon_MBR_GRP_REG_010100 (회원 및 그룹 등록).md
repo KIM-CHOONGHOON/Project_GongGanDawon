@@ -48,7 +48,7 @@
 | Query | `Query_W_Dawon_MBR_GRP_REG_010100_000006` | 추가할 수 있는 내 친구 (2027-01-01 추가) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_010100_000007` | 그룹 정보 수정 (같은 GRP_ID 전체 행) (2027-01-01 추가) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_010100_000008` | 추가할 회원의 상태와 나와의 관계 (2027-01-01 추가) |
-| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000009` | 내 표시 이름 (알림 글) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000009` | 내 표시 이름과 친구 요청 제한 (알림 글, 친구가 아닌 회원 초대 확인) |
 
 ## 3. 입출력 스펙
 
@@ -120,6 +120,10 @@
 - `userId`는 **내 친구만** 받습니다. 친구가 아닌 회원은 찾아서 받은 `findToken`으로만 추가합니다.
 - 회원 추가와 수정은 그룹장·관리자만 합니다. 이미 있는 회원과 나를 차단한 회원은 이유를 밝히지 않고 건너뛴 수에 넣습니다.
 
+### 3.5 친구 요청 제한 반영 (D-68)
+
+- 관리자가 친구 요청을 제한한 회원(`FRIEND_REQ_LIMIT_DT`)은 그 기간 동안 **친구가 아닌 회원**을 그룹에 초대할 수 없습니다(`4030` `MBR_E_0024`). 한 명이라도 섞여 있으면 저장하지 않습니다. 그룹 만들기와 친구 추가는 그대로 됩니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -150,3 +154,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_GRP_REG_010100` → `W_MeerKat_MBR_GRP_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_GRP_REG_010100` → `W_Dawon_MBR_GRP_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-64: Frontend·Backend 개발 완료 (API 5개 — `/search`·`/members`·GET·PUT 신규, `/check` 폐지, Query `_000006`~`_000009` 신규) | Claude Code |
+| 2027-01-01 | 수정 | D-68: 친구 요청이 제한된 동안 친구가 아닌 회원의 그룹 초대를 막음 (Query `_000009` 변경) | Claude Code |

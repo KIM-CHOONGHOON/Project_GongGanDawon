@@ -46,6 +46,10 @@ import W_Dawon_TSK_STS_REG_510200 from '../pages/admin/tsk/W_Dawon_TSK_STS_REG_5
 import W_Dawon_TSK_STS_DSH_520000 from '../pages/admin/tsk/W_Dawon_TSK_STS_DSH_520000.jsx';
 import W_Dawon_TSK_TEM_REG_530000 from '../pages/admin/tsk/W_Dawon_TSK_TEM_REG_530000.jsx';
 import W_Dawon_TSK_CAL_LST_540000 from '../pages/admin/tsk/W_Dawon_TSK_CAL_LST_540000.jsx';
+import W_Dawon_MBR_INV_REG_520000 from '../pages/admin/mbr/W_Dawon_MBR_INV_REG_520000.jsx';
+import W_Dawon_MBR_INV_LST_520100 from '../pages/admin/mbr/W_Dawon_MBR_INV_LST_520100.jsx';
+import W_Dawon_MBR_FRD_LST_530000 from '../pages/admin/mbr/W_Dawon_MBR_FRD_LST_530000.jsx';
+import W_Dawon_MBR_FRD_REG_530100 from '../pages/admin/mbr/W_Dawon_MBR_FRD_REG_530100.jsx';
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_MBR_PRF_UPD_040000 from '../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx';
@@ -291,6 +295,10 @@ export const router = createBrowserRouter([
       { path: 'tsk/sts/dsh/520000', element: <W_Dawon_TSK_STS_DSH_520000 /> },
       { path: 'tsk/tem/reg/530000', element: <W_Dawon_TSK_TEM_REG_530000 /> },
       { path: 'tsk/cal/lst/540000', element: <W_Dawon_TSK_CAL_LST_540000 /> },
+      { path: 'mbr/inv/reg/520000', element: <W_Dawon_MBR_INV_REG_520000 /> }, // 초대·친구 관리 (2027-01-01, D-68)
+      { path: 'mbr/inv/lst/520100', element: <W_Dawon_MBR_INV_LST_520100 /> },
+      { path: 'mbr/frd/lst/530000', element: <W_Dawon_MBR_FRD_LST_530000 /> },
+      { path: 'mbr/frd/reg/530100', element: <W_Dawon_MBR_FRD_REG_530100 /> },
       { path: 'prj/aip/apr/510100', element: <W_Dawon_PRJ_AIP_APR_510100 /> },
       { path: 'mbr/grp/lst/510000', element: <W_Dawon_MBR_GRP_LST_510000 /> },
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },

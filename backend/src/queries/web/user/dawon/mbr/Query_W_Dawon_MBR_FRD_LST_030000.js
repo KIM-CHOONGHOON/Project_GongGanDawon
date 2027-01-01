@@ -105,6 +105,12 @@ export const Query_W_Dawon_MBR_FRD_LST_030000_000013 = `
    WHERE REPORTER_USER_ID = ?
      AND REG_DT > DATE_SUB(NOW(), INTERVAL 2 DAY)`;
 
+/** 신고 접수 알림을 받을 직원 관리자 (신고한 사람과 신고당한 사람 제외) — reporterUserId, targetUserId */
+export const Query_W_Dawon_MBR_FRD_LST_030000_000015 = `
+  SELECT USER_ID AS userId
+    FROM TB_USER
+   WHERE USER_ROLE_CD = 'ADMIN' AND USER_TYPE_CD = 'STAFF' AND USER_STS_CD = 'ACTIVE' AND DEL_YN = 'N' AND USER_ID NOT IN (?, ?)`;
+
 /** 내 행 잠금과 표시 이름 (같은 회원의 신고·수락을 한 줄로 세움, FOR UPDATE) — userId */
 export const Query_W_Dawon_MBR_FRD_LST_030000_000014 = `
   SELECT COALESCE(NULLIF(NICK_NM, ''), USER_NM) AS dispNm

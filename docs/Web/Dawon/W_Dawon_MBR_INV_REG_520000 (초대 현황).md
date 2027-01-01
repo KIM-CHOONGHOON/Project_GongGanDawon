@@ -45,8 +45,8 @@
 | Service | `Service_W_Dawon_MBR_INV_REG_520000` | `backend/src/services/web/admin/dawon/mbr/Service_W_Dawon_MBR_INV_REG_520000.js` |
 | Query 파일 | `Query_W_Dawon_MBR_INV_REG_520000` | `backend/src/queries/web/admin/dawon/mbr/Query_W_Dawon_MBR_INV_REG_520000.js` |
 | Query | `Query_W_Dawon_MBR_INV_REG_520000_000001` | 일자·유형별 발급·가입 전환 (기간) |
-| Query | `Query_W_Dawon_MBR_INV_REG_520000_000002` | 초대자 상위 20 (발급 수·가입 수) |
-| Query | `Query_W_Dawon_MBR_INV_REG_520000_000003` | 초대 목록 (유형·상태·기간, 페이징) |
+| Query | `Query_W_Dawon_MBR_INV_REG_520000_000002` | 초대자 상위 20 (발급 수·가입 수·지금 유효한 초대 수) |
+| Query | `Query_W_Dawon_MBR_INV_REG_520000_000003` | 초대 목록 (유형·상태·기간·초대한 회원 이름, 페이징) |
 | Query | `Query_W_Dawon_MBR_INV_REG_520000_000004` | 초대 건수 |
 | Query | `Query_W_Dawon_MBR_INV_REG_520000_000005` | 초대자 유효 초대 잠금 조회 (FOR UPDATE) |
 | Query | `Query_W_Dawon_MBR_INV_REG_520000_000006` | 초대 일괄 취소 (CANCELED) |
@@ -88,6 +88,16 @@
 2. `_000006` `CANCELED` → `_000007` 초대자 알림
 3. 커밋 후 `notice:new`
 
+### 3.4 개발 반영 (D-68)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/11_FRIEND_CHAT.md` §12.
+
+- **초대 코드(`inviteCd`)는 조회하지도 내려 주지도 않습니다.** 유효한 코드는 누구나 가입에 쓸 수 있기 때문입니다.
+- 친구·그룹 초대만 다룹니다(D-53). 기한이 지난 초대는 DB에 `ISSUED`로 남아 있어도 만료로 계산합니다.
+- 통계: `kpi{ issueCnt, joinCnt, cancelCnt, expireCnt }`, `days[]{ dt, friendCnt, groupCnt, joinCnt }`(만든 날 기준), `topInviters[]{ …, validCnt }`. 기간 90일까지.
+- 목록에 `keyword`(초대한 회원 이름) 조건과 `grpNm`, `types[]`·`statuses[]`(공통 코드)를 더했습니다.
+- 취소할 유효한 초대가 없으면 `4090` `MBR_E_0025`. 취소해도 그 회원은 새 초대를 만들 수 있습니다(하루 30건).
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -117,3 +127,4 @@
 | 2026-12-20 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_MeerKat_MBR_INV_REG_020000` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_INV_REG_520000` → `W_MeerKat_MBR_INV_REG_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_INV_REG_520000` → `W_Dawon_MBR_INV_REG_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-68: Frontend·Backend 개발 완료 (API 3개, Query `_000001`~`_000007`). 초대 코드 비노출, 초대한 회원 이름 조건 추가 | Claude Code |

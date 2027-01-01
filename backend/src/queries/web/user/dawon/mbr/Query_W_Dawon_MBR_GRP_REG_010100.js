@@ -79,6 +79,8 @@ export const Query_W_Dawon_MBR_GRP_REG_010100_000008 = `
      AND U.USER_STS_CD = 'ACTIVE'
      AND U.DEL_YN = 'N'`;
 
-/** 내 표시 이름 (알림 글) — userId */
+/** 내 표시 이름과 친구 요청 제한 (알림 글, 친구가 아닌 회원 초대 확인) — userId */
 export const Query_W_Dawon_MBR_GRP_REG_010100_000009 = `
-  SELECT COALESCE(NULLIF(NICK_NM, ''), USER_NM) AS dispNm FROM TB_USER WHERE USER_ID = ?`;
+  SELECT COALESCE(NULLIF(NICK_NM, ''), USER_NM) AS dispNm, CASE WHEN FRIEND_REQ_LIMIT_DT > NOW() THEN FRIEND_REQ_LIMIT_DT END AS limitDt
+    FROM TB_USER
+   WHERE USER_ID = ?`;

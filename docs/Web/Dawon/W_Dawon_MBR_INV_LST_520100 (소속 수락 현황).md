@@ -43,13 +43,14 @@
 | Route | `Route_W_Dawon_MBR_INV_LST_520100` | `backend/src/routes/web/admin/dawon/mbr/Route_W_Dawon_MBR_INV_LST_520100.js` |
 | Service | `Service_W_Dawon_MBR_INV_LST_520100` | `backend/src/services/web/admin/dawon/mbr/Service_W_Dawon_MBR_INV_LST_520100.js` |
 | Query 파일 | `Query_W_Dawon_MBR_INV_LST_520100` | `backend/src/queries/web/admin/dawon/mbr/Query_W_Dawon_MBR_INV_LST_520100.js` |
-| Query | `Query_W_Dawon_MBR_INV_LST_520100_000001` | 유형·상태별 소속 요청 건수 (기간) |
-| Query | `Query_W_Dawon_MBR_INV_LST_520100_000002` | 수락 대기 목록 (유형·경과일, 페이징, 이름만) |
+| Query | `Query_W_Dawon_MBR_INV_LST_520100_000001` | 상태별 가입 요청 건수 (처음 요청한 날 기준 기간, 그룹을 만든 사람 제외) |
+| Query | `Query_W_Dawon_MBR_INV_LST_520100_000002` | 수락 대기 목록 (기다린 일수·그룹 이름, 오래된 순, 페이징, 이름만) |
 | Query | `Query_W_Dawon_MBR_INV_LST_520100_000003` | 수락 대기 건수 |
-| Query | `Query_W_Dawon_MBR_INV_LST_520100_000004` | 장기 대기 그룹 요청 일괄 취소 (CANCELED) |
-| Query | `Query_W_Dawon_MBR_INV_LST_520100_000005` | 장기 대기 업체 구성원 요청 일괄 취소 (CANCELED) |
-| Query | `Query_W_Dawon_MBR_INV_LST_520100_000006` | 장기 대기 거래처 소속 요청 일괄 취소 (CANCELED) |
+| Query | `Query_W_Dawon_MBR_INV_LST_520100_000004` | 오래 기다린 가입 요청 취소 (CANCELED, 논리 삭제) |
+| Query | `Query_W_Dawon_MBR_INV_LST_520100_000005` | (폐지 2027-01-01, D-53) 장기 대기 업체 구성원 요청 일괄 취소 (CANCELED) |
+| Query | `Query_W_Dawon_MBR_INV_LST_520100_000006` | (폐지 2027-01-01, D-53) 장기 대기 거래처 소속 요청 일괄 취소 (CANCELED) |
 | Query | `Query_W_Dawon_MBR_INV_LST_520100_000007` | 대상 회원·요청자 알림 등록 (사유) |
+| Query | `Query_W_Dawon_MBR_INV_LST_520100_000008` | 취소할 가입 요청 잠금 조회 (오래된 순 500건, FOR UPDATE) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -81,6 +82,16 @@
 1. 유형별 `_000004`·`_000005`·`_000006`으로 `REQUESTED`이고 `REG_DT`가 `overDays`일 지난 행을 `CANCELED` (`MOD_USER_ID` = 관리자)
 2. `_000007` 대상 회원·요청자 알림(사유)
 3. 커밋 후 `notice:new`
+
+### 3.4 개발 반영 (D-68)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/11_FRIEND_CHAT.md` §12.
+
+- **그룹 가입 요청만** 다룹니다. 업체·거래처(`refTypeCd`, Query `_000005`·`_000006`)는 만들지 않았습니다(D-53).
+- 통계 기간은 **처음 요청한 날**(`REG_DT`) 기준이고 그룹을 만든 사람은 뺍니다. `kpi{ requestCnt, acceptCnt, waitCnt, rejectCnt, cancelCnt }`.
+- 기다린 날은 **마지막으로 요청한 때**(`MOD_DT`)부터 셉니다. 다시 보낸 요청이 바로 취소되지 않게 하기 위해서입니다. 목록 조건은 기다린 기간(0·7·30·60·90일 이상)과 그룹 이름입니다.
+- 일괄 취소는 30·60·90일 이상, 오래된 순으로 한 번에 500건(`moreYn`). 없으면 `MBR_E_0026`. 취소한 행은 `CANCELED` + `DEL_YN='Y'`(그룹장이 취소할 때와 같음).
+- 요청받은 회원에게 그룹마다, 요청한 회원에게는 하나로 묶어 알립니다. 커밋 뒤 요청받은 회원에게 `group:changed`를 보내 "친구" 배지를 다시 셉니다.
 
 ## 4. 연관 테이블
 
@@ -114,3 +125,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_INV_LST_520100` → `W_MeerKat_MBR_INV_LST_520100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_INV_LST_520100` → `W_Dawon_MBR_INV_LST_520100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
+| 2027-01-01 | 수정 | D-68: Frontend·Backend 개발 완료 (API 3개, Query `_000008` 신규, `_000005`·`_000006` 폐지). 기다린 기간은 마지막 요청부터 | Claude Code |

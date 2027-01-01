@@ -1046,6 +1046,7 @@ CREATE TABLE IF NOT EXISTS TB_USER_REPORT (
     REPORT_CN         VARCHAR(200)  NULL     COMMENT '신고 내용 (신고자 작성)',
     REPORT_STS_CD     VARCHAR(30)   NOT NULL DEFAULT 'RECEIVED' COMMENT '처리 상태 (REPORT_STS: RECEIVED/REVIEWED/DISMISSED)',
     PROC_DT           DATETIME      NULL     COMMENT '처리일시 (처리 관리자는 MOD_USER_ID)',
+    PROC_CN           VARCHAR(500)  NULL     COMMENT '처리 사유 (관리자만 봄, 2027-01-01 D-68)',
     DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
     REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
     REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
@@ -2189,6 +2190,34 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('TSK_I_0019', 'INFO', 'TSK', '업무 {0}건을 배정했습니다.', 'SYSTEM', 'SYSTEM'),
 ('TSK_I_0020', 'INFO', 'TSK', '증빙 파일 {0}개를 삭제하고 올린 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM'),
 ('TSK_I_0021', 'INFO', 'TSK', '팀을 정리하고 방장에게 알렸습니다.', 'SYSTEM', 'SYSTEM');
+
+-- 관리자 운영 7-3 (2027-01-01, D-68): 초대·친구·신고 관리 메시지 25건
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('MBR_E_0024', 'ERROR', 'MBR', '{0}까지 친구가 아닌 회원을 그룹에 초대할 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0025', 'ERROR', 'MBR', '취소할 수 있는 유효한 초대가 없습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0026', 'ERROR', 'MBR', '그만큼 오래 기다린 가입 요청이 없습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0027', 'ERROR', 'MBR', '이미 처리한 신고입니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0028', 'ERROR', 'MBR', '본인이 신고했거나 신고당한 건은 처리할 수 없습니다. 다른 직원 관리자가 처리해야 합니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0029', 'ERROR', 'MBR', '본인의 친구 요청은 제한하거나 해제할 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0030', 'ERROR', 'MBR', '지금 친구 요청이 제한된 회원이 아닙니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0012', 'INFO', 'MBR', '새 회원 신고가 들어왔습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0013', 'INFO', 'MBR', '보낸 초대가 취소되었습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0014', 'INFO', 'MBR', '아직 쓰지 않은 초대 {0}건을 관리자가 취소했습니다. 사유: {1}', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0015', 'INFO', 'MBR', '그룹 가입 요청이 취소되었습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0016', 'INFO', 'MBR', '''{0}'' 그룹 가입 요청을 관리자가 취소했습니다. 사유: {1}', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0017', 'INFO', 'MBR', '답이 없던 그룹 가입 요청 {0}건을 관리자가 취소했습니다. 사유: {1}', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0018', 'INFO', 'MBR', '신고 처리 결과를 알려 드립니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0019', 'INFO', 'MBR', '보내 주신 신고를 확인하고 처리했습니다. 알려 주셔서 고맙습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0020', 'INFO', 'MBR', '보내 주신 신고를 확인했지만 운영 기준에 어긋나는 점을 찾지 못했습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0021', 'INFO', 'MBR', '친구 요청이 제한되었습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0022', 'INFO', 'MBR', '{0}까지 친구 요청을 보내거나 친구가 아닌 회원을 그룹에 초대할 수 없습니다. 기존 친구와 대화는 그대로 쓸 수 있습니다. 사유: {1}', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0023', 'INFO', 'MBR', '친구 요청 제한이 풀렸습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0024', 'INFO', 'MBR', '이제 친구 요청을 다시 보낼 수 있습니다. 사유: {0}', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0025', 'INFO', 'MBR', '초대 {0}건을 취소하고 초대한 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0026', 'INFO', 'MBR', '가입 요청 {0}건을 취소하고 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0027', 'INFO', 'MBR', '신고를 처리하고 신고한 회원에게 결과를 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0028', 'INFO', 'MBR', '친구 요청을 제한하고 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0029', 'INFO', 'MBR', '제한을 풀고 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM');
 
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES

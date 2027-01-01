@@ -103,13 +103,23 @@ export async function saveSetting({ auth, friendUserId, friendNickNm, favoriteYn
 export async function report({ auth, friendUserId, reportReasonCd, reportCn }) {
   const me = auth.userId;
   if (!(await codesOf('REPORT_REASON')).some((c) => c.dtlCd === reportReasonCd)) throw await badInput('COM_E_0003', '신고 사유');
-  await withTransactionRetry(async (tx) => {
+  const notices = await withTransactionRetry(async (tx) => {
     await tx.query(Q.Query_W_Dawon_MBR_FRD_LST_030000_000014, [me]);
     if (!(await lockPair(tx, me, friendUserId)).my) throw await msgError(CODE.CONFLICT, 'MBR_E_0011');
     const [c] = await tx.query(Q.Query_W_Dawon_MBR_FRD_LST_030000_000013, [friendUserId, me]);
     if (Number(c.sameCnt) > 0) throw await badInput('MBR_E_0012');
     if (Number(c.todayCnt) >= 10) throw await badInput('MBR_E_0013');
     await tx.query(Q.Query_W_Dawon_MBR_FRD_LST_030000_000011, [await nextId(tx, 'TB_USER_REPORT'), me, friendUserId, reportReasonCd, reportCn, me, me]);
+    // 직원 관리자에게 접수만 알림 — 이름·내용은 넣지 않고 등록자도 SYSTEM (D-68)
+    const noticeTitle = await msg('MBR_I_0012');
+    const sent = [];
+    for (const a of await tx.query(Q.Query_W_Dawon_MBR_FRD_LST_030000_000015, [me, friendUserId])) {
+      const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
+      await tx.query(Q.Query_W_Dawon_MBR_FRD_LST_030000_000012, [noticeId, a.userId, noticeTitle, 'W_Dawon_MBR_FRD_LST_530000', 'SYSTEM', 'SYSTEM']);
+      sent.push({ userId: a.userId, noticeId, noticeTitle });
+    }
+    return sent;
   });
+  emitNotices(notices);
   return {};
 }
