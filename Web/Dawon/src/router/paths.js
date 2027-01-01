@@ -15,6 +15,7 @@ export const GROUP_REG_PATH = '/web/dawon/mbr/grp/reg/010100';       // W_Dawon_
 export const INVITE_PATH = '/web/dawon/mbr/inv/reg/020000';          // W_Dawon_MBR_INV_REG_020000 회원 초대 (?grpId=)
 export const NOTICE_PATH = '/web/dawon/mbr/ntc/lst/050000';          // W_Dawon_MBR_NTC_LST_050000 알림함 (2027-01-01, D-60)
 export const PROFILE_PATH = '/web/dawon/mbr/prf/upd/040000';      // W_Dawon_MBR_PRF_UPD_040000 회원 정보·사업자 정보 (2026-12-25, D-34)
+export const WITHDRAW_PATH = '/web/dawon/mbr/prf/del/040100';     // W_Dawon_MBR_PRF_DEL_040100 회원 탈퇴 (2027-01-01, D-70)
 export const CHAT_PATH = '/web/dawon/cht/rom/lst/010000';            // W_Dawon_CHT_ROM_LST_010000 대화방 목록 (+ /:roomId 대화방 메인, 2026-12-25)
 export const CALENDAR_PATH = '/web/dawon/tsk/cal/lst/040000';        // W_Dawon_TSK_CAL_LST_040000 팀 일정 달력 (?roomId=, 2027-01-01, D-63)
 export const TASK_DASH_PATH = '/web/dawon/tsk/sts/dsh/020000';       // W_Dawon_TSK_STS_DSH_020000 대화방 현황 (?roomId=)

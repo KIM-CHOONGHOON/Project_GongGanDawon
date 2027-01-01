@@ -145,6 +145,7 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_MBR_FRD_REG_030100` | 친구 찾기·요청 | `A_Dawon_MBR_FRD_REG_030100` | [문서](<Dawon/W_Dawon_MBR_FRD_REG_030100 (친구 찾기·요청).md>) | 설계 |
 | `W_Dawon_MBR_INV_LST_020100` | 받은 초대·소속 수락 | `A_Dawon_MBR_INV_LST_020100` | [문서](<Dawon/W_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md>) | 설계 |
 | `W_Dawon_MBR_PRF_UPD_040000` | 회원 정보·사업자 정보 (2026-12-25, D-34) | `A_Dawon_MBR_PRF_UPD_040000` | [문서](<Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md>) | 설계 |
+| `W_Dawon_MBR_PRF_DEL_040100` | 회원 탈퇴 (2027-01-01, D-70) | `A_Dawon_MBR_PRF_DEL_040100` | [문서](<Dawon/W_Dawon_MBR_PRF_DEL_040100 (회원 탈퇴).md>) | 설계 |
 | `W_Dawon_MBR_NTC_LST_050000` | 알림함 (2027-01-01, D-60) | `A_Dawon_MBR_NTC_LST_050000` | [문서](<Dawon/W_Dawon_MBR_NTC_LST_050000 (알림함).md>) | 설계 |
 
 ### 9.2 WEB 관리자 (8개)
@@ -160,6 +161,7 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_MBR_FRD_REG_530100` | 친구 요청 제한 관리 | `W_Dawon_MBR_FRD_REG_030100` | [문서](<Dawon/W_Dawon_MBR_FRD_REG_530100 (친구 요청 제한 관리).md>) | 설계 |
 | `W_Dawon_MBR_INV_LST_520100` | 소속 수락 현황 | `W_Dawon_MBR_INV_LST_020100` | [문서](<Dawon/W_Dawon_MBR_INV_LST_520100 (소속 수락 현황).md>) | 설계 |
 | `W_Dawon_MBR_PRF_UPD_540000` | 사업자 정보 확인 (D-34) | `W_Dawon_MBR_PRF_UPD_040000` | [문서](<Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md>) | 설계 |
+| `W_Dawon_MBR_PRF_DEL_540100` | 탈퇴 현황·대신 처리 (D-70) | `W_Dawon_MBR_PRF_DEL_040100` | [문서](<Dawon/W_Dawon_MBR_PRF_DEL_540100 (탈퇴 현황·대신 처리).md>) | 설계 |
 | `W_Dawon_MBR_NTC_LST_550000` | 알림 발송 현황 (D-60, 개발 D-66) | `W_Dawon_MBR_NTC_LST_050000` | [문서](<Dawon/W_Dawon_MBR_NTC_LST_550000 (알림 발송 현황).md>) | 설계 |
 
 ### 9.3 공통 레이아웃 메뉴 (F-12, 2026-12-20)

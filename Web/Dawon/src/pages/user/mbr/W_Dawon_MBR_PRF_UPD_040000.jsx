@@ -4,12 +4,12 @@
 // 사업자등록증을 올리면(동의 시) AI 가 항목을 읽어 칸을 채우고, 회원이 확인한 뒤 저장합니다. 헤더·로고·푸터는 WebUserLayout.
 // 공간다원 직원이 확인(W_Dawon_MBR_PRF_UPD_540000)하면 사업자 회원으로 표시됩니다. 배송 기능은 2027-01-01 다른 프로젝트로 분리했습니다(D-53).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Card from '../../../components/common/Card.jsx';
 import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import { useAuth } from '../../../router/useAuth.js';
-import { DEVICE_PATH, FIND_ACCOUNT_PATH, LOGIN_PATH, PROFILE_PATH } from '../../../router/paths.js';
+import { DEVICE_PATH, FIND_ACCOUNT_PATH, LOGIN_PATH, PROFILE_PATH, WITHDRAW_PATH } from '../../../router/paths.js';
 import { getBizFile, getMyInfo, postBizFile, putMyInfo } from '../../../api/W_Dawon_MBR_PRF_UPD_040000.api.js';
 import styles from './W_Dawon_MBR_PRF_UPD_040000.module.css';
 
@@ -234,6 +234,8 @@ export default function W_Dawon_MBR_PRF_UPD_040000() {
       <div className={styles.actions}>
         <Button onClick={save} disabled={busy}>{busy ? '저장 중…' : '저장'}</Button>
       </div>
+      {/* 회원 탈퇴 (2027-01-01, D-70) — 직원 여부와 관계없이 보이고 막히는 조건은 그 화면이 안내 */}
+      <p className={styles.withdraw}><Link to={WITHDRAW_PATH}>회원 탈퇴</Link></p>
     </div>
   );
 }

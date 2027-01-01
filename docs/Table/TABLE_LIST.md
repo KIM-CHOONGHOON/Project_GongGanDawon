@@ -112,6 +112,7 @@
 | `TB_COMM_CODE_GRP` (D-60, 2027-01-01) | `EXT_YN`(화면에서 항목 추가·사용 중지 허용, 기본 `N`). `Y` 8개: `STS_REASON`·`REPORT_REASON`·`SITE_TYPE`·`PRJ_LRG`·`STACK_WEB`·`STACK_APP`·`STACK_BACK`·`STACK_DB`. 서버가 값을 직접 비교하는 그룹은 `Y`로 바꾸지 않음 |
 | `TB_COMM_FILE` (D-63, 2027-01-01) | `R2_OBJECT_KEY` → `SAVE_KEY`(저장소 기본 폴더 아래 상대 경로, 유니크, 나중에 R2 객체 키로 그대로 사용), `FILE_STORE_CD`(기본 `LOCAL`) 추가. 개발 DB는 행 0건에서 변경 |
 | `TB_USER_REPORT` (D-68, 2027-01-01) | `PROC_CN`(처리 사유, 관리자만 봄) 추가. 개발 DB는 행 0건에서 `ALTER … AFTER PROC_DT` |
+| `TB_USER` (D-70, 2027-01-01) | `WITHDRAW_DT`(탈퇴일시)·`WITHDRAW_REASON_CD`(본인이 고른 이유)·`WITHDRAW_PROC_CN`(관리자가 대신 처리한 사유), `IX_USER_09`. NULL 허용 칸이라 개발 DB는 `ALTER … AFTER LAST_LOGIN_DT`로 추가(행 12건 유지) |
 | `TB_TASK_ITEM` | `TEAM_ID`(팀 일정, FK → `TB_CHAT_ROOM_TEAM`), `ALL_DAY_YN`(종일) 추가, `IX_TASK_ITEM_04` 추가. `ASSIGNEE_USER_ID`는 대표 담당자로 유지 |
 | `TB_TASK_FILE` | **삭제 (2026-12-20, F-05)** — 업무 증빙·대화 첨부는 모두 `TB_COMM_FILE` (`docs/Design/07_FILE_RETENTION.md` §6) |
 | `TB_CHAT_MSG` | `FILE_ID` FK → `TB_COMM_FILE` (F-05, `FK_CHAT_MSG_04`는 `TB_COMM_FILE` 생성 뒤 ALTER로 추가) |
@@ -293,6 +294,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000076 | `TERMS_TYPE` | TERMS(서비스 이용약관), PRIVACY_POLICY(개인정보처리방침), PRIVACY(개인정보 수집·이용 동의서), MARKETING(마케팅 정보 수신 동의서) — `ATTR1` 동의 코드(`AGREE_TYPE`) (D-61) |
 | CG000077 | `TERMS_STS` | DRAFT(초안), PUBLISHED(게시) (D-61) |
 | CG000078 | `FILE_STORE` | LOCAL(PC 저장소), R2(Cloudflare R2) — 파일이 있는 곳 (D-63) |
+| CG000079 | `WITHDRAW_REASON` | LOW_USE(자주 쓰지 않음), HARD_USE(쓰기 불편함), PRIVACY(개인정보가 걱정됨), OTHER_SVC(다른 서비스를 씀), ETC(기타) (D-70) |
 
 - 기존 그룹 추가 값: `NOTICE_TYPE`에 `DLV`(배송), `MSG_TYPE`에 `DLV`(배송 카드), `PGM_STS`에 `PLANNED`(채번, MD 대기). 상세 코드는 `CD00000105`까지 사용.
 - 회원·인증·친구 확장(2026-12-20): `ROOM_TYPE`에 `PARTNER`·`COMPANY`, `NOTICE_TYPE`에 `FRIEND`·`AUTH`, `PRODUCT_TYPE`에 `WOMEN`(여성의류)·`MEN`(남성의류)·`KIDS`(아동복) 추가, `USER_STS.INVITED`는 사용 중지(`USE_YN = 'N'`). 상세 코드는 `CD00000149`까지 사용.
@@ -315,6 +317,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 관리자 운영 7-1(2027-01-01, D-66): 메시지 33건(`COM_E_0015`~`0016`, `AUT_E_0035`, `AUT_I_0007`~`0012`, `HOM_E_0016`~`0023`, `HOM_I_0004`~`0007`, `SYS_E_0009`~`0014`(0012 제외), `SYS_I_0004`~`0010`) → 201건. 테이블·공통 코드 변경 없음.
 - 관리자 운영 7-2(2027-01-01, D-67): 메시지 29건(`CHT_E_0001`~`0005`, `CHT_I_0001`~`0010`, `TSK_E_0019`~`0022`, `TSK_I_0012`~`0021`) → 230건. 테이블·공통 코드 변경 없음.
 - 관리자 운영 7-3(2027-01-01, D-68): 메시지 25건(`MBR_E_0024`~`0030`, `MBR_I_0012`~`0029`) → 255건. 공통 코드 변경 없음.
+- 회원 탈퇴(2027-01-01, D-70): 1그룹·5건(`CG000079`, `CD00000272`~`276`), 상세 코드는 `CD00000276`까지 사용. 메시지 8건(`MBR_E_0031`~`0033`, `MBR_I_0030`~`0034`) → 263건. 프로그램 6행·화면 권한 7행.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -357,6 +360,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 공간톡 심볼 | `TB_SYMBOL`의 이미지는 저장소 밖 `Article\Symbol\{SYMBOL_ID}\`(원본 `{ID}_ORG.{확장자}`, 웹용 `{ID}_WEB.png`)에 두고 서버가 읽어 전달. 화면은 `SYMBOL_CD`로 공개 경로를 부르고 중지·삭제·없는 코드는 `DEFAULT`. 코드는 다시 쓰지 않음, `DEFAULT`는 삭제·중지 불가 |
 | 약관 | `TB_TERMS`에서 게시(`PUBLISHED`)한 행은 시행일과 파일 해시가 필수이고 바꾸지 않습니다. 시행 중·예정·지난 버전은 시행일로 계산하며(`common/terms.js`), 회원이 동의한 버전은 `TB_USER_AGREE.AGREE_VER`에 같은 값으로 남습니다 |
 | 기록 보관 기간 (D-62) | 매일 새벽 배치가 영구 삭제: 로그인 기록 `TB_USER_SESSION` 끝난 뒤 1년, 비밀번호 이력 `TB_USER_PWD_HIST` 3년(암호값은 1년 뒤 NULL), 인증번호 `TB_AUTH_SMS` 90일, 앱 링크 문자 `TB_HOM_SMS_LOG` 1년, 알림 `TB_NOTICE_MSG` 1년(관리자 변경 사유가 알림에 남으므로). 기한이 지난 로그인은 `EXPIRED`로 바꿈. 기준 `docs/Design/10_AUTH_MEMBER.md` §7.3 |
+| 회원 탈퇴 (D-70) | 회원 행은 대화·일정이 가리키므로 남기고(`DEL_YN='Y'`) 개인정보를 바로 지움: `EMAIL_ENC`·`PWD_HASH`는 빈 값, `EMAIL_HASH`는 임의 값, 이름은 "탈퇴한 회원". 지우는 SQL은 `common/mbr/withdraw.js`에만. **회원 개인정보를 담는 칸이나 표를 새로 만들면 여기에도 추가** |
 
 ## 6. 변경 이력
 
@@ -395,3 +399,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2027-01-01 | 관리자 운영 7-1(D-66): 메시지 33건 (55종 유지) | Claude Code |
 | 2027-01-01 | 관리자 운영 7-2(D-67): 메시지 29건 (55종 유지) | Claude Code |
 | 2027-01-01 | 관리자 운영 7-3(D-68): `TB_USER_REPORT.PROC_CN` 추가, 메시지 25건 (55종 유지) | Claude Code |
+| 2027-01-01 | 회원 탈퇴(D-70): `TB_USER` 칸 3개·인덱스 1개, 공통 코드 1그룹·5건, 메시지 8건 (55종 유지) | Claude Code |

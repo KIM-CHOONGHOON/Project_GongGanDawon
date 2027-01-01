@@ -136,6 +136,9 @@ CREATE TABLE IF NOT EXISTS TB_USER (
     BIZ_FILE_ORG_NM  VARCHAR(200)  NULL     COMMENT '사업자등록증 원본 파일명 (확장자 제외)',
     BIZ_FILE_EXT     VARCHAR(10)   NULL     COMMENT '사업자등록증 확장자 (png/jpg/jpeg/webp/pdf) — 저장 파일명 {USER_ID}_BIZ.{확장자}',
     LAST_LOGIN_DT    DATETIME      NULL     COMMENT '최종로그인일시',
+    WITHDRAW_DT      DATETIME      NULL     COMMENT '탈퇴일시 (2027-01-01 D-70, 이때 개인정보를 모두 지움)',
+    WITHDRAW_REASON_CD VARCHAR(30) NULL     COMMENT '탈퇴 이유 (WITHDRAW_REASON, 본인이 고른 경우만)',
+    WITHDRAW_PROC_CN VARCHAR(500)  NULL     COMMENT '관리자가 대신 처리한 사유 (본인 탈퇴는 NULL, 처리자는 MOD_USER_ID)',
     DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부 (탈퇴 시 EMAIL_HASH 재계산 불가 값으로 치환·MOBILE_HASH NULL)',
     REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
     REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
@@ -151,6 +154,7 @@ CREATE TABLE IF NOT EXISTS TB_USER (
     KEY IX_USER_06 (USER_TYPE_CD, USER_STS_CD),
     KEY IX_USER_07 (BIZ_REG_NO),
     KEY IX_USER_08 (USER_BIZ_TYPE_CD, BIZ_VERIFY_STS_CD),
+    KEY IX_USER_09 (WITHDRAW_DT),
     CONSTRAINT CK_USER_01 CHECK (USER_ID REGEXP '^[0-9]{15}$'),
     CONSTRAINT CK_USER_02 CHECK (USER_BIZ_TYPE_CD IN ('NONE', 'SELLER', 'BUYER', 'CARRIER')),
     CONSTRAINT CK_USER_03 CHECK (BIZ_REG_NO IS NULL OR BIZ_REG_NO REGEXP '^[0-9]{10}$'),
@@ -2219,6 +2223,25 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('MBR_I_0028', 'INFO', 'MBR', '친구 요청을 제한하고 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM'),
 ('MBR_I_0029', 'INFO', 'MBR', '제한을 풀고 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM');
 
+-- 회원 탈퇴 (2027-01-01, D-70) — 탈퇴 이유 코드와 메시지
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000079', 'WITHDRAW_REASON', '탈퇴 이유', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000272', 'CG000079', 'LOW_USE', '자주 쓰지 않음', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000273', 'CG000079', 'HARD_USE', '쓰기 불편함', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000274', 'CG000079', 'PRIVACY', '개인정보가 걱정됨', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000275', 'CG000079', 'OTHER_SVC', '다른 서비스를 씀', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000276', 'CG000079', 'ETC', '기타', 5, NULL, 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('MBR_E_0031', 'ERROR', 'MBR', '공간다원 직원은 바로 탈퇴할 수 없습니다. 다른 직원 관리자가 일반 회원으로 바꾼 뒤 탈퇴할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0032', 'ERROR', 'MBR', '''{0}'' 그룹의 그룹장입니다. 그룹장을 넘기거나 그룹을 삭제한 뒤 탈퇴해 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0033', 'ERROR', 'MBR', '탈퇴하면 되돌릴 수 없다는 안내를 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0030', 'INFO', 'MBR', '탈퇴한 회원이 대화방에서 나갔습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0031', 'INFO', 'MBR', '탈퇴가 끝났습니다. 그동안 이용해 주셔서 고맙습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0032', 'INFO', 'MBR', '회원 탈퇴를 처리했습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0033', 'INFO', 'MBR', '새 그룹장이 되었습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0034', 'INFO', 'MBR', '''{0}'' 그룹의 그룹장이 탈퇴하여 그룹장이 되었습니다.', 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
@@ -2553,7 +2576,14 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_MBR_PRF_UPD_040000', 'FE', '회원 정보·사업자 정보', 'WEB', 'USER', 'MBR', 'PRF', 'UPD', '040000', NULL, '/web/dawon/mbr/prf/upd/040000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_MBR_PRF_UPD_040000', 'BE', '회원 정보·사업자 정보', 'WEB', 'USER', 'MBR', 'PRF', 'UPD', '040000', NULL, '/api/web/dawon/mbr/prf/upd/040000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_MBR_PRF_UPD_540000', 'FE', '사업자 정보 확인', 'WEB', 'ADMIN', 'MBR', 'PRF', 'UPD', '540000', NULL, '/web/admin/dawon/mbr/prf/upd/540000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
-('W_Dawon_MBR_PRF_UPD_540000', 'BE', '사업자 정보 확인', 'WEB', 'ADMIN', 'MBR', 'PRF', 'UPD', '540000', NULL, '/api/web/admin/dawon/mbr/prf/upd/540000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+('W_Dawon_MBR_PRF_UPD_540000', 'BE', '사업자 정보 확인', 'WEB', 'ADMIN', 'MBR', 'PRF', 'UPD', '540000', NULL, '/api/web/admin/dawon/mbr/prf/upd/540000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+-- 회원 탈퇴 (2027-01-01, D-70)
+('A_Dawon_MBR_PRF_DEL_040100', 'FE', '회원 탈퇴', 'APP', 'USER', 'MBR', 'PRF', 'DEL', '040100', 'A_Dawon_MBR_PRF_UPD_040000', '/app/dawon/mbr/prf/del/040100', 'docs/App/Dawon/A_Dawon_MBR_PRF_DEL_040100 (회원 탈퇴).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_PRF_DEL_040100', 'BE', '회원 탈퇴', 'APP', 'USER', 'MBR', 'PRF', 'DEL', '040100', 'A_Dawon_MBR_PRF_UPD_040000', '/api/app/dawon/mbr/prf/del/040100', 'docs/App/Dawon/A_Dawon_MBR_PRF_DEL_040100 (회원 탈퇴).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_PRF_DEL_040100', 'FE', '회원 탈퇴', 'WEB', 'USER', 'MBR', 'PRF', 'DEL', '040100', 'W_Dawon_MBR_PRF_UPD_040000', '/web/dawon/mbr/prf/del/040100', 'docs/Web/Dawon/W_Dawon_MBR_PRF_DEL_040100 (회원 탈퇴).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_PRF_DEL_040100', 'BE', '회원 탈퇴', 'WEB', 'USER', 'MBR', 'PRF', 'DEL', '040100', 'W_Dawon_MBR_PRF_UPD_040000', '/api/web/dawon/mbr/prf/del/040100', 'docs/Web/Dawon/W_Dawon_MBR_PRF_DEL_040100 (회원 탈퇴).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_PRF_DEL_540100', 'FE', '탈퇴 현황·대신 처리', 'WEB', 'ADMIN', 'MBR', 'PRF', 'DEL', '540100', 'W_Dawon_MBR_PRF_UPD_540000', '/web/admin/dawon/mbr/prf/del/540100', 'docs/Web/Dawon/W_Dawon_MBR_PRF_DEL_540100 (탈퇴 현황·대신 처리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_PRF_DEL_540100', 'BE', '탈퇴 현황·대신 처리', 'WEB', 'ADMIN', 'MBR', 'PRF', 'DEL', '540100', 'W_Dawon_MBR_PRF_UPD_540000', '/api/web/admin/dawon/mbr/prf/del/540100', 'docs/Web/Dawon/W_Dawon_MBR_PRF_DEL_540100 (탈퇴 현황·대신 처리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
 -- =====================================================================
 -- 2027-01-01 프로젝트 관리(PRJ) 프로그램 등록부 (WEB 직원 전용 3개 + 관리자 1개, 8행) — docs/Design/14
@@ -2675,6 +2705,9 @@ SELECT 'STAFF', P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
 
 -- [2027-01-01 공통 파일 저장 키 (D-63)] 이미 적재한 DB는 아래 ALTER 실행 (파일 행이 있으면 저장 키 값을 먼저 맞춤)
 -- ALTER TABLE TB_COMM_FILE CHANGE R2_OBJECT_KEY SAVE_KEY VARCHAR(300) NOT NULL, ADD COLUMN FILE_STORE_CD VARCHAR(30) NOT NULL DEFAULT 'LOCAL' AFTER SAVE_KEY;
+
+-- [2027-01-01 회원 탈퇴 (D-70)] 이미 적재한 DB는 아래 ALTER 뒤 D-70 코드·메시지·프로그램 6행과 화면 권한(회원 화면 3구분·관리자 화면 STAFF) INSERT
+-- ALTER TABLE TB_USER ADD COLUMN WITHDRAW_DT DATETIME NULL COMMENT '탈퇴일시 (2027-01-01 D-70, 이때 개인정보를 모두 지움)' AFTER LAST_LOGIN_DT, ADD COLUMN WITHDRAW_REASON_CD VARCHAR(30) NULL COMMENT '탈퇴 이유 (WITHDRAW_REASON, 본인이 고른 경우만)' AFTER WITHDRAW_DT, ADD COLUMN WITHDRAW_PROC_CN VARCHAR(500) NULL COMMENT '관리자가 대신 처리한 사유 (본인 탈퇴는 NULL, 처리자는 MOD_USER_ID)' AFTER WITHDRAW_REASON_CD, ADD KEY IX_USER_09 (WITHDRAW_DT);
 
 -- =====================================================================
 -- 최초 관리자 지정 (운영자가 직접 실행 — 회원가입 후 해당 USER_ID로 변경)

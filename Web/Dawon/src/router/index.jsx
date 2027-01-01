@@ -33,6 +33,7 @@ import {
   PROMPT_WIZARD_PATH,
   INVITE_INBOX_PATH,
   PROFILE_PATH,
+  WITHDRAW_PATH,
   NOTICE_PATH,
   TERMS_PATH,
   CHAT_PATH,
@@ -106,6 +107,8 @@ const W_Dawon_SYS_MSG_MNG_550000 = lazy(() => import('../pages/admin/sys/W_Dawon
 const W_Dawon_MBR_GRP_LST_510000 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_GRP_LST_510000.jsx'));
 const W_Dawon_MBR_GRP_REG_510100 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx'));
 const W_Dawon_MBR_PRF_UPD_540000 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_PRF_UPD_540000.jsx'));
+const W_Dawon_MBR_PRF_DEL_040100 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_PRF_DEL_040100.jsx'));
+const W_Dawon_MBR_PRF_DEL_540100 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_PRF_DEL_540100.jsx'));
 
 /** 아직 화면 파일이 없는 경로에 쓰는 자리표시자 */
 function Pending({ pgmId }) {
@@ -214,6 +217,7 @@ export const router = createBrowserRouter([{
       { path: '/i/:code', element: <InviteLinkEntry /> },
       { path: '/f/:code', element: <FriendLinkEntry /> },
       { path: PROFILE_PATH, element: <W_Dawon_MBR_PRF_UPD_040000 /> },
+      { path: WITHDRAW_PATH, element: <W_Dawon_MBR_PRF_DEL_040100 /> },
       { path: '*', element: <NotFound /> },
     ],
   },
@@ -312,6 +316,7 @@ export const router = createBrowserRouter([{
       { path: 'mbr/grp/lst/510000', element: <W_Dawon_MBR_GRP_LST_510000 /> },
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },
       { path: 'mbr/prf/upd/540000', element: <W_Dawon_MBR_PRF_UPD_540000 /> },
+      { path: 'mbr/prf/del/540100', element: <W_Dawon_MBR_PRF_DEL_540100 /> },
       { path: 'sys/pgm/mng/510000', element: <W_Dawon_SYS_PGM_MNG_510000 /> },
       { path: 'sys/pgm/mng/510100', element: <W_Dawon_SYS_PGM_MNG_510100 /> },
       { path: 'sys/sym/mng/530000', element: <W_Dawon_SYS_SYM_MNG_530000 /> },

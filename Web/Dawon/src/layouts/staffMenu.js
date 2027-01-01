@@ -56,7 +56,7 @@ export const STAFF_MENU = [
         { pgmId: 'W_Dawon_MBR_INV_LST_020100', label: '받은 초대', area: 'STAFF', path: INVITE_INBOX_PATH },
         { pgmId: 'W_Dawon_MBR_INV_REG_020000', label: '초대하기', area: 'STAFF', path: INVITE_PATH },
       ] },
-      { label: '그룹·회원', items: [A('W_Dawon_MBR_GRP_LST_510000', '전체 그룹·회원 관리 목록'), A('W_Dawon_MBR_GRP_REG_510100', '회원·그룹 대리 및 일괄 등록'), A('W_Dawon_MBR_PRF_UPD_540000', '사업자 정보 확인')] },
+      { label: '그룹·회원', items: [A('W_Dawon_MBR_GRP_LST_510000', '전체 그룹·회원 관리 목록'), A('W_Dawon_MBR_GRP_REG_510100', '회원·그룹 대리 및 일괄 등록'), A('W_Dawon_MBR_PRF_UPD_540000', '사업자 정보 확인'), A('W_Dawon_MBR_PRF_DEL_540100', '탈퇴 현황·대신 처리')] },
       { label: '초대·소속', items: [A('W_Dawon_MBR_INV_REG_520000', '초대 현황'), A('W_Dawon_MBR_INV_LST_520100', '소속 수락 현황')] },
       { label: '친구·신고', items: [A('W_Dawon_MBR_FRD_LST_530000', '친구 요청·신고 현황'), A('W_Dawon_MBR_FRD_REG_530100', '친구 요청 제한 관리')] },
       { label: '알림', items: [A('W_Dawon_MBR_NTC_LST_550000', '알림 발송 현황')] },

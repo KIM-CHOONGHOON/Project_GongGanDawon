@@ -225,10 +225,13 @@ export function maskEncrypted(enc, kind) {
   }
 }
 
+/** 탈퇴한 회원의 이름 자리에 넣는 글 (2027-01-01, D-70) — 이름이 아니므로 가리지 않음 */
+export const WITHDRAWN_NM = '탈퇴한 회원';
+
 /** 이름 마스킹: 홍*동, 김*, A*** (본인 외 화면, 2026-12-25 일괄 가입 요청 검증 결과) */
 export function maskName(name) {
   const s = String(name ?? '').trim();
-  if (!s) return '';
+  if (!s || s === WITHDRAWN_NM) return s;
   const chars = [...s];
   if (chars.length === 1) return '*';
   if (chars.length === 2) return `${chars[0]}*`;

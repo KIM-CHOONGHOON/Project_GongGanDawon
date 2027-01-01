@@ -3,7 +3,7 @@
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
 > **2027-01-01 배송 분리(D-53)**: 대분류 `DLV` 36개(APP 12 · WEB 일반 사용자 12 · WEB 관리자 12)는 모두 `삭제` 상태입니다. §3·§5·§6의 `_DLV_` 행은 기록용이며, 코드는 git 태그 `delivery-split-base`에 있습니다. ID는 다시 쓰지 않습니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (관리자 운영 7-3 화면 4개 D-68 / 관리자 운영 7-2 화면 8개 D-67 / 관리자 운영 7-1 화면 7개 D-66 / 홈페이지 화면 6개 D-65 / 친구·그룹·초대 화면 5개 D-64 / 일정 화면 5개와 대화방 할 일·일정 연결 D-63 / 이메일 찾기·비밀번호 변경, 로그인 기기 관리 개발 D-62 / 약관 조회 3개 신규·회원 가입 약관 연결 D-61 / 공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (회원 탈퇴 3개 신규 D-70 / 관리자 운영 7-3 화면 4개 D-68 / 관리자 운영 7-2 화면 8개 D-67 / 관리자 운영 7-1 화면 7개 D-66 / 홈페이지 화면 6개 D-65 / 친구·그룹·초대 화면 5개 D-64 / 일정 화면 5개와 대화방 할 일·일정 연결 D-63 / 이메일 찾기·비밀번호 변경, 로그인 기기 관리 개발 D-62 / 약관 조회 3개 신규·회원 가입 약관 연결 D-61 / 공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -39,7 +39,7 @@
 |---|---|---|---|---|---|---|
 | `A` | `Dawon` | – | `AUT` | 01, 02 (Child 00, 01), 03 | 04 | 2026-12-20 신설 (가입·로그인·기기) |
 | `A` | `Dawon` | – | `HOM` | 01 (Child 00, 01), 02, 03, 04 | 05 | 2026-12-21 신설 (공간다원 홈페이지, D-23·D-25). Root 03 직원 전용(`STAFF`) |
-| `A` | `Dawon` | – | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01), 04, 05 | 06 | Root 02 초대, 03 친구 (2026-12-20), 04 회원 정보 (2026-12-25, D-34), 05 알림 (2027-01-01, D-60) |
+| `A` | `Dawon` | – | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01), 04 (Child 00, 01), 05 | 06 | Root 02 초대, 03 친구 (2026-12-20), 04 회원 정보 (2026-12-25, D-34), 05 알림 (2027-01-01, D-60) |
 | `A` | `Dawon` | – | `CHT` | 01 (Child 00, 01), 02 | 03 | |
 | `A` | `Dawon` | – | `TSK` | 01 (Child 00, 02), 02, 03, 04 | 05 | Root 01의 Child 01은 예약 |
 | `A` | `Dawon` | – | `DLV` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01, 02), 04, 05, 06 (Child 00, 01), 07 | 08 | 2026-12-20 신설 — 2027-01-01 전부 삭제(D-53), 새로 채번하지 않음 |
@@ -48,11 +48,11 @@
 | `W` | `Dawon` | 관리자 | `AUT` | 51, 52 (Child 00, 01), 53 | 54 | 서비스 운영자용 |
 | `W` | `Dawon` | 관리자 | `HOM` | 51 (Child 00, 01), 52, 53, 54 | 55 | 홈페이지 운영 |
 | `W` | `Dawon` | 관리자 | `SYS` | 51 (Child 00, 01), 52, 53, 54, 55 | 56 | 2026-12-21 신설 — 관리자 전용(APP·일반 사용자 대응 없음), 공간다원 직원 관리자만 |
-| `W` | `Dawon` | 일반 사용자 | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01), 04, 05 | 06 | APP과 대응 |
+| `W` | `Dawon` | 일반 사용자 | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01), 04 (Child 00, 01), 05 | 06 | APP과 대응 |
 | `W` | `Dawon` | 일반 사용자 | `CHT` | 01 (Child 00, 01), 02 | 03 | APP과 대응 |
 | `W` | `Dawon` | 일반 사용자 | `TSK` | 01 (Child 00, 02), 02, 03, 04 | 05 | Root 01의 Child 01은 예약 |
 | `W` | `Dawon` | 일반 사용자 | `DLV` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01, 02), 04, 05, 06 (Child 00, 01), 07 | 08 | APP과 대응 — 2027-01-01 전부 삭제(D-53), 새로 채번하지 않음 |
-| `W` | `Dawon` | 관리자 | `MBR` | 51 (Child 00, 01), 52 (Child 00, 01), 53 (Child 00, 01), 54, 55 | 56 | |
+| `W` | `Dawon` | 관리자 | `MBR` | 51 (Child 00, 01), 52 (Child 00, 01), 53 (Child 00, 01), 54 (Child 00, 01), 55 | 56 | |
 | `W` | `Dawon` | 관리자 | `CHT` | 51 (Child 00, 01), 52 | 53 | |
 | `W` | `Dawon` | 관리자 | `TSK` | 51 (Child 00, 02), 52, 53, 54 | 55 | Root 51의 Child 01은 예약 |
 | `W` | `Dawon` | 관리자 | `DLV` | 51 (Child 00, 01), 52 (Child 00, 01), 53 (Child 00, 01, 02), 54, 55, 56 (Child 00, 01), 57 | 58 | 서비스 운영자용 — 2027-01-01 전부 삭제(D-53), 새로 채번하지 않음 |
@@ -96,6 +96,7 @@
 | 친구 목록 | `A_Dawon_MBR_FRD_LST_030000` | `W_Dawon_MBR_FRD_LST_030000` | `W_Dawon_MBR_FRD_LST_530000` — 친구 요청·신고 현황 |
 | 친구 찾기·요청 | `A_Dawon_MBR_FRD_REG_030100` | `W_Dawon_MBR_FRD_REG_030100` | `W_Dawon_MBR_FRD_REG_530100` — 친구 요청 제한 관리 |
 | 회원 정보·사업자 정보 | `A_Dawon_MBR_PRF_UPD_040000` | `W_Dawon_MBR_PRF_UPD_040000` | `W_Dawon_MBR_PRF_UPD_540000` — 사업자 정보 확인 (2026-12-25, D-34) |
+| 회원 탈퇴 | `A_Dawon_MBR_PRF_DEL_040100` | `W_Dawon_MBR_PRF_DEL_040100` | `W_Dawon_MBR_PRF_DEL_540100` — 탈퇴 현황·대신 처리 (2027-01-01, D-70) |
 | 공간다원 홈 (플랫폼·영상·앱 링크) | `A_Dawon_HOM_PLT_LST_010000` | `W_Dawon_HOM_PLT_LST_010000` | `W_Dawon_HOM_PLT_LST_510000` — 홈페이지 플랫폼 노출 관리 |
 | 플랫폼 상세 | `A_Dawon_HOM_PLT_DTL_010100` | `W_Dawon_HOM_PLT_DTL_010100` | `W_Dawon_HOM_PLT_DTL_510100` — 플랫폼 영상 관리 |
 | 회원 홈 | `A_Dawon_HOM_MYP_DSH_020000` | `W_Dawon_HOM_MYP_DSH_020000` | `W_Dawon_HOM_MYP_DSH_520000` — 홈페이지 공지 관리 |
@@ -319,7 +320,7 @@
 | 4 | `W_Dawon_PRJ_INF_REG_010150` | 프로젝트 기본정보 등록 (2027-01-01) | WEB | 위와 같음 |
 | 5 | `W_Dawon_PRJ_AIP_WIZ_010100` | AI 프롬프트 생성 마법사 (2027-01-01) | WEB | 위와 같음 |
 
-**② 관리자 영역 (`PGM_AREA_CD = ADMIN`, Root 51~99, 44개 — 이 중 `DLV` 12개는 삭제)**
+**② 관리자 영역 (`PGM_AREA_CD = ADMIN`, Root 51~99, 45개 — 이 중 `DLV` 12개는 삭제)**
 
 | No | 대분류 | FE ID | 화면명 |
 |---|---|---|---|
@@ -367,6 +368,7 @@
 | 42 | `SYS` | `W_Dawon_SYS_MSG_MNG_550000` | 공통 메시지 관리 (2027-01-01, D-60) |
 | 43 | `MBR` | `W_Dawon_MBR_NTC_LST_550000` | 알림 발송 현황 (2027-01-01, D-60) |
 | 44 | `HOM` | `W_Dawon_HOM_TRM_LST_540000` | 약관 등록·게시 관리 (2027-01-01, D-61) |
+| 45 | `MBR` | `W_Dawon_MBR_PRF_DEL_540100` | 탈퇴 현황·대신 처리 (2027-01-01, D-70) |
 
 ### 4.15 회원 정보·사업자 정보 — 2026-12-25 (`MBR` Root 04, D-34)
 
@@ -410,6 +412,16 @@
 | 1 | `A_Dawon_HOM_TRM_LST_040000` | 약관 조회 | – | – | APP | `A_Dawon_HOM_TRM_LST_040000` | `Route_A_Dawon_HOM_TRM_LST_040000` | `Service_A_Dawon_HOM_TRM_LST_040000` | 설계 |
 | 2 | `W_Dawon_HOM_TRM_LST_040000` | 약관 조회 | – | `A_Dawon_HOM_TRM_LST_040000` | WEB 일반 사용자 (`USER`, 공개) | `W_Dawon_HOM_TRM_LST_040000` | `Route_W_Dawon_HOM_TRM_LST_040000` | `Service_W_Dawon_HOM_TRM_LST_040000` | 설계 |
 | 3 | `W_Dawon_HOM_TRM_LST_540000` | 약관 등록·게시 관리 | – | `W_Dawon_HOM_TRM_LST_040000` | WEB 관리자 (`ADMIN`) | `W_Dawon_HOM_TRM_LST_540000` | `Route_W_Dawon_HOM_TRM_LST_540000` | `Service_W_Dawon_HOM_TRM_LST_540000` | 설계 |
+
+### 4.19 회원 탈퇴 — 2027-01-01 (`MBR` Root 04 Child 01, D-70)
+
+> 근거: `docs/Design/10_AUTH_MEMBER.md` §12. `A_Dawon_MBR_PRF_DEL_040100`은 명세만 작성했고 코드는 9단계에서 만듭니다. 지우는 SQL은 공통 `common/mbr/withdraw.js`에만 있습니다.
+
+| No | FE ID | 화면명 | 상위 ID | 대응 | 영역 | BE ID | Route | Service | 상태 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `A_Dawon_MBR_PRF_DEL_040100` | 회원 탈퇴 | `A_Dawon_MBR_PRF_UPD_040000` | – | APP | `A_Dawon_MBR_PRF_DEL_040100` | `Route_A_Dawon_MBR_PRF_DEL_040100` | `Service_A_Dawon_MBR_PRF_DEL_040100` | 설계 |
+| 2 | `W_Dawon_MBR_PRF_DEL_040100` | 회원 탈퇴 | `W_Dawon_MBR_PRF_UPD_040000` | `A_Dawon_MBR_PRF_DEL_040100` | WEB 일반 사용자 (`USER`) | `W_Dawon_MBR_PRF_DEL_040100` | `Route_W_Dawon_MBR_PRF_DEL_040100` | `Service_W_Dawon_MBR_PRF_DEL_040100` | 설계 |
+| 3 | `W_Dawon_MBR_PRF_DEL_540100` | 탈퇴 현황·대신 처리 | `W_Dawon_MBR_PRF_UPD_540000` | `W_Dawon_MBR_PRF_DEL_040100` | WEB 관리자 (`ADMIN`) | `W_Dawon_MBR_PRF_DEL_540100` | `Route_W_Dawon_MBR_PRF_DEL_540100` | `Service_W_Dawon_MBR_PRF_DEL_540100` | 설계 |
 
 ## 5. API 경로
 
@@ -966,6 +978,20 @@
 |  | GET | `/api/web/admin/dawon/hom/trm/lst/540000/view?termsId=` | 본문과 게시 조건 (2027-01-01, D-66) |  |
 |  | GET | `/api/web/admin/dawon/hom/trm/lst/540000/file?termsId=` | 워드 원본 (D-66) |  |
 |  | PUT | `/api/web/admin/dawon/hom/trm/lst/540000/file` | 초안 파일 바꾸기 (multipart, D-66) |  |
+
+### 5.19 회원 탈퇴 (3개 BE, 2027-01-01, D-70)
+
+| BE ID | Method | 경로 | 기능 | 권한 |
+|---|---|---|---|---|
+| `A_Dawon_MBR_PRF_DEL_040100` | GET | `/api/app/dawon/mbr/prf/del/040100` | 탈퇴 전 확인 | `requireAuth` + `requirePgmAuth` (본인만) |
+|  | POST | `/api/app/dawon/mbr/prf/del/040100` | 탈퇴 |  |
+| `W_Dawon_MBR_PRF_DEL_040100` | GET | `/api/web/dawon/mbr/prf/del/040100` | 탈퇴 전 확인 | `requireAuth` + `requirePgmAuth` (본인만) |
+|  | POST | `/api/web/dawon/mbr/prf/del/040100` | 탈퇴 |  |
+| `W_Dawon_MBR_PRF_DEL_540100` | GET | `/api/web/admin/dawon/mbr/prf/del/540100/stats?fromDt=&toDt=` | 탈퇴 현황 | `requireAdmin` + `requirePgmAuth` |
+|  | GET | `/api/web/admin/dawon/mbr/prf/del/540100?fromDt=&toDt=&page=&size=` | 탈퇴 기록 |  |
+|  | POST | `/api/web/admin/dawon/mbr/prf/del/540100/users/search` | 회원 찾기 |  |
+|  | GET | `/api/web/admin/dawon/mbr/prf/del/540100/check?userId=` | 탈퇴 전 확인 |  |
+|  | PUT | `/api/web/admin/dawon/mbr/prf/del/540100` | 대신 처리 |  |
 
 ## 6. Query 목록
 
@@ -2308,6 +2334,21 @@
 |  | `Query_W_Dawon_HOM_TRM_LST_540000_000007` | 약관 한 건 (2027-01-01 추가) | TB_TERMS | SELECT |
 |  | `Query_W_Dawon_HOM_TRM_LST_540000_000008` | 초안 파일을 바꾼 기록 (수정자·일시) (2027-01-01 추가) | TB_TERMS | UPDATE |
 
+### 6.19 회원 탈퇴 (10개, 2027-01-01, D-70)
+
+| BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
+|---|---|---|---|---|
+| `A_Dawon_MBR_PRF_DEL_040100` | `Query_A_Dawon_MBR_PRF_DEL_040100_000001` | 본인 잠금 조회 (비밀번호 확인용, 응답에 넣지 않음, FOR UPDATE) | TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_PRF_DEL_040100_000002` | 비밀번호 확인 실패 횟수·잠금 (로그인과 함께 셈, 5회면 10분) | TB_USER | UPDATE |
+| `W_Dawon_MBR_PRF_DEL_040100` | `Query_W_Dawon_MBR_PRF_DEL_040100_000001` | 본인 잠금 조회 (비밀번호 확인용, 응답에 넣지 않음, FOR UPDATE) | TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_PRF_DEL_040100_000002` | 비밀번호 확인 실패 횟수·잠금 (로그인과 함께 셈, 5회면 10분) | TB_USER | UPDATE |
+| `W_Dawon_MBR_PRF_DEL_540100` | `Query_W_Dawon_MBR_PRF_DEL_540100_000001` | 일자별 가입·본인 탈퇴·관리자 처리 수 | TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_PRF_DEL_540100_000002` | 탈퇴 이유별 수 (본인 탈퇴) | TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_PRF_DEL_540100_000003` | 탈퇴 기록 (기간, 회원을 알아볼 정보 제외, 전체 건수, 페이징) | TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_PRF_DEL_540100_000004` | 탈퇴를 대신 처리할 회원 찾기 (이름 부분·이메일/휴대전화 해시 일치, 전체 건수, 페이징) | TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_PRF_DEL_540100_000005` | 관리자 본인 잠금 조회 (비밀번호 확인용, 응답에 넣지 않음, FOR UPDATE) | TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_PRF_DEL_540100_000006` | 비밀번호 확인 실패 횟수·잠금 (로그인과 함께 셈, 5회면 10분) | TB_USER | UPDATE |
+
 ## 7. 집계
 
 | 구분 | 화면(FE) | BE | Query |
@@ -2329,9 +2370,10 @@
 | 프로젝트 관리 (`PRJ` 직원 전용 3 · 관리자 1, D-50) | 4 | 4 | 45 |
 | 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
 | 약관 조회 (D-61) | 3 | 3 | 10 |
-| **합계** | **121** | **121** | **1241** |
+| 회원 탈퇴 (D-70) | 3 | 3 | 10 |
+| **합계** | **124** | **124** | **1251** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
-| **현재 쓰는 것** | **85** | **85** | **770** |
+| **현재 쓰는 것** | **88** | **88** | **780** |
 
 ## 8. 변경 이력
 
@@ -2389,6 +2431,7 @@
 | 2027-01-01 | 관리자 운영 7-2(D-67): `W_Dawon_CHT_ROM_LST_510000`·`W_Dawon_CHT_ROM_REG_510100`·`W_Dawon_CHT_ROM_DTL_520000`·`W_Dawon_TSK_SHR_REG_510000`·`W_Dawon_TSK_STS_REG_510200`·`W_Dawon_TSK_STS_DSH_520000`·`W_Dawon_TSK_TEM_REG_530000`·`W_Dawon_TSK_CAL_LST_540000` FE·BE 개발 완료, `W_Dawon_CHT_ROM_DTL_020000`에 관리자 표시. API 1개 신규, Query 10개 신규·2개 폐지. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1239개 (현재 쓰는 것 85개·770개) | Claude Code |
 
 | 2027-01-01 | 관리자 운영 7-3(D-68): `W_Dawon_MBR_INV_REG_520000`·`W_Dawon_MBR_INV_LST_520100`·`W_Dawon_MBR_FRD_LST_530000`·`W_Dawon_MBR_FRD_REG_530100` FE·BE 개발 완료 — WEB 관리자 화면 모두 완료. `W_Dawon_MBR_GRP_REG_010100` 그룹 초대 제한, `W_Dawon_MBR_FRD_LST_030000` 신고 접수 알림. Query 2개 신규·2개 폐지. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1241개 (현재 쓰는 것 85개·770개) | Claude Code |
+| 2027-01-01 | 회원 탈퇴(D-70): `W_Dawon_MBR_PRF_DEL_040100`·`W_Dawon_MBR_PRF_DEL_540100` FE·BE 개발 완료, `A_Dawon_MBR_PRF_DEL_040100` 명세 작성 — API 9개, Query 10개, 공통 `common/mbr/withdraw.js`. 합계 FE/BE 124개·Query 1251개 (현재 쓰는 것 88개·780개) | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 
