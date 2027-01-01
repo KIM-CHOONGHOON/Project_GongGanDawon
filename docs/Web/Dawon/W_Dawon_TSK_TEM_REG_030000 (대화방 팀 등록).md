@@ -42,18 +42,20 @@
 | Route | `Route_W_Dawon_TSK_TEM_REG_030000` | `backend/src/routes/web/user/dawon/tsk/Route_W_Dawon_TSK_TEM_REG_030000.js` |
 | Service | `Service_W_Dawon_TSK_TEM_REG_030000` | `backend/src/services/web/user/dawon/tsk/Service_W_Dawon_TSK_TEM_REG_030000.js` |
 | Query 파일 | `Query_W_Dawon_TSK_TEM_REG_030000` | `backend/src/queries/web/user/dawon/tsk/Query_W_Dawon_TSK_TEM_REG_030000.js` |
-| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000001` | 방장 여부 확인 |
+| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000001` | 대화방과 내 역할 확인 (방장 여부) |
 | Query | `Query_W_Dawon_TSK_TEM_REG_030000_000002` | 대화방 참여자 목록 |
-| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000003` | 팀 목록 (팀원 수·팀장) |
-| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000004` | 팀원 목록 (팀ID 목록) |
+| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000003` | 팀 목록 |
+| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000004` | 팀원 목록 (지금 대화방에 있는 사람만) |
 | Query | `Query_W_Dawon_TSK_TEM_REG_030000_000005` | 팀 등록 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_030000_000006` | 팀 수정 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_030000_000007` | 팀 삭제 (논리 삭제) |
 | Query | `Query_W_Dawon_TSK_TEM_REG_030000_000008` | 팀원 등록 (중복 시 복원·역할 변경) |
-| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000009` | 팀원 제외 (논리 삭제) |
+| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000009` | 팀원 모두 제외 (논리 삭제, 이어서 _000008 로 다시 채움) |
 | Query | `Query_W_Dawon_TSK_TEM_REG_030000_000010` | 팀 일정의 팀 연결 해제 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_030000_000011` | 팀 안내 시스템 메시지 등록 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_030000_000012` | 대화방 최근 메시지 갱신 |
+| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000013` | 참여자별 안 읽은 수 (실시간 발신용) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_TSK_TEM_REG_030000_000014` | 대화방 잠금 (팀 변경을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -107,6 +109,23 @@
 **처리 순서 (Service, 단일 트랜잭션)**
 1. `_000007` 팀 논리 삭제 → `_000010` 팀 일정 `TEAM_ID` 해제 → `_000011`·`_000012` 안내 → 커밋 후 `team:updated`
 
+### 3.5 개발 반영 (D-63)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.**
+
+- **화면**: 지금 보던 화면 위에 창으로 엽니다(주소 `?teams={대화방ID}`). 대화방의 "팀", 달력의 "팀"에서 엽니다.
+- **누가**: 조회는 대화방 참여자, 만들기·수정·삭제는 방장(`TSK_E_0015`). 1:1 방에는 팀을 만들 수 없습니다(`TSK_E_0018`).
+
+| Method | 요청 | 응답 |
+|---|---|---|
+| GET `?roomId=` | – | `canEditYn`, `teams[]{ teamId, teamNm, teamDesc, members[]{ userId, dispNm, teamRoleCd } }`, `roomMembers[]`(바꿀 수 있을 때만) |
+| POST | `roomId`, `teamNm`, `teamDesc`, `members[]{ userId, teamRoleCd }` | `teamId` |
+| PUT | `roomId`, `teamId`, `teamNm`, `teamDesc`, `members[]` — **팀원 전체를 새 목록으로 바꿈**(`addMembers`·`removeUserIds`·`leaderUserId`는 쓰지 않음) | `teamId` |
+| PUT `/delete` | `roomId`, `teamId` | `teamId` |
+
+- 팀장은 정확히 한 명(`TSK_E_0017`), 팀 이름은 대화방 안에서 하나만(`4090` `TSK_E_0016`). 대화방 행을 잠가 같은 이름이 동시에 생기지 않게 합니다.
+- 대화방을 나간 사람은 팀원 목록에서 빠집니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -133,6 +152,8 @@
 
 - R2 처리 없음.
 
+- **소켓 (D-63)**: `team:updated`는 대화방 채널이 아니라 참여자마다 `user:{USER_ID}` 채널로 보냅니다(달력·현황 화면도 받음).
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -140,3 +161,4 @@
 | 2026-12-20 | 신규 | WEB 일반 사용자 화면 최초 작성 (대응 APP `A_MeerKat_TSK_TEM_REG_030000` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_TSK_TEM_REG_030000` → `W_MeerKat_TSK_TEM_REG_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_TSK_TEM_REG_030000` → `W_Dawon_TSK_TEM_REG_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-63: Frontend·Backend 개발 완료 (API 4개, Query `_000013`·`_000014` 신규). 팀원 전체 교체 방식, `team:updated` 개인 채널 | Claude Code |

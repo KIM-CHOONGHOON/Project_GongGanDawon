@@ -13,7 +13,7 @@ import {
   IconSettings,
   IconFolderCode,
 } from '@tabler/icons-react';
-import { NOTICE_PATH, PROJECT_PATH, PROJECT_REG_PATH, PROMPT_WIZARD_PATH, STAFF_HOME_PATH } from '../router/paths.js';
+import { CALENDAR_PATH, NOTICE_PATH, PROJECT_PATH, PROJECT_REG_PATH, PROMPT_WIZARD_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 
 const A = (pgmId, label) => {
   // W_Dawon_CHT_ROM_LST_510000 → /web/admin/dawon/cht/rom/lst/510000
@@ -75,6 +75,7 @@ export const STAFF_MENU = [
   {
     id: 'task', label: '업무·일정 관리', Icon: IconCalendarCheck,
     groups: [
+      { label: '내 일정', items: [{ pgmId: 'W_Dawon_TSK_CAL_LST_040000', label: '일정 달력', area: 'STAFF', path: CALENDAR_PATH }] }, // 회원과 함께 쓰는 화면 (2027-01-01, D-63)
       { label: '업무 배정', items: [A('W_Dawon_TSK_SHR_REG_510000', '관리자 업무 배정 등록')] },
       { label: '업무 상태', items: [A('W_Dawon_TSK_STS_REG_510200', '업무 상태 이력·증빙 관리'), A('W_Dawon_TSK_STS_DSH_520000', '전체 업무 현황 대시보드')] },
       { label: '팀·일정', items: [A('W_Dawon_TSK_TEM_REG_530000', '전체 팀 관리'), A('W_Dawon_TSK_CAL_LST_540000', '전체 팀 일정 현황')] },

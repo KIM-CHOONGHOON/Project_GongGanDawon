@@ -5,10 +5,8 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { IconX } from '@tabler/icons-react';
 import BrandLogo from './BrandLogo.jsx';
+import { pushOverlay } from './overlayStack.js';
 import styles from './Modal.module.css';
-
-// 열린 순서대로 쌓아 둡니다 — 창 위에 창을 열었을 때 Esc 는 맨 위 창만 닫습니다 (2027-01-01, D-61)
-const openStack = [];
 
 export default function Modal({ open, title, onClose, children, footer, width = 480, closeOnDim = true }) {
   const titleId = useId();
@@ -23,14 +21,10 @@ export default function Modal({ open, title, onClose, children, footer, width = 
     const prevFocus = document.activeElement;
     document.body.style.overflow = 'hidden';
     dialogRef.current?.focus();
-    const me = {};
-    openStack.push(me);
-    const onKey = (e) => { if (e.key === 'Escape' && openStack.at(-1) === me) onCloseRef.current?.(); };
-    document.addEventListener('keydown', onKey);
+    const popOverlay = pushOverlay(() => onCloseRef.current?.());
     return () => {
       document.body.style.overflow = prevOverflow;
-      document.removeEventListener('keydown', onKey);
-      openStack.splice(openStack.indexOf(me), 1);
+      popOverlay();
       if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
     };
   }, [open]);

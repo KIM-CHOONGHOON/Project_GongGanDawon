@@ -110,6 +110,7 @@
 | 테이블 | 변경 |
 |---|---|
 | `TB_COMM_CODE_GRP` (D-60, 2027-01-01) | `EXT_YN`(화면에서 항목 추가·사용 중지 허용, 기본 `N`). `Y` 8개: `STS_REASON`·`REPORT_REASON`·`SITE_TYPE`·`PRJ_LRG`·`STACK_WEB`·`STACK_APP`·`STACK_BACK`·`STACK_DB`. 서버가 값을 직접 비교하는 그룹은 `Y`로 바꾸지 않음 |
+| `TB_COMM_FILE` (D-63, 2027-01-01) | `R2_OBJECT_KEY` → `SAVE_KEY`(저장소 기본 폴더 아래 상대 경로, 유니크, 나중에 R2 객체 키로 그대로 사용), `FILE_STORE_CD`(기본 `LOCAL`) 추가. 개발 DB는 행 0건에서 변경 |
 | `TB_TASK_ITEM` | `TEAM_ID`(팀 일정, FK → `TB_CHAT_ROOM_TEAM`), `ALL_DAY_YN`(종일) 추가, `IX_TASK_ITEM_04` 추가. `ASSIGNEE_USER_ID`는 대표 담당자로 유지 |
 | `TB_TASK_FILE` | **삭제 (2026-12-20, F-05)** — 업무 증빙·대화 첨부는 모두 `TB_COMM_FILE` (`docs/Design/07_FILE_RETENTION.md` §6) |
 | `TB_CHAT_MSG` | `FILE_ID` FK → `TB_COMM_FILE` (F-05, `FK_CHAT_MSG_04`는 `TB_COMM_FILE` 생성 뒤 ALTER로 추가) |
@@ -290,6 +291,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000075 | `APPR_ACT` | REQUEST(승인 요청), CANCEL(요청 취소), APPROVE(승인), REJECT(반려) (D-50) |
 | CG000076 | `TERMS_TYPE` | TERMS(서비스 이용약관), PRIVACY_POLICY(개인정보처리방침), PRIVACY(개인정보 수집·이용 동의서), MARKETING(마케팅 정보 수신 동의서) — `ATTR1` 동의 코드(`AGREE_TYPE`) (D-61) |
 | CG000077 | `TERMS_STS` | DRAFT(초안), PUBLISHED(게시) (D-61) |
+| CG000078 | `FILE_STORE` | LOCAL(PC 저장소), R2(Cloudflare R2) — 파일이 있는 곳 (D-63) |
 
 - 기존 그룹 추가 값: `NOTICE_TYPE`에 `DLV`(배송), `MSG_TYPE`에 `DLV`(배송 카드), `PGM_STS`에 `PLANNED`(채번, MD 대기). 상세 코드는 `CD00000105`까지 사용.
 - 회원·인증·친구 확장(2026-12-20): `ROOM_TYPE`에 `PARTNER`·`COMPANY`, `NOTICE_TYPE`에 `FRIEND`·`AUTH`, `PRODUCT_TYPE`에 `WOMEN`(여성의류)·`MEN`(남성의류)·`KIDS`(아동복) 추가, `USER_STS.INVITED`는 사용 중지(`USE_YN = 'N'`). 상세 코드는 `CD00000149`까지 사용.
@@ -306,6 +308,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 공통 기준 관리(2027-01-01, D-60): 메시지 14건 추가(`COM_E_0007`, `SYS_E_0001`~`0008`, `SYS_I_0001`~`0003`, `MBR_E_0001`, `MBR_I_0001`) → 42건. 프로그램 10행·화면 권한 9행. 공통 코드 이름과 항목은 `W_Dawon_SYS_COD_MNG_540000`, 문구는 `W_Dawon_SYS_MSG_MNG_550000`에서 고치므로 이 문서의 이름은 초기값입니다.
 - 약관(2027-01-01, D-61): 2그룹·6건(`CG000076`~`077`, `CD00000263`~`268`), 상세 코드는 `CD00000268`까지 사용. 메시지 22건(`AUT_E_0001`~`0020`, `HOM_E_0001`, `COM_E_0008`) → 64건. 약관 초안 4행(`TR00000001`~`004`), 프로그램 6행·화면 권한 7행.
 - 로그인·비밀번호·기기 관리(2027-01-01, D-62): 메시지 20건(`AUT_E_0021`~`0034`, `AUT_I_0001`~`0006`) → 84건. 테이블·공통 코드 변경 없음.
+- 일정등록(2027-01-01, D-63): 1그룹·2건(`CG000078`, `CD00000269`~`270`), 상세 코드는 `CD00000270`까지 사용. 메시지 35건(`COM_E_0009`~`0014`, `TSK_E_0001`~`0018`, `TSK_I_0001`~`0011`) → 119건.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -326,7 +329,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 거래처 레코드 | 업체별 레코드. 같은 매장이 여러 업체와 거래하면 행이 여러 개이고 `BIZ_REG_NO`로 식별 |
 | 동시 편집 | `TB_DLV_REQ.VERSION_NO`, `TB_DLV_GROUP.VERSION_NO`로 낙관적 잠금 |
 | `TB_DLV_REQ.TOTAL_BAG_QTY` | 품목 수량 합계 비정규화 (묶음 합계·현황 집계 성능용). 품목 변경 시 같은 트랜잭션에서 갱신 |
-| 파일 보관 | `TB_COMM_FILE` 15일, `TB_DLV_FILE` 업체 설정(기본 15일). `EXPIRE_DT`는 서버 계산, 배송 사진은 로컬 저장소(`shipping\{COMPANY_ID}\{배송일자}`, D-47), 대화·업무 파일은 R2. 만료 배치가 처리 |
+| 파일 보관 | `TB_COMM_FILE` 15일, `TB_DLV_FILE` 업체 설정(기본 15일). `EXPIRE_DT`는 서버 계산, 배송 사진은 로컬 저장소(`shipping\{COMPANY_ID}\{배송일자}`, D-47), 대화·업무 파일은 PC 저장소(`Task\Evidence`, 나중에 R2, D-63). 만료 배치가 처리 |
 | 공통 파일 전환 | `TB_TASK_FILE` → `TB_COMM_FILE` 전환 완료(F-05). 개발 DB 생성 전이라 이관 없이 삭제 (2026-12-20). 업무 증빙 `REF_TYPE_CD='TASK'`(+`STS_LOG_ID`), 대화 첨부 `CHAT` |
 | 분석 이력 | `TB_DLV_PARSE_LOG` 원문 1년 보관 후 마스킹 배치. AI에는 전화번호·상세 주소를 보내지 않음 |
 | 회원번호 | `TB_USER.USER_ID`만 접두사 없는 숫자 15자리(`000000000000001`~). 다른 PK는 접두사 + 제로패딩 유지. 감사 컬럼은 `VARCHAR(20)`(`SYSTEM`) 유지 |
@@ -380,3 +383,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2027-01-01 | 공통 코드·메시지 관리, 알림함(D-60): `TB_COMM_CODE_GRP.EXT_YN` 추가, 메시지 14건 (54종 유지) | Claude Code |
 | 2027-01-01 | 약관(D-61): `TB_TERMS` 신규(56) → 55종, 공통 코드 2그룹·6건, 메시지 22건 | Claude Code |
 | 2027-01-01 | 로그인 단계(D-62): 메시지 20건 추가, 기록 보관 기간 확정 (55종 유지) | Claude Code |
+| 2027-01-01 | 일정등록 단계(D-63): `TB_COMM_FILE` 저장 키·저장 위치 컬럼 변경, 공통 코드 1그룹·2건, 메시지 35건 (55종 유지) | Claude Code |

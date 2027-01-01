@@ -39,13 +39,13 @@
 | BE | `W_Dawon_TSK_STS_DSH_020000` | – |
 | Route | `Route_W_Dawon_TSK_STS_DSH_020000` | `backend/src/routes/web/user/dawon/tsk/Route_W_Dawon_TSK_STS_DSH_020000.js` |
 | Service | `Service_W_Dawon_TSK_STS_DSH_020000` | `backend/src/services/web/user/dawon/tsk/Service_W_Dawon_TSK_STS_DSH_020000.js` |
-| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000001` | 참여자 여부 확인 |
-| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000002` | 상태별 건수 집계 (팀 필터) |
-| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000003` | 참석자·담당자별 상태 집계 (개인 상태 기준, 팀 필터) |
-| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000004` | 지연·미완료 목록 (최신 사유 포함) |
-| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000005` | 마감 임박 목록 (24시간 이내) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000001` | 참여자 여부 확인과 방 이름 (1:1 방은 상대 이름) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000002` | 상태별 건수 집계 (유형·팀 필터) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000003` | 참석자·담당자별 상태 집계 (개인 상태 기준, 나간 사람 제외) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000004` | 지연·미완료 목록 (최신 사유 포함, 미완료 먼저, 최대 50건) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000005` | 마감 임박 목록 (24시간 이내와 마감이 지난 대기, 최대 50건) |
 | Query | `Query_W_Dawon_TSK_STS_DSH_020000_000006` | 팀 목록 (필터용) |
-| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (미확인·불참이 있는 일정) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (끝나지 않은 일정 중 미확인·불참이 있는 것, 최대 50건) |
 
 ## 3. 입출력 스펙
 
@@ -70,6 +70,16 @@
 - Request에 `teamId`(선택) 추가. 응답에 `teams[]`(`_000006`), `confirmPending[]{ taskId, taskTitle, dueDt, waitCnt, declineCnt }`(`_000007`) 추가.
 - `byAssignee[]`는 `TB_TASK_MBR`의 개인 상태로 집계합니다(참석자·담당자 모두, 역할 표시).
 - 화면: 상단 팀 필터 칩, "참석 확인 대기" 카드.
+
+### 개발 반영 (D-63)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.**
+
+- **진입**: 대화방과 달력의 "현황"(`?roomId=`). 상태 카드를 누르면 그 상태로 거른 달력이 열리고, 표의 제목을 누르면 상세 창이 이 화면 위에 열립니다.
+- 응답: `roomNm`, `types[]`, `teams[]`, `summary`, `byMember[]{ userId, dispNm, 상태별 건수 }`(`byAssignee[]`를 대신함, 참석자·담당자 모두), `alertTasks[]`, `dueSoonTasks[]{ …, overYn }`, `confirmPending[]`. 표는 각각 50건까지입니다.
+- "마감이 가까운 일정"에는 24시간 안에 마감되는 것과 **마감이 지났는데 아직 대기인 것**("마감 지남")을 함께 보여 줍니다.
+- 사람별 막대는 상태 색을 쓰고 옆에 상태 이름과 건수를 글로 적습니다. 대화방을 나간 사람은 뺍니다.
+- `task:changed`·`team:updated`와 소켓 재연결 때 0.5초 모아 다시 조회합니다.
 
 ## 4. 연관 테이블
 
@@ -96,6 +106,8 @@
 
 - (F-04) 수신 `task:member-status`(`room:{ROOM_ID}`) → 1초 디바운스 후 재조회, `team:updated` → 팀 필터 재조회
 
+- **소켓 (D-63)**: 일정이 등록·수정·취소되거나 상태·참석 확인이 바뀌면 그 대화방 참여자마다 `user:{USER_ID}` 채널로 **`task:changed`** 하나를 보냅니다: `{ roomId, action: CREATED | UPDATED | CANCELED | STATUS | CONFIRM, task: { taskId, taskTypeCd, taskTitle, startDt, dueDt, allDayYn, taskStsCd, cancelYn } | null, summary: { doneCnt, delayedCnt, incompleteCnt, pendingCnt } }`. 위의 `task:created`·`task:status`·`task:member-status`를 대신합니다(대화방을 열지 않은 달력·현황 화면도 받게 하기 위함). 커밋 뒤 발신.
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -104,3 +116,4 @@
 | 2026-12-20 | 수정 | F-04 반영: 팀 필터, 참석자별 집계, 참석 확인 현황, `task:member-status` 수신 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_TSK_STS_DSH_020000` → `W_MeerKat_TSK_STS_DSH_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_TSK_STS_DSH_020000` → `W_Dawon_TSK_STS_DSH_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-63: Frontend·Backend 개발 완료 (API 1개, Query 7개). 마감 지난 대기 표시, 나간 사람 제외 | Claude Code |

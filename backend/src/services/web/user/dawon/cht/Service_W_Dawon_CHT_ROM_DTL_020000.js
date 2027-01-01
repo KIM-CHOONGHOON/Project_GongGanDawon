@@ -2,12 +2,14 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md §3·§5
 // 자기 Query 파일만 호출합니다. 변경은 트랜잭션, 소켓 발신은 커밋 뒤에 합니다.
 // 2026-12-25 1단계(대화): 초기 정보·메시지·발신·읽음·대화명(D-32)·나가기.
-// 2026-12-25 D-34: 방 이름 변경(방장). 알림 단계·초대·할 일·파일은 이후 단계.
+// 2026-12-25 D-34: 방 이름 변경(방장). 알림 단계·초대·파일은 이후 단계.
+// 2027-01-01 D-63: 할 일 탭, 업무 카드, 나갈 때 맡은 업무의 상태 재계산.
 // 2027-01-01 D-53: 배송 기능(약속어·확인 카드·배송 탭)은 다른 프로젝트로 분리해 모두 삭제했습니다.
 // 표시 이름 = 방 대화명 → 회원 대화명 → 실명. 실명은 공간다원 직원이 볼 때만 내려 줍니다(D-32).
 // 로그에 메시지 본문을 남기지 않습니다.
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
+import { calcTaskSts } from '../../../../../common/tsk/taskRule.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import { emitToRoom, emitToUser, removeUserFromRoom } from '../../../../../socket/socketServer.js';
 import * as Q from '../../../../../queries/web/user/dawon/cht/Query_W_Dawon_CHT_ROM_DTL_020000.js';
@@ -39,7 +41,9 @@ function toMessage(r) {
     regDt: r.regDt,
   };
   if (r.msgTypeCd === 'TASK' && r.taskId) {
-    msg.task = { taskId: r.taskId, taskTypeCd: r.taskTypeCd, taskTitle: r.taskTitle, dueDt: r.dueDt, taskStsCd: r.taskStsCd };
+    msg.task = {
+      taskId: r.taskId, taskTypeCd: r.taskTypeCd, taskTitle: r.taskTitle, startDt: r.startDt, dueDt: r.dueDt, allDayYn: r.allDayYn, taskStsCd: r.taskStsCd, cancelYn: r.taskDelYn,
+    };
   }
   return msg;
 }
@@ -84,6 +88,30 @@ function toMembers(rows, auth) {
     }));
 }
 
+const toSummary = (row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, Number(v)]));
+
+/** 할 일 탭 — GET /tasks?roomId=&myYn=&taskStsCd= (D-63) */
+export async function getTasks({ auth, roomId, myYn, taskStsCd }) {
+  await checkMember(query, auth, roomId, { requireOpen: false });
+  const rows = await query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000027, [auth.userId, roomId, myYn, taskStsCd, taskStsCd]);
+  return { tasks: rows.map((r) => ({ ...r, soonYn: Number(r.soonYn) ? 'Y' : 'N' })) };
+}
+
+/** 나간 사람을 빼고 맡았던 업무의 전체 상태를 다시 계산 — 바뀐 것이 있으면 true (D-63) */
+async function recalcTasks(tx, auth, roomId) {
+  const rows = await tx.query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000062, [roomId, auth.userId]);
+  let changed = false;
+  for (const taskId of new Set(rows.map((r) => r.taskId))) {
+    const mine = rows.filter((r) => r.taskId === taskId);
+    const next = calcTaskSts(mine.map((r) => ({ taskMbrRoleCd: r.taskMbrRoleCd, taskStsCd: r.mbrStsCd, leftYn: r.leftYn })));
+    if (next && next !== mine[0].taskStsCd) {
+      await tx.query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000063, [next, next, auth.userId, taskId]);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 /** 3.1 GET /?roomId= — 초기 정보 (종료된 방도 조회 가능) */
 export async function getRoom({ auth, roomId }) {
   const room = await checkMember(query, auth, roomId, { requireOpen: false });
@@ -115,12 +143,7 @@ export async function getRoom({ auth, roomId }) {
     },
     me: { userId: auth.userId, roomNickNm: me?.roomNickNm || null, nickNm: me?.nickNm || null, userNm: me?.userNm, staffYn: isStaff(auth) ? 'Y' : 'N' },
     members,
-    summary: {
-      doneCnt: Number(summary.doneCnt),
-      delayedCnt: Number(summary.delayedCnt),
-      incompleteCnt: Number(summary.incompleteCnt),
-      pendingCnt: Number(summary.pendingCnt),
-    },
+    summary: toSummary(summary),
     messages: msgRows.slice(0, 30).reverse().map(toMessage),
     hasMore: msgRows.length > 30,
     myLastReadMsgId: room.lastReadMsgId,
@@ -268,10 +291,11 @@ export async function leave({ auth, roomId }) {
     const me = mbrRows.find((m) => m.userId === auth.userId);
     const text = `${me ? dispNmOf(me) : '참여자'}님이 대화방을 나갔습니다.`;
     await tx.query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000036, [auth.userId, roomId, auth.userId]);
+    const taskChanged = await recalcTasks(tx, auth, roomId);
     const msgId = await nextId(tx, 'TB_CHAT_MSG');
     await tx.query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000004, [msgId, roomId, auth.userId, 'SYSTEM', text, auth.userId, auth.userId]);
     await tx.query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000005, [msgId, auth.userId, roomId]);
-    return { msgId, text, sendDispNm: me ? dispNmOf(me) : '' };
+    return { msgId, text, taskChanged, sendDispNm: me ? dispNmOf(me) : '' };
   });
 
   removeUserFromRoom(auth.userId, roomId);
@@ -280,5 +304,12 @@ export async function leave({ auth, roomId }) {
   emitToRoom(roomId, 'room:member-left', { roomId, userIds: [auth.userId], newOwnerUserId: null });
   emitToUser(auth.userId, 'room:member-left', { roomId, userIds: [auth.userId], newOwnerUserId: null });
   await emitRoomUpdated(roomId, msg);
+  if (saved.taskChanged) {
+    const [[summary], rows] = await Promise.all([
+      query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000007, [roomId]),
+      query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000035, [roomId]),
+    ]);
+    rows.forEach((r) => emitToUser(r.userId, 'task:changed', { roomId, action: 'STATUS', task: null, summary: toSummary(summary) }));
+  }
   return { roomId };
 }

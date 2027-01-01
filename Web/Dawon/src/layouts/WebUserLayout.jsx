@@ -5,7 +5,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import NoticeBell from '../components/common/NoticeBell.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
-import { CHAT_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH, TERMS_PATH } from '../router/paths.js';
+import { CALENDAR_PATH, CHAT_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH, TERMS_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
 
 // 홈페이지 메뉴 — 공간다원 홈 화면의 구역으로 이동합니다(구역 id는 홈 화면이 정함).
@@ -63,6 +63,8 @@ export default function WebUserLayout({ children }) {
                 )}
                 {/* 공간톡 대화 (2026-12-25) */}
                 <NavLink to={CHAT_PATH} className={styles.navItem}>대화</NavLink>
+                {/* 내 모든 일정 (2027-01-01, D-63) */}
+                <NavLink to={CALENDAR_PATH} className={styles.navItem}>일정</NavLink>
                 {/* 종 모양 알림 — 안 읽은 수·새 알림 표시 (2027-01-01, D-60) */}
                 <NoticeBell />
                 {/* 받은 초대 (2026-12-25) */}

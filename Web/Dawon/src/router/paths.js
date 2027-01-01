@@ -10,6 +10,11 @@ export const INVITE_INBOX_PATH = '/web/dawon/mbr/inv/lst/020100';    // W_Dawon_
 export const NOTICE_PATH = '/web/dawon/mbr/ntc/lst/050000';          // W_Dawon_MBR_NTC_LST_050000 알림함 (2027-01-01, D-60)
 export const PROFILE_PATH = '/web/dawon/mbr/prf/upd/040000';      // W_Dawon_MBR_PRF_UPD_040000 회원 정보·사업자 정보 (2026-12-25, D-34)
 export const CHAT_PATH = '/web/dawon/cht/rom/lst/010000';            // W_Dawon_CHT_ROM_LST_010000 대화방 목록 (+ /:roomId 대화방 메인, 2026-12-25)
+export const CALENDAR_PATH = '/web/dawon/tsk/cal/lst/040000';        // W_Dawon_TSK_CAL_LST_040000 팀 일정 달력 (?roomId=, 2027-01-01, D-63)
+export const TASK_DASH_PATH = '/web/dawon/tsk/sts/dsh/020000';       // W_Dawon_TSK_STS_DSH_020000 대화방 현황 (?roomId=)
+export const TASK_DETAIL_PATH = '/web/dawon/tsk/sts/reg/010200';     // W_Dawon_TSK_STS_REG_010200 일정 상세 (?taskId=) — 달력 위에 창으로 열림
+export const TASK_FORM_PATH = '/web/dawon/tsk/shr/reg/010000';       // W_Dawon_TSK_SHR_REG_010000 일정 등록 (?roomId=)
+export const TEAM_PATH = '/web/dawon/tsk/tem/reg/030000';            // W_Dawon_TSK_TEM_REG_030000 대화방 팀 (?roomId=)
 export const NEW_CHAT_PATH = '/web/dawon/cht/rom/reg/010100';        // W_Dawon_CHT_ROM_REG_010100 대화방 개설 (모달)
 export const TERMS_PATH = '/web/dawon/hom/trm/lst/040000';           // W_Dawon_HOM_TRM_LST_040000 약관 조회 (?type=&ver=, 2027-01-01, D-61)
 export const SIGNUP_PATH = '/web/dawon/aut/sgn/reg/010000';          // W_Dawon_AUT_SGN_REG_010000 회원 가입 (모달)

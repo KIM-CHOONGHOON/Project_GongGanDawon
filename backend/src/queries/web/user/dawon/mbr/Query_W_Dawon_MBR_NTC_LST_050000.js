@@ -12,7 +12,7 @@ const FILTER = `
 /** 알림 목록 (최신순, 페이징) — userId, 안 읽음만 YN, noticeTypeCd ×2, size, offset */
 export const Query_W_Dawon_MBR_NTC_LST_050000_000001 = `
   SELECT NOTICE_ID AS noticeId, NOTICE_TYPE_CD AS noticeTypeCd, NOTICE_TITLE AS noticeTitle, NOTICE_CN AS noticeCn,
-         LINK_PGM_ID AS linkPgmId, READ_YN AS readYn, REG_DT AS regDt
+         LINK_PGM_ID AS linkPgmId, REF_ID AS refId, READ_YN AS readYn, REG_DT AS regDt
     FROM TB_NOTICE_MSG${MINE}${FILTER}
    ORDER BY NOTICE_ID DESC
    LIMIT ? OFFSET ?`;

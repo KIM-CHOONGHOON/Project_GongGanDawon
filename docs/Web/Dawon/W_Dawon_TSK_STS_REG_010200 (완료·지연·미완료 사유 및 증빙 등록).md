@@ -39,9 +39,9 @@
 | BE | `W_Dawon_TSK_STS_REG_010200` | – |
 | Route | `Route_W_Dawon_TSK_STS_REG_010200` | `backend/src/routes/web/user/dawon/tsk/Route_W_Dawon_TSK_STS_REG_010200.js` |
 | Service | `Service_W_Dawon_TSK_STS_REG_010200` | `backend/src/services/web/user/dawon/tsk/Service_W_Dawon_TSK_STS_REG_010200.js` |
-| Query | `Query_W_Dawon_TSK_STS_REG_010200_000001` | 업무 조회 (FOR UPDATE, 권한 확인 — 참석자·담당자·등록자, 방 운영 중) |
+| Query | `Query_W_Dawon_TSK_STS_REG_010200_000001` | 업무와 대화방, 내 참여 여부 조회 |
 | Query | `Query_W_Dawon_TSK_STS_REG_010200_000002` | 상태 이력 등록 |
-| Query | `Query_W_Dawon_TSK_STS_REG_010200_000003` | 업무 전체 상태 갱신 (참석자 개인 상태로 재계산) |
+| Query | `Query_W_Dawon_TSK_STS_REG_010200_000003` | 업무 전체 상태 갱신 (참석자 개인 상태로 재계산, 지연이 아니면 변경 예정일을 지움) |
 | Query | `Query_W_Dawon_TSK_STS_REG_010200_000004` | 증빙 파일 등록 (REF_TYPE=TASK, STS_LOG_ID, 15일 만료) |
 | Query | `Query_W_Dawon_TSK_STS_REG_010200_000005` | 상태 변경 시스템 메시지 등록 |
 | Query | `Query_W_Dawon_TSK_STS_REG_010200_000006` | 대화방 최근 메시지 갱신 |
@@ -50,6 +50,12 @@
 | Query | `Query_W_Dawon_TSK_STS_REG_010200_000009` | 내 확인·개인 상태 갱신 (확인·완료일시·사유) |
 | Query | `Query_W_Dawon_TSK_STS_REG_010200_000010` | 참석자·담당자별 상태 목록 (전체 상태 재계산) |
 | Query | `Query_W_Dawon_TSK_STS_REG_010200_000011` | 증빙 파일 조회 (다운로드 권한·만료 확인) |
+| Query | `Query_W_Dawon_TSK_STS_REG_010200_000012` | 친구 여부 확인 (1:1 대화방, 상대는 그 방의 다른 회원) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_TSK_STS_REG_010200_000013` | 참여자별 안 읽은 수 (실시간 발신용) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_TSK_STS_REG_010200_000014` | 대화방 현황 집계 (실시간 발신용) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_TSK_STS_REG_010200_000015` | 등록자 알림 등록 (참석이 어렵다는 응답) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_TSK_STS_REG_010200_000016` | 업무 잠금 (상태 변경을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_TSK_STS_REG_010200_000017` | 내 참석 확인만 갱신 (개인 상태·사유는 그대로) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -62,7 +68,7 @@
 | `data.logs[]` | `stsLogId`, `beforeStsCd`, `afterStsCd`, `reasonCd`, `reasonCn`, `changedDueDt`, `regUserNm`, `regDt`, `files[]` | 상태 이력 |
 | `data.logs[].files[]` | `fileId`, `fileTypeCd`, `orgFileNm`, `fileSize`, `viewUrl` | `viewUrl` = Presigned GET (10분) |
 
-### 3.2 `POST /api/web/dawon/tsk/sts/reg/010200/presign` — R2 업로드 URL 발급
+### 3.2 `POST /api/web/dawon/tsk/sts/reg/010200/presign` — R2 업로드 URL 발급 (폐지 2027-01-01, D-63)
 
 | 구분 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|---|
@@ -114,6 +120,27 @@
 - 신규 API `GET /api/web/dawon/tsk/sts/reg/010200/file-url?fileId=` → `_000011` 확인 → Presigned GET 10분. 만료·삭제면 `4040` + `FILE_EXPIRED`/`FILE_DELETED`.
 - 표시: 만료 2일 전 "n일 후 만료"(`#D99B52`), 만료 후 회색 자리표시자 + 원본 파일명.
 
+### 3.5 개발 반영 (D-63)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.**
+
+- **화면**: 지금 보던 화면 위에 가운데 창으로 엽니다(주소 `?task={업무ID}`). 화면 경로 `?taskId=`로 들어오면 달력 위에 열리며, 알림함의 "바로 가기"도 이 주소를 씁니다. 왼쪽은 일정·참석자·상태 이력, 오른쪽은 내 참석과 내 상태입니다.
+- **누가**: 조회는 지금 대화방에 있는 사람, 참석 확인과 상태 변경은 그 일정의 참석자·담당자 본인. 종료된 방과 친구가 아닌 1:1 방은 조회만 됩니다(`lockText`).
+
+| Method | 경로 | 요청 | 응답 |
+|---|---|---|---|
+| GET | `/api/web/dawon/tsk/sts/reg/010200?taskId=` | – | `task`, `members[]{ userId, dispNm, taskMbrRoleCd·Nm, confirmStsCd·Nm, taskStsCd·Nm, leftYn, meYn }`, `myRow`, `canEditYn`, `lockText`, `reasons[]`, `logs[]{ stsLogId, beforeStsNm, afterStsCd·Nm, reasonNm, reasonCn, changedDueDt, regDispNm, regDt, files[]{ fileId, fileTypeCd, orgFileNm, fileSize, fileStsCd, leftDays } }` |
+| POST | `/api/web/dawon/tsk/sts/reg/010200?taskId=` | multipart: `afterStsCd`(`DONE`·`DELAYED`·`INCOMPLETE`·`PENDING`), `reasonCd`, `reasonCn`, `changedDueDt`, `files[]` | `stsLogId`, `taskStsCd` |
+| PUT | `/api/web/dawon/tsk/sts/reg/010200/confirm` | `taskId`, `confirmStsCd`(`ACCEPT`·`DECLINE`) | `confirmStsCd` |
+| GET | `/api/web/dawon/tsk/sts/reg/010200/file?fileId=&thumbYn=` | – | 파일(또는 미리보기 사진) |
+
+- `/presign`과 `/file-url`은 폐지했습니다. 파일은 상태를 알릴 때 함께 올리고, 볼 때도 서버가 권한과 보관 기간을 확인해 읽어 줍니다.
+- **다시 진행**(`PENDING`): 완료·지연·미완료로 알린 것을 되돌립니다. 이력은 남습니다.
+- 상태를 알리면 참석으로 봅니다. 참석 확인만 바꿀 때는 상태와 사유를 건드리지 않습니다(`_000017`). "어려워요"는 등록자에게 알림을 보냅니다.
+- 전체 상태는 `common/tsk/taskRule.js`의 `calcTaskSts`로 계산하고 **대화방을 나간 사람은 뺍니다**. 나가거나 내보내질 때도 다시 계산합니다.
+- **증빙 파일**: `gonggandawon\Task\Evidence\{연월}\`에 임의 이름으로 저장합니다. 20MB·10개까지, 형식은 확장자가 아니라 내용으로 확인하고 HEIC는 받지 않습니다(`COM_E_0011`). 사진은 촬영 위치 정보를 지운 JPEG로 바꿉니다. 저장이 되돌려지면 방금 쓴 파일도 지웁니다.
+- 보관 15일이 지나면 `batch/fileExpireBatch.js`가 매시간 파일을 영구 삭제하고 `EXPIRED`로 바꿉니다. 화면에는 파일 이름과 안내만 남습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -125,6 +152,8 @@
 | `TB_CHAT_ROOM` | UPDATE | 최근 메시지 |
 | `TB_TASK_MBR` | SELECT, UPDATE | 참석자 개인 상태·확인 (F-03) |
 | `TB_COMM_FILE` | SELECT, INSERT | 증빙 파일 15일 보관 (F-05). `TB_TASK_FILE`은 2026-12-20 삭제 |
+| `TB_USER_FRIEND` | SELECT | 1:1 방 친구 확인 (D-63) |
+| `TB_NOTICE_MSG` | INSERT | 참석이 어렵다는 응답 (D-63) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -136,7 +165,7 @@
 | 발신(BE) | `message:new` | `room:{ROOM_ID}` | 시스템 메시지 객체 | 커밋 후 |
 | 발신(BE) | `room:updated` | 참여자 `user:{USER_ID}` | `{ roomId, lastMsgCn, lastMsgDt }` | 커밋 후 |
 
-### 5.2 R2 업로드 흐름
+### 5.2 R2 업로드 흐름 (보류 — R2로 옮긴 뒤 다시 정함, D-55·D-63)
 
 ```
 FE ──(1) presign 요청──▶ BE : FILE_ID 채번, objectKey·uploadUrl 발급
@@ -157,6 +186,9 @@ FE ◀─(4) task:status / message:new── BE(Socket)
 - (F-05) 수신 `task:file-deleted` → 이력의 썸네일을 "삭제된 파일입니다"로 교체 (발신: `W_Dawon_TSK_STS_REG_510200`)
 - (F-05) R2 객체 키 `comm/TASK/{TASK_ID}/{FILE_ID}.{ext}` (기존 `task/...` 폐지)
 
+- **소켓 (D-63)**: 일정이 등록·수정·취소되거나 상태·참석 확인이 바뀌면 그 대화방 참여자마다 `user:{USER_ID}` 채널로 **`task:changed`** 하나를 보냅니다: `{ roomId, action: CREATED | UPDATED | CANCELED | STATUS | CONFIRM, task: { taskId, taskTypeCd, taskTitle, startDt, dueDt, allDayYn, taskStsCd, cancelYn } | null, summary: { doneCnt, delayedCnt, incompleteCnt, pendingCnt } }`. 위의 `task:created`·`task:status`·`task:member-status`를 대신합니다(대화방을 열지 않은 달력·현황 화면도 받게 하기 위함). 커밋 뒤 발신.
+- **파일 (D-63)**: R2를 쓰지 않습니다. PC 저장소에 두고 `common/storage.js`로만 읽고 씁니다. `TB_COMM_FILE.SAVE_KEY`는 나중에 R2 객체 키로 그대로 씁니다.
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -165,3 +197,4 @@ FE ◀─(4) task:status / message:new── BE(Socket)
 | 2026-12-20 | 수정 | F-03·F-05 반영: 참석자 개인 상태·확인 API, 전체 상태 재계산, 증빙 `TB_COMM_FILE` 전환·만료 표시·다운로드 차단 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_TSK_STS_REG_010200` → `W_MeerKat_TSK_STS_REG_010200` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_TSK_STS_REG_010200` → `W_Dawon_TSK_STS_REG_010200` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-63: Frontend·Backend 개발 완료 (API 4개 — `/file` 신규, `/presign`·`/file-url` 폐지, Query `_000012`~`_000017` 신규). 다시 진행, 증빙 PC 저장소 저장·15일 자동 삭제, 나간 사람 제외 | Claude Code |

@@ -381,19 +381,20 @@ CREATE TABLE IF NOT EXISTS TB_COMM_FILE (
     FILE_TYPE_CD      VARCHAR(30)   NOT NULL COMMENT '파일유형 (FILE_TYPE: IMAGE/DOC)',
     ORG_FILE_NM       VARCHAR(255)  NOT NULL COMMENT '원본파일명',
     FILE_EXT          VARCHAR(10)   NOT NULL COMMENT '확장자',
-    R2_OBJECT_KEY     VARCHAR(300)  NOT NULL COMMENT 'R2 객체키 (comm/{REF_TYPE}/{REF_ID}/{FILE_ID}.{ext})',
+    SAVE_KEY          VARCHAR(300)  NOT NULL COMMENT '저장 키 (STORAGE_ROOT/gonggandawon 아래 상대 경로, R2 객체 키로도 같은 값)',
+    FILE_STORE_CD     VARCHAR(30)   NOT NULL DEFAULT 'LOCAL' COMMENT '저장 위치 (FILE_STORE: LOCAL 서버 저장소 / R2)',
     MIME_TYPE         VARCHAR(100)  NOT NULL COMMENT 'MIME 타입',
     FILE_SIZE         BIGINT        NOT NULL COMMENT '파일크기(byte)',
     EXPIRE_DT         DATETIME      NOT NULL COMMENT '만료일시 (등록일시 + 15일, 서버 계산)',
     FILE_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '파일상태 (FILE_STS: ACTIVE/EXPIRED/DELETED)',
-    PURGE_DT          DATETIME      NULL     COMMENT 'R2 객체 삭제 확인일시',
+    PURGE_DT          DATETIME      NULL     COMMENT '저장 파일 삭제일시',
     DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
     REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
     REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
     MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
     MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
     PRIMARY KEY (FILE_ID),
-    UNIQUE KEY UK_COMM_FILE_01 (R2_OBJECT_KEY),
+    UNIQUE KEY UK_COMM_FILE_01 (SAVE_KEY),
     KEY IX_COMM_FILE_01 (REF_TYPE_CD, REF_ID, DEL_YN),
     KEY IX_COMM_FILE_02 (FILE_STS_CD, EXPIRE_DT),
     KEY IX_COMM_FILE_03 (ROOM_ID, REG_DT),
@@ -2022,6 +2023,49 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('AUT_I_0005', 'INFO', 'AUT', '휴대전화 번호가 해제되었습니다', 'SYSTEM', 'SYSTEM'),
 ('AUT_I_0006', 'INFO', 'AUT', '다른 회원이 같은 휴대전화 번호로 인증해 이 계정의 번호가 해제되었습니다. 번호를 다시 인증해 주세요.', 'SYSTEM', 'SYSTEM');
 
+-- [2027-01-01 일정등록·파일 저장 (D-63)]
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000078', 'FILE_STORE', '파일 저장 위치', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000269', 'CG000078', 'LOCAL', '서버 저장소', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000270', 'CG000078', 'R2', 'Cloudflare R2', 2, NULL, 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('COM_E_0009', 'ERROR', 'COM', '파일은 한 번에 10개, 하나에 20MB까지 올릴 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0010', 'ERROR', 'COM', '''{0}'' 파일은 올릴 수 없습니다. 사진(JPG·PNG·WEBP), PDF, 엑셀, 워드, 파워포인트, 한글, 텍스트 파일만 올려 주세요.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0011', 'ERROR', 'COM', 'HEIC 사진은 올릴 수 없습니다. JPG로 바꿔서 올려 주세요.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0012', 'ERROR', 'COM', '파일을 저장하지 못했습니다. 관리자에게 알려 주세요.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0013', 'ERROR', 'COM', '보관 기간(15일)이 지나 내려받을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0014', 'ERROR', 'COM', '파일을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0001', 'ERROR', 'TSK', '이 대화방에 참여 중인 사람만 볼 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0002', 'ERROR', 'TSK', '일정을 찾을 수 없습니다. 취소되었을 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0003', 'ERROR', 'TSK', '운영이 종료된 대화방입니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0004', 'ERROR', 'TSK', '친구가 아니어서 이 대화방에는 일정을 등록하거나 바꿀 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0005', 'ERROR', 'TSK', '마감 일시는 시작 일시와 같거나 뒤여야 합니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0006', 'ERROR', 'TSK', '담당자를 한 명 이상 골라 주세요.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0007', 'ERROR', 'TSK', '참석자와 담당자는 지금 대화방에 있는 사람만 고를 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0008', 'ERROR', 'TSK', '팀을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0009', 'ERROR', 'TSK', '일정을 등록한 사람만 수정하거나 취소할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0010', 'ERROR', 'TSK', '이 일정의 참석자나 담당자만 할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0011', 'ERROR', 'TSK', '지연·미완료는 사유를 골라 주세요.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0012', 'ERROR', 'TSK', '미완료는 상세 사유를 적어 주세요.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0013', 'ERROR', 'TSK', '변경 예정일은 원래 마감보다 뒤여야 합니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0014', 'ERROR', 'TSK', '이미 진행 중입니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0015', 'ERROR', 'TSK', '방장만 팀을 관리할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0016', 'ERROR', 'TSK', '같은 이름의 팀이 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0017', 'ERROR', 'TSK', '팀원을 한 명 이상 고르고 팀장을 한 명 정해 주세요.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0018', 'ERROR', 'TSK', '1:1 대화방에는 팀을 만들 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0001', 'INFO', 'TSK', '새 일정이 등록되었습니다', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0002', 'INFO', 'TSK', '일정이 바뀌었습니다', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0003', 'INFO', 'TSK', '일정이 취소되었습니다', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0004', 'INFO', 'TSK', '{0} · {1} · {2}', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0005', 'INFO', 'TSK', '참석이 어렵다는 응답이 왔습니다', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0006', 'INFO', 'TSK', '{0}님 · {1}', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0007', 'INFO', 'TSK', '{0}님이 ''{1}'' 일정을 수정했습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0008', 'INFO', 'TSK', '{0}님이 ''{1}'' 일정을 취소했습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0009', 'INFO', 'TSK', '{0}님이 ''{1}'' 일정을 {2}(으)로 바꿨습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0010', 'INFO', 'TSK', '''{0}'' 팀을 만들었습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0011', 'INFO', 'TSK', '''{0}'' 팀을 없앴습니다.', 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
@@ -2475,6 +2519,9 @@ SELECT 'STAFF', P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
 -- [2027-01-01 공통 코드·메시지 관리, 알림함 (D-60)] 이미 적재한 DB는 아래 ALTER 뒤 D-60 메시지·프로그램 INSERT와 EXT_YN UPDATE,
 --   새 화면 5개의 TB_PGM_AUTH(회원 화면 3구분·관리자 화면 STAFF) INSERT 실행
 -- ALTER TABLE TB_COMM_CODE_GRP ADD COLUMN EXT_YN CHAR(1) NOT NULL DEFAULT 'N' COMMENT '화면에서 항목 추가·사용 중지 허용 여부 (Y: 서버 규칙에 쓰지 않는 목록만)' AFTER GRP_DESC;
+
+-- [2027-01-01 공통 파일 저장 키 (D-63)] 이미 적재한 DB는 아래 ALTER 실행 (파일 행이 있으면 저장 키 값을 먼저 맞춤)
+-- ALTER TABLE TB_COMM_FILE CHANGE R2_OBJECT_KEY SAVE_KEY VARCHAR(300) NOT NULL, ADD COLUMN FILE_STORE_CD VARCHAR(30) NOT NULL DEFAULT 'LOCAL' AFTER SAVE_KEY;
 
 -- =====================================================================
 -- 최초 관리자 지정 (운영자가 직접 실행 — 회원가입 후 해당 USER_ID로 변경)

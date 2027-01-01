@@ -15,6 +15,11 @@ export function getMessages(roomId, { beforeMsgId, afterMsgId } = {}, options = 
   return http.get(`${BASE}/messages`, { ...options, query: { roomId, beforeMsgId, afterMsgId } });
 }
 
+/** 할 일 탭 — { tasks[] } (2027-01-01, D-63) */
+export function getTasks({ roomId, myYn, taskStsCd }, options = {}) {
+  return http.get(`${BASE}/tasks`, { ...options, query: { roomId, myYn, taskStsCd } });
+}
+
 /** 읽음 위치 (소켓이 끊겼을 때) */
 export function putRead(roomId, lastReadMsgId) {
   return http.put(`${BASE}/read`, { roomId, lastReadMsgId });

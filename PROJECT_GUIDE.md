@@ -127,11 +127,12 @@ Project_GongGanDawon/
       │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
       │  ├─ message.js           # 공통 메시지 — TB_MESSAGE_MASTER 읽기 (2027-01-01 D-51)
       │  ├─ terms.js             # 약관 — 버전 상태 판정, 워드 원본을 화면용 글로 변환 (2027-01-01 D-61)
+      │  ├─ tsk/taskRule.js      # 일정 전체 상태 계산, 달력 기간 (DB 없는 순수 함수, 2027-01-01 D-63)
       │  ├─ code.js              # 공통 코드 이름 — TB_COMM_CODE_* 읽기 (2027-01-01 D-60)
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  └─ ai/bizDocParser.js   # 사업자등록증 항목 추출 어댑터 (Claude API 구조화 출력, 회원 동의 시만, 2026-12-25 D-34)
-      ├─ batch/fileExpireBatch.js # 파일 만료 배치 — 대화·업무 파일, R2 연결 때 구현
+      ├─ batch/fileExpireBatch.js # 파일 만료 배치 — 보관 15일이 지난 대화·업무 파일을 매시간 영구 삭제 (2027-01-01 D-63)
       ├─ batch/authCleanupBatch.js # 인증번호·로그인·비밀번호 이력·문자 요청·알림 기록 매일 자동 삭제 (2027-01-01 D-62)
       ├─ batch/siteKeyExpireBatch.js # 사이트 키 만료 알림·만료 처리 (매일)
       ├─ common/botGuard.js      # 공개 API 봇 확인 (Cloudflare Turnstile, 홈페이지 문자 받기)
@@ -143,7 +144,7 @@ Project_GongGanDawon/
 
 **Frontend 골격 — Web/Dawon (2026-12-21)**: Vite + React 19 + React Router 7. `package.json`·`vite.config.js`(개발 중 `/api` → Node.js 서버 프록시)·`index.html`·`.env.example`(공개 값 `VITE_*`만)·`.npmrc`(공식 npm 레지스트리), `src/main.jsx`, `src/router/`(경로·관리자 가드·로그인 상태 `useAuth.js` — Access 토큰 메모리 보관·`/refresh`로 복원, 2026-12-23), `src/styles/`(`tokens.css`·`base.css`, 글꼴은 npm `pretendard`), `src/layouts/`(`WebUserLayout` 홈페이지 헤더 메뉴, `WebAdminLayout` 이 앱의 관리자 메뉴), `src/components/common/`(로고·버튼·카드·칩·모달·슬라이드 패널·빈 상태·Turnstile), `src/api/http.js`, `public/brand/`(로고 가공본·파비콘). 화면 파일이 없는 경로는 "준비 중" 자리표시. 로그인 후 헤더·직원 상단 바의 "받은 초대" 링크(`W_Dawon_MBR_INV_LST_020100`, 2026-12-25). 로그인 상태 보관·401 자동 갱신(`api/http.js`)·헤더 로그아웃은 로그인 화면(`W_Dawon_AUT_LGN_DTL_020000`) 작업 때 구현했습니다(2026-12-23). `pgmAuth[]` 메뉴(대분류·중분류·화면 3단계 메뉴 데이터 `layouts/staffMenu.js`, 직원 가드 `router/StaffGuard.jsx`, `WebAdminLayout` 사이드바·로그아웃)는 직원 전용 홈(`W_Dawon_HOM_STF_DSH_030000`) 작업 때 구현했습니다(2026-12-25). 소켓 클라이언트 `src/socket/socketClient.js`(연결 하나, 토큰 만료·세션 종료 시 갱신 후 다시 접속, 로그아웃 때 끊음, 연결 상태 `useSocketStatus`)는 대화 화면 작업 때 구현했습니다(2026-12-25, D-32). `App/Dawon` 골격은 다음 순서입니다(Web/Dawon 하나에 공간톡·관리자 화면을 함께 둡니다, D-29).
 
-**Backend 골격 (2026-12-21)**: Node.js 22 + Express 5 + mysql2, ESM(`"type": "module"`). `backend/package.json`·`.npmrc`(공식 npm 레지스트리), `src/server.js`(DB 연결 확인 후 시작, `PORT` 기본 4000), `src/app.js`(CORS·JSON 100kb·`trust proxy` loopback, **`src/routes` 아래 `Route_*.js`를 찾아 자동 등록** — 각 Route 파일이 `basePath`·`router`를 export하므로 공통 파일을 고치지 않고 화면을 추가), `src/common/`(`env.js` 환경 변수, `db.js` 연결 풀·트랜잭션(동시 변경 재시도 `withTransactionRetry`, 2026-12-26), `response.js` 공통 응답·`AppError`·오류 처리, `idGenerator.js` 채번(테이블별 규칙 등록, 그룹ID `TB_MEMBER_GROUP`·메시지ID `TB_CHAT_MSG` 2026-12-25), `crypto.js` 검색 해시·AES-256-GCM·Argon2id·인증번호·토큰(2026-12-23)·마스킹 `maskEmail`·`maskMobile`·`maskEncrypted`(2026-12-25), `auth.js` Access JWT(`utp` 클레임)·Refresh 쿠키 설정·읽기·삭제·`requireAuth`(JWT + 세션·회원 ACTIVE)(2026-12-23)·`requirePgmAuth(pgmId)`(화면 권한, DENY 우선·행 없으면 `4030`, 요청마다 DB 판정 — 2026-12-25 직원 전용 홈 작업 때, `pgmAuthVer` 캐시는 추후)·`requireAdmin`(DB `USER_ROLE_CD='ADMIN'` 그리고 `USER_TYPE_CD='STAFF'`, 아니면 `4030 ADMIN_ONLY` — 2026-12-25 직원 등록·권한 화면 작업 때), `rateLimit.js` 메모리 요청 한도(2026-12-23, 서버 1대 전제), `storage.js` 저장소 밖 이미지 파일 확인(`STORAGE_ROOT` 안만), `botGuard.js` Turnstile, `symbol.js` 공간톡 심볼 공개 이미지 경로 `/api/common/dawon/symbol/{SYMBOL_CD}`(`app.js`가 등록, 모든 화면 공통)·이미지 형식 확인·투명 배경 가공·저장(2026-12-25, D-31), `sms/smsSender.js` 알리고 — 키가 없으면 발송·확인하지 않고 `NOT_CONFIGURED`). 실행 `cd backend && npm start`(개발 `npm run dev`). 첫 BE: `W_Dawon_HOM_PLT_LST_010000`. R2는 해당 화면 작업 때 추가합니다. 배치는 기록 자동 삭제 `authCleanupBatch.js` 하나이고 `server.js`가 시작합니다(2027-01-01, D-62). 관리자 화면 공통 UI(사유 입력 모달 `ReasonModal`·페이지네이션·권한 칩 `AuthChip`·표·검색 바 스타일 `AdminPage.module.css`)는 `Web/Dawon/src/components/common/`에 있습니다(2026-12-25). 패키지: `@node-rs/argon2`(비밀번호), `jsonwebtoken`(JWT) — 2026-12-23, `multer`(관리 화면 이미지 업로드, 메모리만)·`sharp`(이미지 가공) — 2026-12-25, `socket.io`(소켓 서버) — 2026-12-25. 소켓 서버 `src/socket/socketServer.js`(2026-12-25, D-32): 경로 `/api/socket.io`, 접속 때 Access JWT·세션·회원 ACTIVE 확인(`common/auth.js` `verifyAccessToken`), 개인·세션·회원 구분 채널 자동 입장, 화면 BE가 채널(WEB·APP)+이벤트로 처리기를 등록(`registerSocketHandler`), 이벤트 10초 30건 한도, 1분마다 세션 재확인, 커밋 뒤 `emitToUser`·`emitToRoom`. 프론트엔드 `api/http.js`는 `FormData` 업로드와 로그인 필요 이미지 `http.blob()`을 지원(2026-12-25)
+**Backend 골격 (2026-12-21)**: Node.js 22 + Express 5 + mysql2, ESM(`"type": "module"`). `backend/package.json`·`.npmrc`(공식 npm 레지스트리), `src/server.js`(DB 연결 확인 후 시작, `PORT` 기본 4000), `src/app.js`(CORS·JSON 100kb·`trust proxy` loopback, **`src/routes` 아래 `Route_*.js`를 찾아 자동 등록** — 각 Route 파일이 `basePath`·`router`를 export하므로 공통 파일을 고치지 않고 화면을 추가), `src/common/`(`env.js` 환경 변수, `db.js` 연결 풀·트랜잭션(동시 변경 재시도 `withTransactionRetry`, 2026-12-26), `response.js` 공통 응답·`AppError`·오류 처리, `idGenerator.js` 채번(테이블별 규칙 등록, 그룹ID `TB_MEMBER_GROUP`·메시지ID `TB_CHAT_MSG` 2026-12-25), `crypto.js` 검색 해시·AES-256-GCM·Argon2id·인증번호·토큰(2026-12-23)·마스킹 `maskEmail`·`maskMobile`·`maskEncrypted`(2026-12-25), `auth.js` Access JWT(`utp` 클레임)·Refresh 쿠키 설정·읽기·삭제·`requireAuth`(JWT + 세션·회원 ACTIVE)(2026-12-23)·`requirePgmAuth(pgmId)`(화면 권한, DENY 우선·행 없으면 `4030`, 요청마다 DB 판정 — 2026-12-25 직원 전용 홈 작업 때, `pgmAuthVer` 캐시는 추후)·`requireAdmin`(DB `USER_ROLE_CD='ADMIN'` 그리고 `USER_TYPE_CD='STAFF'`, 아니면 `4030 ADMIN_ONLY` — 2026-12-25 직원 등록·권한 화면 작업 때), `rateLimit.js` 메모리 요청 한도(2026-12-23, 서버 1대 전제), `storage.js` 저장소 밖 이미지 파일 확인(`STORAGE_ROOT` 안만), `botGuard.js` Turnstile, `symbol.js` 공간톡 심볼 공개 이미지 경로 `/api/common/dawon/symbol/{SYMBOL_CD}`(`app.js`가 등록, 모든 화면 공통)·이미지 형식 확인·투명 배경 가공·저장(2026-12-25, D-31), `sms/smsSender.js` 알리고 — 키가 없으면 발송·확인하지 않고 `NOT_CONFIGURED`). 실행 `cd backend && npm start`(개발 `npm run dev`). 첫 BE: `W_Dawon_HOM_PLT_LST_010000`. R2는 해당 화면 작업 때 추가합니다. 배치는 기록 자동 삭제 `authCleanupBatch.js`(D-62)와 파일 만료 `fileExpireBatch.js`(D-63) 둘이고 `server.js`가 시작합니다. 관리자 화면 공통 UI(사유 입력 모달 `ReasonModal`·페이지네이션·권한 칩 `AuthChip`·표·검색 바 스타일 `AdminPage.module.css`)는 `Web/Dawon/src/components/common/`에 있습니다(2026-12-25). 패키지: `@node-rs/argon2`(비밀번호), `jsonwebtoken`(JWT) — 2026-12-23, `multer`(관리 화면 이미지 업로드, 메모리만)·`sharp`(이미지 가공) — 2026-12-25, `socket.io`(소켓 서버) — 2026-12-25. 소켓 서버 `src/socket/socketServer.js`(2026-12-25, D-32): 경로 `/api/socket.io`, 접속 때 Access JWT·세션·회원 ACTIVE 확인(`common/auth.js` `verifyAccessToken`), 개인·세션·회원 구분 채널 자동 입장, 화면 BE가 채널(WEB·APP)+이벤트로 처리기를 등록(`registerSocketHandler`), 이벤트 10초 30건 한도, 1분마다 세션 재확인, 커밋 뒤 `emitToUser`·`emitToRoom`. 프론트엔드 `api/http.js`는 `FormData` 업로드와 로그인 필요 이미지 `http.blob()`을 지원(2026-12-25)
 
 **Web 푸시 (2027-01-01)**: 배송 알림용 서비스 워커(`sw.js`)와 `web-push`는 배송 분리(D-53)로 삭제했습니다.
 
@@ -292,7 +293,8 @@ Project_GongGanDawon/
 - DB 저장 성공 후 emit. 연결 시 JWT 검증, 입장 시 참여자 검증
 
 - 관리자 화면은 대화방 소켓 채널에 입장하지 않습니다. 실시간 갱신이 필요하면 폴링을 씁니다.
-- 팀 일정 이벤트(대화방 채널): `team:updated`, `task:member-status`
+- 일정 이벤트(2027-01-01, D-63): `task:changed`(일정 등록·수정·취소·상태·참석 확인)와 `team:updated`를 대화방 참여자마다 `user:{USER_ID}` 채널로 보냄. 대화방을 열지 않은 달력·현황 화면도 받음
+- 일정 창(D-63): 일정 상세·등록·팀은 지금 화면 위에 창으로 열고 주소에 `?task=`·`?taskForm=`·`?teams=`를 붙임. 공통 인프라 `router/TaskOverlay.jsx`, 여는 함수 `useTaskOverlay()`
 - 알림 이벤트(2027-01-01, D-60): `notice:new`(채널 `user:{USER_ID}`, 제목만) — `TB_NOTICE_MSG`를 저장한 BE는 **커밋 뒤 `emitNotices()`를 반드시 부름**. `notice:read`는 읽음 처리 뒤 같은 회원의 다른 탭 배지를 맞춤. 종 모양 알림(`components/common/NoticeBell.jsx`)과 알림함 `W_Dawon_MBR_NTC_LST_050000`이 받음
 - 권한 이벤트(2026-12-21, 2027-01-01 구현): `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`) — 권한·구분을 바꾼 BE가 커밋 뒤 `emitPgmChanged()`로 보내고, 공통 소켓 클라이언트가 받아 토큰 갱신으로 허용 화면 목록을 다시 받음
 - 인증·친구 이벤트: `auth:logout`(채널 `session:{SESSION_ID}`, 비밀번호 변경·기기 로그아웃·기기 한도, 커밋 뒤 `emitSessionLogout()` — 2027-01-01 구현), `friend:requested`·`friend:accepted`·`friend:removed`(채널 `user:{USER_ID}`)
@@ -303,7 +305,7 @@ Project_GongGanDawon/
 |---|---|
 | 대화 내용 | 메시지 본문은 삭제하지 않고 계속 조회 가능 |
 | 대화·업무 파일 | `TB_COMM_FILE`, 업로드 후 **15일** 보관. 이후 `EXPIRED`로 바뀌고 다운로드 불가 |
-| 만료 처리 | 다운로드 전 만료 확인 + 매시 만료 배치 + R2 수명 주기 규칙(`comm/` 16일). |
+| 만료 처리 | 다운로드 전 만료 확인 + 매시 만료 배치(`batch/fileExpireBatch.js`, D-63). R2로 옮긴 뒤에는 수명 주기 규칙을 더함 |
 | 기존 테이블 | `TB_TASK_FILE`은 2026-12-20 삭제(F-05). 업무 증빙·대화 첨부는 `TB_COMM_FILE` |
 
 ## 8.3 회원·개인정보 보호 원칙 (2026-12-20, 설계: `docs/Design/10_AUTH_MEMBER.md`)
@@ -354,7 +356,7 @@ Project_GongGanDawon/
 | 공간다원 자료 | `C:\GongGanDaWon_Storage\gonggandawon` | 공간다원 자료 |
 | **업로드 파일 공통 규칙 (2027-01-01, D-55)** | `C:\GongGanDaWon_Storage\gonggandawon\{대분류}\{중분류}` | 모든 업로드 파일의 저장 규칙(영문 폴더). PC 저장소로 시작하고 나중에 같은 경로 이름으로 R2로 옮김. 폴더 목록은 `docs/Design/15_COMMON_POLICY.md` §1 |
 | 약관 원본 (2027-01-01, D-56) | `C:\GongGanDaWon_Storage\gonggandawon\Provision\{Terms\|PrivacyPolicy\|PrivacyConsent\|MarketingConsent}` | 약관 4종 워드 원본, 파일명 끝 `_v{버전}`. 푸터 "약관 조회"에서 서버가 읽어 표시 |
-| 일정 증빙 (D-55, 일정등록 단계) | `C:\GongGanDaWon_Storage\gonggandawon\Task\Evidence\{YYYYMM}` | 일정·업무 증빙 사진과 파일, 15일 보관 |
+| 일정 증빙 (2027-01-01, D-63) | `C:\GongGanDaWon_Storage\gonggandawon\Task\Evidence\{YYYYMM}` | 일정·업무 증빙 사진과 파일. 파일 이름은 임의 32자리, 15일 뒤 자동 영구 삭제 |
 | 공간다원 로고 | `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo` | `공간다원_로고만.png`, `공간다원_로고전체.png` (`DESIGN_SYSTEM.md` §5.1) |
 | 플랫폼 로고 | `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` | 플랫폼별 로고 이미지 (`TB_HOM_PLATFORM.LOGO_SAVE_PATH`·`LOGO_SAVE_FILE_NM`, 저장 파일명 `{PLATFORM_ID}_LOGO.{확장자}`, 결정 D-28). 플랫폼 등록 시 서버가 폴더를 만들고, 로고 갱신 시 같은 폴더·파일명으로 교체. 화면에는 서버가 읽어 전달 |
 | 공간다원 QR 코드 | `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code` | 플랫폼별 Google Play QR 이미지 (`TB_HOM_PLATFORM.QR_SAVE_PATH`·`QR_SAVE_FILE_NM`, 저장 파일명 `{PLATFORM_ID}_QR.{확장자}`, 결정 D-27). 화면에는 서버가 읽어 전달 |

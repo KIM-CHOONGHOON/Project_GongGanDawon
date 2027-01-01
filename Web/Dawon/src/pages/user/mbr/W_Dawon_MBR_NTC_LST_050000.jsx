@@ -105,7 +105,8 @@ export default function W_Dawon_MBR_NTC_LST_050000() {
       )}
       <ul className={styles.list}>
         {list.map((n) => {
-          const path = pgmAuth.includes(n.linkPgmId) ? pgmPath(n.linkPgmId) : null; // 볼 수 있는 화면만
+          const base = pgmAuth.includes(n.linkPgmId) ? pgmPath(n.linkPgmId) : null; // 볼 수 있는 화면만
+          const path = base && n.taskId ? `${base}?taskId=${n.taskId}` : base; // 일정 알림은 그 일정을 바로 (D-63)
           return (
             <li key={n.noticeId}>
               <Card className={[styles.card, n.readYn === 'N' ? styles.unread : ''].join(' ')}>

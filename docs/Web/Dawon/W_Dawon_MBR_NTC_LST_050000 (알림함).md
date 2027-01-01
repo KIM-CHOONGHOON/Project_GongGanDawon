@@ -46,7 +46,7 @@
 ## 3. 입출력 스펙
 
 - 공통: `Authorization: Bearer {JWT}`, `requireAuth` + `requirePgmAuth`. 본인(`RCV_USER_ID`) 알림만, **최근 90일**만 다룹니다. 응답은 저장하지 않습니다(`no-store`).
-- `REF_ID`에는 회원번호나 세션 번호가 들어 있을 수 있어 응답에 넣지 않습니다.
+- `REF_ID`에는 회원번호나 세션 번호가 들어 있을 수 있어 응답에 넣지 않습니다. 일정 알림만 예외로 업무ID를 `taskId`로 내려 주고, "바로 가기"가 그 일정을 바로 엽니다(2027-01-01, D-63).
 
 ### 3.1 `GET /api/web/dawon/mbr/ntc/lst/050000` — 알림 목록
 
@@ -54,7 +54,7 @@
 |---|---|---|
 | Request | `unreadOnlyYn`, `noticeTypeCd`, `page`, `size`(20·50·100) | 안 읽음만, 유형, 쪽 |
 | Response | `totalCnt`, `unreadCnt`, `types[]` | 조건 건수, 안 읽은 수, 유형 목록(`NOTICE_TYPE`, 배송 제외) |
-|  | `list[]`: `noticeId`, `noticeTypeCd`, `noticeTypeNm`, `noticeTitle`, `noticeCn`, `linkPgmId`, `readYn`, `regDt` | 유형 이름은 공통 `common/code.js`에서 읽음 |
+|  | `list[]`: `noticeId`, `noticeTypeCd`, `noticeTypeNm`, `noticeTitle`, `noticeCn`, `linkPgmId`, `taskId`(일정 알림만), `readYn`, `regDt` | 유형 이름은 공통 `common/code.js`에서 읽음 |
 
 ### 3.2 `GET …/count` — 안 읽은 수
 
@@ -90,3 +90,4 @@
 | 일자 | 구분 | 내용 | 작성 |
 |---|---|---|---|
 | 2027-01-01 | 신규 | D-60: 신규 채번·Frontend·Backend 개발 완료 (API 4개, Query 6개), 종 모양 알림과 실시간 알림 연결 | Claude Code |
+| 2027-01-01 | 수정 | D-63: 일정 알림의 "바로 가기"가 해당 일정을 바로 엶 (`taskId` 추가) | Claude Code |

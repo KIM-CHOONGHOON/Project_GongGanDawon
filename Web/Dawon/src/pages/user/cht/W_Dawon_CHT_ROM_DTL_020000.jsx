@@ -2,10 +2,10 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md
 // 2026-12-25 1단계(대화): 메시지·실시간 발신/수신·읽음·안 읽은 수·참여자 대화명(D-32)·나가기.
 // 2026-12-25 D-34: 방 이름 변경(방장). 2027-01-01 D-53: 배송 기능은 다른 프로젝트로 분리해 모두 삭제.
-// 할 일·일정·파일 탭은 다음 단계에서 붙입니다.
+// 2027-01-01 D-63: 할 일 탭, 일정 탭(달력으로 이동), 업무 카드, 일정 등록·현황·팀. 파일 탭은 다음 단계에서 붙입니다.
 // 대화방 목록(W_Dawon_CHT_ROM_LST_010000)의 오른쪽에 공통 라우터가 중첩 경로(:roomId)로 그립니다.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   IconAlertTriangle,
   IconArrowDown,
@@ -15,6 +15,7 @@ import {
   IconLayoutSidebarRightCollapse,
   IconLayoutSidebarRightExpand,
   IconPencil,
+  IconPlus,
   IconRefresh,
   IconSend,
   IconTrash,
@@ -22,8 +23,12 @@ import {
 import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import Modal from '../../../components/common/Modal.jsx';
+import TaskStatusChip from '../../../components/common/TaskStatusChip.jsx';
+import { periodText } from '../../../components/common/taskFormat.js';
+import { CALENDAR_PATH, TASK_DASH_PATH } from '../../../router/paths.js';
+import { useTaskOverlay } from '../../../router/taskOverlay.js';
 import { emitWithAck, getSocket, useSocketStatus } from '../../../socket/socketClient.js';
-import { getMessages, getRoom, putLeave, putNick, putRead, putRoomName } from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
+import { getMessages, getRoom, getTasks, putLeave, putNick, putRead, putRoomName } from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
 import styles from './W_Dawon_CHT_ROM_DTL_020000.module.css';
 
 const LIST_PATH = '/web/dawon/cht/rom/lst/010000';
@@ -61,12 +66,16 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null); // { title, description, symbol }
   const [text, setText] = useState('');
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(() => window.innerWidth >= (document.documentElement.dataset.theme === 'staff' ? 1440 : 1280)); // 좁은 화면은 접고 시작 — 대화 영역 확보 (D-63)
   const [newBelow, setNewBelow] = useState(0);
   const [nickOpen, setNickOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [renameOpen, setRenameOpen] = useState(false);
+  const [tab, setTab] = useState('chat'); // chat | task
+  const [taskFilter, setTaskFilter] = useState('');
+  const [taskSeq, setTaskSeq] = useState(0); // 일정이 바뀔 때마다 +1 → 할 일 목록을 다시 읽음
+  const overlay = useTaskOverlay();
 
   const scrollRef = useRef(null);
   const atBottomRef = useRef(true);
@@ -74,6 +83,8 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   const lastMsgIdRef = useRef(null);
   const restoreRef = useRef(null); // 이전 메시지를 붙인 뒤 스크롤 위치 유지용
   const stickRef = useRef(false); // 다음 그리기에서 맨 아래로
+  const tabRef = useRef('chat');
+  tabRef.current = tab;
 
   const me = info?.me;
   const room = info?.room;
@@ -88,7 +99,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   // ── 읽음 처리: 창이 보이고 맨 아래를 보고 있을 때만 ──
   const markRead = useCallback(() => {
     const last = lastMsgIdRef.current;
-    if (!last || document.visibilityState !== 'visible' || !atBottomRef.current) return;
+    if (!last || document.visibilityState !== 'visible' || !atBottomRef.current || tabRef.current !== 'chat') return;
     if (myReadRef.current && myReadRef.current >= last) return;
     myReadRef.current = last;
     const s = getSocket();
@@ -122,6 +133,8 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   useEffect(() => {
     setInfo(null);
     setMessages([]);
+    setTab('chat');
+    setTaskFilter('');
     loadRoom();
     return () => {
       const s = getSocket();
@@ -179,6 +192,8 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
     setMessages((prev) => [...prev]);
   };
 
+  useEffect(() => { if (tab === 'chat') markRead(); }, [tab, markRead]);
+
   useEffect(() => {
     const onVis = () => markRead();
     document.addEventListener('visibilitychange', onVis);
@@ -230,6 +245,14 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
       if (p.roomId !== roomId) return;
       setInfo((prev) => (prev ? { ...prev, room: { ...prev.room, roomNm: p.roomNm } } : prev));
     };
+    // 일정 등록·변경 — 요약 바와 대화 속 업무 카드를 바로 맞춤 (D-63)
+    const onTask = (p) => {
+      if (p.roomId !== roomId) return;
+      setInfo((prev) => (prev ? { ...prev, summary: p.summary } : prev));
+      if (p.task) setMessages((prev) => prev.map((m) => (m.task?.taskId === p.task.taskId ? { ...m, task: { ...m.task, ...p.task } } : m)));
+      setTaskSeq((n) => n + 1);
+    };
+    s.on('task:changed', onTask);
     s.on('message:new', onNew);
     s.on('room:renamed', onRenamed);
     s.on('message:read', onRead);
@@ -237,6 +260,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
     s.on('room:member-left', onMemberLeft);
     s.on('room:closed', onClosed);
     return () => {
+      s.off('task:changed', onTask);
       s.off('message:new', onNew);
       s.off('room:renamed', onRenamed);
       s.off('message:read', onRead);
@@ -366,14 +390,28 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
 
         <div className={styles.summary} aria-label="업무 현황 요약">
           {chips.map(({ key, label, cnt, cls, Icon }) => (
-            <span key={key} className={`${styles.chip} ${cls}`}>
+            <button key={key} type="button" className={`${styles.chip} ${cls}`} aria-label={`${label} ${cnt}건 보기`} onClick={() => { setTab('task'); setTaskFilter(key.toUpperCase()); }}>
               <Icon size={14} stroke={2} aria-hidden="true" /> {label} {cnt}
-            </span>
+            </button>
           ))}
+        </div>
+
+        <div className={styles.tabBar}>
+          <div role="tablist" aria-label="대화방 보기" className={styles.tabs}>
+            <button type="button" role="tab" aria-selected={tab === 'chat'} className={tab === 'chat' ? styles.tabOn : ''} onClick={() => setTab('chat')}>대화</button>
+            <button type="button" role="tab" aria-selected={tab === 'task'} className={tab === 'task' ? styles.tabOn : ''} onClick={() => { setTab('task'); setTaskFilter(''); }}>할 일</button>
+            <Link to={`${CALENDAR_PATH}?roomId=${roomId}`}>일정</Link>
+          </div>
+          <Link to={`${TASK_DASH_PATH}?roomId=${roomId}`} className={styles.tabLink}>현황</Link>
+          {room.oneToOneYn === 'N' && <button type="button" className={styles.tabLink} onClick={() => overlay.open({ teams: roomId })}>팀</button>}
+          {canSend && <Button size="sm" variant="secondary" onClick={() => overlay.open({ taskForm: roomId })}><IconPlus size={16} aria-hidden="true" /> 일정</Button>}
         </div>
 
         {reconnecting && <div className={styles.reconnect} role="status">다시 연결 중…</div>}
 
+        {/* 할 일 탭은 대화 위에 덮어 그려 대화의 스크롤 위치를 그대로 둡니다 */}
+        <div className={styles.content}>
+        {tab === 'task' && <TaskPane roomId={roomId} filter={taskFilter} setFilter={setTaskFilter} seq={taskSeq} onOpen={(id) => overlay.open({ task: id })} />}
         <div className={styles.messages} ref={scrollRef} onScroll={onScroll}>
           {hasMore && (
             <button type="button" className={styles.more} onClick={loadOlder} disabled={loadingMore}>
@@ -405,9 +443,9 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
                   <div className={styles.bubbleCol}>
                     {showName && <span className={styles.sender}>{nameOf(m)}</span>}
                     <div className={styles.bubbleLine}>
-                        <p className={`${styles.bubble} ${mine ? styles.bubbleMine : ''}`}>
-                          {m.msgTypeCd === 'TASK' && m.task ? `[업무] ${m.task.taskTitle}` : m.msgCn}
-                        </p>
+                      {m.msgTypeCd === 'TASK' && m.task
+                        ? <TaskCard task={m.task} onOpen={() => overlay.open({ task: m.task.taskId })} />
+                        : <p className={`${styles.bubble} ${mine ? styles.bubbleMine : ''}`}>{m.msgCn}</p>}
                       <span className={styles.meta}>
                         {unread > 0 && <span className={styles.unread}>{unread}</span>}
                         <span className={styles.time}>{hm(m.regDt)}</span>
@@ -471,6 +509,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
         ) : (
           <div className={styles.lockBar} role="status">{LOCK_TEXT[room.lockReasonCd] ?? '메시지를 보낼 수 없습니다.'}</div>
         )}
+        </div>
       </div>
 
       {panelOpen && (
@@ -570,6 +609,61 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
       >
         <p className={styles.modalText}>이 대화방을 나가면 목록에서 사라지고 더 이상 메시지를 받지 않습니다.</p>
       </Modal>
+    </div>
+  );
+}
+
+const TYPE_NM = { SCHEDULE: '일정', APPOINTMENT: '약속', WORK: '업무' };
+
+/** 대화 속 업무 카드 (D-63) */
+function TaskCard({ task, onOpen }) {
+  if (task.cancelYn === 'Y') return <p className={`${styles.taskCard} ${styles.taskCanceled}`}>취소된 {TYPE_NM[task.taskTypeCd] ?? '일정'} · {task.taskTitle}</p>;
+  return (
+    <button type="button" className={styles.taskCard} onClick={onOpen}>
+      <span className={styles.taskTop}><span className={styles.caption}>{TYPE_NM[task.taskTypeCd] ?? '일정'}</span><TaskStatusChip cd={task.taskStsCd} /></span>
+      <strong>{task.taskTitle}</strong>
+      <span className={styles.caption}>{periodText(task)}</span>
+    </button>
+  );
+}
+
+/** 할 일 탭 (D-63) */
+function TaskPane({ roomId, filter, setFilter, seq, onOpen }) {
+  const [myYn, setMyYn] = useState('N');
+  const [tasks, setTasks] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    const ac = new AbortController();
+    getTasks({ roomId, myYn, taskStsCd: filter }, { signal: ac.signal })
+      .then((d) => { setTasks(d.tasks); setErr(''); })
+      .catch((e) => { if (e.name !== 'AbortError') setErr(e.message || '할 일을 불러오지 못했습니다.'); });
+    return () => ac.abort();
+  }, [roomId, myYn, filter, seq]);
+  return (
+    <div className={styles.taskPane}>
+      <div className={styles.taskFilter}>
+        <select value={filter} aria-label="상태" onChange={(e) => setFilter(e.target.value)}>
+          <option value="">모든 상태</option>
+          <option value="INCOMPLETE">미완료</option>
+          <option value="DELAYED">지연</option>
+          <option value="PENDING">대기</option>
+          <option value="DONE">완료</option>
+        </select>
+        <label><input type="checkbox" checked={myYn === 'Y'} onChange={(e) => setMyYn(e.target.checked ? 'Y' : 'N')} />내 일정만</label>
+      </div>
+      {err && <p className={styles.errText} role="alert">{err}</p>}
+      {tasks && !tasks.length && <EmptyState symbol="noTalk" title="할 일이 없어요" />}
+      <ul className={styles.taskList}>
+        {(tasks ?? []).map((t) => (
+          <li key={t.taskId}>
+            <button type="button" className={`${styles.taskRow} ${t.soonYn === 'Y' ? styles.taskSoon : ''}`} onClick={() => onOpen(t.taskId)}>
+              <span className={styles.taskTop}><strong>{t.taskTitle}</strong><TaskStatusChip cd={t.taskStsCd} /></span>
+              <span className={styles.caption}>{[TYPE_NM[t.taskTypeCd], periodText(t), t.teamNm, t.assigneeNms && `담당 ${t.assigneeNms}`].filter(Boolean).join(' · ')}</span>
+              {t.myConfirmStsCd === 'WAIT' && t.taskStsCd !== 'DONE' && <span className={styles.taskWait}>참석 여부를 알려 주세요</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

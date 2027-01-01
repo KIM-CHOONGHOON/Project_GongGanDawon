@@ -1,0 +1,52 @@
+/* W_Dawon_TSK_STS_REG_010200 일정 상세·상태 등록 — 색은 tokens.css 변수만 */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-6); min-height: 420px; }
+.info, .input { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.input { padding-left: var(--space-6); border-left: 1px solid var(--color-border); }
+.grid h3, .grid h4, .grid p { margin: 0; }
+.grid h3 { font: var(--font-h1); color: var(--color-text); overflow-wrap: anywhere; }
+.grid h4 { margin-top: var(--space-2); font: var(--font-body-strong); color: var(--color-text); }
+.titleRow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.when { font: var(--font-body-strong); color: var(--color-text); }
+.caption { font: var(--font-caption); color: var(--color-text-60); }
+.warn { font: var(--font-caption); color: var(--color-warn); }
+.error { font: var(--font-caption); color: var(--color-alert); }
+.cn { padding: var(--space-3); border-radius: var(--radius-button); background: var(--color-bg); font: var(--font-body); color: var(--color-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.members, .logs, .files, .picked { list-style: none; margin: 0; padding: 0; }
+.members li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); border-bottom: 1px solid var(--color-border); font: var(--font-body); color: var(--color-text); }
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.role, .confirm { flex: none; font: var(--font-caption); color: var(--color-text-60); }
+.confirm { width: 72px; text-align: right; }
+.ACCEPT { color: var(--color-success); }
+.DECLINE { color: var(--color-alert); }
+.members .gone { opacity: 0.5; }
+.logs { display: flex; flex-direction: column; gap: var(--space-4); }
+.logs > li { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--space-3); border-left: 2px solid var(--color-border); font: var(--font-body); color: var(--color-text); }
+.reason { overflow-wrap: anywhere; white-space: pre-wrap; }
+.files { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1) 0; }
+.files li { position: relative; max-width: 100%; }
+.files button { display: flex; align-items: center; gap: var(--space-2); max-width: 100%; min-height: var(--touch-min); padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); color: var(--color-text); font: var(--font-caption); text-align: left; cursor: pointer; overflow: hidden; }
+.docItem button, .expired { padding: var(--space-1) var(--space-3); }
+.files small { display: block; color: var(--color-text-60); }
+.files span { min-width: 0; overflow-wrap: anywhere; }
+.thumb, .imgWait { display: block; width: 96px; height: 96px; object-fit: cover; background: var(--color-text-10); }
+.expired { display: flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-button); background: var(--color-text-10); color: var(--color-text-40); font: var(--font-caption); }
+.left { position: absolute; right: 4px; bottom: 4px; padding: 0 4px; border-radius: 4px; background: var(--color-card); color: var(--color-warn); font: var(--font-micro); font-style: normal; }
+.full { display: block; max-width: 100%; max-height: 75vh; margin: 0 auto; }
+
+.confirmRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.confirmRow button:disabled { opacity: 1; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.choice { min-height: 48px; border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); cursor: pointer; }
+.on { border: 2px solid var(--color-primary); }
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.field > span { font: var(--font-caption); font-weight: 600; color: var(--color-text); }
+.field > :is(input, select, textarea) { width: 100%; height: var(--touch-min); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); color: var(--color-text); font: var(--font-body); }
+.field > textarea { height: auto; padding: var(--space-2) var(--space-3); resize: vertical; }
+.field > :is(input, select, textarea):focus { outline: none; border-color: var(--color-primary); }
+.drop { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-3); border: 1px dashed var(--color-text-40); border-radius: var(--radius-button); text-align: center; }
+.dragOn { border-color: var(--color-primary); background: var(--color-primary-10); }
+.picked li { display: flex; align-items: center; gap: var(--space-2); font: var(--font-caption); color: var(--color-text); }
+.picked span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picked small { color: var(--color-text-60); }
+.picked button { width: var(--touch-min); height: var(--touch-min); border: 0; background: transparent; color: var(--color-text); cursor: pointer; }

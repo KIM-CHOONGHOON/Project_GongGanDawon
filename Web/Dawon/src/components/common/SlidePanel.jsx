@@ -3,6 +3,7 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { IconX } from '@tabler/icons-react';
 import BrandLogo from './BrandLogo.jsx';
+import { pushOverlay } from './overlayStack.js';
 import styles from './SlidePanel.module.css';
 
 export default function SlidePanel({ open, title, onClose, children, footer }) {
@@ -13,9 +14,7 @@ export default function SlidePanel({ open, title, onClose, children, footer }) {
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current?.(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return pushOverlay(() => onCloseRef.current?.());
   }, [open]);
 
   if (!open) return null;

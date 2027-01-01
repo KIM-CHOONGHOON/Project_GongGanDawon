@@ -1,6 +1,6 @@
 // Service_W_Dawon_MBR_NTC_LST_050000 — 알림함 (WEB 일반 사용자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_NTC_LST_050000 (알림함).md §3
-// 본인 알림만 다룹니다. REF_ID 에는 회원번호·세션 번호가 들어 있을 수 있어 화면에 내려 주지 않습니다.
+// 본인 알림만 다룹니다. REF_ID 에는 회원번호·세션 번호가 들어 있을 수 있어 일정 알림의 일정 번호만 내려 줍니다(taskId, 2027-01-01 D-63).
 import { query, withTransaction } from '../../../../../common/db.js';
 import { CODE } from '../../../../../common/response.js';
 import { msgError } from '../../../../../common/message.js';
@@ -33,7 +33,7 @@ export async function getList({ auth, unreadOnlyYn, noticeTypeCd, page, size }) 
   return {
     page, size, totalCnt: Number(cnt.totalCnt), unreadCnt,
     types: types.filter((t) => t.dtlCd !== 'DLV'), // 배송은 분리된 기능이라 조건에서 뺌(D-53), 예전 알림은 그대로 보임
-    list: rows.map((r) => ({ ...r, noticeTypeNm: typeNm(r.noticeTypeCd) })),
+    list: rows.map(({ refId, ...r }) => ({ ...r, taskId: r.linkPgmId === 'W_Dawon_TSK_STS_REG_010200' ? refId : null, noticeTypeNm: typeNm(r.noticeTypeCd) })),
   };
 }
 

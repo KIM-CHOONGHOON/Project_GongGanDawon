@@ -17,6 +17,10 @@ const ID_RULES = {
   TB_PRJ_PROMPT: { column: 'PROMPT_ID', prefix: 'PP', digits: 10 },
   TB_PRJ_APPR: { column: 'APPR_ID', prefix: 'PA', digits: 10 },
   TB_TERMS: { column: 'TERMS_ID', prefix: 'TR', digits: 8 }, // 약관 (2027-01-01, D-61)
+  TB_TASK_ITEM: { column: 'TASK_ID', prefix: 'T', digits: 9 }, // 일정·업무·팀·파일 (2027-01-01, D-63)
+  TB_TASK_STATUS_LOG: { column: 'STS_LOG_ID', prefix: 'S', digits: 11 },
+  TB_CHAT_ROOM_TEAM: { column: 'TEAM_ID', prefix: 'TM', digits: 8 },
+  TB_COMM_FILE: { column: 'FILE_ID', prefix: 'C', digits: 11 },
   TB_COMM_CODE_DTL: { column: 'CODE_DTL_ID', prefix: 'CD', digits: 8 }, // 공통 코드 항목 (2027-01-01, D-60)
   TB_MEMBER_GROUP: { column: 'GRP_ID', prefix: 'G', digits: 9 }, // 그룹 마스터 겸 매핑 — GRP_ID 기준 MAX (2026-12-25)
 };

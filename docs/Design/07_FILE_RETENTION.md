@@ -1,6 +1,8 @@
 # 07. 파일 관리 · 15일 보관 정책
 
 > **2027-01-01 변경(D-55)**: R2 키를 등록하기 전까지 모든 파일을 PC 저장소 `STORAGE_ROOT\gonggandawon\{대분류}\{중분류}`에 저장합니다. R2 내용은 옮긴 뒤에 적용합니다. 기준 `docs/Design/15_COMMON_POLICY.md` §1.
+>
+> **2027-01-01 구현(D-63)**: 업무 증빙은 `Task\Evidence\{연월}\{임의 32자리}.{확장자}`에 저장하고 `common/storage.js`로만 읽고 씁니다. `R2_OBJECT_KEY`는 `SAVE_KEY`로 바꾸고 `FILE_STORE_CD`(LOCAL / R2)를 더했습니다. Presigned URL 대신 서버가 권한과 보관 기간을 확인해 읽어 줍니다. HEIC는 받지 않고, 사진은 촬영 위치 정보를 지운 JPEG로 바꿉니다. `batch/fileExpireBatch.js`가 서버 시작 1분 뒤와 매시간 만료 파일을 영구 삭제합니다.
 
 > **기록용 (2027-01-01, D-53)**: 배송 기능은 다른 프로젝트로 분리했습니다. 이 문서의 배송 내용은 이 저장소에 더 이상 구현되어 있지 않습니다(마지막 코드: git 태그 `delivery-split-base`).
 
@@ -26,7 +28,8 @@
 | 컬럼 | 설명 |
 |---|---|
 | `ORG_FILE_NM`, `FILE_EXT`, `FILE_SIZE`, `MIME_TYPE`, `FILE_TYPE_CD` | 원본 이름·확장자·크기·형식 (`IMAGE` / `DOC`) |
-| `R2_OBJECT_KEY` | R2 객체 키 (유니크) |
+| `SAVE_KEY` | 저장 키 — 기본 폴더 아래 상대 경로 (유니크, R2 객체 키로 그대로 씀, D-63에 `R2_OBJECT_KEY`에서 변경) |
+| `FILE_STORE_CD` | 파일이 있는 곳 `LOCAL` / `R2` (D-63) |
 | `EXPIRE_DT` | 만료 일시 = 업로드 일시 + 보관 일수. **등록 시 서버가 계산**, 클라이언트 입력을 믿지 않음 |
 | `FILE_STS_CD` | `ACTIVE` 다운로드 가능 / `EXPIRED` 보관 기간 만료 / `DELETED` 삭제 (공통 코드 `FILE_STS`) |
 | `PURGE_DT` | R2 객체 실제 삭제 확인 일시 |

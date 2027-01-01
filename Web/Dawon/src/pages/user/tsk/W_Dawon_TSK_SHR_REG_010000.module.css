@@ -1,0 +1,27 @@
+/* W_Dawon_TSK_SHR_REG_010000 일정 등록 패널 — 색은 tokens.css 변수만 */
+.form { display: flex; flex-direction: column; gap: var(--space-4); }
+.caption, .error, .text { margin: 0; }
+.caption { font: var(--font-caption); color: var(--color-text-60); }
+.error { font: var(--font-caption); color: var(--color-alert); }
+.text { font: var(--font-body); color: var(--color-text); }
+.cancelTask { margin-right: auto; color: var(--color-alert); }
+.field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.field > span { font: var(--font-caption); font-weight: 600; color: var(--color-text); }
+.field em { font-style: normal; font-weight: 400; color: var(--color-text-60); }
+.field > input, .field > select, .field > textarea {
+  width: 100%; min-width: 0; height: var(--touch-min); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button);
+  background: var(--color-card); color: var(--color-text); font: var(--font-body);
+}
+.field > textarea { height: auto; padding: var(--space-2) var(--space-3); resize: vertical; }
+.field > :is(input, select, textarea):focus { outline: none; border-color: var(--color-primary); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); font: var(--font-body); cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--color-primary); }
+.seg, .roles { display: flex; border: 1px solid var(--color-border); border-radius: var(--radius-button); overflow: hidden; }
+.seg button, .roles button { flex: 1; min-height: var(--touch-min); border: 0; background: var(--color-card); color: var(--color-text-60); font: var(--font-body); cursor: pointer; white-space: nowrap; }
+.roles { flex: none; }
+.roles button { padding: 0 var(--space-3); font: var(--font-caption); }
+.seg .on, .roles .on { background: var(--color-primary-10); color: var(--color-primary); font-weight: 600; }
+.members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.members li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--font-body); color: var(--color-text); }

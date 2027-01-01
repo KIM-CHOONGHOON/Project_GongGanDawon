@@ -57,6 +57,14 @@ router.get('/messages', async (req, res) => {
   return ok(res, data);
 });
 
+/** GET /tasks?roomId=&myYn=&taskStsCd= — 할 일 탭 (2027-01-01, D-63) */
+router.get('/tasks', async (req, res) => {
+  const { taskStsCd } = req.query;
+  if (taskStsCd && !['PENDING', 'DONE', 'DELAYED', 'INCOMPLETE'].includes(taskStsCd)) throw bad('상태가 올바르지 않습니다.');
+  res.set('Cache-Control', 'no-store');
+  return ok(res, await service.getTasks({ auth: req.auth, roomId: roomIdOf(req.query.roomId), myYn: req.query.myYn === 'Y' ? 'Y' : 'N', taskStsCd: taskStsCd || null }));
+});
+
 /** PUT /read — 읽음 위치 (소켓이 끊겼을 때) */
 router.put('/read', async (req, res) => {
   const { roomId, lastReadMsgId } = req.body || {};

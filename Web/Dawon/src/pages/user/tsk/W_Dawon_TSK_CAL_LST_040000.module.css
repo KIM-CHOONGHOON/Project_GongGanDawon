@@ -1,0 +1,57 @@
+/* W_Dawon_TSK_CAL_LST_040000 팀 일정 달력 — 색은 tokens.css 변수만 */
+.page { display: flex; flex-direction: column; gap: var(--space-3); }
+.title, .heading, .caption, .error { margin: 0; }
+.title { font: var(--font-h1); color: var(--color-text); }
+.heading { font: var(--font-h2); color: var(--color-text); margin-right: auto; }
+.caption { font: var(--font-caption); color: var(--color-text-60); }
+.error { font: var(--font-caption); color: var(--color-alert); }
+.bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.bar select { height: var(--touch-min); max-width: 240px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); color: var(--color-text); font: var(--font-body); }
+.move { width: var(--touch-min); height: var(--touch-min); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); color: var(--color-text); cursor: pointer; }
+.views { display: flex; border: 1px solid var(--color-border); border-radius: var(--radius-button); overflow: hidden; }
+.views button { min-width: 52px; height: var(--touch-min); border: 0; background: var(--color-card); color: var(--color-text-60); font: var(--font-body); cursor: pointer; }
+.views .on { background: var(--color-primary-10); color: var(--color-primary); font-weight: 600; }
+.check { display: flex; align-items: center; gap: var(--space-1); min-height: var(--touch-min); font: var(--font-body); color: var(--color-text); cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--color-primary); }
+.grow { flex: 1; }
+.link { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-2); border: 0; background: transparent; font: var(--font-body-strong); color: var(--color-text); text-decoration: none; cursor: pointer; }
+.link:hover { text-decoration: underline; }
+
+/* 일정 막대 — 상태는 왼쪽 선과 옅은 배경으로 */
+.task { --sts: var(--color-text); display: flex; align-items: center; gap: 4px; width: 100%; min-height: 24px; padding: 1px 6px; border: 1px solid transparent; border-left: 3px solid var(--sts); border-radius: 6px; background: color-mix(in srgb, var(--sts) 10%, var(--color-card)); color: var(--color-text); font: var(--font-caption); text-align: left; cursor: pointer; overflow: hidden; }
+.task b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.task span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task small { font: var(--font-micro); font-weight: 400; color: var(--color-text-60); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.task:hover { border-color: var(--sts); }
+.DONE { --sts: var(--color-success); }
+.DONE span { text-decoration: line-through; }
+.DELAYED { --sts: var(--color-warn); }
+.INCOMPLETE { --sts: var(--color-alert); }
+.waiting { border-top: 1px dashed var(--sts); border-right: 1px dashed var(--sts); border-bottom: 1px dashed var(--sts); }
+
+.soon { border-color: var(--color-warn); border-left-color: var(--sts); }
+.soon:not(.waiting) { border-style: solid; }
+
+/* 월 */
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-card); overflow: hidden; }
+.weekNm { padding: var(--space-2); text-align: center; font: var(--font-caption); font-weight: 600; color: var(--color-text-60); background: var(--color-bg); }
+.day { min-height: 124px; padding: 4px; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--color-border); border-right: 1px solid var(--color-border); min-width: 0; }
+.day:nth-child(7n) { border-right: 0; }
+.other { background: var(--color-bg); }
+.other .dayNo { color: var(--color-text-40); }
+.dayNo { align-self: flex-start; min-width: 28px; height: 28px; border: 0; border-radius: var(--radius-pill); background: transparent; font: var(--font-caption); font-weight: 600; color: var(--color-text); cursor: pointer; }
+.dayNo:hover { background: var(--color-text-10); }
+.today { background: var(--color-primary); color: var(--color-card) !important; }
+.more { align-self: flex-start; border: 0; background: transparent; padding: 2px 6px; font: var(--font-micro); color: var(--color-text-60); cursor: pointer; }
+
+/* 주·일 */
+.timeWrap { border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-card); overflow: hidden; }
+.timeGrid { display: grid; }
+.colHead, .corner { min-height: 40px; border: 0; border-bottom: 1px solid var(--color-border); background: var(--color-bg); font: var(--font-caption); font-weight: 600; color: var(--color-text); }
+.colHead { border-left: 1px solid var(--color-border); cursor: pointer; }
+.todayHead { color: var(--color-primary); }
+.allDayNm { padding: 4px; text-align: right; font: var(--font-micro); color: var(--color-text-60); border-bottom: 1px solid var(--color-border); }
+.allDay { min-height: 32px; padding: 3px; display: flex; flex-direction: column; gap: 2px; border-left: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); min-width: 0; }
+.hours span { display: block; padding: 2px 4px; text-align: right; font: var(--font-micro); font-weight: 400; color: var(--color-text-60); }
+.col { position: relative; border-left: 1px solid var(--color-border); background-image: linear-gradient(to bottom, var(--color-border) 1px, transparent 1px); }
+.block { position: absolute; flex-wrap: wrap; align-content: flex-start; align-items: baseline; row-gap: 0; }

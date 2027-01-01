@@ -3,7 +3,7 @@
 //   일반 사용자 : /web/dawon/{대}/{중}/{소}/{일련번호}       → WebUserLayout
 //   관리자      : /web/admin/dawon/{대}/{중}/{소}/{일련번호} → AdminGuard + WebAdminLayout
 // 화면(FE ID) 파일이 생기면 해당 경로의 element 를 그 화면 컴포넌트로 바꿉니다.
-import { createBrowserRouter, Navigate, useLocation } from 'react-router-dom';
+import { createBrowserRouter, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import WebUserLayout from '../layouts/WebUserLayout.jsx';
 import WebAdminLayout from '../layouts/WebAdminLayout.jsx';
 import AdminGuard from './AdminGuard.jsx';
@@ -12,6 +12,9 @@ import { findMenuByPath } from '../layouts/staffMenu.js';
 import EmptyState from '../components/common/EmptyState.jsx';
 import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_010000.jsx';
 import W_Dawon_HOM_TRM_LST_040000 from '../pages/user/hom/W_Dawon_HOM_TRM_LST_040000.jsx';
+import W_Dawon_TSK_CAL_LST_040000 from '../pages/user/tsk/W_Dawon_TSK_CAL_LST_040000.jsx';
+import W_Dawon_TSK_STS_DSH_020000 from '../pages/user/tsk/W_Dawon_TSK_STS_DSH_020000.jsx';
+import TaskOverlay from './TaskOverlay.jsx';
 import W_Dawon_AUT_LGN_UPD_020100 from '../pages/user/aut/W_Dawon_AUT_LGN_UPD_020100.jsx';
 import W_Dawon_AUT_DEV_LST_030000 from '../pages/user/aut/W_Dawon_AUT_DEV_LST_030000.jsx';
 import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
@@ -55,6 +58,11 @@ import {
   TERMS_PATH,
   CHAT_PATH,
   NEW_CHAT_PATH,
+  CALENDAR_PATH,
+  TASK_DASH_PATH,
+  TASK_DETAIL_PATH,
+  TASK_FORM_PATH,
+  TEAM_PATH,
 } from './paths.js';
 
 /** 아직 화면 파일이 없는 경로에 쓰는 자리표시자 */
@@ -83,7 +91,23 @@ function AdminPending() {
 function ChatLayout() {
   const { ready, user } = useAuth();
   if (!ready) return null;
-  return user?.userTypeCd === 'STAFF' ? <WebAdminLayout /> : <WebUserLayout />;
+  return (
+    <>
+      {user?.userTypeCd === 'STAFF' ? <WebAdminLayout /> : <WebUserLayout />}
+      {/* 일정 상세·등록·팀 창 (2027-01-01, D-63) */}
+      <TaskOverlay />
+    </>
+  );
+}
+
+/** 창으로 여는 일정 화면의 주소 → 달력(또는 대화방 달력) 위에 그 창을 엽니다 (D-63) */
+function OpenOnCalendar({ from, to }) {
+  const [params] = useSearchParams();
+  const id = params.get(from);
+  const next = new URLSearchParams();
+  if (from === 'roomId' && id) next.set('roomId', id);
+  if (id) next.set(to, id);
+  return <Navigate to={`${CALENDAR_PATH}?${next}`} replace />;
 }
 
 function NotFound() {
@@ -135,6 +159,12 @@ export const router = createBrowserRouter([
     children: [
       // 알림함 (2027-01-01, D-60)
       { path: NOTICE_PATH, element: <W_Dawon_MBR_NTC_LST_050000 /> },
+      // 일정 (2027-01-01, D-63)
+      { path: CALENDAR_PATH, element: <W_Dawon_TSK_CAL_LST_040000 /> },
+      { path: TASK_DASH_PATH, element: <W_Dawon_TSK_STS_DSH_020000 /> },
+      { path: TASK_DETAIL_PATH, element: <OpenOnCalendar from="taskId" to="task" /> },
+      { path: TASK_FORM_PATH, element: <OpenOnCalendar from="roomId" to="taskForm" /> },
+      { path: TEAM_PATH, element: <OpenOnCalendar from="roomId" to="teams" /> },
       {
         path: CHAT_PATH,
         element: <W_Dawon_CHT_ROM_LST_010000 />,

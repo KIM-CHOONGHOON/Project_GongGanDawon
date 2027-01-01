@@ -1,0 +1,8 @@
+/* 업무 상태 칩 — 상태 색 배경 10% + 글자 100% (DESIGN_SYSTEM.md §4) */
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill);
+  background: var(--color-text-10); color: var(--color-text); font: var(--font-micro); white-space: nowrap;
+}
+.DONE { background: var(--color-success-10); color: var(--color-success); }
+.DELAYED { background: var(--color-warn-10); color: var(--color-warn); }
+.INCOMPLETE { background: var(--color-alert-10); color: var(--color-alert); }

@@ -2,7 +2,7 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인).md §2
 // Query ID 1개 = SQL 1개, Placeholder 바인딩만 씁니다.
 // 2026-12-25 1단계(대화) 구현: _000001~_000008 + 신규 _000032~_000036 (D-32 대화명·나가기·재연결 보충).
-// 알림 단계·초대·할 일·파일(_000009~_000011, _000027, _000029~_000031)은 해당 기능 개발 때 구현합니다.
+// 2027-01-01 D-63: 할 일 탭(_000027), 나간 사람을 뺀 상태 재계산(_000062·_000063). 알림 단계·초대·파일(_000009~_000011, _000029~_000031)은 해당 기능 개발 때 구현합니다.
 // 배송 Query(_000012~_000026, _000028, _000037~_000056, _000058~_000061)는 2027-01-01 폐지했습니다(D-53). 번호는 다시 쓰지 않습니다.
 // 표시 이름 = 방 대화명 → 회원 대화명 → 실명 (D-32).
 
@@ -51,8 +51,11 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000003 = `
          M.TASK_ID      AS taskId,
          T.TASK_TYPE_CD AS taskTypeCd,
          T.TASK_TITLE   AS taskTitle,
+         T.START_DT     AS startDt,
          T.DUE_DT       AS dueDt,
+         T.ALL_DAY_YN   AS allDayYn,
          T.TASK_STS_CD  AS taskStsCd,
+         T.DEL_YN       AS taskDelYn,
          M.REG_DT       AS regDt
     FROM TB_CHAT_MSG M
     JOIN TB_USER U
@@ -139,8 +142,11 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000034 = `
          M.TASK_ID      AS taskId,
          T.TASK_TYPE_CD AS taskTypeCd,
          T.TASK_TITLE   AS taskTitle,
+         T.START_DT     AS startDt,
          T.DUE_DT       AS dueDt,
+         T.ALL_DAY_YN   AS allDayYn,
          T.TASK_STS_CD  AS taskStsCd,
+         T.DEL_YN       AS taskDelYn,
          M.REG_DT       AS regDt
     FROM TB_CHAT_MSG M
     JOIN TB_USER U
@@ -185,3 +191,37 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000057 = `
          MOD_USER_ID = ?
    WHERE ROOM_ID = ?
      AND DEL_YN = 'N'`;
+
+/** 할 일 탭 목록 (팀·참석자 확인 현황, 끝나지 않은 것 먼저, 최대 200건) — userId, roomId, myYn, taskStsCd ×2 */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000027 = `
+  SELECT T.TASK_ID AS taskId, T.TASK_TYPE_CD AS taskTypeCd, T.TASK_TITLE AS taskTitle, T.START_DT AS startDt, T.DUE_DT AS dueDt, T.ALL_DAY_YN AS allDayYn,
+         T.CHANGED_DUE_DT AS changedDueDt, T.TASK_STS_CD AS taskStsCd, TE.TEAM_NM AS teamNm, MY.CONFIRM_STS_CD AS myConfirmStsCd,
+         (T.TASK_STS_CD = 'PENDING' AND T.DUE_DT <= DATE_ADD(NOW(), INTERVAL 24 HOUR)) AS soonYn,
+         (SELECT GROUP_CONCAT(COALESCE(NULLIF(M.ROOM_NICK_NM, ''), NULLIF(U.NICK_NM, ''), U.USER_NM) ORDER BY U.USER_ID SEPARATOR ', ')
+            FROM TB_TASK_MBR TM
+            JOIN TB_USER U ON U.USER_ID = TM.USER_ID
+            LEFT JOIN TB_CHAT_ROOM_MBR M ON M.ROOM_ID = T.ROOM_ID AND M.USER_ID = TM.USER_ID
+           WHERE TM.TASK_ID = T.TASK_ID AND TM.DEL_YN = 'N' AND TM.TASK_MBR_ROLE_CD = 'ASSIGNEE') AS assigneeNms
+    FROM TB_TASK_ITEM T
+    LEFT JOIN TB_TASK_MBR MY ON MY.TASK_ID = T.TASK_ID AND MY.USER_ID = ? AND MY.DEL_YN = 'N'
+    LEFT JOIN TB_CHAT_ROOM_TEAM TE ON TE.TEAM_ID = T.TEAM_ID
+   WHERE T.ROOM_ID = ? AND T.DEL_YN = 'N'
+     AND (? = 'N' OR MY.USER_ID IS NOT NULL)
+     AND (? IS NULL OR T.TASK_STS_CD = ?)
+   ORDER BY FIELD(T.TASK_STS_CD, 'INCOMPLETE', 'DELAYED', 'PENDING', 'DONE'), IF(T.TASK_STS_CD = 'DONE', NULL, T.DUE_DT), T.DUE_DT DESC
+   LIMIT 200`;
+
+/** 나간 회원이 맡은 업무의 참석자 상태 (상태 재계산용, FOR UPDATE) — roomId, userId(나간 회원) */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000062 = `
+  SELECT T.TASK_ID AS taskId, T.TASK_STS_CD AS taskStsCd, TM.TASK_MBR_ROLE_CD AS taskMbrRoleCd, TM.TASK_STS_CD AS mbrStsCd, COALESCE(M.LEAVE_YN, 'Y') AS leftYn
+    FROM TB_TASK_ITEM T
+    JOIN TB_TASK_MBR X ON X.TASK_ID = T.TASK_ID AND X.DEL_YN = 'N'
+    JOIN TB_TASK_MBR TM ON TM.TASK_ID = T.TASK_ID AND TM.DEL_YN = 'N'
+    LEFT JOIN TB_CHAT_ROOM_MBR M ON M.ROOM_ID = T.ROOM_ID AND M.USER_ID = TM.USER_ID
+   WHERE T.ROOM_ID = ? AND X.USER_ID = ? AND T.DEL_YN = 'N'
+   ORDER BY T.TASK_ID
+     FOR UPDATE`;
+
+/** 업무 전체 상태 갱신 (나간 사람을 뺀 재계산) — taskStsCd, taskStsCd, modUserId, taskId */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000063 = `
+  UPDATE TB_TASK_ITEM SET DONE_DT = IF(? = 'DONE', COALESCE(DONE_DT, NOW()), NULL), TASK_STS_CD = ?, MOD_USER_ID = ? WHERE TASK_ID = ?`;
