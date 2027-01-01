@@ -1,0 +1,8 @@
+# Expo 가 만드는 결과물 — 설정은 app.json 에서만 고칩니다 (18_APP.md §3)
+/android/
+/ios/
+.expo/
+web-build/
+*.keystore
+*.jks
+dist/
