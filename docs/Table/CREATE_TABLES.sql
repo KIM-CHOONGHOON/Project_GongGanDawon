@@ -2102,6 +2102,25 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('MBR_I_0009', 'INFO', 'MBR', '{0}님이 그룹을 나갔습니다', 'SYSTEM', 'SYSTEM'),
 ('MBR_I_0010', 'INFO', 'MBR', '[공간다원] {0}님이 공간톡에 초대했습니다. 7일 안에 아래 주소에서 가입해 주세요.', 'SYSTEM', 'SYSTEM'),
 ('MBR_I_0011', 'INFO', 'MBR', '{0}님을 ''{1}'' 그룹에 초대했습니다. 수락하면 그룹 회원이 됩니다.', 'SYSTEM', 'SYSTEM');
+-- 홈페이지 관리·회원 홈 (2027-01-01, D-65)
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('HOM_E_0002', 'ERROR', 'HOM', '플랫폼을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0003', 'ERROR', 'HOM', '이미 등록된 플랫폼 이름입니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0004', 'ERROR', 'HOM', '이 플랫폼을 쓰는 프로젝트가 {0}개 있어 삭제할 수 없습니다. 홈페이지에서 빼려면 숨김으로 바꿔 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0005', 'ERROR', 'HOM', '{0}은(는) https://로 시작하는 주소로 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0006', 'ERROR', 'HOM', 'Google Play 주소는 https://play.google.com/store/apps/로 시작해야 합니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0007', 'ERROR', 'HOM', '목록이 바뀌었습니다. 다시 불러온 뒤 순서를 저장해 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0008', 'ERROR', 'HOM', '이미지는 PNG·JPG·WEBP 파일로 5MB까지 올릴 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0009', 'ERROR', 'HOM', '이미지가 없습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0010', 'ERROR', 'HOM', '유튜브 영상 주소나 영상 ID를 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0011', 'ERROR', 'HOM', '이 플랫폼에 이미 등록된 영상입니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0012', 'ERROR', 'HOM', '영상을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0013', 'ERROR', 'HOM', '공지를 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0014', 'ERROR', 'HOM', '게시 종료는 게시 시작보다 뒤여야 합니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0015', 'ERROR', 'HOM', '기간은 최대 {0}일까지 조회할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_I_0001', 'INFO', 'HOM', '저장했습니다. 홈페이지에는 5분 안에 반영됩니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_I_0002', 'INFO', 'HOM', '삭제했습니다. 홈페이지에는 5분 안에 반영됩니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_I_0003', 'INFO', 'HOM', '순서를 저장했습니다. 홈페이지에는 5분 안에 반영됩니다.', 'SYSTEM', 'SYSTEM');
 
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES

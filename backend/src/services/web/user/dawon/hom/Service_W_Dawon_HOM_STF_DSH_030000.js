@@ -69,6 +69,7 @@ export async function getStaffHome({ auth, baseDt }) {
     notices: notices.map((n) => ({
       homNoticeId: n.homNoticeId,
       noticeTitle: n.noticeTitle,
+      noticeCn: n.noticeCn,
       postStartDt: n.postStartDt,
       pinYn: n.pinYn,
     })),

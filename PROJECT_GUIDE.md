@@ -130,6 +130,8 @@ Project_GongGanDawon/
       │  ├─ tsk/taskRule.js      # 일정 전체 상태 계산, 달력 기간 (DB 없는 순수 함수, 2027-01-01 D-63)
       │  ├─ mbr/friendRule.js    # 친구 관계 판정 (DB 없는 순수 함수, 2027-01-01 D-64)
       │  ├─ mbr/findToken.js     # 찾은 회원 확인 토큰 — 회원번호 대신 내려 줌, 10분 (2027-01-01 D-64)
+      │  ├─ hom/platformImage.js # 플랫폼 로고·QR 올리기·공개 경로 /api/common/dawon/platform (2027-01-01 D-65)
+      │  ├─ hom/youtube.js       # 유튜브 주소에서 영상 ID 찾기 (DB 없는 순수 함수, 2027-01-01 D-65)
       │  ├─ code.js              # 공통 코드 이름 — TB_COMM_CODE_* 읽기 (2027-01-01 D-60)
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
@@ -407,7 +409,7 @@ Project_GongGanDawon/
 | 로그인·회원가입 화면 ID (`AUT` 대분류) | 2026-12-20 채번·거래별 MD 작성 완료 — `AUT` 12개 + `MBR` 초대·친구 9개 = 21개, Query 214개 (`PROGRAM_LIST.md` §4.7~4.9) |
 | WEB 일반 사용자·관리자 화면 | 2026-12-20 정의 완료 (각 8개, `docs/Web/README.md`) |
 | 관리자 전용 운영 화면 | 2026-12-21 `SYS` 신설: 회원 구분별 화면 권한·회원별 권한 예외·사이트·키 관리 3개 MD 작성(Query 29개). 공통 코드·알림 관리 화면은 미채번 |
-| 공간다원 홈페이지 (`HOM`) | 2026-12-21 12개 거래별 MD·테이블 4종 작성 완료(D-25, Query 74개, 합계 948개). 남은 것: 앱 링크 문자 문구 법무 확인 후 `HOM_SMS_ENABLED` 켜기, Turnstile 등록, App Store 배포 여부, DNS·리다이렉트 설정(운영자), `common/botGuard.js` 구현 |
+| 공간다원 홈페이지 (`HOM`) | **WEB 화면 개발 완료 (2027-01-01, D-65, 약관 관리 제외)**. 2026-12-21 12개 거래별 MD·테이블 4종 작성 완료(D-25, Query 74개, 합계 948개). 남은 것: 앱 링크 문자 문구 법무 확인 후 `HOM_SMS_ENABLED` 켜기, Turnstile 등록, App Store 배포 여부, DNS·리다이렉트 설정(운영자), `common/botGuard.js` 구현 |
 | 회원 구분·화면 권한 공통 인프라 | `requirePgmAuth`·권한 캐시, `common/crypto.js` 사이트 전용 함수, `usertype:*` 소켓 채널, `batch/siteKeyExpireBatch.js` — 코드 작성 시 구현 |
 | 대화방 종료·퇴장 이벤트 반영 | APP·WEB 일반 사용자 대화 화면 후속 수정 필요 (`docs/Web/README.md` §7) |
 | 관리자 작업 전용 감사 테이블 | 미정 (현재 `MOD_USER_ID` + 알림으로 기록) |

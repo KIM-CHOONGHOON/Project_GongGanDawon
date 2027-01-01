@@ -31,25 +31,6 @@ router.get('/', async (req, res) => {
   return ok(res, data);
 });
 
-/** 3.3 GET /logo·/qr — 플랫폼 로고·QR 이미지 (저장 파일, 5분 캐시) */
-for (const [subPath, kind] of [
-  ['/logo', 'LOGO'],
-  ['/qr', 'QR'],
-]) {
-  router.get(subPath, async (req, res) => {
-    const platformId = readPlatformId(req.query.platformId, true);
-    const image = await service.getPlatformImage({ platformId, kind });
-    res.set({
-      'Content-Type': image.contentType,
-      'Cache-Control': CACHE_5MIN,
-      'X-Content-Type-Options': 'nosniff',
-      // svg 안의 스크립트 실행 방지
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-    });
-    return res.sendFile(image.absPath);
-  });
-}
-
 /** 3.2 POST /sms — 앱 링크 문자 받기 (휴대전화는 본문으로만) */
 router.post('/sms', async (req, res) => {
   const body = req.body && typeof req.body === 'object' ? req.body : {};

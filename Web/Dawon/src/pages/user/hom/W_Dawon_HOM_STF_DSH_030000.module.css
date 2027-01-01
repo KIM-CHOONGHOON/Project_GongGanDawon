@@ -53,10 +53,4 @@
 }
 .chip:hover { border-color: var(--color-primary); color: var(--color-primary); }
 
-/* 직원 공지 */
-.noticeList { list-style: none; margin: 0; padding: 0; }
-.noticeRow { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; border-bottom: 1px solid var(--color-border); }
-.noticeRow:last-child { border-bottom: 0; }
-.noticeTitle { flex: 1; font: var(--font-body-strong); color: var(--color-text); }
-
 .refreshed { align-self: flex-end; font: var(--font-caption); color: var(--color-text-60); margin: 0; }

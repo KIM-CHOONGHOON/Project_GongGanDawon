@@ -1,6 +1,7 @@
 // 영역별 첫 화면 경로 — 공통 인프라 (로고 링크 대상, DESIGN_SYSTEM.md §5.1)
 export const HOME_PATH = '/web/dawon/hom/plt/lst/010000';            // W_Dawon_HOM_PLT_LST_010000 공간다원 홈
 export const MEMBER_HOME_PATH = '/web/dawon/hom/myp/dsh/020000';     // W_Dawon_HOM_MYP_DSH_020000 회원 홈
+export const PLATFORM_DETAIL_PATH = '/web/dawon/hom/plt/dtl/010100'; // W_Dawon_HOM_PLT_DTL_010100 플랫폼 상세 (?platformId=, 2027-01-01, D-65)
 export const STAFF_HOME_PATH = '/web/dawon/hom/stf/dsh/030000';      // W_Dawon_HOM_STF_DSH_030000 직원 전용 홈
 export const PROJECT_PATH = '/web/dawon/prj/inf/lst/010000';         // W_Dawon_PRJ_INF_LST_010000 프로젝트 목록 (2027-01-01, D-50)
 export const PROJECT_REG_PATH = '/web/dawon/prj/inf/reg/010150';     // W_Dawon_PRJ_INF_REG_010150 프로젝트 기본정보 등록 (?prjId= 수정)

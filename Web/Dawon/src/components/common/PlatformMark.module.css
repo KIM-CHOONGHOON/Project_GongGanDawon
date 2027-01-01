@@ -1,0 +1,12 @@
+/* 플랫폼 로고·아이콘·QR (2027-01-01, D-65) — 로고 고유 색은 이미지 안에서만 */
+.icon { color: var(--color-primary); flex: none; }
+.logo { object-fit: contain; flex: none; }
+.sm { max-height: 20px; max-width: 64px; }
+.md { max-height: 40px; max-width: 140px; }
+.lg { max-height: 64px; max-width: 200px; }
+.qrBox { width: 176px; height: 176px; display: flex; align-items: center; justify-content: center; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-button); }
+.qrImage { width: 160px; height: 160px; object-fit: contain; }
+/* QR 색: 흰 바탕 + 본문 색 (qrcode.react 기본 색을 토큰으로 덮어씀) */
+.qrSvg path:first-of-type { fill: var(--color-card); }
+.qrSvg path:last-of-type { fill: var(--color-text); }
+.qrEmpty { font: var(--font-caption); color: var(--color-text-60); }

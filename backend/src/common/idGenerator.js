@@ -4,6 +4,9 @@
 
 const ID_RULES = {
   TB_HOM_SMS_LOG: { column: 'HOM_SMS_LOG_ID', prefix: 'HS', digits: 12 },
+  TB_HOM_PLATFORM: { column: 'PLATFORM_ID', prefix: 'HP', digits: 8 }, // 홈페이지 (2027-01-01, D-65)
+  TB_HOM_VIDEO: { column: 'VIDEO_ID', prefix: 'HV', digits: 10 },
+  TB_HOM_NOTICE: { column: 'HOM_NOTICE_ID', prefix: 'HN', digits: 10 },
   TB_AUTH_SMS: { column: 'SMS_AUTH_ID', prefix: 'SA', digits: 10 },
   TB_USER: { column: 'USER_ID', prefix: '', digits: 15 }, // 회원번호만 접두사 없는 숫자 15자리
   TB_USER_AGREE: { column: 'AGREE_ID', prefix: 'AG', digits: 10 },

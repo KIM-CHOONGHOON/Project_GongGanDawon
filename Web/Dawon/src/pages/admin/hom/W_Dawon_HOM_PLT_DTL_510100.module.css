@@ -1,0 +1,4 @@
+/* W_Dawon_HOM_PLT_DTL_510100 — 플랫폼 영상 관리 */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.thumb { display: block; width: 96px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--color-text-10); }
+.player { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: var(--color-text-10); }

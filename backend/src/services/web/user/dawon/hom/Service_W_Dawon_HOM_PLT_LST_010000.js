@@ -8,7 +8,7 @@ import { nextId } from '../../../../../common/idGenerator.js';
 import { mobileHash, ipHash, normalizeMobile } from '../../../../../common/crypto.js';
 import { verifyBotToken } from '../../../../../common/botGuard.js';
 import { sendSms } from '../../../../../common/sms/smsSender.js';
-import { resolveStoredImage } from '../../../../../common/storage.js';
+import { withImageYn } from '../../../../../common/hom/platformImage.js';
 import * as Q from '../../../../../queries/web/user/dawon/hom/Query_W_Dawon_HOM_PLT_LST_010000.js';
 
 const CHANNEL_CD = 'WEB';
@@ -27,14 +27,7 @@ export async function getHome({ platformId }) {
 
   // 저장 파일이 실제로 있을 때만 logoYn·qrYn = 'Y' (저장 폴더 위치는 응답하지 않음)
   const platforms = await Promise.all(
-    platformRows.map(async (row) => {
-      const { logoSavePath, logoSaveFileNm, qrSavePath, qrSaveFileNm, videoCnt, ...rest } = row;
-      const [logo, qr] = await Promise.all([
-        resolveStoredImage(logoSavePath, logoSaveFileNm),
-        resolveStoredImage(qrSavePath, qrSaveFileNm),
-      ]);
-      return { ...rest, videoCnt: Number(videoCnt), logoYn: logo ? 'Y' : 'N', qrYn: qr ? 'Y' : 'N' };
-    }),
+    platformRows.map(async (row) => ({ ...(await withImageYn(row)), videoCnt: Number(row.videoCnt), imgVer: Number(row.imgVer) })),
   );
 
   return {
@@ -43,19 +36,6 @@ export async function getHome({ platformId }) {
     notices,
     smsEnabledYn: env.homSmsEnabled ? 'Y' : 'N',
   };
-}
-
-/** GET 로고·QR 이미지 — _000008. kind = 'LOGO' | 'QR' */
-export async function getPlatformImage({ platformId, kind }) {
-  const rows = await query(Q.Query_W_Dawon_HOM_PLT_LST_010000_000008, [platformId]);
-  const row = rows[0];
-  if (!row) throw new AppError(CODE.NOT_FOUND, '플랫폼이 없습니다.');
-  const image =
-    kind === 'LOGO'
-      ? await resolveStoredImage(row.logoSavePath, row.logoSaveFileNm)
-      : await resolveStoredImage(row.qrSavePath, row.qrSaveFileNm);
-  if (!image) throw new AppError(CODE.NOT_FOUND, kind === 'LOGO' ? '로고 파일이 없습니다.' : 'QR 파일이 없습니다.');
-  return image;
 }
 
 /** 문자 발송 이력 등록 — _000007 (채번 포함 트랜잭션) */

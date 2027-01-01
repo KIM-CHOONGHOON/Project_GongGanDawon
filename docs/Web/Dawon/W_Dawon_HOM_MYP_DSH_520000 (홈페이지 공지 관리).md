@@ -42,7 +42,7 @@
 | Route | `Route_W_Dawon_HOM_MYP_DSH_520000` | `backend/src/routes/web/admin/dawon/hom/Route_W_Dawon_HOM_MYP_DSH_520000.js` |
 | Service | `Service_W_Dawon_HOM_MYP_DSH_520000` | `backend/src/services/web/admin/dawon/hom/Service_W_Dawon_HOM_MYP_DSH_520000.js` |
 | Query 파일 | `Query_W_Dawon_HOM_MYP_DSH_520000` | `backend/src/queries/web/admin/dawon/hom/Query_W_Dawon_HOM_MYP_DSH_520000.js` |
-| Query | `Query_W_Dawon_HOM_MYP_DSH_520000_000001` | 공지 목록 (대상·게시 상태·키워드, 페이징) |
+| Query | `Query_W_Dawon_HOM_MYP_DSH_520000_000001` | 공지 목록 (대상·게시 상태·제목, 페이징) |
 | Query | `Query_W_Dawon_HOM_MYP_DSH_520000_000002` | 공지 건수 |
 | Query | `Query_W_Dawon_HOM_MYP_DSH_520000_000003` | 공지 등록 |
 | Query | `Query_W_Dawon_HOM_MYP_DSH_520000_000004` | 공지 잠금 조회 (FOR UPDATE) |
@@ -92,6 +92,15 @@
 **처리 순서 (Service)**
 1. `_000004` → `_000006`
 
+### 3.5 개발 반영 (D-65)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/12_GONGGAN_HOMEPAGE.md` §10.
+
+- 목록에 `noticeCn`·`noticeTargetNm`·`postStsNm`(예정·게시 중·종료)을 더했고, `targets[]`·`postStss[]`를 함께 내려 줍니다. 내용은 5,000자까지.
+- 수정·삭제는 `modDt` 필수(`COM_E_0005`), 종료가 시작보다 앞이면 `HOM_E_0014`.
+- 대상 `ALL`은 회원 홈에도 보입니다. 공간다원 홈·회원 홈·직원 전용 홈 모두 제목을 누르면 내용이 펼쳐집니다(공통 `HomeNotices`).
+- 60초 자동 갱신은 두지 않았습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -114,3 +123,4 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_Dawon_HOM_MYP_DSH_020000` 기준, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_MYP_DSH_520000` → `W_Dawon_HOM_MYP_DSH_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | D-65: Frontend·Backend 개발 완료 (API 4개, Query `_000001`~`_000006`) | Claude Code |

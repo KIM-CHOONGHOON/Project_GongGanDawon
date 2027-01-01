@@ -25,6 +25,12 @@ import W_Dawon_AUT_LGN_UPD_020100 from '../pages/user/aut/W_Dawon_AUT_LGN_UPD_02
 import W_Dawon_AUT_DEV_LST_030000 from '../pages/user/aut/W_Dawon_AUT_DEV_LST_030000.jsx';
 import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
 import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_020000.jsx';
+import W_Dawon_HOM_PLT_DTL_010100 from '../pages/user/hom/W_Dawon_HOM_PLT_DTL_010100.jsx';
+import W_Dawon_HOM_MYP_DSH_020000 from '../pages/user/hom/W_Dawon_HOM_MYP_DSH_020000.jsx';
+import W_Dawon_HOM_PLT_LST_510000 from '../pages/admin/hom/W_Dawon_HOM_PLT_LST_510000.jsx';
+import W_Dawon_HOM_PLT_DTL_510100 from '../pages/admin/hom/W_Dawon_HOM_PLT_DTL_510100.jsx';
+import W_Dawon_HOM_MYP_DSH_520000 from '../pages/admin/hom/W_Dawon_HOM_MYP_DSH_520000.jsx';
+import W_Dawon_HOM_STF_DSH_530000 from '../pages/admin/hom/W_Dawon_HOM_STF_DSH_530000.jsx';
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_MBR_PRF_UPD_040000 from '../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx';
@@ -54,6 +60,7 @@ import {
   FIND_ACCOUNT_PATH,
   DEVICE_PATH,
   MEMBER_HOME_PATH,
+  PLATFORM_DETAIL_PATH,
   STAFF_HOME_PATH,
   PROJECT_PATH,
   PROJECT_REG_PATH,
@@ -173,8 +180,9 @@ export const router = createBrowserRouter([
       // 이메일 찾기·비밀번호 변경, 로그인 기기 관리 (2027-01-01, D-62)
       { path: FIND_ACCOUNT_PATH, element: <W_Dawon_AUT_LGN_UPD_020100 /> },
       { path: DEVICE_PATH, element: <W_Dawon_AUT_DEV_LST_030000 /> },
-      // 화면 파일이 아직 없는 경로
-      { path: MEMBER_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_MYP_DSH_020000" /> },
+      // 플랫폼 상세(공개)·회원 홈 (2027-01-01, D-65)
+      { path: PLATFORM_DETAIL_PATH, element: <W_Dawon_HOM_PLT_DTL_010100 /> },
+      { path: MEMBER_HOME_PATH, element: <W_Dawon_HOM_MYP_DSH_020000 /> },
       { path: '/i/:code', element: <InviteLinkEntry /> },
       { path: '/f/:code', element: <FriendLinkEntry /> },
       { path: PROFILE_PATH, element: <W_Dawon_MBR_PRF_UPD_040000 /> },
@@ -249,6 +257,10 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to={ADMIN_HOME_PATH} replace /> },
       // 관리자 화면 (2026-12-25~) — 경로는 화면 ID 규칙 /web/admin/dawon/{대}/{중}/{소}/{일련번호}
+      { path: 'hom/plt/lst/510000', element: <W_Dawon_HOM_PLT_LST_510000 /> }, // 홈페이지 관리 (2027-01-01, D-65)
+      { path: 'hom/plt/dtl/510100', element: <W_Dawon_HOM_PLT_DTL_510100 /> },
+      { path: 'hom/myp/dsh/520000', element: <W_Dawon_HOM_MYP_DSH_520000 /> },
+      { path: 'hom/stf/dsh/530000', element: <W_Dawon_HOM_STF_DSH_530000 /> },
       { path: 'prj/aip/apr/510100', element: <W_Dawon_PRJ_AIP_APR_510100 /> },
       { path: 'mbr/grp/lst/510000', element: <W_Dawon_MBR_GRP_LST_510000 /> },
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },

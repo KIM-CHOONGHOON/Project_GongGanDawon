@@ -90,3 +90,4 @@
 | 2026-12-21 | 신규 | APP 화면 최초 작성 (공간다원 홈페이지, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_HOM_MYP_DSH_020000` → `A_Dawon_HOM_MYP_DSH_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `App/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/App/Dawon/` | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
+| 2027-01-01 | 수정 | D-65: 앱을 개발할 때 `W_Dawon_HOM_MYP_DSH_020000`의 D-65 내용과 `12_GONGGAN_HOMEPAGE.md` §10을 따름 (문서만) | Claude Code |

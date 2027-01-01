@@ -3,7 +3,7 @@
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
 > **2027-01-01 배송 분리(D-53)**: 대분류 `DLV` 36개(APP 12 · WEB 일반 사용자 12 · WEB 관리자 12)는 모두 `삭제` 상태입니다. §3·§5·§6의 `_DLV_` 행은 기록용이며, 코드는 git 태그 `delivery-split-base`에 있습니다. ID는 다시 쓰지 않습니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (친구·그룹·초대 화면 5개 D-64 / 일정 화면 5개와 대화방 할 일·일정 연결 D-63 / 이메일 찾기·비밀번호 변경, 로그인 기기 관리 개발 D-62 / 약관 조회 3개 신규·회원 가입 약관 연결 D-61 / 공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (홈페이지 화면 6개 D-65 / 친구·그룹·초대 화면 5개 D-64 / 일정 화면 5개와 대화방 할 일·일정 연결 D-63 / 이메일 찾기·비밀번호 변경, 로그인 기기 관리 개발 D-62 / 약관 조회 3개 신규·회원 가입 약관 연결 D-61 / 공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -837,6 +837,7 @@
 |  | PUT | `/api/web/admin/dawon/sys/sym/mng/530000/image` | 이미지 교체 (multipart) |  |
 |  | PUT | `/api/web/admin/dawon/sys/sym/mng/530000/delete` | 심볼 삭제 |  |
 | (공통 인프라) | GET | `/api/common/dawon/symbol/{SYMBOL_CD}` | 심볼 공개 이미지 (모든 화면 `EmptyState`, `common/symbol.js`, 2026-12-25) | 공개 |
+| (공통 인프라) | GET | `/api/common/dawon/platform/{PLATFORM_ID}/{logo\|qr}` | 플랫폼 로고·QR 공개 이미지 (`common/hom/platformImage.js`, 2027-01-01, D-65) | 공개 |
 
 - 소켓 이벤트: `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`), `notice:new`. 비밀값 원문은 `/keys/reveal` 응답에서만 반환하고 어떤 이벤트·로그에도 싣지 않습니다.
 - 로그인·토큰 갱신(`*_AUT_LGN_DTL_020000`) 응답에 `userTypeCd`·`pgmAuth[]`·`pgmAuthVer`가 추가되었습니다(F-15). 홈페이지(`HOM`) API는 §5.12~5.14입니다.
@@ -860,10 +861,10 @@
 |---|---|---|---|---|
 | `W_Dawon_HOM_PLT_LST_010000` | GET | `/api/web/dawon/hom/plt/lst/010000?platformId=` | 홈 초기 정보 | 공개(로그인 전 가능, `requirePgmAuth` 제외) |
 |  | POST | `/api/web/dawon/hom/plt/lst/010000/sms` | 앱 링크 문자 받기 |  |
-|  | GET | `/api/web/dawon/hom/plt/lst/010000/logo?platformId=` | 플랫폼 로고 이미지 (저장 파일) |  |
-|  | GET | `/api/web/dawon/hom/plt/lst/010000/qr?platformId=` | 플랫폼 QR 이미지 (저장 파일) |  |
+|  | GET | `/api/web/dawon/hom/plt/lst/010000/logo?platformId=` | (폐지 2027-01-01, D-65 — 공통 경로) 플랫폼 로고 이미지 (저장 파일) |  |
+|  | GET | `/api/web/dawon/hom/plt/lst/010000/qr?platformId=` | (폐지 2027-01-01, D-65 — 공통 경로) 플랫폼 QR 이미지 (저장 파일) |  |
 | `W_Dawon_HOM_PLT_DTL_010100` | GET | `/api/web/dawon/hom/plt/dtl/010100?platformId=` | 플랫폼 상세 | 공개(`requirePgmAuth` 제외) |
-|  | POST | `/api/web/dawon/hom/plt/dtl/010100/sms` | 앱 링크 문자 받기 |  |
+|  | POST | `/api/web/dawon/hom/plt/dtl/010100/sms` | (보류 2027-01-01, D-65) 앱 링크 문자 받기 |  |
 | `W_Dawon_HOM_MYP_DSH_020000` | GET | `/api/web/dawon/hom/myp/dsh/020000` | 회원 홈 | `requireAuth` + `requirePgmAuth` (일반 회원·직원·플랫폼 거래처 모두 기본 허용) |
 | `W_Dawon_HOM_STF_DSH_030000` | GET | `/api/web/dawon/hom/stf/dsh/030000?baseDt=` | 직원 전용 홈 | `requireAuth` + `requirePgmAuth` (초기 권한 `STAFF`만 허용) + Service에서 `USER_TYPE_CD='STAFF'` 재확인(`4030`) |
 
@@ -876,6 +877,9 @@
 |  | PUT | `/api/web/admin/dawon/hom/plt/lst/510000` | 플랫폼 수정 |  |
 |  | PUT | `/api/web/admin/dawon/hom/plt/lst/510000/sort` | 노출 순서 변경 |  |
 |  | PUT | `/api/web/admin/dawon/hom/plt/lst/510000/delete` | 플랫폼 삭제 |  |
+|  | PUT | `/api/web/admin/dawon/hom/plt/lst/510000/image` | 로고·QR 올리기 (multipart, 2027-01-01, D-65) |  |
+|  | PUT | `/api/web/admin/dawon/hom/plt/lst/510000/image/delete` | 로고·QR 지우기 (D-65) |  |
+|  | GET | `/api/web/admin/dawon/hom/plt/lst/510000/image?platformId=&kind=` | 로고·QR 미리보기 (D-65) |  |
 | `W_Dawon_HOM_PLT_DTL_510100` | GET | `/api/web/admin/dawon/hom/plt/dtl/510100?platformId=` | 영상 목록 | `requireAdmin` + `USER_TYPE_CD=STAFF` |
 |  | POST | `/api/web/admin/dawon/hom/plt/dtl/510100` | 영상 등록 |  |
 |  | PUT | `/api/web/admin/dawon/hom/plt/dtl/510100` | 영상 수정 |  |
@@ -2082,7 +2086,7 @@
 |  | `Query_A_Dawon_HOM_STF_DSH_030000_000004` | 직원 공지 (게시 중) | TB_HOM_NOTICE | SELECT |
 |  | `Query_A_Dawon_HOM_STF_DSH_030000_000005` | 권한 미지정 화면 수 (ACTIVE FE) | TB_PGM_MGMT, TB_PGM_AUTH | SELECT |
 
-### 6.13 WEB 일반 사용자 공간다원 홈페이지 (24개)
+### 6.13 WEB 일반 사용자 공간다원 홈페이지 (25개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -2093,56 +2097,67 @@
 |  | `Query_W_Dawon_HOM_PLT_LST_010000_000005` | IP별 당일·1분 문자 건수 (REQ_IP_HASH) | TB_HOM_SMS_LOG | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_LST_010000_000006` | 문자 대상 플랫폼 확인 (노출·Google Play 주소) | TB_HOM_PLATFORM | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_LST_010000_000007` | 문자 발송 이력 등록 (해시·결과, 번호 미저장) | TB_HOM_SMS_LOG | INSERT |
-|  | `Query_W_Dawon_HOM_PLT_LST_010000_000008` | 플랫폼 로고·QR 저장 파일 조회 (노출 중 플랫폼) | TB_HOM_PLATFORM | SELECT |
-| `W_Dawon_HOM_PLT_DTL_010100` | `Query_W_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출, Google Play·웹 주소) | TB_HOM_PLATFORM | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_LST_010000_000008` | (폐지 2027-01-01, D-65) 플랫폼 로고·QR 저장 파일 조회 (노출 중 플랫폼) | TB_HOM_PLATFORM | SELECT |
+| `W_Dawon_HOM_PLT_DTL_010100` | `Query_W_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출 중) | TB_HOM_PLATFORM | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_DTL_010100_000002` | 플랫폼 영상 목록 (노출, 순서) | TB_HOM_VIDEO | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_DTL_010100_000003` | 번호별 당일 문자 건수 (MOBILE_HASH) | TB_HOM_SMS_LOG | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_DTL_010100_000004` | IP별 당일·1분 문자 건수 (REQ_IP_HASH) | TB_HOM_SMS_LOG | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_DTL_010100_000005` | 문자 발송 이력 등록 (해시·결과, 번호 미저장) | TB_HOM_SMS_LOG | INSERT |
-| `W_Dawon_HOM_MYP_DSH_020000` | `Query_W_Dawon_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·회원 구분) | TB_USER | SELECT |
-|  | `Query_W_Dawon_HOM_MYP_DSH_020000_000002` | 대상별 공지 (전체·회원, 직원은 직원 공지 포함, 게시 중) | TB_HOM_NOTICE | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_DTL_010100_000003` | (보류 2027-01-01, D-65 — 문자는 공간다원 홈에서만) 번호별 당일 문자 건수 (MOBILE_HASH) | TB_HOM_SMS_LOG | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_DTL_010100_000004` | (보류 2027-01-01, D-65 — 문자는 공간다원 홈에서만) IP별 당일·1분 문자 건수 (REQ_IP_HASH) | TB_HOM_SMS_LOG | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_DTL_010100_000005` | (보류 2027-01-01, D-65 — 문자는 공간다원 홈에서만) 문자 발송 이력 등록 (해시·결과, 번호 미저장) | TB_HOM_SMS_LOG | INSERT |
+|  | `Query_W_Dawon_HOM_PLT_DTL_010100_000006` | 다른 플랫폼 (노출, 순서) (2027-01-01 추가) | TB_HOM_PLATFORM | SELECT |
+| `W_Dawon_HOM_MYP_DSH_020000` | `Query_W_Dawon_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·대화명·회원 구분) | TB_USER | SELECT |
+|  | `Query_W_Dawon_HOM_MYP_DSH_020000_000002` | 대상별 공지 (게시 중, 고정 우선 최근 20건) | TB_HOM_NOTICE | SELECT |
 |  | `Query_W_Dawon_HOM_MYP_DSH_020000_000003` | 플랫폼 바로가기 (노출, 순서) | TB_HOM_PLATFORM | SELECT |
-|  | `Query_W_Dawon_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수 (참석자·담당자, 개인 상태별) | TB_TASK_MBR, TB_TASK_ITEM, TB_CHAT_ROOM_MBR | SELECT |
-|  | `Query_W_Dawon_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (참여 중·운영 중 방) | TB_CHAT_ROOM_MBR, TB_CHAT_ROOM | SELECT |
-|  | `Query_W_Dawon_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·수락 대기 소속) | TB_USER_FRIEND, TB_MEMBER_GROUP, TB_DLV_COMPANY_MBR, TB_DLV_PARTNER_MBR | SELECT |
+|  | `Query_W_Dawon_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수와 내가 완료한 수 (달력의 "내 일정"과 같은 조건) | TB_TASK_MBR, TB_TASK_ITEM, TB_CHAT_ROOM, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (대화방 목록과 같은 조건, 내가 차단한 1:1 방 제외) | TB_CHAT_ROOM_MBR, TB_CHAT_ROOM, TB_CHAT_MSG, TB_USER_FRIEND | SELECT |
+|  | `Query_W_Dawon_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·그룹 가입 요청, 친구 메뉴 배지와 같은 조건) | TB_USER_FRIEND, TB_USER, TB_MEMBER_GROUP | SELECT |
 | `W_Dawon_HOM_STF_DSH_030000` | `Query_W_Dawon_HOM_STF_DSH_030000_000001` | 회원 구분별 회원 수·오늘 가입 수 (ACTIVE) | TB_USER | SELECT |
 |  | `Query_W_Dawon_HOM_STF_DSH_030000_000002` | 최근 7일 앱 링크 문자 집계 (일자·결과) | TB_HOM_SMS_LOG | SELECT |
 |  | `Query_W_Dawon_HOM_STF_DSH_030000_000003` | 만료 임박·만료 키 건수 (30·7일, 값 미조회) | TB_SITE_KEY | SELECT |
 |  | `Query_W_Dawon_HOM_STF_DSH_030000_000004` | 직원 공지 (게시 중) | TB_HOM_NOTICE | SELECT |
 |  | `Query_W_Dawon_HOM_STF_DSH_030000_000005` | 권한 미지정 화면 수 (ACTIVE FE) | TB_PGM_MGMT, TB_PGM_AUTH | SELECT |
 
-### 6.14 WEB 관리자 공간다원 홈페이지 (28개)
+### 6.14 WEB 관리자 공간다원 홈페이지 (38개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
-| `W_Dawon_HOM_PLT_LST_510000` | `Query_W_Dawon_HOM_PLT_LST_510000_000001` | 플랫폼 목록 (노출·키워드, 영상 수·최근 30일 문자 수, 페이징) | TB_HOM_PLATFORM, TB_HOM_VIDEO, TB_HOM_SMS_LOG | SELECT |
+| `W_Dawon_HOM_PLT_LST_510000` | `Query_W_Dawon_HOM_PLT_LST_510000_000001` | 플랫폼 목록 (노출·키워드, 영상 수·최근 30일 문자 수, 페이징) | TB_HOM_VIDEO, TB_HOM_SMS_LOG, TB_HOM_PLATFORM, TB_USER | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_LST_510000_000002` | 플랫폼 건수 | TB_HOM_PLATFORM | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_LST_510000_000003` | 플랫폼명 중복 확인 (삭제 행 포함) | TB_HOM_PLATFORM | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_LST_510000_000004` | 플랫폼 등록 (삭제 행은 복원) | TB_HOM_PLATFORM | INSERT |
-|  | `Query_W_Dawon_HOM_PLT_LST_510000_000005` | 플랫폼 잠금 조회 (FOR UPDATE) | TB_HOM_PLATFORM | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_LST_510000_000006` | 플랫폼 수정 (소개·주소·아이콘·노출) | TB_HOM_PLATFORM | UPDATE |
-|  | `Query_W_Dawon_HOM_PLT_LST_510000_000007` | 노출 순서 일괄 변경 | TB_HOM_PLATFORM | UPDATE |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000003` | 플랫폼명 중복 확인 (삭제 행 포함, FOR UPDATE) | TB_HOM_PLATFORM | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000004` | 플랫폼 등록 | TB_HOM_PLATFORM | INSERT |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000005` | 플랫폼 잠금 조회 (삭제 제외, FOR UPDATE) | TB_HOM_PLATFORM | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000006` | 플랫폼 수정 (이름·소개·주소·아이콘·노출) | TB_HOM_PLATFORM | UPDATE |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000007` | 노출 순서 변경 (수정 일시는 그대로 — 다른 직원의 편집과 부딪히지 않게) | TB_HOM_PLATFORM | UPDATE |
 |  | `Query_W_Dawon_HOM_PLT_LST_510000_000008` | 플랫폼 삭제 (논리 삭제) | TB_HOM_PLATFORM | UPDATE |
-|  | `Query_W_Dawon_HOM_PLT_LST_510000_000009` | 소속 영상 일괄 숨김 (플랫폼 삭제 시) | TB_HOM_VIDEO | UPDATE |
-| `W_Dawon_HOM_PLT_DTL_510100` | `Query_W_Dawon_HOM_PLT_DTL_510100_000001` | 플랫폼 정보 (삭제 제외) | TB_HOM_PLATFORM | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000002` | 영상 목록 (숨김 포함, 순서) | TB_HOM_VIDEO | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000003` | 영상 중복 확인 (같은 플랫폼·영상 ID, 삭제 행 포함) | TB_HOM_VIDEO | SELECT |
-|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000004` | 영상 등록 (삭제 행은 복원) | TB_HOM_VIDEO | INSERT |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000009` | (폐지 2027-01-01, D-65) 소속 영상 일괄 숨김 (플랫폼 삭제 시) | TB_HOM_VIDEO | UPDATE |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000010` | 삭제한 플랫폼 복원 (같은 이름으로 다시 등록) (2027-01-01 추가) | TB_HOM_PLATFORM | UPDATE |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000011` | 전체 플랫폼 순서 잠금 조회 (등록·순서 변경을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) | TB_HOM_PLATFORM | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000012` | 이 플랫폼을 쓰는 프로젝트 수 (2027-01-01 추가) | TB_PRJ | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000013` | 로고 저장 파일 정보 갱신 (지우면 NULL) (2027-01-01 추가) | TB_HOM_PLATFORM | UPDATE |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000014` | QR 저장 파일 정보 갱신 (지우면 NULL) (2027-01-01 추가) | TB_HOM_PLATFORM | UPDATE |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000015` | 미리보기 이미지 파일 조회 (숨긴 플랫폼 포함) (2027-01-01 추가) | TB_HOM_PLATFORM | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_LST_510000_000016` | 수정 일시 조회 (저장한 뒤 화면이 이어서 고칠 수 있게) (2027-01-01 추가) | TB_HOM_PLATFORM | SELECT |
+| `W_Dawon_HOM_PLT_DTL_510100` | `Query_W_Dawon_HOM_PLT_DTL_510100_000001` | 플랫폼 목록 (고르기용, 삭제 제외, 영상 수) | TB_HOM_VIDEO, TB_HOM_PLATFORM | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000002` | 영상 목록 (숨김 포함, 순서) | TB_HOM_VIDEO, TB_USER | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000003` | 영상 중복 확인 (같은 플랫폼·영상 ID, 삭제 행 포함, FOR UPDATE) | TB_HOM_VIDEO | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000004` | 영상 등록 | TB_HOM_VIDEO | INSERT |
 |  | `Query_W_Dawon_HOM_PLT_DTL_510100_000005` | 영상 잠금 조회 (FOR UPDATE) | TB_HOM_VIDEO | SELECT |
 |  | `Query_W_Dawon_HOM_PLT_DTL_510100_000006` | 영상 수정 (제목·길이·노출) | TB_HOM_VIDEO | UPDATE |
-|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000007` | 노출 순서 일괄 변경 | TB_HOM_VIDEO | UPDATE |
+|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000007` | 노출 순서 변경 (수정 일시는 그대로) | TB_HOM_VIDEO | UPDATE |
 |  | `Query_W_Dawon_HOM_PLT_DTL_510100_000008` | 영상 삭제 (논리 삭제) | TB_HOM_VIDEO | UPDATE |
-| `W_Dawon_HOM_MYP_DSH_520000` | `Query_W_Dawon_HOM_MYP_DSH_520000_000001` | 공지 목록 (대상·게시 상태·키워드, 페이징) | TB_HOM_NOTICE | SELECT |
+|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000009` | 삭제한 영상 복원 (같은 영상 다시 등록) (2027-01-01 추가) | TB_HOM_VIDEO | UPDATE |
+|  | `Query_W_Dawon_HOM_PLT_DTL_510100_000010` | 플랫폼 잠금 조회 (영상 등록·순서 변경을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) | TB_HOM_PLATFORM | SELECT |
+| `W_Dawon_HOM_MYP_DSH_520000` | `Query_W_Dawon_HOM_MYP_DSH_520000_000001` | 공지 목록 (대상·게시 상태·제목, 페이징) | TB_HOM_NOTICE, TB_USER | SELECT |
 |  | `Query_W_Dawon_HOM_MYP_DSH_520000_000002` | 공지 건수 | TB_HOM_NOTICE | SELECT |
 |  | `Query_W_Dawon_HOM_MYP_DSH_520000_000003` | 공지 등록 | TB_HOM_NOTICE | INSERT |
 |  | `Query_W_Dawon_HOM_MYP_DSH_520000_000004` | 공지 잠금 조회 (FOR UPDATE) | TB_HOM_NOTICE | SELECT |
 |  | `Query_W_Dawon_HOM_MYP_DSH_520000_000005` | 공지 수정 | TB_HOM_NOTICE | UPDATE |
 |  | `Query_W_Dawon_HOM_MYP_DSH_520000_000006` | 공지 삭제 (논리 삭제) | TB_HOM_NOTICE | UPDATE |
-| `W_Dawon_HOM_STF_DSH_530000` | `Query_W_Dawon_HOM_STF_DSH_530000_000001` | 일자·플랫폼·결과별 집계 (기간·채널) | TB_HOM_SMS_LOG, TB_HOM_PLATFORM | SELECT |
+| `W_Dawon_HOM_STF_DSH_530000` | `Query_W_Dawon_HOM_STF_DSH_530000_000001` | 일자·결과별 집계 | TB_HOM_SMS_LOG | SELECT |
 |  | `Query_W_Dawon_HOM_STF_DSH_530000_000002` | 실패·차단 사유별 건수 | TB_HOM_SMS_LOG | SELECT |
-|  | `Query_W_Dawon_HOM_STF_DSH_530000_000003` | 반복 요청 출처 상위 20 (IP 해시 앞 8자리·건수·차단 수) | TB_HOM_SMS_LOG | SELECT |
-|  | `Query_W_Dawon_HOM_STF_DSH_530000_000004` | 발송 목록 (기간·플랫폼·결과·채널, 페이징, 해시 미포함) | TB_HOM_SMS_LOG, TB_HOM_PLATFORM | SELECT |
+|  | `Query_W_Dawon_HOM_STF_DSH_530000_000003` | 반복 요청 출처 상위 20 (2건 이상, IP 해시 앞 8자리) | TB_HOM_SMS_LOG | SELECT |
+|  | `Query_W_Dawon_HOM_STF_DSH_530000_000004` | 발송 목록 (페이징, 해시 미포함) | TB_HOM_SMS_LOG, TB_HOM_PLATFORM | SELECT |
 |  | `Query_W_Dawon_HOM_STF_DSH_530000_000005` | 발송 건수 | TB_HOM_SMS_LOG | SELECT |
+|  | `Query_W_Dawon_HOM_STF_DSH_530000_000006` | 플랫폼 목록 (검색 조건, 삭제 포함) (2027-01-01 추가) | TB_HOM_PLATFORM | SELECT |
 
 - `TB_HOM_SMS_LOG` Query는 `MOBILE_HASH`·`REQ_IP_HASH`만 다루며, 관리자 Query는 해시를 응답하지 않습니다(IP 해시 앞 8자리 집계만).
 
@@ -2285,15 +2300,15 @@
 | WEB 관리자 회원·인증·친구 | 8 | 8 | 47 |
 | WEB 관리자 시스템 관리 (`SYS`) | 4 | 4 | 39 |
 | APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
-| WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
-| WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
+| WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 25 |
+| WEB 관리자 공간다원 홈페이지 | 4 | 4 | 38 |
 | 회원 정보·사업자 정보 (`MBR_PRF` APP 1 · WEB 1 · 관리자 1, D-34) | 3 | 3 | 20 |
 | 프로젝트 관리 (`PRJ` 직원 전용 3 · 관리자 1, D-50) | 4 | 4 | 45 |
 | 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
 | 약관 조회 (D-61) | 3 | 3 | 8 |
-| **합계** | **121** | **121** | **1212** |
+| **합계** | **121** | **121** | **1223** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
-| **현재 쓰는 것** | **85** | **85** | **747** |
+| **현재 쓰는 것** | **85** | **85** | **756** |
 
 ## 8. 변경 이력
 
@@ -2343,6 +2358,8 @@
 | 2027-01-01 | 로그인 단계(D-62): `W_Dawon_AUT_LGN_UPD_020100`·`W_Dawon_AUT_DEV_LST_030000` FE·BE 개발 완료 (API 8개, Query `_000019`~`_000021` 신규), 즉시 로그아웃(`auth:logout`), 기록 자동 삭제 배치. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1172개 (현재 쓰는 것 85개·715개) | Claude Code |
 | 2027-01-01 | 일정등록 단계(D-63): `W_Dawon_TSK_SHR_REG_010000`·`W_Dawon_TSK_STS_REG_010200`·`W_Dawon_TSK_TEM_REG_030000`·`W_Dawon_TSK_CAL_LST_040000`·`W_Dawon_TSK_STS_DSH_020000` FE·BE 개발 완료, `W_Dawon_CHT_ROM_DTL_020000` 할 일 탭·업무 카드·일정 연결. API 4개 신규·3개 폐지, Query 23개 신규·3개 폐지. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1195개 (현재 쓰는 것 85개·735개) | Claude Code |
 | 2027-01-01 | 친구·그룹 단계(D-64): `W_Dawon_MBR_FRD_LST_030000`·`W_Dawon_MBR_FRD_REG_030100`·`W_Dawon_MBR_GRP_LST_010000`·`W_Dawon_MBR_GRP_REG_010100`·`W_Dawon_MBR_INV_REG_020000` FE·BE 개발 완료, 대화방·대화방 개설·회원 가입·받은 초대 연결. API 10개 신규·1개 폐지·1개 보류, Query 17개 신규·5개 폐지·1개 보류. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1212개 (현재 쓰는 것 85개·747개) | Claude Code |
+
+| 2027-01-01 | 홈페이지 단계(D-65): `W_Dawon_HOM_MYP_DSH_020000`·`W_Dawon_HOM_PLT_DTL_010100`·`W_Dawon_HOM_PLT_LST_510000`·`W_Dawon_HOM_PLT_DTL_510100`·`W_Dawon_HOM_MYP_DSH_520000`·`W_Dawon_HOM_STF_DSH_530000` FE·BE 개발 완료, 공간다원 홈·직원 전용 홈·로그인 연결. API 3개 신규·2개 폐지·1개 보류와 공통 이미지 경로 1개, Query 11개 신규·2개 폐지·3개 보류. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1223개 (현재 쓰는 것 85개·756개) | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

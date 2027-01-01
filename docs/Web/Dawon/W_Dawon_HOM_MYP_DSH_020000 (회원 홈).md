@@ -39,12 +39,12 @@
 | Route | `Route_W_Dawon_HOM_MYP_DSH_020000` | `backend/src/routes/web/user/dawon/hom/Route_W_Dawon_HOM_MYP_DSH_020000.js` |
 | Service | `Service_W_Dawon_HOM_MYP_DSH_020000` | `backend/src/services/web/user/dawon/hom/Service_W_Dawon_HOM_MYP_DSH_020000.js` |
 | Query 파일 | `Query_W_Dawon_HOM_MYP_DSH_020000` | `backend/src/queries/web/user/dawon/hom/Query_W_Dawon_HOM_MYP_DSH_020000.js` |
-| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·회원 구분) |
-| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000002` | 대상별 공지 (전체·회원, 직원은 직원 공지 포함, 게시 중) |
+| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·대화명·회원 구분) |
+| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000002` | 대상별 공지 (게시 중, 고정 우선 최근 20건) |
 | Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000003` | 플랫폼 바로가기 (노출, 순서) |
-| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수 (참석자·담당자, 개인 상태별) |
-| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (참여 중·운영 중 방) |
-| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·수락 대기 소속) |
+| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수와 내가 완료한 수 (달력의 "내 일정"과 같은 조건) |
+| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (대화방 목록과 같은 조건, 내가 차단한 1:1 방 제외) |
+| Query | `Query_W_Dawon_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·그룹 가입 요청, 친구 메뉴 배지와 같은 조건) |
 
 ## 3. 입출력 스펙
 
@@ -61,6 +61,15 @@
 
 **처리 순서 (Service)**
 1. `_000001` → `_000002`(회원 구분으로 대상 결정) → `_000003`~`_000006` (트랜잭션 없음)
+
+### 3.2 개발 반영 (D-65)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/12_GONGGAN_HOMEPAGE.md` §10.
+
+- **받은 요청**은 친구 요청과 그룹 가입 요청만 셉니다(업체·거래처는 배송 분리 D-53으로 제외). 세 숫자는 달력의 "내 일정", 대화방 목록, 친구 메뉴 배지와 같은 조건을 씁니다.
+- `data.user`에 `nickNm`·`userTypeNm`, `data.platforms[]`에 `logoYn`·`qrYn`·`imgVer`, `data.notices[]`에 `noticeTargetNm`을 더했습니다. 공지는 제목을 누르면 내용이 펼쳐집니다.
+- 직원도 회원 레이아웃으로 봅니다("직원 전용 홈으로" 링크 표시). 공간다원 홈에서 로그인한 회원은 이 화면으로 옵니다.
+- 새 메시지·일정·친구·그룹 이벤트를 받으면 1초 모았다가 한 번 다시 읽습니다.
 
 ## 4. 연관 테이블
 
@@ -90,3 +99,4 @@
 | 2026-12-21 | 신규 | WEB 일반 사용자 화면 최초 작성 (공간다원 홈페이지, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_MYP_DSH_020000` → `W_Dawon_HOM_MYP_DSH_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
+| 2027-01-01 | 수정 | D-65: Frontend·Backend 개발 완료 (API 1개, Query `_000001`~`_000006`). 업체·거래처 요청 제외, 공지 내용 펼침 | Claude Code |

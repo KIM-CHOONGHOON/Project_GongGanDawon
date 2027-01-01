@@ -43,6 +43,7 @@ SELECT COALESCE(SUM(CASE WHEN K.KEY_STS_CD = 'ACTIVE' AND K.EXPIRE_DT >= NOW()
 export const Query_W_Dawon_HOM_STF_DSH_030000_000004 = `
 SELECT N.HOM_NOTICE_ID  AS homNoticeId,
        N.NOTICE_TITLE   AS noticeTitle,
+       N.NOTICE_CN      AS noticeCn,
        N.POST_START_DT  AS postStartDt,
        N.PIN_YN         AS pinYn
   FROM TB_HOM_NOTICE N

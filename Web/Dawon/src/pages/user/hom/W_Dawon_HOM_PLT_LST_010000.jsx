@@ -4,107 +4,30 @@
 // 헤더·로고·푸터는 WebUserLayout 이 그립니다. 이 화면은 본문만 그립니다.
 // 플랫폼·영상·공지는 모두 API 데이터 행을 반복해 그립니다(플랫폼이 늘어도 구조 불변).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
-import {
-  IconApps,
-  IconBrandGooglePlay,
-  IconBus,
-  IconCalendarEvent,
-  IconChevronLeft,
-  IconChevronRight,
-  IconFlower,
-  IconMessage,
-  IconPalette,
-  IconPin,
-  IconPlayerPlayFilled,
-  IconSpray,
-  IconWorld,
-} from '@tabler/icons-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { IconBrandGooglePlay, IconChevronLeft, IconChevronRight, IconMessage, IconWorld } from '@tabler/icons-react';
 import Button from '../../../components/common/Button.jsx';
 import Card from '../../../components/common/Card.jsx';
 import Chip from '../../../components/common/Chip.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import Turnstile, { isTurnstileConfigured } from '../../../components/common/Turnstile.jsx';
+import HomeNotices from '../../../components/common/HomeNotices.jsx';
+import { PlatformMark, PlatformQr } from '../../../components/common/PlatformMark.jsx';
+import VideoBox from '../../../components/common/VideoBox.jsx';
+import { PLATFORM_DETAIL_PATH } from '../../../router/paths.js';
 import { API_CODE } from '../../../api/http.js';
 import {
   fetchHome,
-  logoImageUrl,
-  qrImageUrl,
   requestAppLinkSms,
 } from '../../../api/W_Dawon_HOM_PLT_LST_010000.api.js';
 import styles from './W_Dawon_HOM_PLT_LST_010000.module.css';
 
-// DB 아이콘 이름(Tabler 웹폰트 형식) → 아이콘 컴포넌트. 없는 이름은 기본 아이콘(IconApps)
-const ICON_MAP = {
-  'ti-flower': IconFlower,
-  'ti-spray': IconSpray,
-  'ti-bus': IconBus,
-  'ti-palette': IconPalette,
-  'ti-calendar-event': IconCalendarEvent,
-};
-
 const ALL = 'ALL';
 const MOBILE_RE = /^010\d{8}$/;
-
-function formatDuration(sec) {
-  const n = Number(sec);
-  if (!Number.isFinite(n) || n <= 0) return '';
-  const m = Math.floor(n / 60);
-  const s = String(n % 60).padStart(2, '0');
-  return `${m}:${s}`;
-}
 
 function scrollToId(id) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-/** 플랫폼 표시: 로고 저장 파일이 있으면 로고, 없으면 Tabler 아이콘 (D-28) */
-function PlatformMark({ platform, size = 'md' }) {
-  const [logoFailed, setLogoFailed] = useState(false);
-  if (platform.logoYn === 'Y' && !logoFailed) {
-    return (
-      <img
-        className={size === 'sm' ? styles.logoSm : styles.logo}
-        src={logoImageUrl(platform.platformId)}
-        alt={`${platform.platformNm} 로고`}
-        loading="lazy"
-        onError={() => setLogoFailed(true)}
-      />
-    );
-  }
-  const Icon = ICON_MAP[platform.iconNm] || IconApps;
-  return <Icon className={styles.icon} size={size === 'sm' ? 20 : 32} stroke={1.75} aria-hidden="true" />;
-}
-
-/** Google Play QR: 저장 파일 우선, 없으면 Google Play 주소로 생성 (D-27) */
-function PlatformQr({ platform }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  if (!platform) return <div className={styles.qrEmpty}>앱 준비 중</div>;
-  if (platform.qrYn === 'Y' && !imgFailed) {
-    return (
-      <img
-        className={styles.qrImage}
-        src={qrImageUrl(platform.platformId)}
-        alt={`${platform.platformNm} 앱 설치 QR 코드`}
-        onError={() => setImgFailed(true)}
-      />
-    );
-  }
-  if (platform.playStoreUrl) {
-    return (
-      <QRCodeSVG
-        className={styles.qrSvg}
-        value={platform.playStoreUrl}
-        size={160}
-        level="M"
-        role="img"
-        aria-label={`${platform.platformNm} 앱 설치 QR 코드`}
-      />
-    );
-  }
-  return <div className={styles.qrEmpty}>앱 준비 중</div>;
 }
 
 /** 앱 링크를 문자로 받기 바 — 발송이 꺼져 있으면(smsEnabledYn = 'N') 비활성으로 표시 (A안)
@@ -216,26 +139,13 @@ function SmsBar({ platforms, selected, onSelect, enabled, onDisabled }) {
 /** 영상 영역 — 플랫폼 칩 + 플레이어 + 목록 */
 function VideoSection({ platforms, videos, filterId, onFilter }) {
   const chipsRef = useRef(null);
-  const [playingId, setPlayingId] = useState(null);
-  const [playerOn, setPlayerOn] = useState(false);
 
   const filtered = useMemo(
     () => (filterId === ALL ? videos : videos.filter((v) => v.platformId === filterId)),
     [videos, filterId],
   );
-  const current = filtered.find((v) => v.videoId === playingId) || filtered[0] || null;
-
-  useEffect(() => {
-    setPlayerOn(false);
-  }, [filterId]);
-
   function scrollChips(dir) {
     chipsRef.current?.scrollBy({ left: dir * 240, behavior: 'smooth' });
-  }
-
-  function play(video) {
-    setPlayingId(video.videoId);
-    setPlayerOn(true);
   }
 
   return (
@@ -267,72 +177,7 @@ function VideoSection({ platforms, videos, filterId, onFilter }) {
           <EmptyState symbol="noScreen" title="준비 중인 영상입니다" />
         </Card>
       ) : (
-        <div className={styles.videoGrid}>
-          <Card className={styles.playerCard}>
-            <div className={styles.player}>
-              {playerOn && current ? (
-                <iframe
-                  className={styles.iframe}
-                  src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(current.youtubeVideoId)}?autoplay=1&rel=0`}
-                  title={current.videoTitle}
-                  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              ) : (
-                <button
-                  type="button"
-                  className={styles.playButton}
-                  onClick={() => current && play(current)}
-                  aria-label={`${current?.videoTitle || '영상'} 재생`}
-                >
-                  <IconPlayerPlayFilled size={56} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-            {current && (
-              <div className={styles.playerInfo}>
-                <p className={styles.bodyStrong}>{current.videoTitle}</p>
-                <p className={styles.caption}>
-                  {current.platformNm}
-                  {formatDuration(current.durationSec) && ` · ${formatDuration(current.durationSec)}`}
-                </p>
-              </div>
-            )}
-          </Card>
-
-          <Card className={styles.listCard}>
-            <ul className={styles.videoList}>
-              {filtered.map((v) => {
-                const active = current && v.videoId === current.videoId;
-                return (
-                  <li key={v.videoId}>
-                    <button
-                      type="button"
-                      className={active ? `${styles.videoRow} ${styles.videoRowActive}` : styles.videoRow}
-                      onClick={() => play(v)}
-                      aria-current={active ? 'true' : undefined}
-                    >
-                      <img
-                        className={styles.thumb}
-                        src={`https://i.ytimg.com/vi/${encodeURIComponent(v.youtubeVideoId)}/mqdefault.jpg`}
-                        alt=""
-                        loading="lazy"
-                      />
-                      <span className={styles.videoText}>
-                        <span className={styles.videoTitle}>{v.videoTitle}</span>
-                        <span className={styles.caption}>
-                          {v.platformNm}
-                          {formatDuration(v.durationSec) && ` · ${formatDuration(v.durationSec)}`}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
-        </div>
+        <VideoBox key={filterId} videos={filtered} />
       )}
     </section>
   );
@@ -344,7 +189,9 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [selectedId, setSelectedId] = useState(null); // 상단 문자 받기·QR 카드에서 함께 쓰는 플랫폼
+  // 플랫폼 상세의 "문자로 받기"에서 오면 그 플랫폼을 골라 둠 (?platformId=, D-65)
+  const [params] = useSearchParams();
+  const [selectedId, setSelectedId] = useState(params.get('platformId')); // 상단 문자 받기·QR 카드에서 함께 쓰는 플랫폼
   const [videoFilter, setVideoFilter] = useState(ALL);
   const [smsHidden, setSmsHidden] = useState(false);
 
@@ -356,7 +203,7 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
       .then((result) => {
         setData(result);
         const first = result.platforms.find((p) => p.qrYn === 'Y' || p.playStoreUrl) || result.platforms[0];
-        setSelectedId((prev) => prev || first?.platformId || null);
+        setSelectedId((prev) => (result.platforms.some((p) => p.platformId === prev) ? prev : first?.platformId || null));
       })
       .catch((err) => {
         if (err?.name !== 'AbortError') setLoadError(err);
@@ -411,9 +258,7 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
           onDisabled={() => setSmsHidden(true)}
         />
         <Card className={styles.qrCard}>
-          <div className={styles.qrBox}>
-            <PlatformQr key={selected?.platformId || 'none'} platform={selected} />
-          </div>
+          <PlatformQr key={selected?.platformId || 'none'} platform={selected} />
           <p className={styles.caption}>
             {smsEnabled ? 'QR을 찍거나 문자로 링크 받기' : '휴대폰 카메라로 QR을 찍어 앱을 받으세요'}
           </p>
@@ -438,6 +283,7 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
                 <h3 className={styles.bodyStrong}>{p.platformNm}</h3>
                 <p className={styles.caption}>{p.summaryCn}</p>
                 <p className={styles.desc}>{p.descCn}</p>
+                <Link className={styles.textLink} to={`${PLATFORM_DETAIL_PATH}?platformId=${p.platformId}`} aria-label={`${p.platformNm} 자세히 보기`}>자세히 보기</Link>
                 <div className={styles.cardActions}>
                   <button
                     type="button"
@@ -473,15 +319,7 @@ export default function W_Dawon_HOM_PLT_LST_010000() {
             <h2 id="notices-title" className={styles.h2}>공지</h2>
           </div>
           <Card>
-            <ul className={styles.noticeList}>
-              {data.notices.map((n) => (
-                <li key={n.homNoticeId} className={styles.noticeRow}>
-                  {n.pinYn === 'Y' && <IconPin className={styles.icon} size={16} aria-label="고정 공지" />}
-                  <span className={styles.noticeTitle}>{n.noticeTitle}</span>
-                  <span className={styles.caption}>{String(n.postStartDt || '').slice(0, 10)}</span>
-                </li>
-              ))}
-            </ul>
+            <HomeNotices notices={data.notices} />
           </Card>
         </section>
       )}

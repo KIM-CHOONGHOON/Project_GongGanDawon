@@ -44,11 +44,12 @@
 | Route | `Route_W_Dawon_HOM_STF_DSH_530000` | `backend/src/routes/web/admin/dawon/hom/Route_W_Dawon_HOM_STF_DSH_530000.js` |
 | Service | `Service_W_Dawon_HOM_STF_DSH_530000` | `backend/src/services/web/admin/dawon/hom/Service_W_Dawon_HOM_STF_DSH_530000.js` |
 | Query 파일 | `Query_W_Dawon_HOM_STF_DSH_530000` | `backend/src/queries/web/admin/dawon/hom/Query_W_Dawon_HOM_STF_DSH_530000.js` |
-| Query | `Query_W_Dawon_HOM_STF_DSH_530000_000001` | 일자·플랫폼·결과별 집계 (기간·채널) |
+| Query | `Query_W_Dawon_HOM_STF_DSH_530000_000001` | 일자·결과별 집계 |
 | Query | `Query_W_Dawon_HOM_STF_DSH_530000_000002` | 실패·차단 사유별 건수 |
-| Query | `Query_W_Dawon_HOM_STF_DSH_530000_000003` | 반복 요청 출처 상위 20 (IP 해시 앞 8자리·건수·차단 수) |
-| Query | `Query_W_Dawon_HOM_STF_DSH_530000_000004` | 발송 목록 (기간·플랫폼·결과·채널, 페이징, 해시 미포함) |
+| Query | `Query_W_Dawon_HOM_STF_DSH_530000_000003` | 반복 요청 출처 상위 20 (2건 이상, IP 해시 앞 8자리) |
+| Query | `Query_W_Dawon_HOM_STF_DSH_530000_000004` | 발송 목록 (페이징, 해시 미포함) |
 | Query | `Query_W_Dawon_HOM_STF_DSH_530000_000005` | 발송 건수 |
+| Query | `Query_W_Dawon_HOM_STF_DSH_530000_000006` | 플랫폼 목록 (검색 조건, 삭제 포함) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -73,6 +74,14 @@
 **처리 순서 (Service)**
 1. `_000004`·`_000005`
 
+### 3.3 개발 반영 (D-65)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/12_GONGGAN_HOMEPAGE.md` §10.
+
+- 결과(`sendStsCd`) 조건은 **발송 목록에만** 적용하고 집계에는 적용하지 않습니다(비율이 맞게 보이도록).
+- 집계 응답에 `platforms[]`·`sendStss[]`·`channels[]`, `reasons[]{ sendStsNm, failCd, failNm, cnt }`, `sources[].lastDt`를 더했습니다. 반복 요청은 2건 이상인 곳만.
+- 기간은 90일까지(`HOM_E_0015`), 화면이 보일 때 60초마다 갱신합니다. 기록은 1년 뒤 자동 삭제됩니다(D-62).
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -96,3 +105,4 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_Dawon_HOM_STF_DSH_030000` 기준, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_STF_DSH_530000` → `W_Dawon_HOM_STF_DSH_530000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | D-65: Frontend·Backend 개발 완료 (API 2개, Query `_000006` 신규) | Claude Code |

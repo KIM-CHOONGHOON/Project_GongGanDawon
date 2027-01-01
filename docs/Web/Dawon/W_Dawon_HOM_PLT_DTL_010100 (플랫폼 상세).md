@@ -36,11 +36,12 @@
 | Route | `Route_W_Dawon_HOM_PLT_DTL_010100` | `backend/src/routes/web/user/dawon/hom/Route_W_Dawon_HOM_PLT_DTL_010100.js` |
 | Service | `Service_W_Dawon_HOM_PLT_DTL_010100` | `backend/src/services/web/user/dawon/hom/Service_W_Dawon_HOM_PLT_DTL_010100.js` |
 | Query 파일 | `Query_W_Dawon_HOM_PLT_DTL_010100` | `backend/src/queries/web/user/dawon/hom/Query_W_Dawon_HOM_PLT_DTL_010100.js` |
-| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출, Google Play·웹 주소) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출 중) |
 | Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000002` | 플랫폼 영상 목록 (노출, 순서) |
-| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000003` | 번호별 당일 문자 건수 (MOBILE_HASH) |
-| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000004` | IP별 당일·1분 문자 건수 (REQ_IP_HASH) |
-| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000005` | 문자 발송 이력 등록 (해시·결과, 번호 미저장) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000003` | (보류 2027-01-01, D-65 — 문자는 공간다원 홈에서만) 번호별 당일 문자 건수 (MOBILE_HASH) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000004` | (보류 2027-01-01, D-65 — 문자는 공간다원 홈에서만) IP별 당일·1분 문자 건수 (REQ_IP_HASH) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000005` | (보류 2027-01-01, D-65 — 문자는 공간다원 홈에서만) 문자 발송 이력 등록 (해시·결과, 번호 미저장) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_010100_000006` | 다른 플랫폼 (노출, 순서) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -58,7 +59,7 @@
 **처리 순서 (Service)**
 1. `_000001` (없으면 `4040`) → `_000002`
 
-### 3.2 `POST /api/web/dawon/hom/plt/dtl/010100/sms` — 앱 링크 문자 받기
+### 3.2 `POST /api/web/dawon/hom/plt/dtl/010100/sms` — 앱 링크 문자 받기 (보류 2027-01-01, D-65 — 공간다원 홈에서만)
 
 | 구분 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|---|
@@ -78,6 +79,15 @@
 6. 플랫폼 확인은 `_000001`을 다시 사용 (노출·Google Play 주소 없으면 `4040`)
 7. 공통 어댑터 `common/sms/smsSender.js`(알리고)로 1건 발송. 문구(임시, **법무 확인 후 확정**): `[공간다원] {플랫폼명} 앱 설치 {Google Play 주소}`
 8. `_000005` 이력 등록(`SENT`/`FAILED`/`BLOCKED`, `CHANNEL_CD`, 해시만) — 로그·이력에 번호 원문 금지
+
+### 3.3 개발 반영 (D-65)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/12_GONGGAN_HOMEPAGE.md` §10.
+
+- 응답에 `others[]{ platformId, platformNm }`(다른 플랫폼)를 더했고, `platform`에 `logoYn`·`qrYn`·`imgVer`가 있습니다.
+- **문자 받기는 이 화면에 두지 않습니다.** 발송이 켜지면 "앱 링크를 문자로 받기"를 눌러 공간다원 홈의 문자 받기(`?platformId=`)로 갑니다. 같은 기능을 두 벌 관리하지 않기 위해서입니다.
+- 로고·QR은 공통 공개 경로 `/api/common/dawon/platform/{PLATFORM_ID}/{logo|qr}`에서 읽습니다.
+- 숨기거나 삭제한 플랫폼은 `4040`(`HOM_E_0002`)과 "공간다원 홈으로" 버튼을 보여 줍니다.
 
 ## 4. 연관 테이블
 
@@ -105,3 +115,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_PLT_DTL_010100` → `W_Dawon_HOM_PLT_DTL_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
 | 2026-12-21 | 수정 | 플랫폼 QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개(`QR_SAVE_PATH`·`QR_ORG_FILE_NM`·`QR_FILE_EXT`·`QR_SAVE_FILE_NM`) 반영, QR 표시 규칙 변경 (API·Query 순번 변경 없음) | Claude Code |
 | 2026-12-21 | 수정 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개(`LOGO_SAVE_PATH`·`LOGO_ORG_FILE_NM`·`LOGO_FILE_EXT`·`LOGO_SAVE_FILE_NM`) 반영, 로고 표시 규칙 추가 (API·Query 순번 변경 없음) | Claude Code |
+| 2027-01-01 | 수정 | D-65: Frontend·Backend 개발 완료 (API 1개, Query `_000006` 신규, `_000003`~`_000005`와 `/sms` 보류) | Claude Code |

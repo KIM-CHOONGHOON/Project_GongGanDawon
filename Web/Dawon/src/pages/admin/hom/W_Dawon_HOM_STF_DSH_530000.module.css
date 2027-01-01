@@ -1,0 +1,19 @@
+/* W_Dawon_HOM_STF_DSH_530000 — 앱 링크 문자 발송 현황. 막대는 상태 색만, 색과 함께 이름·아이콘을 표시 */
+.sent { background: var(--color-success); }
+.failed { background: var(--color-alert); }
+.blocked { background: var(--color-warn); }
+.off { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-3); border-radius: 8px; background: var(--color-warn-10); font: var(--font-body); color: var(--color-text); }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.kpi { position: relative; overflow: hidden; }
+.kpi svg { vertical-align: -3px; }
+.bar { position: absolute; inset: 0 0 auto; height: 4px; }
+.number { margin: 0; font: 700 28px/36px var(--font-family); color: var(--color-text); font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: var(--space-4); margin: var(--space-2) 0; font: var(--font-caption); color: var(--color-text); }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
+.chart { display: flex; gap: 2px; }
+.col { flex: 1; min-width: 0; }
+.track { height: 140px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; border-bottom: 1px solid var(--color-border); }
+.track span { min-height: 3px; border-radius: 2px; }
+.col:hover .track { background: var(--color-bg); }
+.tick { display: block; height: 14px; margin-top: 4px; font: var(--font-micro); color: var(--color-text-60); white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }

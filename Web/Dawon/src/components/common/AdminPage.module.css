@@ -47,3 +47,20 @@
   font: var(--font-micro); background: var(--color-text-10); color: var(--color-text);
 }
 .badgeDark { background: var(--color-text); color: var(--color-card); }
+
+/* 등록·수정 패널의 입력 폼 (2027-01-01, D-65) */
+.form { display: flex; flex-direction: column; gap: var(--space-4); }
+.form .input, .form .select { width: 100%; }
+.textarea {
+  width: 100%; box-sizing: border-box; min-height: 120px; padding: var(--space-3); resize: vertical;
+  border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-card); font: var(--font-body); color: var(--color-text);
+}
+.textarea:focus { outline: none; border-color: var(--color-primary); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.dangerText { color: var(--color-alert) !important; }
+.badgeOk { background: var(--color-success-10); color: var(--color-success); }
+.moveBtn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--color-text-60); cursor: pointer; }
+.moveBtn:hover:not(:disabled) { background: var(--color-primary-10); color: var(--color-primary); }
+.moveBtn:disabled { color: var(--color-text-10); cursor: default; }
+.nowrap { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }

@@ -15,6 +15,7 @@ SELECT P.PLATFORM_ID       AS platformId,
        P.LOGO_SAVE_FILE_NM AS logoSaveFileNm,
        P.QR_SAVE_PATH      AS qrSavePath,
        P.QR_SAVE_FILE_NM   AS qrSaveFileNm,
+       UNIX_TIMESTAMP(P.MOD_DT) AS imgVer,
        (SELECT COUNT(*)
           FROM TB_HOM_VIDEO V
          WHERE V.PLATFORM_ID = P.PLATFORM_ID
@@ -49,6 +50,7 @@ SELECT V.VIDEO_ID         AS videoId,
 export const Query_W_Dawon_HOM_PLT_LST_010000_000003 = `
 SELECT N.HOM_NOTICE_ID AS homNoticeId,
        N.NOTICE_TITLE  AS noticeTitle,
+       N.NOTICE_CN     AS noticeCn,
        N.PIN_YN        AS pinYn,
        DATE_FORMAT(N.POST_START_DT, '%Y-%m-%d %H:%i:%s') AS postStartDt
   FROM TB_HOM_NOTICE N
@@ -100,15 +102,4 @@ INSERT INTO TB_HOM_SMS_LOG
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
-/** 플랫폼 로고·QR 저장 파일 조회 (노출 중 플랫폼) — 바인딩: platformId */
-export const Query_W_Dawon_HOM_PLT_LST_010000_000008 = `
-SELECT P.PLATFORM_ID       AS platformId,
-       P.LOGO_SAVE_PATH    AS logoSavePath,
-       P.LOGO_SAVE_FILE_NM AS logoSaveFileNm,
-       P.QR_SAVE_PATH      AS qrSavePath,
-       P.QR_SAVE_FILE_NM   AS qrSaveFileNm
-  FROM TB_HOM_PLATFORM P
- WHERE P.PLATFORM_ID = ?
-   AND P.DISP_YN = 'Y'
-   AND P.DEL_YN = 'N'
-`;
+// _000008(로고·QR 저장 파일 조회)은 공통 common/hom/platformImage.js 로 옮겼습니다. 번호는 다시 쓰지 않습니다 (2027-01-01, D-65).

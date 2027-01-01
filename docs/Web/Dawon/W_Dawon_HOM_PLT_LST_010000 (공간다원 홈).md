@@ -47,7 +47,7 @@
 | Query | `Query_W_Dawon_HOM_PLT_LST_010000_000005` | IP별 당일·1분 문자 건수 (REQ_IP_HASH) |
 | Query | `Query_W_Dawon_HOM_PLT_LST_010000_000006` | 문자 대상 플랫폼 확인 (노출·Google Play 주소) |
 | Query | `Query_W_Dawon_HOM_PLT_LST_010000_000007` | 문자 발송 이력 등록 (해시·결과, 번호 미저장) |
-| Query | `Query_W_Dawon_HOM_PLT_LST_010000_000008` | 플랫폼 로고·QR 저장 파일 조회 (노출 중 플랫폼) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_010000_000008` | (폐지 2027-01-01, D-65) 플랫폼 로고·QR 저장 파일 조회 (노출 중 플랫폼) |
 
 ## 3. 입출력 스펙
 
@@ -88,7 +88,7 @@
 7. 공통 어댑터 `common/sms/smsSender.js`(알리고)로 1건 발송. 문구(임시, **법무 확인 후 확정**): `[공간다원] {플랫폼명} 앱 설치 {Google Play 주소}`
 8. `_000007` 이력 등록(`SENT`/`FAILED`(`PROVIDER`)/`BLOCKED`, `CHANNEL_CD='WEB'`, 해시만, 등록자 `SYSTEM`) — `HOM_SMS_LOG_ID`는 같은 트랜잭션에서 `common/idGenerator.js` 채번. 로그·이력에 번호 원문 금지
 
-### 3.3 `GET /api/web/dawon/hom/plt/lst/010000/logo?platformId=` · `GET …/qr?platformId=` — 플랫폼 로고·QR 이미지
+### 3.3 `GET /api/web/dawon/hom/plt/lst/010000/logo?platformId=` · `GET …/qr?platformId=` — 플랫폼 로고·QR 이미지 (폐지 2027-01-01, D-65 — 공통 경로 `/api/common/dawon/platform/{PLATFORM_ID}/{logo|qr}`)
 
 | 구분 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|---|
@@ -131,3 +131,4 @@
 | 2026-12-21 | 수정 | Frontend 개발: 화면·스타일·API 파일 작성, 라우터 `/`·화면 경로 연결. 히어로 QR은 문자 받기와 같은 선택 플랫폼(기본: 앱이 있는 첫 플랫폼), 영상은 첫 조회 결과를 화면에서 거름(칩마다 재조회 안 함), 유튜브 플레이어는 누르면 불러옴(`youtube-nocookie.com`, 썸네일 `i.ytimg.com`), 아이콘은 화면 대응표 5종 + 기본 아이콘, 시안의 "새 플랫폼 자리"·"영상 더 보기"는 제외, 헤더 `#` 메뉴 이동 처리 | Claude Code |
 | 2026-12-21 | 수정 | 화면 상단 변경: 히어로(라벨·제목·소개·버튼) 삭제 → 앱 링크 문자 받기 바 + Google Play QR 카드 한 줄 배치, 발송 중지 시 바를 숨기지 않고 비활성 표시(A안), 플랫폼 선택 목록을 노출 플랫폼 전체로, QR 카드의 "Google Play에서 보기" 링크 삭제 (API 변경 없음) | Claude Code |
 | 2026-12-25 | 수정 | 공간톡 상황 심볼 적용(D-30, `DESIGN_SYSTEM.md` §5.2): "준비 중인 영상·플랫폼" 빈 상태를 무화면 심볼(`symbol="noScreen"`)로 — Frontend만, 신규 채번 없음 | Claude Code |
+| 2027-01-01 | 수정 | D-65: 플랫폼 카드에 "자세히 보기", 공지 내용 펼침(`notices[].noticeCn`), `platforms[].imgVer` 추가. 로고·QR은 공통 경로로 옮김(API 2개·Query `_000008` 폐지). `?platformId=`로 문자 받기 플랫폼 지정 | Claude Code |

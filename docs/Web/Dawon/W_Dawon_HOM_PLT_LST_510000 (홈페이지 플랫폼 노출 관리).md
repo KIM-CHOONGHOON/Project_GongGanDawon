@@ -46,13 +46,20 @@
 | Query 파일 | `Query_W_Dawon_HOM_PLT_LST_510000` | `backend/src/queries/web/admin/dawon/hom/Query_W_Dawon_HOM_PLT_LST_510000.js` |
 | Query | `Query_W_Dawon_HOM_PLT_LST_510000_000001` | 플랫폼 목록 (노출·키워드, 영상 수·최근 30일 문자 수, 페이징) |
 | Query | `Query_W_Dawon_HOM_PLT_LST_510000_000002` | 플랫폼 건수 |
-| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000003` | 플랫폼명 중복 확인 (삭제 행 포함) |
-| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000004` | 플랫폼 등록 (삭제 행은 복원) |
-| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000005` | 플랫폼 잠금 조회 (FOR UPDATE) |
-| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000006` | 플랫폼 수정 (소개·주소·아이콘·노출) |
-| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000007` | 노출 순서 일괄 변경 |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000003` | 플랫폼명 중복 확인 (삭제 행 포함, FOR UPDATE) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000004` | 플랫폼 등록 |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000005` | 플랫폼 잠금 조회 (삭제 제외, FOR UPDATE) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000006` | 플랫폼 수정 (이름·소개·주소·아이콘·노출) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000007` | 노출 순서 변경 (수정 일시는 그대로 — 다른 직원의 편집과 부딪히지 않게) |
 | Query | `Query_W_Dawon_HOM_PLT_LST_510000_000008` | 플랫폼 삭제 (논리 삭제) |
-| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000009` | 소속 영상 일괄 숨김 (플랫폼 삭제 시) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000009` | (폐지 2027-01-01, D-65) 소속 영상 일괄 숨김 (플랫폼 삭제 시) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000010` | 삭제한 플랫폼 복원 (같은 이름으로 다시 등록) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000011` | 전체 플랫폼 순서 잠금 조회 (등록·순서 변경을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000012` | 이 플랫폼을 쓰는 프로젝트 수 (2027-01-01 추가) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000013` | 로고 저장 파일 정보 갱신 (지우면 NULL) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000014` | QR 저장 파일 정보 갱신 (지우면 NULL) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000015` | 미리보기 이미지 파일 조회 (숨긴 플랫폼 포함) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_HOM_PLT_LST_510000_000016` | 수정 일시 조회 (저장한 뒤 화면이 이어서 고칠 수 있게) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -107,6 +114,23 @@
 **처리 순서 (Service)**
 1. `_000005` → `_000008` → `_000009`
 
+### 3.6 개발 반영 (D-65)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/12_GONGGAN_HOMEPAGE.md` §10.
+
+| Method | 경로 | 요청 | 비고 |
+|---|---|---|---|
+| GET | `/api/web/admin/dawon/hom/plt/lst/510000` | 위와 같음 | 목록에 `descCn`·`logoYn`·`qrYn`·`modDt`·`modUserNm` 포함. 문자 수는 발송된 건만 |
+| POST·PUT | `/api/web/admin/dawon/hom/plt/lst/510000` | 위와 같음, 수정은 `modDt` 필수 | 응답 `platformId`·`modDt`, 등록은 `restoredYn` |
+| PUT | `/api/web/admin/dawon/hom/plt/lst/510000/image` | multipart `platformId`·`modDt`·`kind`(`LOGO`·`QR`)·`image` | 로고·QR 올리기 |
+| PUT | `/api/web/admin/dawon/hom/plt/lst/510000/image/delete` | `platformId`·`modDt`·`kind` | 지우기 |
+| GET | `/api/web/admin/dawon/hom/plt/lst/510000/image?platformId=&kind=` | – | 숨긴 플랫폼까지 미리보기 |
+
+- **이미지**: PNG·JPG·WEBP, 5MB. 파일 내용으로 형식을 확인하고 PNG로 다시 만들어 저장합니다(로고 512px, QR 640px 이하). SVG는 스크립트를 담을 수 있어 받지 않습니다. 올리면 바로 저장되고, 파일 저장에 실패하면 DB도 되돌립니다.
+- **동시 수정**: `modDt`가 다르면 `COM_E_0005`. 순서 변경은 수정 일시를 바꾸지 않습니다.
+- **삭제**: 이 플랫폼을 쓰는 프로젝트(`TB_PRJ`)가 있으면 막습니다(`HOM_E_0004`). 영상은 따로 숨기지 않습니다 — 공개 화면이 삭제된 플랫폼의 영상을 이미 제외하고, 같은 이름으로 다시 등록하면 로고·영상과 함께 되살아납니다.
+- 순서는 끌어 놓기 대신 위·아래 버튼으로 바꾼 뒤 "순서 저장"을 누릅니다. 전체 목록을 볼 때만 바꿀 수 있습니다. 60초 자동 갱신은 편집을 방해하므로 두지 않았습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -133,3 +157,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_PLT_LST_510000` → `W_Dawon_HOM_PLT_LST_510000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
 | 2026-12-21 | 수정 | 플랫폼 QR 저장 파일(D-27): `TB_HOM_PLATFORM` QR 컬럼 4개(`QR_SAVE_PATH`·`QR_ORG_FILE_NM`·`QR_FILE_EXT`·`QR_SAVE_FILE_NM`) 반영, QR 표시 규칙 변경 (API·Query 순번 변경 없음) | Claude Code |
 | 2026-12-21 | 수정 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개(`LOGO_SAVE_PATH`·`LOGO_ORG_FILE_NM`·`LOGO_FILE_EXT`·`LOGO_SAVE_FILE_NM`) 반영, 로고 표시 규칙 추가 (API·Query 순번 변경 없음) | Claude Code |
+| 2027-01-01 | 수정 | D-65: Frontend·Backend 개발 완료 (API 8개 — 이미지 3개 신규, Query `_000010`~`_000016` 신규, `_000009` 폐지). 로고·QR 올리기, 프로젝트 연결 시 삭제 막음 | Claude Code |

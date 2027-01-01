@@ -4,8 +4,8 @@
 // KPI 4장 · 바로가기(메뉴 데이터 layouts/staffMenu.js) · 직원 공지. 화면이 보일 때 60초마다 다시 읽습니다.
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IconPin } from '@tabler/icons-react';
 import Card from '../../../components/common/Card.jsx';
+import HomeNotices from '../../../components/common/HomeNotices.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import { useAuth } from '../../../router/useAuth.js';
 import { API_CODE } from '../../../api/http.js';
@@ -181,15 +181,7 @@ export default function W_Dawon_HOM_STF_DSH_030000() {
         <h2 id="stf-notice" className={styles.h2}>직원 공지</h2>
         <Card>
           {notices.length ? (
-            <ul className={styles.noticeList}>
-              {notices.map((n) => (
-                <li key={n.homNoticeId} className={styles.noticeRow}>
-                  {n.pinYn === 'Y' && <IconPin size={16} className={styles.primary} aria-label="고정 공지" />}
-                  <span className={styles.noticeTitle}>{n.noticeTitle}</span>
-                  <span className={styles.kpiCaption}>{String(n.postStartDt).slice(0, 10)}</span>
-                </li>
-              ))}
-            </ul>
+            <HomeNotices notices={notices} />
           ) : (
             <EmptyState title="등록된 직원 공지가 없습니다" />
           )}

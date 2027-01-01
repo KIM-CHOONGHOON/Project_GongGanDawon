@@ -102,3 +102,4 @@
 | 2026-12-25 | 개발 | Frontend·Backend 개발(Stitch 시안 반영): 화면 구성을 사이드바형(대분류·중분류·화면 3단계 메뉴)으로 변경, 바로가기를 메뉴 데이터로 생성, 응답 `baseDt`·`serverDt` 추가, 키 건수 정의 명시. 공통 인프라 `requirePgmAuth`(backend `common/auth.js`), `layouts/staffMenu.js`, `router/StaffGuard.jsx` 신규, `WebAdminLayout` 3단계 메뉴·로그아웃, 관리자 미개발 경로 "준비 중". Query `_000001`~`_000005` 구현(신규 채번 없음) | Claude Code |
 | 2026-12-25 | 수정 | 공간톡 상황 심볼 적용(D-30, `DESIGN_SYSTEM.md` §5.2): 권한 없음(`4030`) 화면을 안돼 심볼(`symbol="noWay"`)로 — Frontend만, 신규 채번 없음 | Claude Code |
 | 2027-01-01 | 수정 | 메뉴 데이터에 "프로젝트 관리"가 추가되어 바로가기에 표시, 직원 화면 색 적용(D-50·D-51) — 화면 파일 변경 없음 | Claude Code |
+| 2027-01-01 | 수정 | D-65: 직원 공지 제목을 누르면 내용이 펼쳐짐(`notices[].noticeCn` 추가) | Claude Code |

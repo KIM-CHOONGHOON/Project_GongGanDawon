@@ -1,0 +1,15 @@
+/* W_Dawon_HOM_PLT_LST_510000 — 홈페이지 플랫폼 노출 관리 */
+.grow { flex: 1; }
+.logoCell { width: 110px; }
+.logoCell .preview { max-height: 28px; max-width: 90px; }
+.preview { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.image { display: flex; gap: var(--space-3); align-items: center; }
+.imageBox { flex: none; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; padding: var(--space-2); box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-card); }
+.imageSide { display: flex; flex-direction: column; gap: var(--space-2); }
+.file { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--color-primary); border-radius: var(--radius-button); font: var(--font-body-strong); color: var(--color-primary); cursor: pointer; }
+.file:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.fileOff { opacity: .4; cursor: default; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: var(--space-1); }
+.icons button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-text-60); cursor: pointer; }
+.icons button:hover { background: var(--color-bg); }
+.icons .iconOn { border-color: var(--color-primary); background: var(--color-primary-10); color: var(--color-primary); }

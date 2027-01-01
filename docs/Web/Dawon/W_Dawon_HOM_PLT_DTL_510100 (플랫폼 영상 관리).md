@@ -42,14 +42,16 @@
 | Route | `Route_W_Dawon_HOM_PLT_DTL_510100` | `backend/src/routes/web/admin/dawon/hom/Route_W_Dawon_HOM_PLT_DTL_510100.js` |
 | Service | `Service_W_Dawon_HOM_PLT_DTL_510100` | `backend/src/services/web/admin/dawon/hom/Service_W_Dawon_HOM_PLT_DTL_510100.js` |
 | Query 파일 | `Query_W_Dawon_HOM_PLT_DTL_510100` | `backend/src/queries/web/admin/dawon/hom/Query_W_Dawon_HOM_PLT_DTL_510100.js` |
-| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000001` | 플랫폼 정보 (삭제 제외) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000001` | 플랫폼 목록 (고르기용, 삭제 제외, 영상 수) |
 | Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000002` | 영상 목록 (숨김 포함, 순서) |
-| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000003` | 영상 중복 확인 (같은 플랫폼·영상 ID, 삭제 행 포함) |
-| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000004` | 영상 등록 (삭제 행은 복원) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000003` | 영상 중복 확인 (같은 플랫폼·영상 ID, 삭제 행 포함, FOR UPDATE) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000004` | 영상 등록 |
 | Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000005` | 영상 잠금 조회 (FOR UPDATE) |
 | Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000006` | 영상 수정 (제목·길이·노출) |
-| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000007` | 노출 순서 일괄 변경 |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000007` | 노출 순서 변경 (수정 일시는 그대로) |
 | Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000008` | 영상 삭제 (논리 삭제) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000009` | 삭제한 영상 복원 (같은 영상 다시 등록) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_HOM_PLT_DTL_510100_000010` | 플랫폼 잠금 조회 (영상 등록·순서 변경을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -103,6 +105,15 @@
 **처리 순서 (Service)**
 1. `_000005` → `_000008`
 
+### 3.6 개발 반영 (D-65)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/12_GONGGAN_HOMEPAGE.md` §10.
+
+- 조회 응답: `platforms[]{ platformId, platformNm, dispYn, videoCnt }`, `platformId`(고른 플랫폼, 없으면 첫 번째), `videos[]`(`modDt`·`modUserNm` 포함).
+- 등록은 `youtubeVideoId` 대신 `youtube`(주소 또는 영상 ID)를 받고 서버가 ID를 찾습니다(`common/hom/youtube.js`: watch·youtu.be·shorts·embed·live). 유튜브가 아닌 주소는 `HOM_E_0010`.
+- 수정·삭제는 `modDt` 필수(`COM_E_0005`). 영상 ID는 바꿀 수 없어 삭제 뒤 새로 등록합니다.
+- 순서는 위·아래 버튼 뒤 "순서 저장". 60초 자동 갱신은 두지 않았습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -126,3 +137,4 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_Dawon_HOM_PLT_DTL_010100` 기준, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_PLT_DTL_510100` → `W_Dawon_HOM_PLT_DTL_510100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | D-65: Frontend·Backend 개발 완료 (API 5개, Query `_000009`·`_000010` 신규) | Claude Code |
