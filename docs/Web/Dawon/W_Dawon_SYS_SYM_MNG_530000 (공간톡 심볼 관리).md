@@ -121,3 +121,4 @@
 |---|---|---|---|
 | 2026-12-25 | 신규 | 신규 채번·최초 작성·Frontend·Backend 개발 완료 (결정 D-31): 테이블 `TB_SYMBOL`, API 6개, Query `_000001`~`_000010`, 공통 인프라 `common/symbol.js`(공개 이미지 경로·이미지 가공)·`api/http.js` 파일 업로드·Blob 지원, 초기 심볼 4종 | Claude Code |
 | 2027-01-01 | 수정 | 실시간 알림(D-60): 등록·수정·교체·삭제 알림을 다른 직원 관리자에게 커밋 뒤 `notice:new`로 발신. API·Query 변경 없음 | Claude Code |
+| 2027-01-02 | 수정 | 올린 이미지의 한글 파일 이름(`ORG_FILE_NM`)이 깨져 저장되던 문제 수정 (등록·이미지 교체, Service만). 시험 `test-int/07_admin_auth.test.mjs` | Claude Code |

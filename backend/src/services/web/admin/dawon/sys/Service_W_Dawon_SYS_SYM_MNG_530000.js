@@ -23,7 +23,8 @@ async function readImage(file) {
   if (!file || !file.buffer?.length) throw new AppError(CODE.BAD_REQUEST, '심볼 이미지를 선택해 주세요.');
   const ext = await detectSymbolFormat(file.buffer);
   if (!ext) throw new AppError(CODE.BAD_REQUEST, 'PNG·WEBP 이미지(가로·세로 64~8000px)만 올릴 수 있습니다.', { detailCd: 'BAD_IMAGE' });
-  const base = String(file.originalname || 'symbol').replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').slice(0, 200) || 'symbol';
+  // multer 는 파일 이름을 latin1 로 읽으므로 한글이 깨지지 않게 되돌림
+  const base = Buffer.from(String(file.originalname ?? ''), 'latin1').toString('utf8').replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').slice(0, 200) || 'symbol';
   return { buffer: file.buffer, ext, orgFileNm: base };
 }
 

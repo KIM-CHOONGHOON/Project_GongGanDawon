@@ -1,5 +1,5 @@
 // 관리자 인증·사이트 키·약관 (D-66) — npm run test:int 로 실행 (2027-01-01, D-69)
-import { H, JSZip, STORAGE, call, cd, ck, day, finish, query } from './lib.mjs';
+import { H, JSZip, STORAGE, call, cd, ck, day, finish, query, sharp } from './lib.mjs';
 import { ids, makeStaff } from './fixtures.mjs';
 import { runSiteKeyExpire } from '../src/batch/siteKeyExpireBatch.js';
 import { makeTermsFiles } from './terms.mjs';
@@ -12,6 +12,7 @@ const A = '/api/web/admin/dawon/',
   DV = A + 'aut/dev/lst/530000',
   NT = A + 'mbr/ntc/lst/550000',
   SI = A + 'sys/sit/mng/520000',
+  SY = A + 'sys/sym/mng/530000',
   TR = A + 'hom/trm/lst/540000',
   LOGIN = '/api/web/dawon/aut/lgn/dtl/020000',
   PUB = '/api/web/dawon/hom/trm/lst/040000';
@@ -306,6 +307,20 @@ try {
   ck('원본 받기', g.status === 200 && g.headers.get('content-disposition').includes('v1.10') && (await fetch(H + TR + '/file?termsId=' + t2)).status === 401);
   const a = await Promise.all([1, 2, 3].map(async () => call('POST', TR, F({ ...M, termsVer: '1.11' }, await doc('동시')), ad)));
   ck('동시 올리기 하나만', a.filter((x) => x.code === '0000').length === 1, a);
+
+  // 공간톡 심볼 (D-31) — 등록과 이미지 교체
+  const pic = await sharp({ create: { width: 80, height: 80, channels: 3, background: '#D99B52' } }).png().toBuffer();
+  const sym = (o, name) => {
+    const f = new FormData();
+    Object.entries({ reasonCn: RE, ...o }).forEach(([k, v]) => f.append(k, v));
+    f.append('image', new Blob([pic]), name);
+    return f;
+  };
+  const made = await call('POST', SY, sym({ symbolCd: 'INT_TEST', symbolNm: '시험 심볼', symbolTxt: '시험', meaningCn: '시험 뜻', useSituCn: '시험할 때', altTxt: '시험 심볼', toneCd: 'NORMAL', sortOrd: '99', useYn: 'Y' }, '웃는 얼굴.png'), ad);
+  const one = async () => (await query("SELECT SYMBOL_ID id, ORG_FILE_NM nm FROM TB_SYMBOL WHERE SYMBOL_CD='INT_TEST'"))[0];
+  ck('심볼 등록 — 한글 파일 이름', made.code === '0000' && (await one())?.nm === '웃는 얼굴', [made, await one()]);
+  const swap = await call('PUT', SY + '/image', sym({ symbolId: (await one())?.id ?? '' }, '새 그림 (2).png'), ad);
+  ck('이미지 교체 — 한글 파일 이름', swap.code === '0000' && (await one())?.nm === '새 그림 (2)', [swap, await one()]);
 } catch (e) {
   error = e;
 }
