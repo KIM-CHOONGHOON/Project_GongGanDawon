@@ -20,6 +20,11 @@ import A_Dawon_MBR_INV_REG_020000 from '../pages/mbr/A_Dawon_MBR_INV_REG_020000'
 import A_Dawon_MBR_INV_LST_020100 from '../pages/mbr/A_Dawon_MBR_INV_LST_020100';
 import A_Dawon_CHT_ROM_REG_010100 from '../pages/cht/A_Dawon_CHT_ROM_REG_010100';
 import A_Dawon_CHT_ROM_DTL_020000 from '../pages/cht/A_Dawon_CHT_ROM_DTL_020000';
+import A_Dawon_TSK_CAL_LST_040000 from '../pages/tsk/A_Dawon_TSK_CAL_LST_040000';
+import A_Dawon_TSK_SHR_REG_010000 from '../pages/tsk/A_Dawon_TSK_SHR_REG_010000';
+import A_Dawon_TSK_STS_REG_010200 from '../pages/tsk/A_Dawon_TSK_STS_REG_010200';
+import A_Dawon_TSK_STS_DSH_020000 from '../pages/tsk/A_Dawon_TSK_STS_DSH_020000';
+import A_Dawon_TSK_TEM_REG_030000 from '../pages/tsk/A_Dawon_TSK_TEM_REG_030000';
 
 const Stack = createNativeStackNavigator<RootStack>();
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: color.bg, primary: color.primary, text: color.text, card: color.card, border: color.border } };
@@ -42,6 +47,11 @@ export function RootNavigator() {
             <Stack.Screen name="A_Dawon_MBR_INV_LST_020100" component={A_Dawon_MBR_INV_LST_020100} />
             <Stack.Screen name="A_Dawon_CHT_ROM_REG_010100" component={A_Dawon_CHT_ROM_REG_010100} />
             <Stack.Screen name="A_Dawon_CHT_ROM_DTL_020000" component={A_Dawon_CHT_ROM_DTL_020000} />
+            <Stack.Screen name="A_Dawon_TSK_CAL_LST_040000" component={A_Dawon_TSK_CAL_LST_040000} />
+            <Stack.Screen name="A_Dawon_TSK_SHR_REG_010000" component={A_Dawon_TSK_SHR_REG_010000} />
+            <Stack.Screen name="A_Dawon_TSK_STS_REG_010200" component={A_Dawon_TSK_STS_REG_010200} />
+            <Stack.Screen name="A_Dawon_TSK_STS_DSH_020000" component={A_Dawon_TSK_STS_DSH_020000} />
+            <Stack.Screen name="A_Dawon_TSK_TEM_REG_030000" component={A_Dawon_TSK_TEM_REG_030000} />
           </>
         ) : (
           <>

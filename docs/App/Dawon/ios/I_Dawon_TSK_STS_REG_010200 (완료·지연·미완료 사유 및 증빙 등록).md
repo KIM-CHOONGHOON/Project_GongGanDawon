@@ -29,7 +29,7 @@
 | Service | `Service_I_Dawon_TSK_STS_REG_010200` | `App/Dawon/ios/service/tsk/Service_I_Dawon_TSK_STS_REG_010200.js` |
 | Query 파일 | `Query_I_Dawon_TSK_STS_REG_010200` | `App/Dawon/ios/Query/tsk/Query_I_Dawon_TSK_STS_REG_010200.js` |
 
-- Query 11개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
+- Query 17개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
 
 ## 3. 입출력 스펙
 

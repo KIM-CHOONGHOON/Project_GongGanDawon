@@ -39,18 +39,20 @@
 | REST API | `RestApi_A_Dawon_TSK_TEM_REG_030000` | `App/Dawon/android/restAPI/tsk/RestApi_A_Dawon_TSK_TEM_REG_030000.js` |
 | Service | `Service_A_Dawon_TSK_TEM_REG_030000` | `App/Dawon/android/service/tsk/Service_A_Dawon_TSK_TEM_REG_030000.js` |
 | Query 파일 | `Query_A_Dawon_TSK_TEM_REG_030000` | `App/Dawon/android/Query/tsk/Query_A_Dawon_TSK_TEM_REG_030000.js` |
-| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000001` | 방장 여부 확인 |
+| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000001` | 대화방과 내 역할 확인 (방장 여부) |
 | Query | `Query_A_Dawon_TSK_TEM_REG_030000_000002` | 대화방 참여자 목록 |
-| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000003` | 팀 목록 (팀원 수·팀장) |
-| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000004` | 팀원 목록 (팀ID 목록) |
+| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000003` | 팀 목록 |
+| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000004` | 팀원 목록 (지금 대화방에 있는 사람만) |
 | Query | `Query_A_Dawon_TSK_TEM_REG_030000_000005` | 팀 등록 |
 | Query | `Query_A_Dawon_TSK_TEM_REG_030000_000006` | 팀 수정 |
 | Query | `Query_A_Dawon_TSK_TEM_REG_030000_000007` | 팀 삭제 (논리 삭제) |
 | Query | `Query_A_Dawon_TSK_TEM_REG_030000_000008` | 팀원 등록 (중복 시 복원·역할 변경) |
-| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000009` | 팀원 제외 (논리 삭제) |
+| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000009` | 팀원 모두 제외 (논리 삭제, 이어서 _000008 로 다시 채움) |
 | Query | `Query_A_Dawon_TSK_TEM_REG_030000_000010` | 팀 일정의 팀 연결 해제 |
 | Query | `Query_A_Dawon_TSK_TEM_REG_030000_000011` | 팀 안내 시스템 메시지 등록 |
 | Query | `Query_A_Dawon_TSK_TEM_REG_030000_000012` | 대화방 최근 메시지 갱신 |
+| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000013` | 참여자별 안 읽은 수 (실시간 발신용) |
+| Query | `Query_A_Dawon_TSK_TEM_REG_030000_000014` | 대화방 잠금 (팀 변경을 한 줄로 세움, FOR UPDATE) |
 
 ## 3. 입출력 스펙
 
@@ -104,6 +106,12 @@
 **처리 순서 (Service, 단일 트랜잭션)**
 1. `_000007` 팀 논리 삭제 → `_000010` 팀 일정 `TEAM_ID` 해제 → `_000011`·`_000012` 안내 → 커밋 후 `team:updated`
 
+### 3.99 개발 결과 (2027-01-02, 9-3단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 대화방 정보 → 할 일 → 팀으로 들어갑니다(1:1 방에는 없음). 목록과 만들기·고치기를 한 화면 ID 안에서 나눴고, 처음 고른 사람이 팀장이 됩니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_TSK_TEM_REG_030000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 4개: `GET /` · `POST /` · `PUT /` · `PUT /delete`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -139,3 +147,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_TSK_TEM_REG_030000` → `A_Dawon_TSK_TEM_REG_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-63: 대응 WEB 화면 개발에서 정한 규칙을 APP 개발 때 똑같이 적용 (수정·취소·다시 진행, 증빙 PC 저장소 저장, `task:changed` 이벤트, 나간 사람 제외). 상세는 WEB 명세의 "개발 반영 (D-63)" | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_TSK_TEM_REG_030000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-3단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

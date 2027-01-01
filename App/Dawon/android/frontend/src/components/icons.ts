@@ -1,9 +1,13 @@
 // 쓰는 아이콘만 하나씩 불러옵니다 — 꾸러미 전체를 부르면 앱이 몇 MB 커집니다. 새 아이콘은 여기에 더합니다.
+export { default as IconAdjustmentsHorizontal } from '@tabler/icons-react-native/IconAdjustmentsHorizontal';
 export { default as IconAlertTriangle } from '@tabler/icons-react-native/IconAlertTriangle';
 export { default as IconArrowDown } from '@tabler/icons-react-native/IconArrowDown';
 export { default as IconArrowLeft } from '@tabler/icons-react-native/IconArrowLeft';
 export { default as IconCalendar } from '@tabler/icons-react-native/IconCalendar';
+export { default as IconCalendarPlus } from '@tabler/icons-react-native/IconCalendarPlus';
+export { default as IconCamera } from '@tabler/icons-react-native/IconCamera';
 export { default as IconCheck } from '@tabler/icons-react-native/IconCheck';
+export { default as IconChevronLeft } from '@tabler/icons-react-native/IconChevronLeft';
 export { default as IconChevronRight } from '@tabler/icons-react-native/IconChevronRight';
 export { default as IconCircle } from '@tabler/icons-react-native/IconCircle';
 export { default as IconCircleCheck } from '@tabler/icons-react-native/IconCircleCheck';
@@ -15,10 +19,13 @@ export { default as IconDeviceTablet } from '@tabler/icons-react-native/IconDevi
 export { default as IconDotsVertical } from '@tabler/icons-react-native/IconDotsVertical';
 export { default as IconEye } from '@tabler/icons-react-native/IconEye';
 export { default as IconEyeOff } from '@tabler/icons-react-native/IconEyeOff';
+export { default as IconFile } from '@tabler/icons-react-native/IconFile';
 export { default as IconHourglass } from '@tabler/icons-react-native/IconHourglass';
 export { default as IconMenu2 } from '@tabler/icons-react-native/IconMenu2';
 export { default as IconMessageCircle } from '@tabler/icons-react-native/IconMessageCircle';
 export { default as IconMessagePlus } from '@tabler/icons-react-native/IconMessagePlus';
+export { default as IconPencil } from '@tabler/icons-react-native/IconPencil';
+export { default as IconPhoto } from '@tabler/icons-react-native/IconPhoto';
 export { default as IconPlus } from '@tabler/icons-react-native/IconPlus';
 export { default as IconSearch } from '@tabler/icons-react-native/IconSearch';
 export { default as IconSend } from '@tabler/icons-react-native/IconSend';

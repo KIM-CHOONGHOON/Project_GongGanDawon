@@ -26,6 +26,7 @@ export type Session = { accessToken: string; refreshToken: string; user: User; m
 const REFRESH_KEY = 'dawon.refreshToken';
 const AUTH = `${API_ROOT}/aut/lgn/dtl/020000`;
 const TIMEOUT_MS = 15000;
+const UPLOAD_MS = 180000; // 파일 올리기
 
 let accessToken: string | null = null; // 접근 토큰은 메모리에만
 let listeners: { onSession: (s: Session) => void; onLost: () => void; onOnline: (ok: boolean) => void } = { onSession: () => {}, onLost: () => {}, onOnline: () => {} };
@@ -73,12 +74,27 @@ export function refreshSession(): Promise<Session> {
   return refreshing;
 }
 
+/** 파일 올리기 — Expo 의 fetch 는 파일을 모두 메모리에 올리므로, 디스크에서 바로 보내는 XHR 을 씀 */
+function sendForm(url: string, form: FormData, token: string | null): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', url);
+    x.timeout = UPLOAD_MS;
+    x.setRequestHeader('Accept', 'application/json');
+    if (token) x.setRequestHeader('Authorization', `Bearer ${token}`);
+    x.onload = () => { try { resolve(JSON.parse(x.responseText)); } catch (e) { reject(e); } };
+    x.onerror = reject;
+    x.ontimeout = reject;
+    x.send(form);
+  });
+}
+
 async function send<T>(method: string, path: string, body: unknown, token: string | null): Promise<T> {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
   let payload: any;
   try {
-    const res = await fetch(API_URL + path, {
+    const res = body instanceof FormData ? { json: () => sendForm(API_URL + path, body, token) } : await fetch(API_URL + path, {
       method,
       headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -117,4 +133,8 @@ export const http = {
   get: <T>(path: string, query?: Query) => request<T>('GET', withQuery(API_ROOT + path, query)),
   post: <T>(path: string, body: unknown = {}) => request<T>('POST', API_ROOT + path, body),
   put: <T>(path: string, body: unknown = {}) => request<T>('PUT', API_ROOT + path, body),
+  /** 파일 올리기 (multipart) */
+  upload: <T>(path: string, query: Query, form: FormData) => request<T>('POST', withQuery(API_ROOT + path, query), form),
+  /** 로그인해야 볼 수 있는 파일의 주소와 머리글 — 토큰은 주소에 넣지 않습니다 */
+  fileSource: (path: string, query: Query) => ({ uri: API_URL + withQuery(API_ROOT + path, query), headers: { Authorization: `Bearer ${accessToken ?? ''}` } }),
 };

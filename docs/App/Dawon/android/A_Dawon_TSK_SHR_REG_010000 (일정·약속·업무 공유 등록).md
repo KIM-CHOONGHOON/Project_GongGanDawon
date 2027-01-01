@@ -26,14 +26,26 @@
 | Route | `Route_A_Dawon_TSK_SHR_REG_010000` | `App/Dawon/android/router/tsk/Route_A_Dawon_TSK_SHR_REG_010000.js` |
 | REST API | `RestApi_A_Dawon_TSK_SHR_REG_010000` | `App/Dawon/android/restAPI/tsk/RestApi_A_Dawon_TSK_SHR_REG_010000.js` |
 | Service | `Service_A_Dawon_TSK_SHR_REG_010000` | `App/Dawon/android/service/tsk/Service_A_Dawon_TSK_SHR_REG_010000.js` |
-| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000001` | 참여자 여부 확인 (등록자·참석자·담당자 전원) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000001` | 대화방 정보와 참여 중인 회원 (등록자·참석자·담당자 확인) |
 | Query | `Query_A_Dawon_TSK_SHR_REG_010000_000002` | 업무 등록 (팀·종일 여부·대표 담당자) |
 | Query | `Query_A_Dawon_TSK_SHR_REG_010000_000003` | 업무 카드 메시지 등록 |
 | Query | `Query_A_Dawon_TSK_SHR_REG_010000_000004` | 대화방 최근 메시지 갱신 |
 | Query | `Query_A_Dawon_TSK_SHR_REG_010000_000005` | 참석자·담당자 알림 등록 |
-| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000006` | 팀 확인 (같은 대화방, 사용 중) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000006` | 팀 목록·확인 (같은 대화방, 사용 중) |
 | Query | `Query_A_Dawon_TSK_SHR_REG_010000_000007` | 팀원 목록 (참석자 기본값) |
-| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000008` | 참석자·담당자 등록 (확인 WAIT, 개인 상태 PENDING) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000008` | 참석자·담당자 등록 (뺐다가 다시 넣으면 처음 상태로) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000009` | 친구 여부 확인 (1:1 대화방) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000010` | 수정·취소할 업무 잠금 조회 (FOR UPDATE) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000011` | 참석자·담당자 목록 |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000012` | 업무 수정 (마감이 바뀌면 지연 예정일을 지움) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000013` | 업무 취소 (논리 삭제) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000014` | 참석자·담당자 제외 (논리 삭제) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000015` | 수정·취소 안내 시스템 메시지 등록 |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000016` | 참여자별 안 읽은 수 (실시간 발신용) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000017` | 대화방 현황 집계 (실시간 발신용) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000018` | 일시가 바뀌면 참석 응답 초기화 (등록자 제외) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000019` | 업무 전체 상태 갱신 (참석자가 바뀐 뒤 다시 계산) |
+| Query | `Query_A_Dawon_TSK_SHR_REG_010000_000020` | 참석자·담당자 역할 변경 |
 
 ## 3. 입출력 스펙
 
@@ -74,6 +86,12 @@
 **처리 순서 변경 (단일 트랜잭션)**: `_000001`로 등록자·참석자·담당자 전원 참여 확인 → `_000002`(`TEAM_ID`, `ALL_DAY_YN`) → `_000008` 참석자·담당자마다 1행(대표 담당자 포함, 중복 제거) → `_000003`·`_000004` → `_000005` 참석자·담당자 알림(등록자 제외) → 커밋 후 emit.
 - 화면: 팀 선택 칩, "종일" 스위치, 참석자·담당자 선택(대화방 참여자 중, 역할 토글).
 
+### 3.99 개발 결과 (2027-01-02, 9-3단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 2단계(무엇을 언제 → 누구와)입니다. 날짜와 시각은 안드로이드 대화상자로 고르고, 시작을 옮기면 걸리는 시간을 그대로 두고 마감도 함께 옮깁니다. 이름을 누르면 더하거나 빠지고, 오른쪽을 누르면 참석자·담당자가 바뀝니다. 쓰던 내용이 있으면 나가기 전에 묻습니다. 고치기 화면 아래에 일정 취소가 있습니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_TSK_SHR_REG_010000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 4개: `GET /` · `POST /` · `PUT /` · `PUT /cancel`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -109,3 +127,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_TSK_SHR_REG_010000` → `A_Dawon_TSK_SHR_REG_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-63: 대응 WEB 화면 개발에서 정한 규칙을 APP 개발 때 똑같이 적용 (수정·취소·다시 진행, 증빙 PC 저장소 저장, `task:changed` 이벤트, 나간 사람 제외). 상세는 WEB 명세의 "개발 반영 (D-63)" | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_TSK_SHR_REG_010000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-3단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

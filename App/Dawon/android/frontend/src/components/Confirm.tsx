@@ -17,7 +17,7 @@ export function Confirm({ ask, onClose }: { ask: Ask | null; onClose: () => void
     try { await ask.run(); close(); } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   };
   return (
-    <Sheet open={Boolean(ask)} title={ask?.title ?? ''} onClose={close} footer={<><Button kind={ask?.danger ? 'danger' : 'primary'} label={ask?.label ?? ''} busy={busy} onPress={go} /><Button kind="text" label="취소" onPress={close} /></>}>
+    <Sheet open={Boolean(ask)} title={ask?.title ?? ''} onClose={close} footer={<><Button kind={ask?.danger ? 'danger' : 'primary'} label={ask?.label ?? ''} busy={busy} onPress={go} /><Button kind="text" label="닫기" onPress={close} /></>}>
       {ask?.text && <AppText tone="text60">{ask.text}</AppText>}
       <ErrorBox text={error} />
     </Sheet>

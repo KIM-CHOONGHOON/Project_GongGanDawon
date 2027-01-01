@@ -7,6 +7,9 @@ const STS = { PENDING: ['대기', color.text, color.text10, IconClock], DONE: ['
 export type StsCd = keyof typeof STS;
 export const TYPE_NM: Record<string, string> = { SCHEDULE: '일정', APPOINTMENT: '약속', WORK: '업무' };
 
+export const stsColor = (c: StsCd) => STS[c][1];
+export const stsName = (c: StsCd) => STS[c][0];
+
 /** 업무 상태 칩 — 색과 함께 그림·글자로도 구분 (DESIGN_SYSTEM.md §4) */
 export function StsChip({ sts, count }: { sts: StsCd; count?: number }) {
   const [nm, fg, bg, Icon] = STS[sts];

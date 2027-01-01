@@ -10,7 +10,7 @@ import { Confirm, type Ask } from '../../components/Confirm';
 import { Empty } from '../../components/Empty';
 import { Field } from '../../components/Field';
 import { IconButton } from '../../components/IconButton';
-import { IconArrowDown, IconMenu2, IconSend } from '../../components/icons';
+import { IconArrowDown, IconCalendarPlus, IconMenu2, IconSend } from '../../components/icons';
 import { Badge, PersonRow, Segments } from '../../components/List';
 import { Card, ErrorBox, LinkRow } from '../../components/Parts';
 import { Screen } from '../../components/Screen';
@@ -188,6 +188,7 @@ function Room({ navigation, route }: P) {
 
   const footer = !room ? undefined : room.canSendYn === 'Y' ? (
     <View style={s.inputRow}>
+      <IconButton label="일정 올리기" onPress={() => navigation.navigate('A_Dawon_TSK_SHR_REG_010000', { roomId })}><IconCalendarPlus size={24} color={color.text60} /></IconButton>
       <TextInput
         value={text} onChangeText={setText} multiline placeholder="메시지" placeholderTextColor={color.text40} cursorColor={color.primary} selectionColor={color.primary40} accessibilityLabel="메시지 입력" maxFontSizeMultiplier={size.fontScaleMax} underlineColorAndroid="transparent" style={s.input}
       />
@@ -212,7 +213,7 @@ function Room({ navigation, route }: P) {
             maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: 60 }} onEndReached={older} onEndReachedThreshold={0.5} scrollEventThrottle={100}
             onScroll={(e) => { const up = e.nativeEvent.contentOffset.y > 80; if (up !== away) { setAway(up); if (!up) setBelow(0); } }}
             ListFooterComponent={hasMore ? <ActivityIndicator color={color.primary} style={{ margin: space[4] }} /> : undefined}
-            renderItem={({ item }) => <LineView line={item} nameOf={nameOf} unreadOf={unreadOf} oneToOne={room?.oneToOneYn === 'Y'} onRetry={(p) => void send(p, true)} onDrop={(p) => setPending((l) => l.filter((x) => x.key !== p.key))} />}
+            renderItem={({ item }) => <LineView line={item} nameOf={nameOf} unreadOf={unreadOf} oneToOne={room?.oneToOneYn === 'Y'} onTask={(taskId) => navigation.navigate('A_Dawon_TSK_STS_REG_010200', { taskId })} onRetry={(p) => void send(p, true)} onDrop={(p) => setPending((l) => l.filter((x) => x.key !== p.key))} />}
           />
           {!lines.length && <View style={s.first} pointerEvents="none"><AppText tone="text60" center>첫 메시지를 보내 보세요</AppText></View>}
           {away && (
@@ -226,8 +227,8 @@ function Room({ navigation, route }: P) {
   );
 }
 
-type LineProps = { line: Line; oneToOne: boolean; nameOf: (m: Msg) => string; unreadOf: (m: Msg) => number; onRetry: (p: Pending) => void; onDrop: (p: Pending) => void };
-function LineView({ line, oneToOne, nameOf, unreadOf, onRetry, onDrop }: LineProps) {
+type LineProps = { line: Line; oneToOne: boolean; nameOf: (m: Msg) => string; unreadOf: (m: Msg) => number; onRetry: (p: Pending) => void; onDrop: (p: Pending) => void; onTask: (taskId: string) => void };
+function LineView({ line, oneToOne, nameOf, unreadOf, onRetry, onDrop, onTask }: LineProps) {
   if (line.type === 'date') return <AppText kind="micro" tone="text60" center style={s.date}>{dateLabel(line.date)}</AppText>;
   if (line.type === 'pending') {
     const p = line.pending;
@@ -246,7 +247,7 @@ function LineView({ line, oneToOne, nameOf, unreadOf, onRetry, onDrop }: LinePro
   const { msg: m, me, head, tail } = line;
   if (m.msgTypeCd === 'SYSTEM') return <AppText kind="sub" tone="text60" center style={s.system}>{m.msgCn}</AppText>;
   const unread = unreadOf(m);
-  const body = m.task ? <TaskBubble task={m.task} /> : (
+  const body = m.task ? <TaskBubble task={m.task} onPress={onTask} /> : (
     <View style={[s.bubble, me ? s.bubbleMe : s.bubbleOther]}><AppText tone={me ? 'card' : 'text'} selectable>{m.msgTypeCd === 'FILE' ? '파일은 웹에서 볼 수 있습니다' : m.msgCn}</AppText></View>
   );
   const side = (unread > 0 || tail) && (
@@ -262,14 +263,15 @@ function LineView({ line, oneToOne, nameOf, unreadOf, onRetry, onDrop }: LinePro
     </View>
   );
 }
-function TaskBubble({ task }: { task: TaskCard }) {
+function TaskBubble({ task, onPress }: { task: TaskCard; onPress: (taskId: string) => void }) {
   if (task.cancelYn === 'Y') return <View style={[s.bubble, s.bubbleOther]}><AppText kind="sub" tone="text60">취소된 {TYPE_NM[task.taskTypeCd] ?? '일정'} · {task.taskTitle}</AppText></View>;
   return (
-    <View style={[s.bubble, s.bubbleOther, s.task]}>
+    <Pressable onPress={() => onPress(task.taskId)} accessibilityRole="button" android_ripple={{ color: color.text10 }} style={[s.bubble, s.bubbleOther, s.task]}>
       <View style={s.chips}><AppText kind="micro" tone="text60">{TYPE_NM[task.taskTypeCd] ?? '일정'}</AppText><StsChip sts={task.taskStsCd} /></View>
       <AppText kind="strong">{task.taskTitle}</AppText>
       <AppText kind="sub" tone="text60">{period(task.startDt, task.dueDt, task.allDayYn)}</AppText>
-    </View>
+      <AppText kind="sub" tone="primary">자세히 보기</AppText>
+    </Pressable>
   );
 }
 
@@ -302,7 +304,7 @@ function RoomInfoView({ navigation, info, taskSeq, onBack, onLeft, onNick }: { n
   const canRename = room.myRoomRoleCd === 'OWNER' && room.oneToOneYn === 'N' && room.closedYn === 'N' && ['GROUP', 'STAFF'].includes(room.roomTypeCd);
   const myName = me.roomNickNm || me.nickNm || me.userNm;
   return (
-    <Screen title="대화방 정보" onBack={onBack} top={<Segments value={tab} onChange={setTab} items={[{ key: 'people', label: `참여자 ${members.length}` }, { key: 'tasks', label: '할 일' }]} />}>
+    <Screen title="대화방 정보" onBack={onBack} footer={tab === 'tasks' && room.canSendYn === 'Y' ? <Button label="일정 올리기" onPress={() => navigation.navigate('A_Dawon_TSK_SHR_REG_010000', { roomId: room.roomId })} /> : undefined} top={<Segments value={tab} onChange={setTab} items={[{ key: 'people', label: `참여자 ${members.length}` }, { key: 'tasks', label: '할 일' }]} />}>
       {tab === 'people' ? (
         <>
           <Card>
@@ -327,15 +329,20 @@ function RoomInfoView({ navigation, info, taskSeq, onBack, onLeft, onNick }: { n
             <StsChip sts="DONE" count={summary.doneCnt} /><StsChip sts="DELAYED" count={summary.delayedCnt} /><StsChip sts="PENDING" count={summary.pendingCnt} />
             {summary.incompleteCnt === 0 && <StsChip sts="INCOMPLETE" count={0} />}
           </View>
+          <Card>
+            <LinkRow label="현황" sub="사람별로 얼마나 했는지" onPress={() => navigation.navigate('A_Dawon_TSK_STS_DSH_020000', { roomId: room.roomId })} />
+            <LinkRow label="달력" sub="이 대화방의 일정" onPress={() => navigation.navigate('A_Dawon_TSK_CAL_LST_040000', { roomId: room.roomId })} last={room.oneToOneYn === 'Y'} />
+            {room.oneToOneYn === 'N' && <LinkRow label="팀" sub="팀원을 묶어 일정을 나눔" onPress={() => navigation.navigate('A_Dawon_TSK_TEM_REG_030000', { roomId: room.roomId })} last />}
+          </Card>
           <ErrorBox text={taskError} />
           {!tasks && !taskError && <ActivityIndicator color={color.primary} />}
           {tasks && !tasks.length && <Empty symbol="noTalk" title="등록한 일정이 없어요" />}
           {tasks?.map((t) => (
-            <View key={t.taskId} style={[s.taskRow, t.soonYn === 'Y' && { borderColor: color.warn }]}>
+            <Pressable key={t.taskId} onPress={() => navigation.navigate('A_Dawon_TSK_STS_REG_010200', { taskId: t.taskId })} accessibilityRole="button" android_ripple={{ color: color.text10 }} style={[s.taskRow, t.soonYn === 'Y' && { borderColor: color.warn }]}>
               <View style={s.chips}><AppText kind="micro" tone="text60">{[TYPE_NM[t.taskTypeCd] ?? '일정', t.teamNm].filter(Boolean).join(' · ')}</AppText><StsChip sts={t.taskStsCd} /></View>
               <AppText kind="strong">{t.taskTitle}</AppText>
               <AppText kind="sub" tone="text60">{period(t.startDt, t.dueDt, t.allDayYn)}</AppText>
-            </View>
+            </Pressable>
           ))}
         </>
       )}

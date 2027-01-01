@@ -1,9 +1,10 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 /** 화면 이름 = 화면 ID. 새 화면을 만들면 여기와 RootNavigator 에 추가합니다 */
 export type FindMode = 'find' | 'reset' | 'change' | 'mobile';
 export type RootStack = {
-  Main: undefined;
+  Main: NavigatorScreenParams<{ friends: undefined; chats: undefined; tasks: undefined; my: undefined }> | undefined;
   A_Dawon_AUT_LGN_DTL_020000: { email?: string } | undefined;
   A_Dawon_AUT_SGN_REG_010000: { inviteCd?: string } | undefined;
   A_Dawon_AUT_LGN_UPD_020100: { mode: FindMode };
@@ -18,6 +19,11 @@ export type RootStack = {
   A_Dawon_CHT_ROM_LST_010000: undefined;
   A_Dawon_CHT_ROM_REG_010100: { userId?: string; grpId?: string } | undefined;
   A_Dawon_CHT_ROM_DTL_020000: { roomId: string; roomNm?: string };
+  A_Dawon_TSK_CAL_LST_040000: { roomId?: string; taskStsCd?: string } | undefined;
+  A_Dawon_TSK_SHR_REG_010000: { roomId: string; date?: string } | { taskId: string };
+  A_Dawon_TSK_STS_REG_010200: { taskId: string };
+  A_Dawon_TSK_STS_DSH_020000: { roomId: string };
+  A_Dawon_TSK_TEM_REG_030000: { roomId: string };
 };
 export type ScreenProps<K extends keyof RootStack> = NativeStackScreenProps<RootStack, K>;
 

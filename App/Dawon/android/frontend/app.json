@@ -13,12 +13,21 @@
       "versionCode": 1,
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
-      "permissions": []
+      "permissions": [],
+      "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE"]
     },
     "plugins": [
       "expo-secure-store",
       "expo-font",
-      ["expo-splash-screen", { "backgroundColor": "#FFF8EE", "image": "./assets/brand/gonggantalk-symbol.png", "imageWidth": 120 }]
+      ["expo-splash-screen", { "backgroundColor": "#FFF8EE", "image": "./assets/brand/gonggantalk-symbol.png", "imageWidth": 120 }],
+      ["expo-image-picker", { "microphonePermission": false }],
+      "expo-sharing",
+      ["@react-native-community/datetimepicker", {
+        "android": {
+          "datePicker": { "colorAccent": { "light": "#D99B52" }, "colorControlActivated": { "light": "#D99B52" }, "textColorPrimary": { "light": "#3D2B1F" } },
+          "timePicker": { "headerBackground": { "light": "#D99B52" }, "numbersSelectorColor": { "light": "#D99B52" }, "numbersTextColor": { "light": "#3D2B1F" } }
+        }
+      }]
     ]
   }
 }

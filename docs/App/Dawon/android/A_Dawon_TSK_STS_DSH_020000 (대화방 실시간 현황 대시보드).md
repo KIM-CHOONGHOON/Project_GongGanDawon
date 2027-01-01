@@ -29,13 +29,13 @@
 | Route | `Route_A_Dawon_TSK_STS_DSH_020000` | `App/Dawon/android/router/tsk/Route_A_Dawon_TSK_STS_DSH_020000.js` |
 | REST API | `RestApi_A_Dawon_TSK_STS_DSH_020000` | `App/Dawon/android/restAPI/tsk/RestApi_A_Dawon_TSK_STS_DSH_020000.js` |
 | Service | `Service_A_Dawon_TSK_STS_DSH_020000` | `App/Dawon/android/service/tsk/Service_A_Dawon_TSK_STS_DSH_020000.js` |
-| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000001` | 참여자 여부 확인 |
-| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000002` | 상태별 건수 집계 (팀 필터) |
-| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000003` | 참석자·담당자별 상태 집계 (개인 상태 기준, 팀 필터) |
-| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000004` | 지연·미완료 목록 (최신 사유 포함) |
-| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000005` | 마감 임박 목록 (24시간 이내) |
+| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000001` | 참여자 여부 확인과 방 이름 (1:1 방은 상대 이름) |
+| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000002` | 상태별 건수 집계 (유형·팀 필터) |
+| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000003` | 참석자·담당자별 상태 집계 (개인 상태 기준, 나간 사람 제외) |
+| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000004` | 지연·미완료 목록 (최신 사유 포함, 미완료 먼저, 최대 50건) |
+| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000005` | 마감 임박 목록 (24시간 이내와 마감이 지난 대기, 최대 50건) |
 | Query | `Query_A_Dawon_TSK_STS_DSH_020000_000006` | 팀 목록 (필터용) |
-| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (미확인·불참이 있는 일정) |
+| Query | `Query_A_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (끝나지 않은 일정 중 미확인·불참이 있는 것, 최대 50건) |
 
 ## 3. 입출력 스펙
 
@@ -60,6 +60,12 @@
 - Request에 `teamId`(선택) 추가. 응답에 `teams[]`(`_000006`), `confirmPending[]{ taskId, taskTitle, dueDt, waitCnt, declineCnt }`(`_000007`) 추가.
 - `byAssignee[]`는 `TB_TASK_MBR`의 개인 상태로 집계합니다(참석자·담당자 모두, 역할 표시).
 - 화면: 상단 팀 필터 칩, "참석 확인 대기" 카드.
+
+### 3.99 개발 결과 (2027-01-02, 9-3단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 대화방 정보 → 할 일 → 현황으로 들어갑니다. 표 대신 카드 목록이고, 확인이 필요한 일정·곧 마감·참석 확인 대기를 사람별 현황보다 위에 둡니다. 상태 숫자를 누르면 그 상태만 보이는 달력이 열립니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_TSK_STS_DSH_020000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 1개: `GET /`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
 
 ## 4. 연관 테이블
 
@@ -96,3 +102,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_TSK_STS_DSH_020000` → `A_Dawon_TSK_STS_DSH_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-63: 대응 WEB 화면 개발에서 정한 규칙을 APP 개발 때 똑같이 적용 (수정·취소·다시 진행, 증빙 PC 저장소 저장, `task:changed` 이벤트, 나간 사람 제외). 상세는 WEB 명세의 "개발 반영 (D-63)" | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_TSK_STS_DSH_020000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-3단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

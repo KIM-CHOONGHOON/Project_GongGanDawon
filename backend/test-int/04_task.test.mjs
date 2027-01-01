@@ -154,9 +154,11 @@ try {
     cnt(),
   );
   k.forEach((s) => (s.ev.length = 0));
+  // 앱(React Native)은 파일 이름을 퍼센트 글자로 바꿔 보냅니다
+  const nm = (n) => (process.env.TEST_APP_OS ? encodeURIComponent(n) : n);
   r = await P({ afterStsCd: 'DELAYED', reasonCd: 'ETC', reasonCn: '자재 늦음', changedDueDt: '2027-01-12 18:00' }, 1, [
-    ['현장 (1).png', png],
-    ['보고서.txt', Buffer.from('내용')],
+    [nm('현장 (1).png'), png],
+    [nm('보고서.txt'), Buffer.from('내용')],
   ]);
   ck('지연+증빙', r.data.taskStsCd === 'DELAYED' && cnt() === c0 + 2, r);
   await wait(200);
@@ -172,6 +174,7 @@ try {
     '이력',
     r.data.logs[0].reasonCn === '자재 늦음' &&
       fl.length === 2 &&
+      fl.some((f) => f.orgFileNm === '보고서.txt') &&
       fl.every((f) => f.leftDays === 15 && f.fileStsCd === 'ACTIVE') &&
       r.data.task.changedDueDt === '2027-01-12 18:00:00',
     r.data.logs,

@@ -43,10 +43,11 @@
 | Query 파일 | `Query_A_Dawon_TSK_CAL_LST_040000` | `App/Dawon/android/Query/tsk/Query_A_Dawon_TSK_CAL_LST_040000.js` |
 | Query | `Query_A_Dawon_TSK_CAL_LST_040000_000001` | 대화방 참여자 확인 |
 | Query | `Query_A_Dawon_TSK_CAL_LST_040000_000002` | 팀 목록 |
-| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000003` | 기간 일정 목록 (팀·참석자·상태 필터) |
-| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000004` | 일정별 참석자·담당자 현황 (일정ID 목록) |
-| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000005` | 내 참석 응답 갱신 |
-| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000006` | 참석 응답 대상 조회 (본인 행, FOR UPDATE) |
+| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000003` | 기간 일정 목록 (대화방·팀·내 일정·상태 필터, 확인·완료 인원) |
+| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000004` | (폐지 2027-01-02, D-72 — 만들지 않음) 일정별 참석자·담당자 현황 (일정ID 목록) |
+| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000005` | (폐지 2027-01-02, D-72 — 만들지 않음) 내 참석 응답 갱신 |
+| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000006` | (폐지 2027-01-02, D-72 — 만들지 않음) 참석 응답 대상 조회 (본인 행, FOR UPDATE) |
+| Query | `Query_A_Dawon_TSK_CAL_LST_040000_000007` | 내 대화방 목록 (필터용, 1:1 방은 상대 이름) |
 
 ## 3. 입출력 스펙
 
@@ -82,6 +83,12 @@
 **처리 순서 (Service, 단일 트랜잭션)**
 1. `_000006` 대상 잠금(본인 행) → 없으면 `4030` → `_000005` 갱신 → 커밋 후 `task:member-status`
 
+### 3.99 개발 결과 (2027-01-02, 9-3단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 아래 탭 "일정"이고, 대화방 정보에서 열면 그 방의 달력만 보입니다. 보기는 달·주 두 가지입니다. 달은 날마다 상태 색 점을 3개까지 찍고 고른 날의 일정을 아래 목록으로, 주는 날짜 줄 아래에 고른 날의 시간표를 그립니다(일 보기는 주에 합침). 옆으로 밀거나 화살표로 앞뒤로 옮깁니다. 대화방·팀·상태·내 일정만은 "골라 보기" 창에 모았습니다. 등록은 오른쪽 위 더하기이고, 방을 고르지 않았으면 먼저 고릅니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_TSK_CAL_LST_040000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 1개: `GET /`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -114,3 +121,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_TSK_CAL_LST_040000` → `A_Dawon_TSK_CAL_LST_040000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-63: 대응 WEB 화면 개발에서 정한 규칙을 APP 개발 때 똑같이 적용 (수정·취소·다시 진행, 증빙 PC 저장소 저장, `task:changed` 이벤트, 나간 사람 제외). 상세는 WEB 명세의 "개발 반영 (D-63)" | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_TSK_CAL_LST_040000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-3단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

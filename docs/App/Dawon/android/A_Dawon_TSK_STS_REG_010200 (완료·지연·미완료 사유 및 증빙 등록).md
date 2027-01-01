@@ -32,9 +32,9 @@
 | Route | `Route_A_Dawon_TSK_STS_REG_010200` | `App/Dawon/android/router/tsk/Route_A_Dawon_TSK_STS_REG_010200.js` |
 | REST API | `RestApi_A_Dawon_TSK_STS_REG_010200` | `App/Dawon/android/restAPI/tsk/RestApi_A_Dawon_TSK_STS_REG_010200.js` |
 | Service | `Service_A_Dawon_TSK_STS_REG_010200` | `App/Dawon/android/service/tsk/Service_A_Dawon_TSK_STS_REG_010200.js` |
-| Query | `Query_A_Dawon_TSK_STS_REG_010200_000001` | 업무 조회 (FOR UPDATE, 권한 확인 — 참석자·담당자·등록자, 방 운영 중) |
+| Query | `Query_A_Dawon_TSK_STS_REG_010200_000001` | 업무와 대화방, 내 참여 여부 조회 |
 | Query | `Query_A_Dawon_TSK_STS_REG_010200_000002` | 상태 이력 등록 |
-| Query | `Query_A_Dawon_TSK_STS_REG_010200_000003` | 업무 전체 상태 갱신 (참석자 개인 상태로 재계산) |
+| Query | `Query_A_Dawon_TSK_STS_REG_010200_000003` | 업무 전체 상태 갱신 (참석자 개인 상태로 재계산, 지연이 아니면 변경 예정일을 지움) |
 | Query | `Query_A_Dawon_TSK_STS_REG_010200_000004` | 증빙 파일 등록 (REF_TYPE=TASK, STS_LOG_ID, 15일 만료) |
 | Query | `Query_A_Dawon_TSK_STS_REG_010200_000005` | 상태 변경 시스템 메시지 등록 |
 | Query | `Query_A_Dawon_TSK_STS_REG_010200_000006` | 대화방 최근 메시지 갱신 |
@@ -43,6 +43,12 @@
 | Query | `Query_A_Dawon_TSK_STS_REG_010200_000009` | 내 확인·개인 상태 갱신 (확인·완료일시·사유) |
 | Query | `Query_A_Dawon_TSK_STS_REG_010200_000010` | 참석자·담당자별 상태 목록 (전체 상태 재계산) |
 | Query | `Query_A_Dawon_TSK_STS_REG_010200_000011` | 증빙 파일 조회 (다운로드 권한·만료 확인) |
+| Query | `Query_A_Dawon_TSK_STS_REG_010200_000012` | 친구 여부 확인 (1:1 대화방, 상대는 그 방의 다른 회원) |
+| Query | `Query_A_Dawon_TSK_STS_REG_010200_000013` | 참여자별 안 읽은 수 (실시간 발신용) |
+| Query | `Query_A_Dawon_TSK_STS_REG_010200_000014` | 대화방 현황 집계 (실시간 발신용) |
+| Query | `Query_A_Dawon_TSK_STS_REG_010200_000015` | 등록자 알림 등록 (참석이 어렵다는 응답) |
+| Query | `Query_A_Dawon_TSK_STS_REG_010200_000016` | 업무 잠금 (상태 변경을 한 줄로 세움, FOR UPDATE) |
+| Query | `Query_A_Dawon_TSK_STS_REG_010200_000017` | 내 참석 확인만 갱신 (개인 상태·사유는 그대로) |
 
 ## 3. 입출력 스펙
 
@@ -107,6 +113,12 @@
 - 신규 API `GET /api/android/dawon/tsk/sts/reg/010200/file-url?fileId=` → `_000011` 확인 → Presigned GET 10분. 만료·삭제면 `4040` + `FILE_EXPIRED`/`FILE_DELETED`.
 - 표시: 만료 2일 전 "n일 후 만료"(`#D99B52`), 만료 후 회색 자리표시자 + 원본 파일명.
 
+### 3.99 개발 결과 (2027-01-02, 9-3단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 상세와 "내 상태 알리기"를 둘로 나눴습니다. 상세 아래 고정 버튼이 내 상태 알리기이고, 고른 상태에 필요한 칸(이유·예정일)만 보입니다. 사진은 찍거나 고르고 문서는 파일에서 고릅니다. **카메라 권한만, 사진 찍기를 누를 때 묻습니다**(사진 전체를 읽는 권한은 묻지 않고, 마이크는 막음). 올린 사진은 눌러 크게 보고, 문서는 임시 폴더에 받아 휴대전화의 열기 창으로 넘깁니다(다음에 열 때 지움). 토큰은 주소에 넣지 않고 머리글로만 보냅니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_TSK_STS_REG_010200`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 4개: `GET /` · `POST /` · `PUT /confirm` · `GET /file`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -160,3 +172,4 @@ FE ◀─(4) task:status / message:new── BE(Socket)
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_TSK_STS_REG_010200` → `A_Dawon_TSK_STS_REG_010200` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-63: 대응 WEB 화면 개발에서 정한 규칙을 APP 개발 때 똑같이 적용 (수정·취소·다시 진행, 증빙 PC 저장소 저장, `task:changed` 이벤트, 나간 사람 제외). 상세는 WEB 명세의 "개발 반영 (D-63)" | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_TSK_STS_REG_010200` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-3단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

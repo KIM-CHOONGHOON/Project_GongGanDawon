@@ -467,11 +467,15 @@
 |  | PUT | `/api/android/dawon/cht/rom/dtl/020000/leave` | 대화방 나가기 — 회원 그룹방·직원 상담방 (2027-01-02) |
 |  | Socket | `message:send`, `message:read` | 메시지 전송·읽음 (아래 MD 참조) |
 | `A_Dawon_TSK_SHR_REG_010000` | POST | `/api/android/dawon/tsk/shr/reg/010000` | 일정·약속·업무 등록 |
+|  | GET | `/api/android/dawon/tsk/shr/reg/010000?roomId=\|taskId=` | 등록·수정 화면 정보 (2027-01-02) |
+|  | PUT | `/api/android/dawon/tsk/shr/reg/010000` | 수정 (등록자, D-63) (2027-01-02) |
+|  | PUT | `/api/android/dawon/tsk/shr/reg/010000/cancel` | 취소 (등록자, D-63) (2027-01-02) |
 | `A_Dawon_TSK_STS_REG_010200` | GET | `/api/android/dawon/tsk/sts/reg/010200?taskId=` | 업무 정보·증빙 조회 |
-|  | POST | `/api/android/dawon/tsk/sts/reg/010200/presign` | R2 업로드 URL 발급 |
+|  | POST | `/api/android/dawon/tsk/sts/reg/010200/presign` | (보류 2027-01-02, D-72) R2 업로드 URL 발급 |
 |  | POST | `/api/android/dawon/tsk/sts/reg/010200` | 상태·사유·증빙 등록 |
 |  | PUT | `/api/android/dawon/tsk/sts/reg/010200/confirm` | 내 참석 확인 (F-03) |
-|  | GET | `/api/android/dawon/tsk/sts/reg/010200/file-url?fileId=` | 증빙 다운로드 URL, 만료 차단 (F-05) |
+|  | GET | `/api/android/dawon/tsk/sts/reg/010200/file-url?fileId=` | (보류 2027-01-02, D-72) 증빙 다운로드 URL, 만료 차단 (F-05) |
+|  | GET | `/api/android/dawon/tsk/sts/reg/010200/file?fileId=&thumbYn=` | 증빙 파일·미리보기 (권한·보관 기간 확인, D-63) (2027-01-02) |
 | `A_Dawon_TSK_STS_DSH_020000` | GET | `/api/android/dawon/tsk/sts/dsh/020000?roomId=` | 대화방 현황 집계 |
 
 ### 5.2 WEB 일반 사용자
@@ -628,7 +632,7 @@
 |  | PUT | `/api/android/dawon/tsk/tem/reg/030000` | 팀 수정 |  |
 |  | PUT | `/api/android/dawon/tsk/tem/reg/030000/delete` | 팀 삭제 |  |
 | `A_Dawon_TSK_CAL_LST_040000` | GET | `/api/android/dawon/tsk/cal/lst/040000?roomId=&viewCd=&baseDt=&teamId=&myYn=&taskStsCd=` | 달력 조회 | 대화방 참여자 |
-|  | PUT | `/api/android/dawon/tsk/cal/lst/040000/confirm` | 내 참석 응답 |  |
+|  | PUT | `/api/android/dawon/tsk/cal/lst/040000/confirm` | (보류 2027-01-02, D-72) 내 참석 응답 |  |
 
 ### 5.6 WEB 일반 사용자 확장 (14개 BE)
 
@@ -1015,7 +1019,7 @@
 
 ## 6. Query 목록
 
-### 6.1 APP (95개)
+### 6.1 APP (113개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1088,32 +1092,50 @@
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000062` | 나간 회원이 맡은 업무의 참석자 상태 (전체 상태 다시 계산용, FOR UPDATE) | TB_TASK_MBR, TB_TASK_ITEM, TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000063` | 업무 전체 상태 갱신 (대화방 나가기 뒤) | TB_TASK_ITEM | UPDATE |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000064` | 참여자와 나의 친구 관계 | TB_CHAT_ROOM_MBR, TB_USER_FRIEND | SELECT |
-| `A_Dawon_TSK_SHR_REG_010000` | `Query_A_Dawon_TSK_SHR_REG_010000_000001` | 참여자 여부 확인 (등록자·참석자·담당자 전원) | TB_CHAT_ROOM_MBR | SELECT |
+| `A_Dawon_TSK_SHR_REG_010000` | `Query_A_Dawon_TSK_SHR_REG_010000_000001` | 대화방 정보와 참여 중인 회원 (등록자·참석자·담당자 확인) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR, TB_USER | SELECT |
 |  | `Query_A_Dawon_TSK_SHR_REG_010000_000002` | 업무 등록 (팀·종일 여부·대표 담당자) | TB_TASK_ITEM | INSERT |
 |  | `Query_A_Dawon_TSK_SHR_REG_010000_000003` | 업무 카드 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_A_Dawon_TSK_SHR_REG_010000_000004` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_A_Dawon_TSK_SHR_REG_010000_000005` | 참석자·담당자 알림 등록 | TB_NOTICE_MSG | INSERT |
-|  | `Query_A_Dawon_TSK_SHR_REG_010000_000006` | 팀 확인 (같은 대화방, 사용 중) | TB_CHAT_ROOM_TEAM | SELECT |
-|  | `Query_A_Dawon_TSK_SHR_REG_010000_000007` | 팀원 목록 (참석자 기본값) | TB_CHAT_ROOM_TEAM_MBR | SELECT |
-|  | `Query_A_Dawon_TSK_SHR_REG_010000_000008` | 참석자·담당자 등록 (확인 WAIT, 개인 상태 PENDING) | TB_TASK_MBR | INSERT |
-| `A_Dawon_TSK_STS_REG_010200` | `Query_A_Dawon_TSK_STS_REG_010200_000001` | 업무 조회 (FOR UPDATE, 권한 확인 — 참석자·담당자·등록자, 방 운영 중) | TB_TASK_ITEM, TB_CHAT_ROOM_MBR, TB_CHAT_ROOM | SELECT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000006` | 팀 목록·확인 (같은 대화방, 사용 중) | TB_CHAT_ROOM_TEAM | SELECT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000007` | 팀원 목록 (참석자 기본값) | TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM_TEAM_MBR | SELECT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000008` | 참석자·담당자 등록 (뺐다가 다시 넣으면 처음 상태로) | TB_TASK_MBR | INSERT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000009` | 친구 여부 확인 (1:1 대화방) | TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000010` | 수정·취소할 업무 잠금 조회 (FOR UPDATE) | TB_TASK_ITEM | SELECT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000011` | 참석자·담당자 목록 | TB_TASK_MBR | SELECT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000012` | 업무 수정 (마감이 바뀌면 지연 예정일을 지움) | TB_TASK_ITEM | UPDATE |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000013` | 업무 취소 (논리 삭제) | TB_TASK_ITEM | UPDATE |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000014` | 참석자·담당자 제외 (논리 삭제) | TB_TASK_MBR | UPDATE |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000015` | 수정·취소 안내 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000016` | 참여자별 안 읽은 수 (실시간 발신용) | TB_CHAT_MSG, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000017` | 대화방 현황 집계 (실시간 발신용) | TB_TASK_ITEM | SELECT |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000018` | 일시가 바뀌면 참석 응답 초기화 (등록자 제외) | TB_TASK_MBR | UPDATE |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000019` | 업무 전체 상태 갱신 (참석자가 바뀐 뒤 다시 계산) | TB_TASK_ITEM | UPDATE |
+|  | `Query_A_Dawon_TSK_SHR_REG_010000_000020` | 참석자·담당자 역할 변경 | TB_TASK_MBR | UPDATE |
+| `A_Dawon_TSK_STS_REG_010200` | `Query_A_Dawon_TSK_STS_REG_010200_000001` | 업무와 대화방, 내 참여 여부 조회 | TB_TASK_ITEM, TB_CHAT_ROOM, TB_CHAT_ROOM_MBR, TB_CHAT_ROOM_TEAM | SELECT |
 |  | `Query_A_Dawon_TSK_STS_REG_010200_000002` | 상태 이력 등록 | TB_TASK_STATUS_LOG | INSERT |
-|  | `Query_A_Dawon_TSK_STS_REG_010200_000003` | 업무 전체 상태 갱신 (참석자 개인 상태로 재계산) | TB_TASK_ITEM | UPDATE |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000003` | 업무 전체 상태 갱신 (참석자 개인 상태로 재계산, 지연이 아니면 변경 예정일을 지움) | TB_TASK_ITEM | UPDATE |
 |  | `Query_A_Dawon_TSK_STS_REG_010200_000004` | 증빙 파일 등록 (REF_TYPE=TASK, STS_LOG_ID, 15일 만료) | TB_COMM_FILE | INSERT |
 |  | `Query_A_Dawon_TSK_STS_REG_010200_000005` | 상태 변경 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_A_Dawon_TSK_STS_REG_010200_000006` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
-|  | `Query_A_Dawon_TSK_STS_REG_010200_000007` | 증빙 파일·상태 이력 목록 (파일 상태·만료일시) | TB_COMM_FILE, TB_TASK_STATUS_LOG | SELECT |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000007` | 증빙 파일·상태 이력 목록 (파일 상태·만료일시) | TB_TASK_STATUS_LOG, TB_TASK_ITEM, TB_USER, TB_CHAT_ROOM_MBR, TB_COMM_FILE | SELECT |
 |  | `Query_A_Dawon_TSK_STS_REG_010200_000008` | 내 참석자 행 잠금 조회 (FOR UPDATE) | TB_TASK_MBR | SELECT |
 |  | `Query_A_Dawon_TSK_STS_REG_010200_000009` | 내 확인·개인 상태 갱신 (확인·완료일시·사유) | TB_TASK_MBR | UPDATE |
-|  | `Query_A_Dawon_TSK_STS_REG_010200_000010` | 참석자·담당자별 상태 목록 (전체 상태 재계산) | TB_TASK_MBR, TB_USER | SELECT |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000010` | 참석자·담당자별 상태 목록 (전체 상태 재계산) | TB_TASK_MBR, TB_TASK_ITEM, TB_USER, TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_A_Dawon_TSK_STS_REG_010200_000011` | 증빙 파일 조회 (다운로드 권한·만료 확인) | TB_COMM_FILE, TB_TASK_ITEM, TB_CHAT_ROOM_MBR | SELECT |
-| `A_Dawon_TSK_STS_DSH_020000` | `Query_A_Dawon_TSK_STS_DSH_020000_000001` | 참여자 여부 확인 | TB_CHAT_ROOM_MBR | SELECT |
-|  | `Query_A_Dawon_TSK_STS_DSH_020000_000002` | 상태별 건수 집계 (팀 필터) | TB_TASK_ITEM | SELECT |
-|  | `Query_A_Dawon_TSK_STS_DSH_020000_000003` | 참석자·담당자별 상태 집계 (개인 상태 기준, 팀 필터) | TB_TASK_MBR, TB_TASK_ITEM, TB_USER | SELECT |
-|  | `Query_A_Dawon_TSK_STS_DSH_020000_000004` | 지연·미완료 목록 (최신 사유 포함) | TB_TASK_ITEM, TB_TASK_STATUS_LOG, TB_USER | SELECT |
-|  | `Query_A_Dawon_TSK_STS_DSH_020000_000005` | 마감 임박 목록 (24시간 이내) | TB_TASK_ITEM, TB_USER | SELECT |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000012` | 친구 여부 확인 (1:1 대화방, 상대는 그 방의 다른 회원) | TB_CHAT_ROOM_MBR, TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000013` | 참여자별 안 읽은 수 (실시간 발신용) | TB_CHAT_MSG, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000014` | 대화방 현황 집계 (실시간 발신용) | TB_TASK_ITEM | SELECT |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000015` | 등록자 알림 등록 (참석이 어렵다는 응답) | TB_NOTICE_MSG | INSERT |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000016` | 업무 잠금 (상태 변경을 한 줄로 세움, FOR UPDATE) | TB_TASK_ITEM | SELECT |
+|  | `Query_A_Dawon_TSK_STS_REG_010200_000017` | 내 참석 확인만 갱신 (개인 상태·사유는 그대로) | TB_TASK_MBR | UPDATE |
+| `A_Dawon_TSK_STS_DSH_020000` | `Query_A_Dawon_TSK_STS_DSH_020000_000001` | 참여자 여부 확인과 방 이름 (1:1 방은 상대 이름) | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_ROOM | SELECT |
+|  | `Query_A_Dawon_TSK_STS_DSH_020000_000002` | 상태별 건수 집계 (유형·팀 필터) | TB_TASK_ITEM | SELECT |
+|  | `Query_A_Dawon_TSK_STS_DSH_020000_000003` | 참석자·담당자별 상태 집계 (개인 상태 기준, 나간 사람 제외) | TB_TASK_ITEM, TB_TASK_MBR, TB_CHAT_ROOM_MBR, TB_USER | SELECT |
+|  | `Query_A_Dawon_TSK_STS_DSH_020000_000004` | 지연·미완료 목록 (최신 사유 포함, 미완료 먼저, 최대 50건) | TB_TASK_ITEM, TB_USER, TB_CHAT_ROOM_MBR, TB_TASK_STATUS_LOG | SELECT |
+|  | `Query_A_Dawon_TSK_STS_DSH_020000_000005` | 마감 임박 목록 (24시간 이내와 마감이 지난 대기, 최대 50건) | TB_TASK_ITEM, TB_USER, TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_A_Dawon_TSK_STS_DSH_020000_000006` | 팀 목록 (필터용) | TB_CHAT_ROOM_TEAM | SELECT |
-|  | `Query_A_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (미확인·불참이 있는 일정) | TB_TASK_MBR, TB_TASK_ITEM, TB_USER | SELECT |
+|  | `Query_A_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (끝나지 않은 일정 중 미확인·불참이 있는 것, 최대 50건) | TB_TASK_ITEM, TB_TASK_MBR, TB_CHAT_ROOM_MBR | SELECT |
 
 ### 6.2 WEB 일반 사용자 (137개)
 
@@ -1342,7 +1364,7 @@
 - 대화·업무 파일 Query는 `TB_COMM_FILE`, 배송 파일 Query는 `TB_DLV_FILE`을 사용하고, `TB_TASK_FILE`은 2026-12-20 삭제되었습니다.
 - 상태를 바꾸는 배송 BE(`REQ_LST`·`REQ_REG`·`REQ_DTL`·`GRP_MNG`·`WRK_REG`, 관리자 `REQ_REG`·`REQ_DTL`·`WRK_REG`)는 `dlv:stats`용 당일 현황 집계 Query를 각자 가집니다(격리 원칙).
 
-### 6.5 APP 확장 (154개)
+### 6.5 APP 확장 (157개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1482,24 +1504,27 @@
 |  | `Query_A_Dawon_DLV_CMP_REG_070000_000019` | 공지방 개설 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_A_Dawon_DLV_CMP_REG_070000_000020` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_A_Dawon_DLV_CMP_REG_070000_000021` | 업체 공지방ID 갱신 | TB_DLV_COMPANY | UPDATE |
-| `A_Dawon_TSK_TEM_REG_030000` | `Query_A_Dawon_TSK_TEM_REG_030000_000001` | 방장 여부 확인 | TB_CHAT_ROOM_MBR | SELECT |
+| `A_Dawon_TSK_TEM_REG_030000` | `Query_A_Dawon_TSK_TEM_REG_030000_000001` | 대화방과 내 역할 확인 (방장 여부) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_A_Dawon_TSK_TEM_REG_030000_000002` | 대화방 참여자 목록 | TB_CHAT_ROOM_MBR, TB_USER | SELECT |
-|  | `Query_A_Dawon_TSK_TEM_REG_030000_000003` | 팀 목록 (팀원 수·팀장) | TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM_TEAM_MBR, TB_USER | SELECT |
-|  | `Query_A_Dawon_TSK_TEM_REG_030000_000004` | 팀원 목록 (팀ID 목록) | TB_CHAT_ROOM_TEAM_MBR, TB_USER | SELECT |
+|  | `Query_A_Dawon_TSK_TEM_REG_030000_000003` | 팀 목록 | TB_CHAT_ROOM_TEAM | SELECT |
+|  | `Query_A_Dawon_TSK_TEM_REG_030000_000004` | 팀원 목록 (지금 대화방에 있는 사람만) | TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM_TEAM_MBR, TB_CHAT_ROOM_MBR, TB_USER | SELECT |
 |  | `Query_A_Dawon_TSK_TEM_REG_030000_000005` | 팀 등록 | TB_CHAT_ROOM_TEAM | INSERT |
 |  | `Query_A_Dawon_TSK_TEM_REG_030000_000006` | 팀 수정 | TB_CHAT_ROOM_TEAM | UPDATE |
 |  | `Query_A_Dawon_TSK_TEM_REG_030000_000007` | 팀 삭제 (논리 삭제) | TB_CHAT_ROOM_TEAM | UPDATE |
 |  | `Query_A_Dawon_TSK_TEM_REG_030000_000008` | 팀원 등록 (중복 시 복원·역할 변경) | TB_CHAT_ROOM_TEAM_MBR | INSERT |
-|  | `Query_A_Dawon_TSK_TEM_REG_030000_000009` | 팀원 제외 (논리 삭제) | TB_CHAT_ROOM_TEAM_MBR | UPDATE |
+|  | `Query_A_Dawon_TSK_TEM_REG_030000_000009` | 팀원 모두 제외 (논리 삭제, 이어서 _000008 로 다시 채움) | TB_CHAT_ROOM_TEAM_MBR | UPDATE |
 |  | `Query_A_Dawon_TSK_TEM_REG_030000_000010` | 팀 일정의 팀 연결 해제 | TB_TASK_ITEM | UPDATE |
 |  | `Query_A_Dawon_TSK_TEM_REG_030000_000011` | 팀 안내 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_A_Dawon_TSK_TEM_REG_030000_000012` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
-| `A_Dawon_TSK_CAL_LST_040000` | `Query_A_Dawon_TSK_CAL_LST_040000_000001` | 대화방 참여자 확인 | TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_TSK_TEM_REG_030000_000013` | 참여자별 안 읽은 수 (실시간 발신용) | TB_CHAT_MSG, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_TSK_TEM_REG_030000_000014` | 대화방 잠금 (팀 변경을 한 줄로 세움, FOR UPDATE) | TB_CHAT_ROOM | SELECT |
+| `A_Dawon_TSK_CAL_LST_040000` | `Query_A_Dawon_TSK_CAL_LST_040000_000001` | 대화방 참여자 확인 | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_A_Dawon_TSK_CAL_LST_040000_000002` | 팀 목록 | TB_CHAT_ROOM_TEAM | SELECT |
-|  | `Query_A_Dawon_TSK_CAL_LST_040000_000003` | 기간 일정 목록 (팀·참석자·상태 필터) | TB_TASK_ITEM, TB_CHAT_ROOM_TEAM, TB_TASK_MBR, TB_USER | SELECT |
-|  | `Query_A_Dawon_TSK_CAL_LST_040000_000004` | 일정별 참석자·담당자 현황 (일정ID 목록) | TB_TASK_MBR, TB_USER | SELECT |
-|  | `Query_A_Dawon_TSK_CAL_LST_040000_000005` | 내 참석 응답 갱신 | TB_TASK_MBR | UPDATE |
-|  | `Query_A_Dawon_TSK_CAL_LST_040000_000006` | 참석 응답 대상 조회 (본인 행, FOR UPDATE) | TB_TASK_MBR, TB_TASK_ITEM | SELECT |
+|  | `Query_A_Dawon_TSK_CAL_LST_040000_000003` | 기간 일정 목록 (대화방·팀·내 일정·상태 필터, 확인·완료 인원) | TB_TASK_ITEM, TB_CHAT_ROOM, TB_CHAT_ROOM_MBR, TB_TASK_MBR, TB_CHAT_ROOM_TEAM | SELECT |
+|  | `Query_A_Dawon_TSK_CAL_LST_040000_000004` | (폐지 2027-01-02, D-72 — 만들지 않음) 일정별 참석자·담당자 현황 (일정ID 목록) | TB_TASK_MBR, TB_USER | SELECT |
+|  | `Query_A_Dawon_TSK_CAL_LST_040000_000005` | (폐지 2027-01-02, D-72 — 만들지 않음) 내 참석 응답 갱신 | TB_TASK_MBR | UPDATE |
+|  | `Query_A_Dawon_TSK_CAL_LST_040000_000006` | (폐지 2027-01-02, D-72 — 만들지 않음) 참석 응답 대상 조회 (본인 행, FOR UPDATE) | TB_TASK_MBR, TB_TASK_ITEM | SELECT |
+|  | `Query_A_Dawon_TSK_CAL_LST_040000_000007` | 내 대화방 목록 (필터용, 1:1 방은 상대 이름) | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_ROOM | SELECT |
 
 ### 6.6 WEB 일반 사용자 확장 (224개)
 
@@ -2401,10 +2426,10 @@
 
 | 구분 | 화면(FE) | BE | Query |
 |---|---|---|---|
-| APP | 8 | 8 | 95 |
+| APP | 8 | 8 | 113 |
 | WEB 일반 사용자 | 8 | 8 | 137 |
 | WEB 관리자 | 8 | 8 | 73 |
-| APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 154 |
+| APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 157 |
 | WEB 일반 사용자 확장 | 14 | 14 | 224 |
 | WEB 관리자 확장 | 14 | 14 | 80 |
 | APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 108 |
@@ -2419,11 +2444,11 @@
 | 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
 | 약관 조회 (D-61) | 3 | 3 | 10 |
 | 회원 탈퇴 (D-70) | 3 | 3 | 10 |
-| **합계** | **124** | **124** | **1279** |
+| **합계** | **124** | **124** | **1300** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
-| **현재 쓰는 것** | **88** | **88** | **771** |
+| **현재 쓰는 것** | **88** | **88** | **789** |
 
-- iOS(D-72) 26개(FE·BE)와 Query 260개는 안드로이드와 같은 번호라 위 표에 넣지 않고 §11에 둡니다. 더하면 현재 쓰는 것은 **114개 화면**입니다.
+- iOS(D-72) 26개(FE·BE)와 Query 281개는 안드로이드와 같은 번호라 위 표에 넣지 않고 §11에 둡니다. 더하면 현재 쓰는 것은 **114개 화면**입니다.
 
 ## 8. 변경 이력
 
@@ -2484,6 +2509,7 @@
 | 2027-01-01 | 회원 탈퇴(D-70): `W_Dawon_MBR_PRF_DEL_040100`·`W_Dawon_MBR_PRF_DEL_540100` FE·BE 개발 완료, `A_Dawon_MBR_PRF_DEL_040100` 명세 작성 — API 9개, Query 10개, 공통 `common/mbr/withdraw.js`. 합계 FE/BE 124개·Query 1251개 (현재 쓰는 것 88개·780개) | Claude Code |
 | 2027-01-01 | 앱 분리(D-72): 안드로이드(`A_`)와 iOS(`I_`)로 나누고 iOS 26개 신규 채번(§11), 앱 API 주소 `/api/app/` → `/api/android/`, REST API ID 추가. 안드로이드 인증·약관 5개 화면 FE·BE 개발 완료 | Claude Code |
 | 2027-01-02 | 안드로이드 9-2단계(D-72): 친구·그룹·초대·대화 9개 화면 FE·BE 개발 완료, 9개의 API·Query 목록을 구현에 맞춤. 신규 화면 채번 없음, 합계 FE/BE 124개·Query 1279개 (현재 쓰는 것 88개·771개) | Claude Code |
+| 2027-01-02 | 안드로이드 9-3단계(D-72): 일정·업무·달력 5개 화면 FE·BE 개발 완료, 5개의 API·Query 목록을 구현에 맞춤. 신규 화면 채번 없음, 합계 FE/BE 124개·Query 1300개 (현재 쓰는 것 88개·789개) | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 
@@ -2713,8 +2739,8 @@
 | 19 | `I_Dawon_MBR_NTC_LST_050000` | 알림함 | `A_Dawon_MBR_NTC_LST_050000` | `USER` | 6 |
 | 20 | `I_Dawon_MBR_PRF_DEL_040100` | 회원 탈퇴 | `A_Dawon_MBR_PRF_DEL_040100` | `USER` | 2 |
 | 21 | `I_Dawon_MBR_PRF_UPD_040000` | 회원 정보·사업자 정보 | `A_Dawon_MBR_PRF_UPD_040000` | `USER` | 7 |
-| 22 | `I_Dawon_TSK_CAL_LST_040000` | 팀 일정 달력 | `A_Dawon_TSK_CAL_LST_040000` | `USER` | 6 |
-| 23 | `I_Dawon_TSK_SHR_REG_010000` | 일정·약속·업무 공유 등록 | `A_Dawon_TSK_SHR_REG_010000` | `USER` | 8 |
+| 22 | `I_Dawon_TSK_CAL_LST_040000` | 팀 일정 달력 | `A_Dawon_TSK_CAL_LST_040000` | `USER` | 7 |
+| 23 | `I_Dawon_TSK_SHR_REG_010000` | 일정·약속·업무 공유 등록 | `A_Dawon_TSK_SHR_REG_010000` | `USER` | 20 |
 | 24 | `I_Dawon_TSK_STS_DSH_020000` | 대화방 실시간 현황 대시보드 | `A_Dawon_TSK_STS_DSH_020000` | `USER` | 7 |
-| 25 | `I_Dawon_TSK_STS_REG_010200` | 완료·지연·미완료 사유 및 증빙 등록 | `A_Dawon_TSK_STS_REG_010200` | `USER` | 11 |
-| 26 | `I_Dawon_TSK_TEM_REG_030000` | 대화방 팀 등록 | `A_Dawon_TSK_TEM_REG_030000` | `USER` | 12 |
+| 25 | `I_Dawon_TSK_STS_REG_010200` | 완료·지연·미완료 사유 및 증빙 등록 | `A_Dawon_TSK_STS_REG_010200` | `USER` | 17 |
+| 26 | `I_Dawon_TSK_TEM_REG_030000` | 대화방 팀 등록 | `A_Dawon_TSK_TEM_REG_030000` | `USER` | 14 |
