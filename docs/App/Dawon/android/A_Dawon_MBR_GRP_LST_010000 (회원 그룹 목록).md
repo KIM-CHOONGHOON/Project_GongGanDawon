@@ -26,8 +26,13 @@
 | Route | `Route_A_Dawon_MBR_GRP_LST_010000` | `App/Dawon/android/router/mbr/Route_A_Dawon_MBR_GRP_LST_010000.js` |
 | REST API | `RestApi_A_Dawon_MBR_GRP_LST_010000` | `App/Dawon/android/restAPI/mbr/RestApi_A_Dawon_MBR_GRP_LST_010000.js` |
 | Service | `Service_A_Dawon_MBR_GRP_LST_010000` | `App/Dawon/android/service/mbr/Service_A_Dawon_MBR_GRP_LST_010000.js` |
-| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000001` | 내 그룹 목록 (내 행 ACCEPTED, 그룹별 수락 회원 수·수락 대기 수) |
-| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000002` | 그룹별 회원 목록 (가입 수락 상태, 친구 여부) |
+| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000001` | 내 그룹 목록 (내 행 ACCEPTED, 수락 회원 수·수락 대기 수) |
+| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000002` | 그룹 회원 목록 (가입 수락 상태, 나와의 친구 관계) |
+| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000003` | 그룹 전체 행 잠금 (권한·상태 확인, FOR UPDATE) |
+| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000004` | 그룹에서 빠짐 (나가기·제외·요청 취소, 논리 삭제) |
+| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000005` | 역할 변경 |
+| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000006` | 그룹 삭제 (전체 행 논리 삭제, 수락 대기는 취소) |
+| Query | `Query_A_Dawon_MBR_GRP_LST_010000_000007` | 알림 등록 (제외·역할 변경·삭제·나감) |
 
 ## 3. 입출력 스펙
 
@@ -68,6 +73,12 @@
 | `members[].joinStsCd` | string | `ACCEPTED` / `REQUESTED` |
 | `members[].friendYn` | string | 나와 친구(두 행 `ACCEPTED`)인지 |
 
+### 3.99 개발 결과 (2027-01-02, 9-2단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 웹의 2단 화면을 둘로 나눴습니다: 그룹 목록 → 그룹 회원(같은 화면 ID, `grpId`로 구분). 회원을 누르면 할 수 있는 일만 아래 창에 보이고, 그룹 전체에 대한 일(회원 추가·초대 링크·정보 수정·나가기·삭제)은 더보기에 있습니다. 아래 고정 버튼은 "그룹 대화 열기"(그룹장·관리자)입니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_MBR_GRP_LST_010000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 6개: `GET /` · `GET /members` · `PUT /leave` · `PUT /member/remove` · `PUT /role` · `PUT /delete`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 조건 |
@@ -95,3 +106,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_MBR_GRP_LST_010000` → `A_Dawon_MBR_GRP_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-64: WEB 개발 기준을 앱에도 적용 — 개발할 때 `W_Dawon_MBR_GRP_LST_010000`의 "개발 반영 (D-64)"과 `11_FRIEND_CHAT.md` §11을 따름 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_MBR_GRP_LST_010000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-2단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

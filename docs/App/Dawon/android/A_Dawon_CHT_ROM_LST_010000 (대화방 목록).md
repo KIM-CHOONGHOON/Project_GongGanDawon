@@ -71,6 +71,12 @@
 - `room:closed`를 받으면 해당 행을 회색(`#3D2B1F` 40%) "종료됨"으로 바꾸고, 다음 조회부터 목록에서 빠집니다.
 - `room:member-left`의 `userIds[]`에 내가 있으면 해당 행을 바로 제거하고 탭별 안 읽은 수를 다시 계산합니다.
 
+### 3.99 개발 결과 (2027-01-02, 9-2단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 아래 탭 "대화"이고 로그인하면 처음 보이는 화면입니다. 전체·상담·친구·그룹 탭은 직원에게만 보입니다. 새 메시지가 오면 그 줄만 바꿔 맨 위로 올립니다. 아래 탭의 숫자는 안 읽은 대화방 수입니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_CHT_ROM_LST_010000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 1개: `GET /`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 조건 |
@@ -107,3 +113,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_CHT_ROM_LST_010000` → `A_Dawon_CHT_ROM_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_CHT_ROM_LST_010000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-2단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

@@ -41,19 +41,21 @@
 | REST API | `RestApi_A_Dawon_MBR_FRD_LST_030000` | `App/Dawon/android/restAPI/mbr/RestApi_A_Dawon_MBR_FRD_LST_030000.js` |
 | Service | `Service_A_Dawon_MBR_FRD_LST_030000` | `App/Dawon/android/service/mbr/Service_A_Dawon_MBR_FRD_LST_030000.js` |
 | Query 파일 | `Query_A_Dawon_MBR_FRD_LST_030000` | `App/Dawon/android/Query/mbr/Query_A_Dawon_MBR_FRD_LST_030000.js` |
-| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000001` | 친구 목록 (두 행 ACCEPTED, 이름·별명·즐겨찾기, 숨김 제외) |
-| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000002` | 받은 요청 목록 (RECEIVED) |
-| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000003` | 보낸 요청 목록 (REQUESTED, 상대 거절도 요청됨 표시) |
-| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000004` | 차단 목록 (BLOCKED) |
-| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000005` | 받은 요청 건수 |
+| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000001` | 관계 목록 (내 행 상태별, 상대 행 상태 포함) |
+| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000002` | (폐지 2027-01-02, D-72 — 만들지 않음) 받은 요청 목록 (RECEIVED) |
+| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000003` | (폐지 2027-01-02, D-72 — 만들지 않음) 보낸 요청 목록 (REQUESTED, 상대 거절도 요청됨 표시) |
+| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000004` | (폐지 2027-01-02, D-72 — 만들지 않음) 차단 목록 (BLOCKED) |
+| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000005` | 받은 요청 건수 (친구 요청·그룹 가입 요청, 메뉴 배지) |
 | Query | `Query_A_Dawon_MBR_FRD_LST_030000_000006` | 관계 두 행 잠금 조회 (FOR UPDATE) |
 | Query | `Query_A_Dawon_MBR_FRD_LST_030000_000007` | 두 행 수락 (ACCEPTED, 수락일시) |
 | Query | `Query_A_Dawon_MBR_FRD_LST_030000_000008` | 내 행 상태 갱신 (거절·차단) |
-| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000009` | 두 행 논리 삭제 (요청 취소·친구 삭제·차단 해제) |
+| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000009` | 한 행 논리 삭제 (요청 취소·친구 삭제·차단 해제) |
 | Query | `Query_A_Dawon_MBR_FRD_LST_030000_000010` | 내 행 설정 갱신 (별명·즐겨찾기·숨김) |
 | Query | `Query_A_Dawon_MBR_FRD_LST_030000_000011` | 신고 등록 |
 | Query | `Query_A_Dawon_MBR_FRD_LST_030000_000012` | 알림 등록 (친구 수락 안내) |
 | Query | `Query_A_Dawon_MBR_FRD_LST_030000_000013` | 신고 중복·당일 건수 확인 (같은 대상 24시간) |
+| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000014` | 내 행 잠금과 표시 이름 (같은 회원의 신고·수락을 한 줄로 세움, FOR UPDATE) |
+| Query | `Query_A_Dawon_MBR_FRD_LST_030000_000015` | 신고 접수 알림을 받을 직원 관리자 (신고한 사람과 신고당한 사람 제외) |
 
 ## 3. 입출력 스펙
 
@@ -100,6 +102,12 @@
 6. `REPORT` → `_000013` 중복(24시간)·당일 10건 확인 → `_000011` 신고 등록(`RECEIVED`)
 7. 커밋 후 `ACCEPT`는 `friend:accepted`(양쪽)·`notice:new`, `DELETE`는 `friend:removed`(상대)
 
+### 3.99 개발 결과 (2027-01-02, 9-2단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 아래 탭 "친구". 위쪽 탭은 친구 · 받은 요청 · 보낸 요청 3개이고, 차단한 회원·초대하기·숨긴 친구는 더보기(⋮)에 둡니다. 그룹은 목록 맨 위 "내 그룹" 줄로 들어갑니다. 친구를 누르면 아래 창에서 대화하기(주요 버튼)·별명·즐겨찾기·숨김·삭제·차단·신고를 고릅니다. 8명이 넘으면 이름 찾기 칸이 보입니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_MBR_FRD_LST_030000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 5개: `GET /` · `GET /count` · `PUT /` · `PUT /setting` · `POST /report`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -135,3 +143,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_MBR_FRD_LST_030000` → `A_Dawon_MBR_FRD_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-64: WEB 개발 기준을 앱에도 적용 — 개발할 때 `W_Dawon_MBR_FRD_LST_030000`의 "개발 반영 (D-64)"과 `11_FRIEND_CHAT.md` §11을 따름 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_MBR_FRD_LST_030000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-2단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

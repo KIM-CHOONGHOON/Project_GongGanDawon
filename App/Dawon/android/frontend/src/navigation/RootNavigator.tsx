@@ -13,6 +13,13 @@ import A_Dawon_AUT_SGN_REG_010000 from '../pages/aut/A_Dawon_AUT_SGN_REG_010000'
 import A_Dawon_AUT_LGN_UPD_020100 from '../pages/aut/A_Dawon_AUT_LGN_UPD_020100';
 import A_Dawon_AUT_DEV_LST_030000 from '../pages/aut/A_Dawon_AUT_DEV_LST_030000';
 import A_Dawon_HOM_TRM_LST_040000 from '../pages/hom/A_Dawon_HOM_TRM_LST_040000';
+import A_Dawon_MBR_FRD_REG_030100 from '../pages/mbr/A_Dawon_MBR_FRD_REG_030100';
+import A_Dawon_MBR_GRP_LST_010000 from '../pages/mbr/A_Dawon_MBR_GRP_LST_010000';
+import A_Dawon_MBR_GRP_REG_010100 from '../pages/mbr/A_Dawon_MBR_GRP_REG_010100';
+import A_Dawon_MBR_INV_REG_020000 from '../pages/mbr/A_Dawon_MBR_INV_REG_020000';
+import A_Dawon_MBR_INV_LST_020100 from '../pages/mbr/A_Dawon_MBR_INV_LST_020100';
+import A_Dawon_CHT_ROM_REG_010100 from '../pages/cht/A_Dawon_CHT_ROM_REG_010100';
+import A_Dawon_CHT_ROM_DTL_020000 from '../pages/cht/A_Dawon_CHT_ROM_DTL_020000';
 
 const Stack = createNativeStackNavigator<RootStack>();
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: color.bg, primary: color.primary, text: color.text, card: color.card, border: color.border } };
@@ -28,6 +35,13 @@ export function RootNavigator() {
           <>
             <Stack.Screen name="Main" component={MainTabs} />
             <Stack.Screen name="A_Dawon_AUT_DEV_LST_030000" component={A_Dawon_AUT_DEV_LST_030000} />
+            <Stack.Screen name="A_Dawon_MBR_FRD_REG_030100" component={A_Dawon_MBR_FRD_REG_030100} />
+            <Stack.Screen name="A_Dawon_MBR_GRP_LST_010000" component={A_Dawon_MBR_GRP_LST_010000} />
+            <Stack.Screen name="A_Dawon_MBR_GRP_REG_010100" component={A_Dawon_MBR_GRP_REG_010100} />
+            <Stack.Screen name="A_Dawon_MBR_INV_REG_020000" component={A_Dawon_MBR_INV_REG_020000} />
+            <Stack.Screen name="A_Dawon_MBR_INV_LST_020100" component={A_Dawon_MBR_INV_LST_020100} />
+            <Stack.Screen name="A_Dawon_CHT_ROM_REG_010100" component={A_Dawon_CHT_ROM_REG_010100} />
+            <Stack.Screen name="A_Dawon_CHT_ROM_DTL_020000" component={A_Dawon_CHT_ROM_DTL_020000} />
           </>
         ) : (
           <>

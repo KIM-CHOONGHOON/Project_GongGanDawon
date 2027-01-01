@@ -25,11 +25,15 @@
 | Route | `Route_A_Dawon_MBR_GRP_REG_010100` | `App/Dawon/android/router/mbr/Route_A_Dawon_MBR_GRP_REG_010100.js` |
 | REST API | `RestApi_A_Dawon_MBR_GRP_REG_010100` | `App/Dawon/android/restAPI/mbr/RestApi_A_Dawon_MBR_GRP_REG_010100.js` |
 | Service | `Service_A_Dawon_MBR_GRP_REG_010100` | `App/Dawon/android/service/mbr/Service_A_Dawon_MBR_GRP_REG_010100.js` |
-| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000001` | 회원 조회 (EMAIL_HASH·MOBILE_HASH 일치, ACTIVE) |
+| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000001` | 회원 조회 (번호 찾기를 허용한 MOBILE_HASH·EMAIL_HASH·FRIEND_CD 일치, ACTIVE) |
 | Query | `Query_A_Dawon_MBR_GRP_REG_010100_000002` | (폐지 2026-12-20) 회원 등록 |
-| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000003` | 그룹-회원 등록 (개설자 ACCEPTED, 추가 회원 REQUESTED, 거절·취소 행은 재요청) |
-| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000004` | 기존 그룹 정보 조회 (기존 그룹에 추가 시) |
+| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000003` | 그룹-회원 등록 (거절·취소·나간 행은 다시 씀) |
+| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000004` | 그룹 전체 행 잠금 조회 (권한·기존 회원·거절 30일 확인, FOR UPDATE) |
 | Query | `Query_A_Dawon_MBR_GRP_REG_010100_000005` | 대상 회원 알림 등록 (그룹 가입 요청) |
+| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000006` | 추가할 수 있는 내 친구 |
+| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000007` | 그룹 정보 수정 (같은 GRP_ID 전체 행) |
+| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000008` | 추가할 회원의 상태와 나와의 관계 |
+| Query | `Query_A_Dawon_MBR_GRP_REG_010100_000009` | 내 표시 이름과 친구 요청 제한 (알림 글, 친구가 아닌 회원 초대 확인) |
 
 ## 3. 입출력 스펙
 
@@ -84,6 +88,12 @@
 - 회원 입력 행: 휴대전화 또는 이메일 입력 → "찾기" → 가입 회원이면 마스킹 이름 칩, 미가입이면 "초대" 버튼(→ `A_Dawon_MBR_INV_REG_020000`, `inviteTypeCd='GROUP'`, `refId=grpId`). 이름 직접 입력 칸은 없앱니다.
 - 등록 완료 토스트: "N명에게 그룹 가입 요청을 보냈어요. 수락하면 그룹에 들어와요."
 
+### 3.99 개발 결과 (2027-01-02, 9-2단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 새 그룹은 2단계(그룹 정보 → 함께할 회원)입니다. 회원 추가(`mode=add`)와 정보 수정(`mode=edit`)은 그 단계만 보입니다. 친구는 목록에서 고르고, 번호·이메일·코드를 전체 입력하면 친구가 아닌 회원도 찾아 더합니다. 2단계에서 기기의 뒤로 버튼을 누르면 1단계로 돌아가고 입력한 내용은 남습니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_MBR_GRP_REG_010100`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 5개: `GET /` · `POST /search` · `POST /` · `POST /members` · `PUT /`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -113,3 +123,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_MBR_GRP_REG_010100` → `A_Dawon_MBR_GRP_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-64: WEB 개발 기준을 앱에도 적용 — 개발할 때 `W_Dawon_MBR_GRP_REG_010100`의 "개발 반영 (D-64)"과 `11_FRIEND_CHAT.md` §11을 따름 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_MBR_GRP_REG_010100` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-2단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

@@ -42,14 +42,15 @@
 | Service | `Service_A_Dawon_MBR_INV_REG_020000` | `App/Dawon/android/service/mbr/Service_A_Dawon_MBR_INV_REG_020000.js` |
 | Query 파일 | `Query_A_Dawon_MBR_INV_REG_020000` | `App/Dawon/android/Query/mbr/Query_A_Dawon_MBR_INV_REG_020000.js` |
 | Query | `Query_A_Dawon_MBR_INV_REG_020000_000001` | 초대 코드 중복 확인 |
-| Query | `Query_A_Dawon_MBR_INV_REG_020000_000002` | 초대 등록 |
-| Query | `Query_A_Dawon_MBR_INV_REG_020000_000003` | 내 초대 목록 (상태·가입자 이름, 페이징) |
+| Query | `Query_A_Dawon_MBR_INV_REG_020000_000002` | 초대 등록 (7일) |
+| Query | `Query_A_Dawon_MBR_INV_REG_020000_000003` | 내 초대 목록 (그룹 이름, 가입자 대화명, 최근 100건) |
 | Query | `Query_A_Dawon_MBR_INV_REG_020000_000004` | 당일 발급 건수 |
-| Query | `Query_A_Dawon_MBR_INV_REG_020000_000005` | 초대 잠금 조회 (본인·발급 상태, FOR UPDATE) |
+| Query | `Query_A_Dawon_MBR_INV_REG_020000_000005` | 초대 잠금 조회 (본인·발급 상태·기한 안, FOR UPDATE) |
 | Query | `Query_A_Dawon_MBR_INV_REG_020000_000006` | 초대 취소 (CANCELED) |
-| Query | `Query_A_Dawon_MBR_INV_REG_020000_000007` | 그룹 역할 확인 (OWNER·ADMIN, 내 행 ACCEPTED) |
-| Query | `Query_A_Dawon_MBR_INV_REG_020000_000008` | 업체 역할 확인 (OWNER·MANAGER, 활동·수락 구성원) |
-| Query | `Query_A_Dawon_MBR_INV_REG_020000_000009` | 거래처 확인 (내가 활동·수락한 사장·관리자인 업체의 사용 중 거래처) |
+| Query | `Query_A_Dawon_MBR_INV_REG_020000_000007` | 내가 초대할 수 있는 그룹 (그룹장·관리자, 내 행 ACCEPTED) |
+| Query | `Query_A_Dawon_MBR_INV_REG_020000_000008` | (폐지 2027-01-02, D-72 — 만들지 않음) 업체 역할 확인 (OWNER·MANAGER, 활동·수락 구성원) |
+| Query | `Query_A_Dawon_MBR_INV_REG_020000_000009` | (폐지 2027-01-02, D-72 — 만들지 않음) 거래처 확인 (내가 활동·수락한 사장·관리자인 업체의 사용 중 거래처) |
+| Query | `Query_A_Dawon_MBR_INV_REG_020000_000010` | 내 행 잠금과 표시 이름 (하루 한도를 정확히 세기 위해 한 줄로 세움, FOR UPDATE) |
 
 ## 3. 입출력 스펙
 
@@ -91,6 +92,12 @@
 - 소속 판정(결정 D-21): 업체·거래처 구성원은 `ACTIVE_YN='Y'`·`JOIN_STS_CD='ACCEPTED'`, 그룹 회원은 `JOIN_STS_CD='ACCEPTED'`·`DEL_YN='N'`인 행만 소속으로 봅니다. 수락 대기(`REQUESTED`)·거절·취소 행은 권한·목록·알림·대화방 참여 어디에도 쓰지 않습니다.
 - 초대 발급 권한(`_000007`~`_000009`)은 수락한 소속에서만 인정합니다. 수락 대기 중인 그룹 관리자·업체 관리자는 초대 코드를 발급할 수 없습니다(`4030`).
 
+### 3.99 개발 결과 (2027-01-02, 9-2단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 친구로 초대할지 어느 그룹으로 초대할지 고르고 버튼 하나를 누르면 코드를 만들어 휴대전화의 공유 창을 엽니다. 주소는 `https://gonggandawon.kr/i/코드`이고 앱이 없으면 웹에서 가입합니다. 서버는 문자를 보내지 않습니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_MBR_INV_REG_020000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 3개: `POST /` · `GET /` · `PUT /cancel`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -122,3 +129,4 @@
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | D-64: WEB 개발 기준을 앱에도 적용 — 개발할 때 `W_Dawon_MBR_INV_REG_020000`의 "개발 반영 (D-64)"과 `11_FRIEND_CHAT.md` §11을 따름 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_MBR_INV_REG_020000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-2단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

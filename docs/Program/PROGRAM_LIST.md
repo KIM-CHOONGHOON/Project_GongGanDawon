@@ -435,22 +435,36 @@
 |---|---|---|---|
 | `A_Dawon_MBR_GRP_LST_010000` | GET | `/api/android/dawon/mbr/grp/lst/010000` | 내 그룹 목록 |
 |  | GET | `/api/android/dawon/mbr/grp/lst/010000/members?grpId=` | 그룹별 회원 목록 |
-| `A_Dawon_MBR_GRP_REG_010100` | POST | `/api/android/dawon/mbr/grp/reg/010100/check` | 회원 중복 확인 |
+|  | PUT | `/api/android/dawon/mbr/grp/lst/010000/leave` | 그룹 나가기 (2027-01-02) |
+|  | PUT | `/api/android/dawon/mbr/grp/lst/010000/member/remove` | 회원 제외·가입 요청 취소 (2027-01-02) |
+|  | PUT | `/api/android/dawon/mbr/grp/lst/010000/role` | 역할 변경·그룹장 넘기기 (2027-01-02) |
+|  | PUT | `/api/android/dawon/mbr/grp/lst/010000/delete` | 그룹 삭제 (2027-01-02) |
+| `A_Dawon_MBR_GRP_REG_010100` | POST | `/api/android/dawon/mbr/grp/reg/010100/check` | (보류 2027-01-02, D-72) 회원 중복 확인 |
 |  | POST | `/api/android/dawon/mbr/grp/reg/010100` | 회원·그룹 등록 |
+|  | GET | `/api/android/dawon/mbr/grp/reg/010100?grpId=` | 등록 화면 정보 (2027-01-02) |
+|  | POST | `/api/android/dawon/mbr/grp/reg/010100/search` | 친구가 아닌 회원 찾기 (2027-01-02) |
+|  | POST | `/api/android/dawon/mbr/grp/reg/010100/members` | 기존 그룹에 회원 추가 (2027-01-02) |
+|  | PUT | `/api/android/dawon/mbr/grp/reg/010100` | 그룹 정보 수정 (2027-01-02) |
 | `A_Dawon_CHT_ROM_LST_010000` | GET | `/api/android/dawon/cht/rom/lst/010000` | 내 대화방 목록 |
 | `A_Dawon_CHT_ROM_REG_010100` | POST | `/api/android/dawon/cht/rom/reg/010100` | 대화방 개설 |
+|  | GET | `/api/android/dawon/cht/rom/reg/010100/candidates` | 대화 상대 후보 — 내 친구 (2027-01-02) |
+|  | POST | `/api/android/dawon/cht/rom/reg/010100/users/search` | 직원 회원 검색 (직원만, F-16) (2027-01-02) |
 | `A_Dawon_CHT_ROM_DTL_020000` | GET | `/api/android/dawon/cht/rom/dtl/020000?roomId=` | 대화방 초기 정보 + 요약 바 |
 |  | GET | `/api/android/dawon/cht/rom/dtl/020000/messages?roomId=&beforeMsgId=` | 이전 메시지 조회 |
-|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/noti` | 방별 알림 단계 (F-11) |
-|  | POST | `/api/android/dawon/cht/rom/dtl/020000/invite` | 그룹방 친구 초대 (F-11) |
-|  | POST | `/api/android/dawon/cht/rom/dtl/020000/dlv` | 확인 카드 배송 요청 등록 (F-01) |
-|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/dlv/reject` | 확인 카드 무시 (F-01) |
+|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/noti` | (보류 2027-01-02, D-72) 방별 알림 단계 (F-11) |
+|  | POST | `/api/android/dawon/cht/rom/dtl/020000/invite` | (보류 2027-01-02, D-72) 그룹방 친구 초대 (F-11) |
+|  | POST | `/api/android/dawon/cht/rom/dtl/020000/dlv` | (보류 2027-01-02, D-72) 확인 카드 배송 요청 등록 (F-01) |
+|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/dlv/reject` | (보류 2027-01-02, D-72) 확인 카드 무시 (F-01) |
 |  | GET | `/api/android/dawon/cht/rom/dtl/020000/tasks?roomId=&teamId=&myYn=&taskStsCd=` | 할 일 탭 (F-01) |
-|  | GET | `/api/android/dawon/cht/rom/dtl/020000/dlv?roomId=&dlvDt=` | 배송 탭 (F-01) |
-|  | GET | `/api/android/dawon/cht/rom/dtl/020000/files?roomId=&fileTypeCd=&page=` | 파일 탭 (F-05) |
-|  | POST | `/api/android/dawon/cht/rom/dtl/020000/files/presign` | 사진·파일 업로드 URL (F-05) |
-|  | POST | `/api/android/dawon/cht/rom/dtl/020000/files` | 파일 메시지 등록 (F-05) |
-|  | GET | `/api/android/dawon/cht/rom/dtl/020000/files/url?fileId=` | 다운로드 URL, 만료 차단 (F-05) |
+|  | GET | `/api/android/dawon/cht/rom/dtl/020000/dlv?roomId=&dlvDt=` | (보류 2027-01-02, D-72) 배송 탭 (F-01) |
+|  | GET | `/api/android/dawon/cht/rom/dtl/020000/files?roomId=&fileTypeCd=&page=` | (보류 2027-01-02, D-72) 파일 탭 (F-05) |
+|  | POST | `/api/android/dawon/cht/rom/dtl/020000/files/presign` | (보류 2027-01-02, D-72) 사진·파일 업로드 URL (F-05) |
+|  | POST | `/api/android/dawon/cht/rom/dtl/020000/files` | (보류 2027-01-02, D-72) 파일 메시지 등록 (F-05) |
+|  | GET | `/api/android/dawon/cht/rom/dtl/020000/files/url?fileId=` | (보류 2027-01-02, D-72) 다운로드 URL, 만료 차단 (F-05) |
+|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/read` | 읽음 위치 (소켓이 끊겼을 때, F-16) (2027-01-02) |
+|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/nick` | 내 대화명 — 이 방·기본 (2027-01-02) |
+|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/room-name` | 방 이름 변경 — 방장, 회원 그룹방·여러 명 상담방 (2027-01-02) |
+|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/leave` | 대화방 나가기 — 회원 그룹방·직원 상담방 (2027-01-02) |
 |  | Socket | `message:send`, `message:read` | 메시지 전송·읽음 (아래 MD 참조) |
 | `A_Dawon_TSK_SHR_REG_010000` | POST | `/api/android/dawon/tsk/shr/reg/010000` | 일정·약속·업무 등록 |
 | `A_Dawon_TSK_STS_REG_010200` | GET | `/api/android/dawon/tsk/sts/reg/010200?taskId=` | 업무 정보·증빙 조회 |
@@ -753,8 +767,10 @@
 | `A_Dawon_MBR_FRD_LST_030000` | GET | `/api/android/dawon/mbr/frd/lst/030000?tabCd=&keyword=&page=&size=` | 친구·요청·차단 목록 | `requireAuth` |
 |  | GET | `/api/android/dawon/mbr/frd/lst/030000/count` | 받은 요청 수 (하단 탭 배지) |  |
 |  | PUT | `/api/android/dawon/mbr/frd/lst/030000` | 관계 변경·설정·신고 |  |
+|  | PUT | `/api/android/dawon/mbr/frd/lst/030000/setting` | 별명·즐겨찾기·숨김 (2027-01-02) |  |
+|  | POST | `/api/android/dawon/mbr/frd/lst/030000/report` | 신고 (2027-01-02) |  |
 | `A_Dawon_MBR_FRD_REG_030100` | POST | `/api/android/dawon/mbr/frd/reg/030100/search` | 번호·이메일·친구 코드로 찾기 | `requireAuth` + 요청 한도 `common/rateLimit.js`(검색 분당 20회, 연락처 하루 3회) |
-|  | POST | `/api/android/dawon/mbr/frd/reg/030100/contacts` | 연락처 일치 회원 찾기 |  |
+|  | POST | `/api/android/dawon/mbr/frd/reg/030100/contacts` | (보류 2027-01-02, D-72) 연락처 일치 회원 찾기 |  |
 |  | POST | `/api/android/dawon/mbr/frd/reg/030100` | 친구 요청 |  |
 |  | GET | `/api/android/dawon/mbr/frd/reg/030100/me` | 내 친구 코드·찾기 설정 |  |
 |  | PUT | `/api/android/dawon/mbr/frd/reg/030100/me` | 번호로 나를 찾기 설정 |  |
@@ -999,57 +1015,79 @@
 
 ## 6. Query 목록
 
-### 6.1 APP (73개)
+### 6.1 APP (95개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
-| `A_Dawon_MBR_GRP_LST_010000` | `Query_A_Dawon_MBR_GRP_LST_010000_000001` | 내 그룹 목록 (내 행 ACCEPTED, 그룹별 수락 회원 수·수락 대기 수) | TB_MEMBER_GROUP | SELECT |
-|  | `Query_A_Dawon_MBR_GRP_LST_010000_000002` | 그룹별 회원 목록 (가입 수락 상태, 친구 여부) | TB_MEMBER_GROUP, TB_USER, TB_USER_FRIEND | SELECT |
-| `A_Dawon_MBR_GRP_REG_010100` | `Query_A_Dawon_MBR_GRP_REG_010100_000001` | 회원 조회 (EMAIL_HASH·MOBILE_HASH 일치, ACTIVE) | TB_USER | SELECT |
+| `A_Dawon_MBR_GRP_LST_010000` | `Query_A_Dawon_MBR_GRP_LST_010000_000001` | 내 그룹 목록 (내 행 ACCEPTED, 수락 회원 수·수락 대기 수) | TB_MEMBER_GROUP | SELECT |
+|  | `Query_A_Dawon_MBR_GRP_LST_010000_000002` | 그룹 회원 목록 (가입 수락 상태, 나와의 친구 관계) | TB_MEMBER_GROUP, TB_USER, TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_MBR_GRP_LST_010000_000003` | 그룹 전체 행 잠금 (권한·상태 확인, FOR UPDATE) | TB_MEMBER_GROUP, TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_GRP_LST_010000_000004` | 그룹에서 빠짐 (나가기·제외·요청 취소, 논리 삭제) | TB_MEMBER_GROUP | UPDATE |
+|  | `Query_A_Dawon_MBR_GRP_LST_010000_000005` | 역할 변경 | TB_MEMBER_GROUP | UPDATE |
+|  | `Query_A_Dawon_MBR_GRP_LST_010000_000006` | 그룹 삭제 (전체 행 논리 삭제, 수락 대기는 취소) | TB_MEMBER_GROUP | UPDATE |
+|  | `Query_A_Dawon_MBR_GRP_LST_010000_000007` | 알림 등록 (제외·역할 변경·삭제·나감) | TB_NOTICE_MSG | INSERT |
+| `A_Dawon_MBR_GRP_REG_010100` | `Query_A_Dawon_MBR_GRP_REG_010100_000001` | 회원 조회 (번호 찾기를 허용한 MOBILE_HASH·EMAIL_HASH·FRIEND_CD 일치, ACTIVE) | TB_USER | SELECT |
 |  | `Query_A_Dawon_MBR_GRP_REG_010100_000002` | (폐지 2026-12-20) 회원 등록 | TB_USER | INSERT |
-|  | `Query_A_Dawon_MBR_GRP_REG_010100_000003` | 그룹-회원 등록 (개설자 ACCEPTED, 추가 회원 REQUESTED, 거절·취소 행은 재요청) | TB_MEMBER_GROUP | INSERT |
-|  | `Query_A_Dawon_MBR_GRP_REG_010100_000004` | 기존 그룹 정보 조회 (기존 그룹에 추가 시) | TB_MEMBER_GROUP | SELECT |
+|  | `Query_A_Dawon_MBR_GRP_REG_010100_000003` | 그룹-회원 등록 (거절·취소·나간 행은 다시 씀) | TB_MEMBER_GROUP | INSERT |
+|  | `Query_A_Dawon_MBR_GRP_REG_010100_000004` | 그룹 전체 행 잠금 조회 (권한·기존 회원·거절 30일 확인, FOR UPDATE) | TB_MEMBER_GROUP | SELECT |
 |  | `Query_A_Dawon_MBR_GRP_REG_010100_000005` | 대상 회원 알림 등록 (그룹 가입 요청) | TB_NOTICE_MSG | INSERT |
+|  | `Query_A_Dawon_MBR_GRP_REG_010100_000006` | 추가할 수 있는 내 친구 | TB_USER_FRIEND, TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_GRP_REG_010100_000007` | 그룹 정보 수정 (같은 GRP_ID 전체 행) | TB_MEMBER_GROUP | UPDATE |
+|  | `Query_A_Dawon_MBR_GRP_REG_010100_000008` | 추가할 회원의 상태와 나와의 관계 | TB_USER, TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_MBR_GRP_REG_010100_000009` | 내 표시 이름과 친구 요청 제한 (알림 글, 친구가 아닌 회원 초대 확인) | TB_USER | SELECT |
 | `A_Dawon_CHT_ROM_LST_010000` | `Query_A_Dawon_CHT_ROM_LST_010000_000001` | 내 대화방 목록 (탭·방 종류, 최근 메시지, 안 읽은 수, 알림 단계, 차단한 1:1·종료 방·퇴장 방 제외) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR, TB_CHAT_MSG, TB_USER, TB_USER_FRIEND | SELECT |
 |  | `Query_A_Dawon_CHT_ROM_LST_010000_000002` | 탭별 안 읽은 방 수 | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR | SELECT |
 | `A_Dawon_CHT_ROM_REG_010100` | `Query_A_Dawon_CHT_ROM_REG_010100_000001` | 1:1 기존 방 조회 (DIRECT_KEY) | TB_CHAT_ROOM | SELECT |
 |  | `Query_A_Dawon_CHT_ROM_REG_010100_000002` | 대화방 등록 | TB_CHAT_ROOM | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_REG_010100_000003` | 참여자 등록 | TB_CHAT_ROOM_MBR | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_REG_010100_000004` | 그룹 회원 조회 (가입 수락 회원만, 내 행 ACCEPTED 확인) | TB_MEMBER_GROUP | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_REG_010100_000003` | 참여자 등록 (퇴장 회원 재입장, 방 대화명, F-16) | TB_CHAT_ROOM_MBR | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_REG_010100_000004` | 그룹 회원 조회 (가입 수락 회원만, 내 행 ACCEPTED 확인) | TB_MEMBER_GROUP, TB_USER | SELECT |
 |  | `Query_A_Dawon_CHT_ROM_REG_010100_000005` | 개설 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_A_Dawon_CHT_ROM_REG_010100_000006` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_A_Dawon_CHT_ROM_REG_010100_000007` | 친구 여부 확인 (대상 목록, 두 행 ACCEPTED·차단 제외) | TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_REG_010100_000008` | 직원 회원 검색 (이름·대화명 부분 일치, 이메일·휴대전화 해시 일치, ACTIVE·나 제외, 최대 30, D-32) | TB_USER | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_REG_010100_000009` | 대화 상대 후보 — 내 친구 (두 행 ACCEPTED, 즐겨찾기 먼저, D-32) | TB_USER_FRIEND, TB_USER | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_REG_010100_000010` | 기존 직원 상담 1:1 방 조회 (참여 행이 두 사람뿐인 STAFF 방, FOR UPDATE, D-32) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_REG_010100_000011` | 대상·본인 회원 확인 (ACTIVE, 표시 이름·구분, D-32) | TB_USER | SELECT |
 | `A_Dawon_CHT_ROM_DTL_020000` | `Query_A_Dawon_CHT_ROM_DTL_020000_000001` | 참여자 여부 확인 (방 운영 중 DEL_YN='N', 내 행 LEAVE_YN='N') | TB_CHAT_ROOM_MBR, TB_CHAT_ROOM | SELECT |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000002` | 대화방 정보·참여자 조회 (방 종류·내 알림 단계·종료 여부) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR, TB_USER | SELECT |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000003` | 메시지 목록 (beforeMsgId 기준 30건, 파일 상태·만료일시) | TB_CHAT_MSG, TB_USER, TB_COMM_FILE | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000004` | 메시지 등록 (TEXT·FILE) | TB_CHAT_MSG | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000004` | 메시지 등록 (TEXT·FILE·SYSTEM) | TB_CHAT_MSG | INSERT |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000005` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000006` | 읽음 위치 갱신 | TB_CHAT_ROOM_MBR | UPDATE |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000007` | 현황 요약 바 집계 | TB_TASK_ITEM | SELECT |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000008` | 친구 여부 확인 (대상 목록, 두 행 ACCEPTED·차단 여부) | TB_USER_FRIEND | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000009` | 내 방별 알림 단계 갱신 (NOTI_LEVEL_CD·NOTI_YN) | TB_CHAT_ROOM_MBR | UPDATE |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000010` | 초대 참여자 등록 (퇴장 회원은 재입장) | TB_CHAT_ROOM_MBR | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000011` | 초대 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000012` | 거래처 방 정보 조회 (ROOM_ID 기준 거래처·업체·업체 설정) | TB_DLV_PARTNER, TB_DLV_COMPANY | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000013` | 보낸 사람 거래처 소속 확인 (활동·수락) | TB_DLV_PARTNER_MBR | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000014` | 업체 사장·관리자 목록 (활동·수락, 확인 카드 대상) | TB_DLV_COMPANY_MBR | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000015` | 거래처·별칭 사전 조회 (업체 단위, 사용 중) | TB_DLV_PARTNER, TB_DLV_PARTNER_ALIAS | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000016` | 약속어 키워드 조회 (시스템 기본 + 업체) | TB_DLV_KEYWORD | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000017` | 분석 이력 등록 (메시지ID 연결) | TB_DLV_PARSE_LOG | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000018` | 분석 이력 잠금 조회 (FOR UPDATE) | TB_DLV_PARSE_LOG | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000019` | 분석 이력 확정·거절 갱신 | TB_DLV_PARSE_LOG | UPDATE |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000020` | 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) | TB_DLV_REQ | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호 포함) | TB_DLV_REQ | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000022` | 요청 품목 등록 | TB_DLV_REQ_ITEM | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000023` | 요청 단위 종류 등록 | TB_DLV_REQ_PRODUCT | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000024` | 배송 상태 이력 등록 | TB_DLV_STATUS_LOG | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000025` | 배송 카드 메시지 등록 (MSG_TYPE=DLV) | TB_CHAT_MSG | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000026` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) | TB_DLV_REQ, TB_DLV_REQ_ITEM | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000009` | (폐지 2027-01-02, D-72 — 만들지 않음) 내 방별 알림 단계 갱신 (NOTI_LEVEL_CD·NOTI_YN) | TB_CHAT_ROOM_MBR | UPDATE |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000010` | (폐지 2027-01-02, D-72 — 만들지 않음) 초대 참여자 등록 (퇴장 회원은 재입장) | TB_CHAT_ROOM_MBR | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000011` | (폐지 2027-01-02, D-72 — 만들지 않음) 초대 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000012` | (폐지 2027-01-02, D-72 — 만들지 않음) 거래처 방 정보 조회 (ROOM_ID 기준 거래처·업체·업체 설정) | TB_DLV_PARTNER, TB_DLV_COMPANY | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000013` | (폐지 2027-01-02, D-72 — 만들지 않음) 보낸 사람 거래처 소속 확인 (활동·수락) | TB_DLV_PARTNER_MBR | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000014` | (폐지 2027-01-02, D-72 — 만들지 않음) 업체 사장·관리자 목록 (활동·수락, 확인 카드 대상) | TB_DLV_COMPANY_MBR | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000015` | (폐지 2027-01-02, D-72 — 만들지 않음) 거래처·별칭 사전 조회 (업체 단위, 사용 중) | TB_DLV_PARTNER, TB_DLV_PARTNER_ALIAS | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000016` | (폐지 2027-01-02, D-72 — 만들지 않음) 약속어 키워드 조회 (시스템 기본 + 업체) | TB_DLV_KEYWORD | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000017` | (폐지 2027-01-02, D-72 — 만들지 않음) 분석 이력 등록 (메시지ID 연결) | TB_DLV_PARSE_LOG | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000018` | (폐지 2027-01-02, D-72 — 만들지 않음) 분석 이력 잠금 조회 (FOR UPDATE) | TB_DLV_PARSE_LOG | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000019` | (폐지 2027-01-02, D-72 — 만들지 않음) 분석 이력 확정·거절 갱신 | TB_DLV_PARSE_LOG | UPDATE |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000020` | (폐지 2027-01-02, D-72 — 만들지 않음) 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) | TB_DLV_REQ | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000021` | (폐지 2027-01-02, D-72 — 만들지 않음) 배송 요청 등록 (전표번호 포함) | TB_DLV_REQ | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000022` | (폐지 2027-01-02, D-72 — 만들지 않음) 요청 품목 등록 | TB_DLV_REQ_ITEM | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000023` | (폐지 2027-01-02, D-72 — 만들지 않음) 요청 단위 종류 등록 | TB_DLV_REQ_PRODUCT | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000024` | (폐지 2027-01-02, D-72 — 만들지 않음) 배송 상태 이력 등록 | TB_DLV_STATUS_LOG | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000025` | (폐지 2027-01-02, D-72 — 만들지 않음) 배송 카드 메시지 등록 (MSG_TYPE=DLV) | TB_CHAT_MSG | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000026` | (폐지 2027-01-02, D-72 — 만들지 않음) 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) | TB_DLV_REQ, TB_DLV_REQ_ITEM | SELECT |
 |  | `Query_A_Dawon_CHT_ROM_DTL_020000_000027` | 할 일 탭 목록 (팀·참석자 확인 현황) | TB_TASK_ITEM, TB_TASK_MBR, TB_CHAT_ROOM_TEAM, TB_USER | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000028` | 배송 탭 목록 (이 거래처 방의 요청, 전표·품목·종류·상태) | TB_DLV_REQ, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT, TB_DLV_PARTNER | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000029` | 파일 탭 목록 (대화·업무 파일, 만료 상태) | TB_COMM_FILE | SELECT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000030` | 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) | TB_COMM_FILE | INSERT |
-|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000031` | 파일 조회 (다운로드 권한·만료 확인) | TB_COMM_FILE, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000028` | (폐지 2027-01-02, D-72 — 만들지 않음) 배송 탭 목록 (이 거래처 방의 요청, 전표·품목·종류·상태) | TB_DLV_REQ, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT, TB_DLV_PARTNER | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000029` | (폐지 2027-01-02, D-72 — 만들지 않음) 파일 탭 목록 (대화·업무 파일, 만료 상태) | TB_COMM_FILE | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000030` | (폐지 2027-01-02, D-72 — 만들지 않음) 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) | TB_COMM_FILE | INSERT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000031` | (폐지 2027-01-02, D-72 — 만들지 않음) 파일 조회 (다운로드 권한·만료 확인) | TB_COMM_FILE, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000032` | 내 방 대화명 갱신 (ROOM_NICK_NM, D-32) | TB_CHAT_ROOM_MBR | UPDATE |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000033` | 내 기본 대화명 갱신 (NICK_NM, D-32) | TB_USER | UPDATE |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000034` | 이후 메시지 (재연결 보충, afterMsgId, 최대 200건) | TB_CHAT_MSG, TB_USER, TB_CHAT_ROOM_MBR, TB_TASK_ITEM | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000035` | 참여자별 안 읽은 수 (room:updated 발신용) | TB_CHAT_ROOM_MBR, TB_CHAT_MSG | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000036` | 대화방 나가기 (회원 그룹방·직원 상담방, D-32) | TB_CHAT_ROOM_MBR | UPDATE |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000057` | 방 이름 변경 (D-34) | TB_CHAT_ROOM | UPDATE |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000062` | 나간 회원이 맡은 업무의 참석자 상태 (전체 상태 다시 계산용, FOR UPDATE) | TB_TASK_MBR, TB_TASK_ITEM, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000063` | 업무 전체 상태 갱신 (대화방 나가기 뒤) | TB_TASK_ITEM | UPDATE |
+|  | `Query_A_Dawon_CHT_ROM_DTL_020000_000064` | 참여자와 나의 친구 관계 | TB_CHAT_ROOM_MBR, TB_USER_FRIEND | SELECT |
 | `A_Dawon_TSK_SHR_REG_010000` | `Query_A_Dawon_TSK_SHR_REG_010000_000001` | 참여자 여부 확인 (등록자·참석자·담당자 전원) | TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_A_Dawon_TSK_SHR_REG_010000_000002` | 업무 등록 (팀·종일 여부·대표 담당자) | TB_TASK_ITEM | INSERT |
 |  | `Query_A_Dawon_TSK_SHR_REG_010000_000003` | 업무 카드 메시지 등록 | TB_CHAT_MSG | INSERT |
@@ -1777,7 +1815,7 @@
 |  | `Query_W_Dawon_TSK_CAL_LST_540000_000002` | 팀별 일정·참석 확인·완료 집계 (기간, 팀 이름·대화방 이름, 전체 건수, 페이징) | TB_CHAT_ROOM_MBR, TB_USER, TB_TASK_ITEM, TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM, TB_TASK_MBR | SELECT |
 |  | `Query_W_Dawon_TSK_CAL_LST_540000_000003` | (폐지 2027-01-01, D-67 — `_000002`에 합침) 팀별 집계 건수 | TB_CHAT_ROOM_TEAM, TB_TASK_ITEM | SELECT |
 
-### 6.8 APP 회원·인증·친구 (102개)
+### 6.8 APP 회원·인증·친구 (108개)
 
 - 회원 연락처 Query는 `*_ENC`·`*_HASH` 컬럼만 쓰고, 암호화·복호화·해시·마스킹은 Service에서 공통 인프라 `common/crypto.js`로 합니다. 관리자 Query는 `PWD_HASH`·`*_HASH`·`REFRESH_HASH`·`PUSH_TOKEN`을 조회하지 않습니다.
 
@@ -1837,54 +1875,60 @@
 |  | `Query_A_Dawon_AUT_DEV_LST_030000_000003` | 대상 세션 잠금 조회 (본인, FOR UPDATE) | TB_USER_SESSION | SELECT |
 |  | `Query_A_Dawon_AUT_DEV_LST_030000_000004` | 세션 종료 (LOGOUT, 종료 사유) | TB_USER_SESSION | UPDATE |
 | `A_Dawon_MBR_INV_REG_020000` | `Query_A_Dawon_MBR_INV_REG_020000_000001` | 초대 코드 중복 확인 | TB_USER_INVITE | SELECT |
-|  | `Query_A_Dawon_MBR_INV_REG_020000_000002` | 초대 등록 | TB_USER_INVITE | INSERT |
-|  | `Query_A_Dawon_MBR_INV_REG_020000_000003` | 내 초대 목록 (상태·가입자 이름, 페이징) | TB_USER_INVITE, TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_INV_REG_020000_000002` | 초대 등록 (7일) | TB_USER_INVITE | INSERT |
+|  | `Query_A_Dawon_MBR_INV_REG_020000_000003` | 내 초대 목록 (그룹 이름, 가입자 대화명, 최근 100건) | TB_MEMBER_GROUP, TB_USER_INVITE, TB_USER | SELECT |
 |  | `Query_A_Dawon_MBR_INV_REG_020000_000004` | 당일 발급 건수 | TB_USER_INVITE | SELECT |
-|  | `Query_A_Dawon_MBR_INV_REG_020000_000005` | 초대 잠금 조회 (본인·발급 상태, FOR UPDATE) | TB_USER_INVITE | SELECT |
+|  | `Query_A_Dawon_MBR_INV_REG_020000_000005` | 초대 잠금 조회 (본인·발급 상태·기한 안, FOR UPDATE) | TB_USER_INVITE | SELECT |
 |  | `Query_A_Dawon_MBR_INV_REG_020000_000006` | 초대 취소 (CANCELED) | TB_USER_INVITE | UPDATE |
-|  | `Query_A_Dawon_MBR_INV_REG_020000_000007` | 그룹 역할 확인 (OWNER·ADMIN, 내 행 ACCEPTED) | TB_MEMBER_GROUP | SELECT |
-|  | `Query_A_Dawon_MBR_INV_REG_020000_000008` | 업체 역할 확인 (OWNER·MANAGER, 활동·수락 구성원) | TB_DLV_COMPANY_MBR | SELECT |
-|  | `Query_A_Dawon_MBR_INV_REG_020000_000009` | 거래처 확인 (내가 활동·수락한 사장·관리자인 업체의 사용 중 거래처) | TB_DLV_PARTNER, TB_DLV_COMPANY_MBR | SELECT |
+|  | `Query_A_Dawon_MBR_INV_REG_020000_000007` | 내가 초대할 수 있는 그룹 (그룹장·관리자, 내 행 ACCEPTED) | TB_MEMBER_GROUP | SELECT |
+|  | `Query_A_Dawon_MBR_INV_REG_020000_000008` | (폐지 2027-01-02, D-72 — 만들지 않음) 업체 역할 확인 (OWNER·MANAGER, 활동·수락 구성원) | TB_DLV_COMPANY_MBR | SELECT |
+|  | `Query_A_Dawon_MBR_INV_REG_020000_000009` | (폐지 2027-01-02, D-72 — 만들지 않음) 거래처 확인 (내가 활동·수락한 사장·관리자인 업체의 사용 중 거래처) | TB_DLV_PARTNER, TB_DLV_COMPANY_MBR | SELECT |
+|  | `Query_A_Dawon_MBR_INV_REG_020000_000010` | 내 행 잠금과 표시 이름 (하루 한도를 정확히 세기 위해 한 줄로 세움, FOR UPDATE) | TB_USER | SELECT |
 | `A_Dawon_MBR_INV_LST_020100` | `Query_A_Dawon_MBR_INV_LST_020100_000001` | 받은 그룹 가입 요청 목록 (REQUESTED, 그룹명·요청자 이름) | TB_MEMBER_GROUP, TB_USER | SELECT |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000002` | 받은 업체 구성원 요청 목록 (REQUESTED, 업체명·역할) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000003` | 받은 거래처 소속 요청 목록 (REQUESTED, 거래처명·업체명·역할) | TB_DLV_PARTNER_MBR, TB_DLV_PARTNER, TB_DLV_COMPANY | SELECT |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000004` | 수락 대기 건수 (그룹·업체·거래처 합계) | TB_MEMBER_GROUP, TB_DLV_COMPANY_MBR, TB_DLV_PARTNER_MBR | SELECT |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000002` | (폐지 2027-01-02, D-72 — 만들지 않음) 받은 업체 구성원 요청 목록 (REQUESTED, 업체명·역할) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000003` | (폐지 2027-01-02, D-72 — 만들지 않음) 받은 거래처 소속 요청 목록 (REQUESTED, 거래처명·업체명·역할) | TB_DLV_PARTNER_MBR, TB_DLV_PARTNER, TB_DLV_COMPANY | SELECT |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000004` | 수락 대기 건수 (그룹 가입 요청) | TB_MEMBER_GROUP | SELECT |
 |  | `Query_A_Dawon_MBR_INV_LST_020100_000005` | 그룹 요청 잠금 조회 (본인 행, FOR UPDATE) | TB_MEMBER_GROUP | SELECT |
 |  | `Query_A_Dawon_MBR_INV_LST_020100_000006` | 그룹 가입 수락·거절 (ACCEPTED·REJECTED, 수락일시) | TB_MEMBER_GROUP | UPDATE |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000007` | 업체 요청 잠금 조회 (본인 행, 업체 상태·공지방ID, FOR UPDATE) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000008` | 업체 구성원 수락·거절 (ACCEPTED·ACTIVE_YN=Y / REJECTED) | TB_DLV_COMPANY_MBR | UPDATE |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000009` | 거래처 요청 잠금 조회 (본인 행, 거래처 방ID, FOR UPDATE) | TB_DLV_PARTNER_MBR, TB_DLV_PARTNER | SELECT |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000010` | 거래처 소속 수락·거절 (ACCEPTED·ACTIVE_YN=Y / REJECTED) | TB_DLV_PARTNER_MBR | UPDATE |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000011` | 업무 방 참여자 등록 (퇴장 회원은 재입장) | TB_CHAT_ROOM_MBR | INSERT |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000012` | 입장 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
-|  | `Query_A_Dawon_MBR_INV_LST_020100_000013` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000007` | (폐지 2027-01-02, D-72 — 만들지 않음) 업체 요청 잠금 조회 (본인 행, 업체 상태·공지방ID, FOR UPDATE) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000008` | (폐지 2027-01-02, D-72 — 만들지 않음) 업체 구성원 수락·거절 (ACCEPTED·ACTIVE_YN=Y / REJECTED) | TB_DLV_COMPANY_MBR | UPDATE |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000009` | (폐지 2027-01-02, D-72 — 만들지 않음) 거래처 요청 잠금 조회 (본인 행, 거래처 방ID, FOR UPDATE) | TB_DLV_PARTNER_MBR, TB_DLV_PARTNER | SELECT |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000010` | (폐지 2027-01-02, D-72 — 만들지 않음) 거래처 소속 수락·거절 (ACCEPTED·ACTIVE_YN=Y / REJECTED) | TB_DLV_PARTNER_MBR | UPDATE |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000011` | (폐지 2027-01-02, D-72 — 만들지 않음) 업무 방 참여자 등록 (퇴장 회원은 재입장) | TB_CHAT_ROOM_MBR | INSERT |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000012` | (폐지 2027-01-02, D-72 — 만들지 않음) 입장 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
+|  | `Query_A_Dawon_MBR_INV_LST_020100_000013` | (폐지 2027-01-02, D-72 — 만들지 않음) 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_A_Dawon_MBR_INV_LST_020100_000014` | 요청자 알림 등록 (수락·거절 결과) | TB_NOTICE_MSG | INSERT |
-| `A_Dawon_MBR_FRD_LST_030000` | `Query_A_Dawon_MBR_FRD_LST_030000_000001` | 친구 목록 (두 행 ACCEPTED, 이름·별명·즐겨찾기, 숨김 제외) | TB_USER_FRIEND, TB_USER | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_LST_030000_000002` | 받은 요청 목록 (RECEIVED) | TB_USER_FRIEND, TB_USER | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_LST_030000_000003` | 보낸 요청 목록 (REQUESTED, 상대 거절도 요청됨 표시) | TB_USER_FRIEND, TB_USER | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_LST_030000_000004` | 차단 목록 (BLOCKED) | TB_USER_FRIEND, TB_USER | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_LST_030000_000005` | 받은 요청 건수 | TB_USER_FRIEND | SELECT |
+| `A_Dawon_MBR_FRD_LST_030000` | `Query_A_Dawon_MBR_FRD_LST_030000_000001` | 관계 목록 (내 행 상태별, 상대 행 상태 포함) | TB_USER_FRIEND, TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_LST_030000_000002` | (폐지 2027-01-02, D-72 — 만들지 않음) 받은 요청 목록 (RECEIVED) | TB_USER_FRIEND, TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_LST_030000_000003` | (폐지 2027-01-02, D-72 — 만들지 않음) 보낸 요청 목록 (REQUESTED, 상대 거절도 요청됨 표시) | TB_USER_FRIEND, TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_LST_030000_000004` | (폐지 2027-01-02, D-72 — 만들지 않음) 차단 목록 (BLOCKED) | TB_USER_FRIEND, TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_LST_030000_000005` | 받은 요청 건수 (친구 요청·그룹 가입 요청, 메뉴 배지) | TB_USER_FRIEND, TB_USER, TB_MEMBER_GROUP | SELECT |
 |  | `Query_A_Dawon_MBR_FRD_LST_030000_000006` | 관계 두 행 잠금 조회 (FOR UPDATE) | TB_USER_FRIEND | SELECT |
 |  | `Query_A_Dawon_MBR_FRD_LST_030000_000007` | 두 행 수락 (ACCEPTED, 수락일시) | TB_USER_FRIEND | UPDATE |
 |  | `Query_A_Dawon_MBR_FRD_LST_030000_000008` | 내 행 상태 갱신 (거절·차단) | TB_USER_FRIEND | UPDATE |
-|  | `Query_A_Dawon_MBR_FRD_LST_030000_000009` | 두 행 논리 삭제 (요청 취소·친구 삭제·차단 해제) | TB_USER_FRIEND | UPDATE |
+|  | `Query_A_Dawon_MBR_FRD_LST_030000_000009` | 한 행 논리 삭제 (요청 취소·친구 삭제·차단 해제) | TB_USER_FRIEND | UPDATE |
 |  | `Query_A_Dawon_MBR_FRD_LST_030000_000010` | 내 행 설정 갱신 (별명·즐겨찾기·숨김) | TB_USER_FRIEND | UPDATE |
 |  | `Query_A_Dawon_MBR_FRD_LST_030000_000011` | 신고 등록 | TB_USER_REPORT | INSERT |
 |  | `Query_A_Dawon_MBR_FRD_LST_030000_000012` | 알림 등록 (친구 수락 안내) | TB_NOTICE_MSG | INSERT |
 |  | `Query_A_Dawon_MBR_FRD_LST_030000_000013` | 신고 중복·당일 건수 확인 (같은 대상 24시간) | TB_USER_REPORT | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_LST_030000_000014` | 내 행 잠금과 표시 이름 (같은 회원의 신고·수락을 한 줄로 세움, FOR UPDATE) | TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_LST_030000_000015` | 신고 접수 알림을 받을 직원 관리자 (신고한 사람과 신고당한 사람 제외) | TB_USER | SELECT |
 | `A_Dawon_MBR_FRD_REG_030100` | `Query_A_Dawon_MBR_FRD_REG_030100_000001` | 회원 찾기 (MOBILE_HASH, 번호 찾기 허용, ACTIVE) | TB_USER | SELECT |
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000002` | 회원 찾기 (EMAIL_HASH, ACTIVE) | TB_USER | SELECT |
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000003` | 회원 찾기 (FRIEND_CD, ACTIVE) | TB_USER | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_REG_030100_000004` | 연락처 일치 회원 (MOBILE_HASH IN, 번호 찾기 허용, 최대 500) | TB_USER | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_REG_030100_000005` | 관계 상태 조회 (대상 회원 목록, 내 행·상대 행) | TB_USER_FRIEND | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_REG_030100_000006` | 보낸 요청 건수 (당일·대기 중) | TB_USER_FRIEND | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_REG_030100_000007` | 친구 요청 제한 확인 (FRIEND_REQ_LIMIT_DT) | TB_USER | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_REG_030100_000008` | 관계 두 행 잠금 조회 (FOR UPDATE) | TB_USER_FRIEND | SELECT |
-|  | `Query_A_Dawon_MBR_FRD_REG_030100_000009` | 친구 요청 두 행 등록 (삭제·거절 30일 경과 행은 재요청으로 갱신) | TB_USER_FRIEND | INSERT |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000004` | (폐지 2027-01-02, D-72 — 만들지 않음) 연락처 일치 회원 (MOBILE_HASH IN, 번호 찾기 허용, 최대 500) | TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000005` | 관계 상태 조회 (내 행·상대 행) | TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000006` | 보낸 요청 건수 (당일·답을 기다리는 것) | TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000007` | 내 표시 이름과 친구 요청 제한 확인 (FRIEND_REQ_LIMIT_DT) | TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000008` | 관계 두 행 잠금 조회 (지운 행 포함, 거절 30일·취소 24시간 경과 여부, FOR UPDATE) | TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000009` | 친구 요청 한 행 등록 (지웠거나 거절한 행은 다시 씀) | TB_USER_FRIEND | INSERT |
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000010` | 상대 요청 자동 수락 (두 행 ACCEPTED) | TB_USER_FRIEND | UPDATE |
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000011` | 알림 등록 (요청 받음·수락) | TB_NOTICE_MSG | INSERT |
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000012` | 내 친구 코드·번호 찾기 허용 조회 | TB_USER | SELECT |
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000013` | 번호로 찾기 허용 변경 | TB_USER | UPDATE |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000014` | 두 회원 잠금 (서로 동시에 요청해도 한 줄로 처리, FOR UPDATE) | TB_USER | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000015` | 같은 대화방에 함께 있는지 | TB_CHAT_ROOM_MBR, TB_CHAT_ROOM | SELECT |
+|  | `Query_A_Dawon_MBR_FRD_REG_030100_000016` | 같은 그룹 회원인지 (둘 다 수락) | TB_MEMBER_GROUP | SELECT |
 
 ### 6.9 WEB 일반 사용자 회원·인증·친구 (115개)
 
@@ -2357,13 +2401,13 @@
 
 | 구분 | 화면(FE) | BE | Query |
 |---|---|---|---|
-| APP | 8 | 8 | 73 |
+| APP | 8 | 8 | 95 |
 | WEB 일반 사용자 | 8 | 8 | 137 |
 | WEB 관리자 | 8 | 8 | 73 |
 | APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 154 |
 | WEB 일반 사용자 확장 | 14 | 14 | 224 |
 | WEB 관리자 확장 | 14 | 14 | 80 |
-| APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 102 |
+| APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 108 |
 | WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 115 |
 | WEB 관리자 회원·인증·친구 | 8 | 8 | 48 |
 | WEB 관리자 시스템 관리 (`SYS`) | 4 | 4 | 43 |
@@ -2375,11 +2419,11 @@
 | 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
 | 약관 조회 (D-61) | 3 | 3 | 10 |
 | 회원 탈퇴 (D-70) | 3 | 3 | 10 |
-| **합계** | **124** | **1251** | **1279** |
+| **합계** | **124** | **124** | **1279** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
-| **현재 쓰는 것** | **88** | **88** | **780** |
+| **현재 쓰는 것** | **88** | **88** | **771** |
 
-- iOS(D-72) 26개(FE·BE)와 Query 232개는 안드로이드와 같은 번호라 위 표에 넣지 않고 §11에 둡니다. 더하면 현재 쓰는 것은 **114개 화면**입니다.
+- iOS(D-72) 26개(FE·BE)와 Query 260개는 안드로이드와 같은 번호라 위 표에 넣지 않고 §11에 둡니다. 더하면 현재 쓰는 것은 **114개 화면**입니다.
 
 ## 8. 변경 이력
 
@@ -2439,6 +2483,7 @@
 | 2027-01-01 | 관리자 운영 7-3(D-68): `W_Dawon_MBR_INV_REG_520000`·`W_Dawon_MBR_INV_LST_520100`·`W_Dawon_MBR_FRD_LST_530000`·`W_Dawon_MBR_FRD_REG_530100` FE·BE 개발 완료 — WEB 관리자 화면 모두 완료. `W_Dawon_MBR_GRP_REG_010100` 그룹 초대 제한, `W_Dawon_MBR_FRD_LST_030000` 신고 접수 알림. Query 2개 신규·2개 폐지. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1241개 (현재 쓰는 것 85개·770개) | Claude Code |
 | 2027-01-01 | 회원 탈퇴(D-70): `W_Dawon_MBR_PRF_DEL_040100`·`W_Dawon_MBR_PRF_DEL_540100` FE·BE 개발 완료, `A_Dawon_MBR_PRF_DEL_040100` 명세 작성 — API 9개, Query 10개, 공통 `common/mbr/withdraw.js`. 합계 FE/BE 124개·Query 1251개 (현재 쓰는 것 88개·780개) | Claude Code |
 | 2027-01-01 | 앱 분리(D-72): 안드로이드(`A_`)와 iOS(`I_`)로 나누고 iOS 26개 신규 채번(§11), 앱 API 주소 `/api/app/` → `/api/android/`, REST API ID 추가. 안드로이드 인증·약관 5개 화면 FE·BE 개발 완료 | Claude Code |
+| 2027-01-02 | 안드로이드 9-2단계(D-72): 친구·그룹·초대·대화 9개 화면 FE·BE 개발 완료, 9개의 API·Query 목록을 구현에 맞춤. 신규 화면 채번 없음, 합계 FE/BE 124개·Query 1279개 (현재 쓰는 것 88개·771개) | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 
@@ -2651,20 +2696,20 @@
 | 2 | `I_Dawon_AUT_LGN_DTL_020000` | 로그인 | `A_Dawon_AUT_LGN_DTL_020000` | `USER` | 12 |
 | 3 | `I_Dawon_AUT_LGN_UPD_020100` | 이메일 찾기·비밀번호 변경 | `A_Dawon_AUT_LGN_UPD_020100` | `USER` | 18 |
 | 4 | `I_Dawon_AUT_SGN_REG_010000` | 회원 가입 | `A_Dawon_AUT_SGN_REG_010000` | `USER` | 19 |
-| 5 | `I_Dawon_CHT_ROM_DTL_020000` | 실시간 대화방 메인 | `A_Dawon_CHT_ROM_DTL_020000` | `USER` | 31 |
+| 5 | `I_Dawon_CHT_ROM_DTL_020000` | 실시간 대화방 메인 | `A_Dawon_CHT_ROM_DTL_020000` | `USER` | 40 |
 | 6 | `I_Dawon_CHT_ROM_LST_010000` | 대화방 목록 | `A_Dawon_CHT_ROM_LST_010000` | `USER` | 2 |
-| 7 | `I_Dawon_CHT_ROM_REG_010100` | 1대1 및 N대N 대화방 개설 | `A_Dawon_CHT_ROM_REG_010100` | `USER` | 7 |
+| 7 | `I_Dawon_CHT_ROM_REG_010100` | 1대1 및 N대N 대화방 개설 | `A_Dawon_CHT_ROM_REG_010100` | `USER` | 11 |
 | 8 | `I_Dawon_HOM_MYP_DSH_020000` | 회원 홈 | `A_Dawon_HOM_MYP_DSH_020000` | `USER` | 6 |
 | 9 | `I_Dawon_HOM_PLT_DTL_010100` | 플랫폼 상세 | `A_Dawon_HOM_PLT_DTL_010100` | `USER` | 5 |
 | 10 | `I_Dawon_HOM_PLT_LST_010000` | 공간다원 홈 | `A_Dawon_HOM_PLT_LST_010000` | `USER` | 7 |
 | 11 | `I_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | `A_Dawon_HOM_STF_DSH_030000` | `STAFF` | 5 |
 | 12 | `I_Dawon_HOM_TRM_LST_040000` | 약관 조회 | `A_Dawon_HOM_TRM_LST_040000` | `USER` | 1 |
-| 13 | `I_Dawon_MBR_FRD_LST_030000` | 친구 목록 | `A_Dawon_MBR_FRD_LST_030000` | `USER` | 13 |
-| 14 | `I_Dawon_MBR_FRD_REG_030100` | 친구 찾기·요청 | `A_Dawon_MBR_FRD_REG_030100` | `USER` | 13 |
-| 15 | `I_Dawon_MBR_GRP_LST_010000` | 회원 그룹 목록 | `A_Dawon_MBR_GRP_LST_010000` | `USER` | 2 |
-| 16 | `I_Dawon_MBR_GRP_REG_010100` | 회원 및 그룹 등록 | `A_Dawon_MBR_GRP_REG_010100` | `USER` | 5 |
+| 13 | `I_Dawon_MBR_FRD_LST_030000` | 친구 목록 | `A_Dawon_MBR_FRD_LST_030000` | `USER` | 15 |
+| 14 | `I_Dawon_MBR_FRD_REG_030100` | 친구 찾기·요청 | `A_Dawon_MBR_FRD_REG_030100` | `USER` | 16 |
+| 15 | `I_Dawon_MBR_GRP_LST_010000` | 회원 그룹 목록 | `A_Dawon_MBR_GRP_LST_010000` | `USER` | 7 |
+| 16 | `I_Dawon_MBR_GRP_REG_010100` | 회원 및 그룹 등록 | `A_Dawon_MBR_GRP_REG_010100` | `USER` | 9 |
 | 17 | `I_Dawon_MBR_INV_LST_020100` | 받은 초대·소속 수락 | `A_Dawon_MBR_INV_LST_020100` | `USER` | 14 |
-| 18 | `I_Dawon_MBR_INV_REG_020000` | 회원 초대 | `A_Dawon_MBR_INV_REG_020000` | `USER` | 9 |
+| 18 | `I_Dawon_MBR_INV_REG_020000` | 회원 초대 | `A_Dawon_MBR_INV_REG_020000` | `USER` | 10 |
 | 19 | `I_Dawon_MBR_NTC_LST_050000` | 알림함 | `A_Dawon_MBR_NTC_LST_050000` | `USER` | 6 |
 | 20 | `I_Dawon_MBR_PRF_DEL_040100` | 회원 탈퇴 | `A_Dawon_MBR_PRF_DEL_040100` | `USER` | 2 |
 | 21 | `I_Dawon_MBR_PRF_UPD_040000` | 회원 정보·사업자 정보 | `A_Dawon_MBR_PRF_UPD_040000` | `USER` | 7 |

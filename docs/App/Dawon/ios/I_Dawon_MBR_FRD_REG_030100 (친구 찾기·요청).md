@@ -29,7 +29,7 @@
 | Service | `Service_I_Dawon_MBR_FRD_REG_030100` | `App/Dawon/ios/service/mbr/Service_I_Dawon_MBR_FRD_REG_030100.js` |
 | Query 파일 | `Query_I_Dawon_MBR_FRD_REG_030100` | `App/Dawon/ios/Query/mbr/Query_I_Dawon_MBR_FRD_REG_030100.js` |
 
-- Query 13개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
+- Query 16개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
 
 ## 3. 입출력 스펙
 

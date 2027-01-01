@@ -29,7 +29,7 @@
 | Service | `Service_I_Dawon_CHT_ROM_REG_010100` | `App/Dawon/ios/service/cht/Service_I_Dawon_CHT_ROM_REG_010100.js` |
 | Query 파일 | `Query_I_Dawon_CHT_ROM_REG_010100` | `App/Dawon/ios/Query/cht/Query_I_Dawon_CHT_ROM_REG_010100.js` |
 
-- Query 7개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
+- Query 11개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
 
 ## 3. 입출력 스펙
 

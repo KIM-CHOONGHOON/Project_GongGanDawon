@@ -32,34 +32,43 @@
 | Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000001` | 참여자 여부 확인 (방 운영 중 DEL_YN='N', 내 행 LEAVE_YN='N') |
 | Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000002` | 대화방 정보·참여자 조회 (방 종류·내 알림 단계·종료 여부) |
 | Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000003` | 메시지 목록 (beforeMsgId 기준 30건, 파일 상태·만료일시) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000004` | 메시지 등록 (TEXT·FILE) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000004` | 메시지 등록 (TEXT·FILE·SYSTEM) |
 | Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000005` | 대화방 최근 메시지 갱신 |
 | Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000006` | 읽음 위치 갱신 |
 | Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000007` | 현황 요약 바 집계 |
 | Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000008` | 친구 여부 확인 (대상 목록, 두 행 ACCEPTED·차단 여부) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000009` | 내 방별 알림 단계 갱신 (NOTI_LEVEL_CD·NOTI_YN) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000010` | 초대 참여자 등록 (퇴장 회원은 재입장) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000011` | 초대 시스템 메시지 등록 |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000012` | 거래처 방 정보 조회 (ROOM_ID 기준 거래처·업체·업체 설정) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000013` | 보낸 사람 거래처 소속 확인 (활동·수락) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000014` | 업체 사장·관리자 목록 (활동·수락, 확인 카드 대상) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000015` | 거래처·별칭 사전 조회 (업체 단위, 사용 중) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000016` | 약속어 키워드 조회 (시스템 기본 + 업체) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000017` | 분석 이력 등록 (메시지ID 연결) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000018` | 분석 이력 잠금 조회 (FOR UPDATE) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000019` | 분석 이력 확정·거절 갱신 |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000020` | 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호 포함) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000022` | 요청 품목 등록 |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000023` | 요청 단위 종류 등록 |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000024` | 배송 상태 이력 등록 |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000025` | 배송 카드 메시지 등록 (MSG_TYPE=DLV) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000026` | 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000009` | (폐지 2027-01-02, D-72 — 만들지 않음) 내 방별 알림 단계 갱신 (NOTI_LEVEL_CD·NOTI_YN) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000010` | (폐지 2027-01-02, D-72 — 만들지 않음) 초대 참여자 등록 (퇴장 회원은 재입장) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000011` | (폐지 2027-01-02, D-72 — 만들지 않음) 초대 시스템 메시지 등록 |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000012` | (폐지 2027-01-02, D-72 — 만들지 않음) 거래처 방 정보 조회 (ROOM_ID 기준 거래처·업체·업체 설정) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000013` | (폐지 2027-01-02, D-72 — 만들지 않음) 보낸 사람 거래처 소속 확인 (활동·수락) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000014` | (폐지 2027-01-02, D-72 — 만들지 않음) 업체 사장·관리자 목록 (활동·수락, 확인 카드 대상) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000015` | (폐지 2027-01-02, D-72 — 만들지 않음) 거래처·별칭 사전 조회 (업체 단위, 사용 중) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000016` | (폐지 2027-01-02, D-72 — 만들지 않음) 약속어 키워드 조회 (시스템 기본 + 업체) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000017` | (폐지 2027-01-02, D-72 — 만들지 않음) 분석 이력 등록 (메시지ID 연결) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000018` | (폐지 2027-01-02, D-72 — 만들지 않음) 분석 이력 잠금 조회 (FOR UPDATE) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000019` | (폐지 2027-01-02, D-72 — 만들지 않음) 분석 이력 확정·거절 갱신 |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000020` | (폐지 2027-01-02, D-72 — 만들지 않음) 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000021` | (폐지 2027-01-02, D-72 — 만들지 않음) 배송 요청 등록 (전표번호 포함) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000022` | (폐지 2027-01-02, D-72 — 만들지 않음) 요청 품목 등록 |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000023` | (폐지 2027-01-02, D-72 — 만들지 않음) 요청 단위 종류 등록 |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000024` | (폐지 2027-01-02, D-72 — 만들지 않음) 배송 상태 이력 등록 |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000025` | (폐지 2027-01-02, D-72 — 만들지 않음) 배송 카드 메시지 등록 (MSG_TYPE=DLV) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000026` | (폐지 2027-01-02, D-72 — 만들지 않음) 당일 현황 집계 (요청·취소·미배차 건수, 크기별 수거·배송 완료 합계) |
 | Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000027` | 할 일 탭 목록 (팀·참석자 확인 현황) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000028` | 배송 탭 목록 (이 거래처 방의 요청, 전표·품목·종류·상태) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000029` | 파일 탭 목록 (대화·업무 파일, 만료 상태) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000030` | 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) |
-| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000031` | 파일 조회 (다운로드 권한·만료 확인) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000028` | (폐지 2027-01-02, D-72 — 만들지 않음) 배송 탭 목록 (이 거래처 방의 요청, 전표·품목·종류·상태) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000029` | (폐지 2027-01-02, D-72 — 만들지 않음) 파일 탭 목록 (대화·업무 파일, 만료 상태) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000030` | (폐지 2027-01-02, D-72 — 만들지 않음) 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000031` | (폐지 2027-01-02, D-72 — 만들지 않음) 파일 조회 (다운로드 권한·만료 확인) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000032` | 내 방 대화명 갱신 (ROOM_NICK_NM, D-32) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000033` | 내 기본 대화명 갱신 (NICK_NM, D-32) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000034` | 이후 메시지 (재연결 보충, afterMsgId, 최대 200건) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000035` | 참여자별 안 읽은 수 (room:updated 발신용) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000036` | 대화방 나가기 (회원 그룹방·직원 상담방, D-32) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000057` | 방 이름 변경 (D-34) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000062` | 나간 회원이 맡은 업무의 참석자 상태 (전체 상태 다시 계산용, FOR UPDATE) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000063` | 업무 전체 상태 갱신 (대화방 나가기 뒤) |
+| Query | `Query_A_Dawon_CHT_ROM_DTL_020000_000064` | 참여자와 나의 친구 관계 |
 
 ## 3. 입출력 스펙
 
@@ -165,6 +174,15 @@
 - 초기 정보에 `room.closedYn` 추가. 종료된 방은 입력창 대신 `#3D2B1F` 10% 안내 바 "운영이 종료된 대화방입니다" (조회는 가능).
 - `room:join`·`message:send`·모든 신규 API는 `_000001`로 방 운영(`DEL_YN='N'`)·내 행(`LEAVE_YN='N'`)을 다시 확인합니다. 실패 시 `4030`, 소켓 ack `{ error:'4030', reason:'ROOM_CLOSED' | 'LEFT' }`.
 
+### 3.99 개발 결과 (2027-01-02, 9-2단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 대화만 크게 보이고, 참여자·내 대화명·방 이름·할 일·나가기는 오른쪽 위 "대화방 정보"로 옮겼습니다. 같은 사람이 같은 분에 쓴 글은 이름과 시각을 한 번만 보입니다. 위로 밀면 지난 글을 30건씩 이어 읽고, 그동안 온 글은 "새 메시지 n" 단추로 알립니다.
+- **보내기**: 8초 안에 답이 없으면 마지막으로 받은 글 뒤(`afterMsgId`)를 먼저 확인해, 이미 저장된 글이면 다시 보내지 않습니다. 실패한 글은 그 자리에서 다시 보내거나 지울 수 있습니다.
+- **다시 연결**: 끊긴 동안의 글을 모두 받아 채웁니다. 화면이 보이고 맨 아래를 볼 때만 읽음으로 알립니다.
+- 할 일은 보기만 되고, 일정 상세·등록은 9-3단계에서 연결합니다. 첨부·초대·알림 단계·파일 탭은 웹과 같이 만들지 않았습니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_CHT_ROM_DTL_020000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 7개: `GET /` · `GET /messages` · `GET /tasks` · `PUT /read` · `PUT /nick` · `PUT /room-name` · `PUT /leave`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -231,3 +249,4 @@
 | 2026-12-27 | 수정 | D-45·D-49 결정 기록: APP 코드 개발 때 `W_Dawon_CHT_ROM_DTL_020000` §3.8의 확정 사항을 같게 적용 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_CHT_ROM_DTL_020000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-2단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

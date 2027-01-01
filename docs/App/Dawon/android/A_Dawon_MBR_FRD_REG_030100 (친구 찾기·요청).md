@@ -45,16 +45,19 @@
 | Query | `Query_A_Dawon_MBR_FRD_REG_030100_000001` | 회원 찾기 (MOBILE_HASH, 번호 찾기 허용, ACTIVE) |
 | Query | `Query_A_Dawon_MBR_FRD_REG_030100_000002` | 회원 찾기 (EMAIL_HASH, ACTIVE) |
 | Query | `Query_A_Dawon_MBR_FRD_REG_030100_000003` | 회원 찾기 (FRIEND_CD, ACTIVE) |
-| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000004` | 연락처 일치 회원 (MOBILE_HASH IN, 번호 찾기 허용, 최대 500) |
-| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000005` | 관계 상태 조회 (대상 회원 목록, 내 행·상대 행) |
-| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000006` | 보낸 요청 건수 (당일·대기 중) |
-| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000007` | 친구 요청 제한 확인 (FRIEND_REQ_LIMIT_DT) |
-| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000008` | 관계 두 행 잠금 조회 (FOR UPDATE) |
-| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000009` | 친구 요청 두 행 등록 (삭제·거절 30일 경과 행은 재요청으로 갱신) |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000004` | (폐지 2027-01-02, D-72 — 만들지 않음) 연락처 일치 회원 (MOBILE_HASH IN, 번호 찾기 허용, 최대 500) |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000005` | 관계 상태 조회 (내 행·상대 행) |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000006` | 보낸 요청 건수 (당일·답을 기다리는 것) |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000007` | 내 표시 이름과 친구 요청 제한 확인 (FRIEND_REQ_LIMIT_DT) |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000008` | 관계 두 행 잠금 조회 (지운 행 포함, 거절 30일·취소 24시간 경과 여부, FOR UPDATE) |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000009` | 친구 요청 한 행 등록 (지웠거나 거절한 행은 다시 씀) |
 | Query | `Query_A_Dawon_MBR_FRD_REG_030100_000010` | 상대 요청 자동 수락 (두 행 ACCEPTED) |
 | Query | `Query_A_Dawon_MBR_FRD_REG_030100_000011` | 알림 등록 (요청 받음·수락) |
 | Query | `Query_A_Dawon_MBR_FRD_REG_030100_000012` | 내 친구 코드·번호 찾기 허용 조회 |
 | Query | `Query_A_Dawon_MBR_FRD_REG_030100_000013` | 번호로 찾기 허용 변경 |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000014` | 두 회원 잠금 (서로 동시에 요청해도 한 줄로 처리, FOR UPDATE) |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000015` | 같은 대화방에 함께 있는지 |
+| Query | `Query_A_Dawon_MBR_FRD_REG_030100_000016` | 같은 그룹 회원인지 (둘 다 수락) |
 
 ## 3. 입출력 스펙
 
@@ -120,6 +123,12 @@
 **처리 순서 (Service)**
 1. `_000013`
 
+### 3.99 개발 결과 (2027-01-02, 9-2단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 찾는 방법을 고르지 않습니다. 입력한 값이 번호·이메일·친구 코드(8자리) 가운데 무엇인지 앱이 알아내고, 전체가 맞지 않으면 요청을 보내지 않고 안내합니다. 대화방·그룹에서 들어오면 찾기 없이 인사말과 요청만 보입니다. 내 친구 코드는 휴대전화의 공유 창으로 보냅니다. **주소록 권한은 묻지 않습니다**(연락처로 찾기 보류).
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_MBR_FRD_REG_030100`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 4개: `POST /search` · `POST /` · `GET /me` · `PUT /me`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -153,3 +162,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_MBR_FRD_REG_030100` → `A_Dawon_MBR_FRD_REG_030100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | D-64: WEB 개발 기준을 앱에도 적용 — 개발할 때 `W_Dawon_MBR_FRD_REG_030100`의 "개발 반영 (D-64)"과 `11_FRIEND_CHAT.md` §11을 따름 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_MBR_FRD_REG_030100` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-2단계). Query 목록을 실제 구현에 맞춤 | Claude Code |
