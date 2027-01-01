@@ -42,9 +42,9 @@
 | Route | `Route_W_Dawon_TSK_CAL_LST_540000` | `backend/src/routes/web/admin/dawon/tsk/Route_W_Dawon_TSK_CAL_LST_540000.js` |
 | Service | `Service_W_Dawon_TSK_CAL_LST_540000` | `backend/src/services/web/admin/dawon/tsk/Service_W_Dawon_TSK_CAL_LST_540000.js` |
 | Query 파일 | `Query_W_Dawon_TSK_CAL_LST_540000` | `backend/src/queries/web/admin/dawon/tsk/Query_W_Dawon_TSK_CAL_LST_540000.js` |
-| Query | `Query_W_Dawon_TSK_CAL_LST_540000_000001` | 팀 일정 목록 (기간, 확인 현황) |
-| Query | `Query_W_Dawon_TSK_CAL_LST_540000_000002` | 팀별 일정·확인률 집계 (기간, 페이징) |
-| Query | `Query_W_Dawon_TSK_CAL_LST_540000_000003` | 팀별 집계 건수 |
+| Query | `Query_W_Dawon_TSK_CAL_LST_540000_000001` | 팀 일정 목록 (기간, 확인·완료 인원, 최대 200건) |
+| Query | `Query_W_Dawon_TSK_CAL_LST_540000_000002` | 팀별 일정·참석 확인·완료 집계 (기간, 팀 이름·대화방 이름, 전체 건수, 페이징) |
+| Query | `Query_W_Dawon_TSK_CAL_LST_540000_000003` | (폐지 2027-01-01, D-67 — `_000002`에 합침) 팀별 집계 건수 |
 
 ## 3. 입출력 스펙
 
@@ -68,6 +68,14 @@
 
 **처리 순서 (Service)**
 1. `_000001`
+
+### 3.3 개발 반영 (D-67)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/08_TEAM_SCHEDULE.md` §7.
+
+- 기간에 하루라도 걸친 일정을 셉니다. 기본 오늘부터 7일, 최대 31일(`COM_E_0016`). 조건은 기간과 검색어(팀·대화방 이름)입니다.
+- `mbrCnt`는 일정마다 더한 참석자 수이고 대화방을 나간 사람은 뺍니다. `confirmRate`는 그중 참석으로 답한 비율, `doneRate`는 전체 상태가 완료인 일정의 비율입니다.
+- 한 팀의 일정은 200건까지 보입니다. 자동 갱신은 두지 않았습니다.
 
 ## 4. 연관 테이블
 
@@ -98,3 +106,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_TSK_CAL_LST_540000` → `W_MeerKat_TSK_CAL_LST_540000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_TSK_CAL_LST_540000` → `W_Dawon_TSK_CAL_LST_540000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
+| 2027-01-01 | 수정 | D-67: Frontend·Backend 개발 완료 (API 2개). Query `_000003`은 `_000002`에 합쳐 폐지 | Claude Code |

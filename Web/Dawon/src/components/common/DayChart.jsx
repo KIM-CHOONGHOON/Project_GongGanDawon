@@ -47,12 +47,12 @@ export function KpiCards({ items }) {
   );
 }
 
-/** 기간 두 칸 (최대 90일) */
-export function PeriodFields({ value, onChange }) {
+/** 기간 두 칸 — maxDays 는 안내 글에만 씀(확인은 서버) */
+export function PeriodFields({ value, onChange, maxDays = 90 }) {
   return (
     <>
       <label className={ui.field}><span className={ui.fieldLabel}>시작일</span><input className={ui.input} type="date" required value={value.fromDt} max={value.toDt} onChange={(e) => onChange({ ...value, fromDt: e.target.value })} /></label>
-      <label className={ui.field}><span className={ui.fieldLabel}>종료일 (최대 90일)</span><input className={ui.input} type="date" required value={value.toDt} min={value.fromDt} onChange={(e) => onChange({ ...value, toDt: e.target.value })} /></label>
+      <label className={ui.field}><span className={ui.fieldLabel}>종료일 (최대 {maxDays}일)</span><input className={ui.input} type="date" required value={value.toDt} min={value.fromDt} onChange={(e) => onChange({ ...value, toDt: e.target.value })} /></label>
     </>
   );
 }

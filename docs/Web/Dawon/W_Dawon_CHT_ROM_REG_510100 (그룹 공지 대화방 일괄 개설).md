@@ -40,9 +40,9 @@
 | BE | `W_Dawon_CHT_ROM_REG_510100` | – |
 | Route | `Route_W_Dawon_CHT_ROM_REG_510100` | `backend/src/routes/web/admin/dawon/cht/Route_W_Dawon_CHT_ROM_REG_510100.js` |
 | Service | `Service_W_Dawon_CHT_ROM_REG_510100` | `backend/src/services/web/admin/dawon/cht/Service_W_Dawon_CHT_ROM_REG_510100.js` |
-| Query | `Query_W_Dawon_CHT_ROM_REG_510100_000001` | 개설 대상 그룹 목록 (수락 회원 수·그룹장 수락 여부·기존 그룹 대화방 수) |
-| Query | `Query_W_Dawon_CHT_ROM_REG_510100_000002` | 그룹 회원 조회 (가입 수락 회원만) |
-| Query | `Query_W_Dawon_CHT_ROM_REG_510100_000003` | 그룹 기존 대화방 조회 (중복 개설 경고) |
+| Query | `Query_W_Dawon_CHT_ROM_REG_510100_000001` | 개설 대상 그룹 목록 (대화할 수 있는 수락 회원 수·그룹장·지금 있는 그룹 대화방 수, 전체 건수, 페이징) |
+| Query | `Query_W_Dawon_CHT_ROM_REG_510100_000002` | 그룹 회원 조회 (가입을 수락한 활동 회원만) |
+| Query | `Query_W_Dawon_CHT_ROM_REG_510100_000003` | (폐지 2027-01-01, D-67 — `_000001`에 합침) 그룹 기존 대화방 조회 (중복 개설 경고) |
 | Query | `Query_W_Dawon_CHT_ROM_REG_510100_000004` | 대화방 등록 |
 | Query | `Query_W_Dawon_CHT_ROM_REG_510100_000005` | 참여자 등록 |
 | Query | `Query_W_Dawon_CHT_ROM_REG_510100_000006` | 개설 시스템 메시지 등록 |
@@ -90,6 +90,15 @@
 - `_000001`의 `mbrCnt`는 수락 회원만 세고, `ownerAcceptYn`(그룹장 수락 여부)을 함께 응답합니다. 그룹 선택 표에 "그룹장 수락 대기" 캡션(`#D99B52`)을 표시합니다.
 - 일괄 개설 1단계: `_000002`는 수락 회원만 돌려줍니다. **그룹장이 수락하지 않은 그룹은 `SKIPPED`("그룹장 수락 대기")**, 수락 회원이 2명 미만이면 `SKIPPED`("회원 부족").
 
+### 3.4 개발 반영 (D-67)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/08_TEAM_SCHEDULE.md` §7.
+
+- 한 번에 1~50개 그룹(`CHT_E_0005`). 그룹마다 따로 저장해 한 그룹이 실패해도 나머지는 만듭니다. 결과는 `results[]{ result: CREATED|SKIPPED|FAILED, reason, roomId, roomNm, mbrCnt }`.
+- 수락한 그룹장이 없거나 수락한 회원이 2명보다 적으면 건너뜁니다. 이미 방이 있는 그룹은 확인 창에서 알리고 만들 수 있습니다.
+- 방 이름은 비우면 "그룹 이름 공지방", 앞 글자를 넣으면 "앞 글자 그룹 이름". 첫 안내 글을 비우면 `CHT_I_0008`.
+- 관리자는 "나도 참여하기"를 고른 때만 참여자가 됩니다. 콘텐츠 등록이라 사유는 받지 않습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -117,3 +126,4 @@
 | 2026-12-20 | 수정 | F-14 반영: 공지방 참여자·그룹장을 수락 회원으로 한정 (D-21) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_CHT_ROM_REG_510100` → `W_MeerKat_CHT_ROM_REG_510100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_REG_510100` → `W_Dawon_CHT_ROM_REG_510100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-67: Frontend·Backend 개발 완료 (API 2개). Query `_000003`은 `_000001`에 합쳐 폐지 | Claude Code |

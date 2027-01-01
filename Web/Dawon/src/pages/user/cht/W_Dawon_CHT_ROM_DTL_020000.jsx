@@ -238,7 +238,12 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
         navigate(LIST_PATH, { replace: true });
         return;
       }
-      setInfo((prev) => (prev ? { ...prev, members: prev.members.filter((m) => !p.userIds?.includes(m.userId)) } : prev));
+      // 관리자가 방장을 내보내면 새 방장이 정해짐 (D-67)
+      setInfo((prev) => (prev ? {
+        ...prev,
+        room: p.newOwnerUserId && p.newOwnerUserId === prev.me?.userId ? { ...prev.room, myRoomRoleCd: 'OWNER' } : prev.room,
+        members: prev.members.filter((m) => !p.userIds?.includes(m.userId)).map((m) => (m.userId === p.newOwnerUserId ? { ...m, roomRoleCd: 'OWNER' } : m)),
+      } : prev));
     };
     const onClosed = (p) => {
       if (p.roomId !== roomId) return;
@@ -455,7 +460,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
                 <div className={`${styles.row} ${mine ? styles.rowMine : ''}`}>
                   {!mine && <span className={`${styles.avatar} ${showName ? '' : styles.avatarHidden}`} aria-hidden="true">{[...nameOf(m)][0]}</span>}
                   <div className={styles.bubbleCol}>
-                    {showName && <span className={styles.sender}>{nameOf(m)}</span>}
+                    {showName && <span className={styles.sender}>{nameOf(m)}{m.adminYn === 'Y' && ' '}{m.adminYn === 'Y' && <span className={styles.staffChip}>관리자</span>}</span>}
                     <div className={styles.bubbleLine}>
                       {m.msgTypeCd === 'TASK' && m.task
                         ? <TaskCard task={m.task} onOpen={() => overlay.open({ task: m.task.taskId })} />

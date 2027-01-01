@@ -45,7 +45,7 @@
 | Route | `Route_W_Dawon_TSK_TEM_REG_530000` | `backend/src/routes/web/admin/dawon/tsk/Route_W_Dawon_TSK_TEM_REG_530000.js` |
 | Service | `Service_W_Dawon_TSK_TEM_REG_530000` | `backend/src/services/web/admin/dawon/tsk/Service_W_Dawon_TSK_TEM_REG_530000.js` |
 | Query 파일 | `Query_W_Dawon_TSK_TEM_REG_530000` | `backend/src/queries/web/admin/dawon/tsk/Query_W_Dawon_TSK_TEM_REG_530000.js` |
-| Query | `Query_W_Dawon_TSK_TEM_REG_530000_000001` | 전체 팀 목록 (대화방·키워드, 팀원 수·일정 수, 페이징) |
+| Query | `Query_W_Dawon_TSK_TEM_REG_530000_000001` | 전체 팀 목록 (팀 이름·대화방 이름, 팀장·지금 있는 팀원 수·일정 수, 페이징) |
 | Query | `Query_W_Dawon_TSK_TEM_REG_530000_000002` | 전체 팀 건수 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_530000_000003` | 팀원 목록 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_530000_000004` | 팀 잠금 조회 (FOR UPDATE) |
@@ -53,8 +53,9 @@
 | Query | `Query_W_Dawon_TSK_TEM_REG_530000_000006` | 팀 일정의 팀 연결 해제 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_530000_000007` | 운영 안내 시스템 메시지 등록 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_530000_000008` | 대화방 최근 메시지 갱신 |
-| Query | `Query_W_Dawon_TSK_TEM_REG_530000_000009` | 방장 조회 |
+| Query | `Query_W_Dawon_TSK_TEM_REG_530000_000009` | 대화방 이름과 방장 조회 |
 | Query | `Query_W_Dawon_TSK_TEM_REG_530000_000010` | 방장 알림 등록 (사유) |
+| Query | `Query_W_Dawon_TSK_TEM_REG_530000_000011` | 참여자별 안 읽은 수 (실시간 발신용) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -89,6 +90,14 @@
 **처리 순서 (Service, 단일 트랜잭션)**
 1. `_000004` 잠금 → `_000005` 논리 삭제 → `_000006` 일정 팀 해제 → `_000007` 안내 메시지 → `_000008` 최근 메시지
 2. `_000009` 방장 → `_000010` 알림 → 커밋 후 `team:updated`, `message:new`(대화방 채널)
+
+### 3.4 개발 반영 (D-67)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/08_TEAM_SCHEDULE.md` §7.
+
+- 검색은 팀 이름과 대화방 이름. `roomId` 조건은 두지 않았습니다. 종료된 대화방의 팀은 나오지 않습니다.
+- 팀원 수는 지금 대화방에 있는 사람만 셉니다. 나간 팀원은 상세에 "나감"으로 보입니다.
+- 정리하면 팀 일정은 지우지 않고 대화방 전체 일정으로 바뀝니다. 방 안내 글, 방장 알림(사유 포함), `team:updated`(`DELETE`)를 보냅니다. 이미 정리된 팀은 `TSK_E_0008`.
 
 ## 4. 연관 테이블
 
@@ -125,3 +134,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_TSK_TEM_REG_530000` → `W_MeerKat_TSK_TEM_REG_530000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_TSK_TEM_REG_530000` → `W_Dawon_TSK_TEM_REG_530000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
+| 2027-01-01 | 수정 | D-67: Frontend·Backend 개발 완료 (API 3개, Query `_000011` 신규) | Claude Code |

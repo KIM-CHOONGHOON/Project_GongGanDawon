@@ -37,6 +37,7 @@ function toMessage(r) {
     msgId: r.msgId,
     sendUserId: r.sendUserId,
     sendDispNm: r.sendDispNm,
+    adminYn: r.adminYn,
     msgTypeCd: r.msgTypeCd,
     msgCn: r.msgCn,
     regDt: r.regDt,

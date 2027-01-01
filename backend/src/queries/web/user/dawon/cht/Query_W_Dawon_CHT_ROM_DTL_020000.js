@@ -4,7 +4,7 @@
 // 2026-12-25 1단계(대화) 구현: _000001~_000008 + 신규 _000032~_000036 (D-32 대화명·나가기·재연결 보충).
 // 2027-01-01 D-63: 할 일 탭(_000027), 나간 사람을 뺀 상태 재계산(_000062·_000063). 알림 단계·초대·파일(_000009~_000011, _000029~_000031)은 해당 기능 개발 때 구현합니다.
 // 배송 Query(_000012~_000026, _000028, _000037~_000056, _000058~_000061)는 2027-01-01 폐지했습니다(D-53). 번호는 다시 쓰지 않습니다.
-// 표시 이름 = 방 대화명 → 회원 대화명 → 실명 (D-32).
+// 표시 이름 = 방 대화명 → 회원 대화명 → 실명 (D-32). 이 방에 들어온 적 없는 보낸 사람은 업무를 배정한 관리자이므로 이름 대신 '공간다원 관리자'(adminYn='Y', 2027-01-01 D-67).
 
 /** 참여자 여부 확인 — 방 운영(DEL_YN)·내 행(LEAVE_YN)을 함께 돌려줍니다. userId, roomId */
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000001 = `
@@ -45,7 +45,8 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000002 = `
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000003 = `
   SELECT M.MSG_ID       AS msgId,
          M.SEND_USER_ID AS sendUserId,
-         COALESCE(NULLIF(RM.ROOM_NICK_NM, ''), NULLIF(U.NICK_NM, ''), U.USER_NM) AS sendDispNm,
+         CASE WHEN RM.USER_ID IS NULL THEN '공간다원 관리자' ELSE COALESCE(NULLIF(RM.ROOM_NICK_NM, ''), NULLIF(U.NICK_NM, ''), U.USER_NM) END AS sendDispNm,
+         CASE WHEN RM.USER_ID IS NULL THEN 'Y' ELSE 'N' END AS adminYn,
          M.MSG_TYPE_CD  AS msgTypeCd,
          M.MSG_CN       AS msgCn,
          M.TASK_ID      AS taskId,
@@ -136,7 +137,8 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000033 = `
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000034 = `
   SELECT M.MSG_ID       AS msgId,
          M.SEND_USER_ID AS sendUserId,
-         COALESCE(NULLIF(RM.ROOM_NICK_NM, ''), NULLIF(U.NICK_NM, ''), U.USER_NM) AS sendDispNm,
+         CASE WHEN RM.USER_ID IS NULL THEN '공간다원 관리자' ELSE COALESCE(NULLIF(RM.ROOM_NICK_NM, ''), NULLIF(U.NICK_NM, ''), U.USER_NM) END AS sendDispNm,
+         CASE WHEN RM.USER_ID IS NULL THEN 'Y' ELSE 'N' END AS adminYn,
          M.MSG_TYPE_CD  AS msgTypeCd,
          M.MSG_CN       AS msgCn,
          M.TASK_ID      AS taskId,

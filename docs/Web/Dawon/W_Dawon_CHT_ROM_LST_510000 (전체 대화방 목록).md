@@ -42,7 +42,7 @@
 | BE | `W_Dawon_CHT_ROM_LST_510000` | – |
 | Route | `Route_W_Dawon_CHT_ROM_LST_510000` | `backend/src/routes/web/admin/dawon/cht/Route_W_Dawon_CHT_ROM_LST_510000.js` |
 | Service | `Service_W_Dawon_CHT_ROM_LST_510000` | `backend/src/services/web/admin/dawon/cht/Service_W_Dawon_CHT_ROM_LST_510000.js` |
-| Query | `Query_W_Dawon_CHT_ROM_LST_510000_000001` | 전체 대화방 목록 (유형 DIRECT·GROUP·PARTNER·COMPANY·키워드·기간·상태, 페이징, 참여자 수·메시지 수·최근 활동) |
+| Query | `Query_W_Dawon_CHT_ROM_LST_510000_000001` | 전체 대화방 목록 (유형·상태·개설 기간·방 이름/참여자 이름, 참여자·메시지·진행 중 업무 수, 정렬, 페이징) |
 | Query | `Query_W_Dawon_CHT_ROM_LST_510000_000002` | 전체 대화방 건수 |
 | Query | `Query_W_Dawon_CHT_ROM_LST_510000_000003` | 대화방 참여자 목록 |
 
@@ -84,6 +84,15 @@
 - `roomTypeCd` 필터에 `PARTNER`(거래처 방)·`COMPANY`(업체 공지방)를 추가합니다. 검색 바 유형: 전체 / 1:1 / 그룹 / 거래처 / 업체.
 - 관리자는 친구 관계를 조회하지 않습니다(`11_FRIEND_CHAT.md` §5). 메시지 본문(`MSG_CN`)도 조회하지 않습니다.
 
+### 3.4 개발 반영 (D-67)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/08_TEAM_SCHEDULE.md` §7.
+
+- 유형은 1:1·그룹·직원 상담방 세 가지입니다(`roomTypes[]`로 이름을 내려 줌). 거래처·업체 방은 나오지 않습니다(D-53).
+- 이름 없는 방은 참여자 이름을 이어 보이고("가방장 ↔ 나담당"), 검색어는 방 이름과 참여자 이름에서 찾습니다.
+- `dormantYn`: 마지막 대화(없으면 개설일)가 30일 넘게 지난 방.
+- 방 번호는 표에 보이지 않습니다. 대화 내용은 조회하지 않습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -110,3 +119,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_CHT_ROM_LST_510000` → `W_MeerKat_CHT_ROM_LST_510000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_LST_510000` → `W_Dawon_CHT_ROM_LST_510000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
+| 2027-01-01 | 수정 | D-67: Frontend·Backend 개발 완료 (API 2개, Query `_000001`~`_000003`) | Claude Code |

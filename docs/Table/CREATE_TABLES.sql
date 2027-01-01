@@ -2158,6 +2158,38 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('SYS_I_0009', 'INFO', 'SYS', '[사이트 키] {0} 키가 만료되었습니다', 'SYSTEM', 'SYSTEM'),
 ('SYS_I_0010', 'INFO', 'SYS', '사이트: {0} / 키: {1} / 만료 일시: {2}. 사이트·키 관리에서 새 키로 바꿔 주세요.', 'SYSTEM', 'SYSTEM');
 
+-- 관리자 운영 7-2 (2027-01-01, D-67): 대화방·일정 관리 메시지 29건
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('CHT_E_0001', 'ERROR', 'CHT', '대화방을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_E_0002', 'ERROR', 'CHT', '이미 종료된 대화방입니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_E_0003', 'ERROR', 'CHT', '1:1 대화방에서는 회원을 내보낼 수 없습니다. 대화방 종료만 할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_E_0004', 'ERROR', 'CHT', '지금 대화방에 있는 회원만 고를 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_E_0005', 'ERROR', 'CHT', '그룹은 한 번에 1개부터 50개까지 고를 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0001', 'INFO', 'CHT', '관리자가 대화방을 종료했습니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0002', 'INFO', 'CHT', '{0}님이 관리자에 의해 대화방에서 나갔습니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0003', 'INFO', 'CHT', '{0}님이 관리자에 의해 대화방에서 나갔습니다. 새 방장은 {1}님입니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0004', 'INFO', 'CHT', '대화방이 종료되었습니다', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0005', 'INFO', 'CHT', '''{0}'' 대화방을 관리자가 종료했습니다. 사유: {1}', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0006', 'INFO', 'CHT', '관리자가 대화방에서 내보냈습니다', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0007', 'INFO', 'CHT', '''{0}'' 대화방에서 나가게 되었습니다. 사유: {1}', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0008', 'INFO', 'CHT', '관리자가 공지 대화방을 열었습니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0009', 'INFO', 'CHT', '대화방을 종료하고 참여자에게 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('CHT_I_0010', 'INFO', 'CHT', '회원 {0}명을 내보내고 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0019', 'ERROR', 'TSK', '업무는 그룹 대화방과 직원 상담방에만 배정할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0020', 'ERROR', 'TSK', '담당자는 1명부터 50명까지 고를 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0021', 'ERROR', 'TSK', '마감 일시는 지금보다 뒤여야 합니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_E_0022', 'ERROR', 'TSK', '지울 수 있는 증빙 파일이 없습니다. 이미 지웠거나 보관 기간이 지났습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0012', 'INFO', 'TSK', '관리자가 업무를 배정했습니다', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0013', 'INFO', 'TSK', '관리자가 ''{0}'' 일정의 증빙 파일 {1}개를 삭제했습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0014', 'INFO', 'TSK', '올린 증빙 파일이 삭제되었습니다', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0015', 'INFO', 'TSK', '''{0}'' 일정에 올린 파일 {1}개를 관리자가 삭제했습니다. 사유: {2}', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0016', 'INFO', 'TSK', '관리자가 ''{0}'' 팀을 정리했습니다. 팀 일정은 대화방 전체 일정으로 남습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0017', 'INFO', 'TSK', '팀이 정리되었습니다', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0018', 'INFO', 'TSK', '''{0}'' 대화방의 ''{1}'' 팀을 관리자가 정리했습니다. 사유: {2}', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0019', 'INFO', 'TSK', '업무 {0}건을 배정했습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0020', 'INFO', 'TSK', '증빙 파일 {0}개를 삭제하고 올린 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('TSK_I_0021', 'INFO', 'TSK', '팀을 정리하고 방장에게 알렸습니다.', 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),

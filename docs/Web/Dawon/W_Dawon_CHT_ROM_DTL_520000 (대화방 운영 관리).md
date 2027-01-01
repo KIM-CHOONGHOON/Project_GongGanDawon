@@ -41,7 +41,7 @@
 | Route | `Route_W_Dawon_CHT_ROM_DTL_520000` | `backend/src/routes/web/admin/dawon/cht/Route_W_Dawon_CHT_ROM_DTL_520000.js` |
 | Service | `Service_W_Dawon_CHT_ROM_DTL_520000` | `backend/src/services/web/admin/dawon/cht/Service_W_Dawon_CHT_ROM_DTL_520000.js` |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000001` | 대화방 기본 정보 (메시지 본문 제외) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000002` | 참여자 목록 (입장·퇴장·마지막 읽음) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000002` | 참여자 목록 (입장·퇴장·마지막 읽음, 대화방 표시 이름) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000003` | 일자별 메시지 수 (최근 30일, 본문 제외) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000004` | 업무 상태 요약 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000005` | 대화방 종료 (논리 삭제) |
@@ -50,6 +50,10 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000008` | 대화방 최근 메시지 갱신 |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000009` | 대상 회원 알림 등록 (종료·퇴장 사유) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000010` | 방장 승계 (ROOM_ROLE_CD 변경) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000011` | 대화방 잠금 조회 (종료·퇴장을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000012` | 나간 회원이 맡은 업무의 참석자 상태 (전체 상태 다시 계산용, FOR UPDATE) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000013` | 업무 전체 상태 갱신 (나간 사람을 뺀 재계산) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_520000_000014` | 참여자별 안 읽은 수 (실시간 발신용) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -99,6 +103,17 @@
 - 방 종류 `PARTNER`·`COMPANY`는 소속(거래처·업체)이 참여 근거이므로 **강제 퇴장 대신 소속 해제를 안내**합니다(거래처 정보 정정 `W_Dawon_DLV_PRT_REG_510100`, 기사 정정 `W_Dawon_DLV_DRV_REG_520100`). 이 두 종류에서 `member-leave`는 `4030`.
 - 기본 정보에 방 종류 배지(거래처 / 업체)를 표시합니다. 참여자 목록의 알림 단계(`NOTI_LEVEL_CD`)는 조회하지 않습니다.
 
+### 3.5 개발 반영 (D-67)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/08_TEAM_SCHEDULE.md` §7.
+
+- **강제 퇴장은 그룹 대화방과 이름이 있는 직원 상담방만** 됩니다. 1:1 방은 `CHT_E_0003`이고 종료만 할 수 있습니다(`room.canKickYn`).
+- 나간 사람이 맡은 업무는 남은 사람 기준으로 전체 상태를 다시 계산하고, 바뀌면 `task:changed`를 보냅니다.
+- 방장을 내보내면 가장 먼저 들어온 회원이 방장이 됩니다(`room:member-left`에 `newOwnerUserId`). 아무도 남지 않으면 방도 종료합니다.
+- 방 안내 글에는 사유를 넣지 않고, 사유는 대상 회원 알림으로만 전합니다. 이미 종료된 방은 `CHT_E_0002`.
+- **종료는 되돌릴 수 없습니다.** 회원끼리의 1:1 방을 종료하면 두 회원은 1:1 방을 다시 열 수 없습니다(확인 창에 표시).
+- 방을 고르지 않고 메뉴로 열면 목록으로 안내합니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -136,3 +151,4 @@
 | 2026-12-21 | 수정 | `_000010` Query 설명 표기를 등록부(`PROGRAM_LIST.md` §6.3)와 일치시킴: 설명 안 백틱 제거 — 문서 정정, 동작 변경 없음 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_CHT_ROM_DTL_520000` → `W_MeerKat_CHT_ROM_DTL_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_DTL_520000` → `W_Dawon_CHT_ROM_DTL_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-67: Frontend·Backend 개발 완료 (API 3개, Query `_000011`~`_000014` 신규). 1:1 방 강제 퇴장 제외, 업무 상태 다시 계산 | Claude Code |

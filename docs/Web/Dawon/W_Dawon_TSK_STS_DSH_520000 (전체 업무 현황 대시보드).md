@@ -43,12 +43,12 @@
 | Route | `Route_W_Dawon_TSK_STS_DSH_520000` | `backend/src/routes/web/admin/dawon/tsk/Route_W_Dawon_TSK_STS_DSH_520000.js` |
 | Service | `Service_W_Dawon_TSK_STS_DSH_520000` | `backend/src/services/web/admin/dawon/tsk/Service_W_Dawon_TSK_STS_DSH_520000.js` |
 | Query | `Query_W_Dawon_TSK_STS_DSH_520000_000001` | 전체 상태별 건수 (기간·유형) |
-| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000002` | 대화방별 상태 집계 (미완료·지연 많은 순 20개) |
-| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000003` | 담당자별 상태 집계 (20명, 개인 상태 기준) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000002` | 대화방별 상태 집계 (미완료·지연이 있는 곳, 많은 순 20개) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000003` | 담당자별 상태 집계 (개인 상태 기준, 대화방을 나간 사람 제외, 많은 순 20명) |
 | Query | `Query_W_Dawon_TSK_STS_DSH_520000_000004` | 일자별 상태 변경 추이 (최근 30일) |
-| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000005` | 사유 코드별 집계 |
-| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000006` | 전체 지연·미완료 목록 (최신 사유, 페이징) |
-| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000007` | 팀별 상태 집계 (상위 20팀) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000005` | 지연·미완료 사유별 집계 |
+| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000006` | 전체 지연·미완료 목록 (최신 사유, 미완료 먼저, 전체 건수, 페이징) |
+| Query | `Query_W_Dawon_TSK_STS_DSH_520000_000007` | 팀별 상태 집계 (미완료·지연이 있는 팀, 많은 순 20팀) |
 
 ## 3. 입출력 스펙
 
@@ -80,6 +80,15 @@
 
 - 담당자별 집계를 `TB_TASK_MBR` 개인 상태 기준으로 바꾸고, "팀별 현황" 표(`_000007`, 미완료·지연 많은 순 20팀)를 추가합니다. 갱신은 기존처럼 60초 폴링입니다.
 
+### 3.4 개발 반영 (D-67)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/08_TEAM_SCHEDULE.md` §7.
+
+- 기간은 **마감일 기준**이고 기본 최근 30일, 최대 366일(`COM_E_0016`). 빠른 기간: 오늘·최근 7일·최근 30일·앞으로 7일.
+- 취소한 업무와 종료된 대화방의 업무는 뺍니다. 담당자 집계는 개인 상태 기준이고 대화방을 나간 사람은 뺍니다.
+- 살펴볼 대화방·담당자·팀은 미완료나 지연이 있는 것만 20개까지. 일자별 상태 변경은 조회 기간과 관계없이 최근 30일입니다.
+- 화면이 보일 때 60초마다 갱신합니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -109,3 +118,4 @@
 | 2026-12-20 | 수정 | F-04 반영: 개인 상태 기준 담당자 집계, 팀별 현황 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_TSK_STS_DSH_520000` → `W_MeerKat_TSK_STS_DSH_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_TSK_STS_DSH_520000` → `W_Dawon_TSK_STS_DSH_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-67: Frontend·Backend 개발 완료 (API 2개, Query `_000001`~`_000007`) | Claude Code |

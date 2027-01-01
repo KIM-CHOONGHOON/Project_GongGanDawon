@@ -3,7 +3,7 @@
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
 > **2027-01-01 배송 분리(D-53)**: 대분류 `DLV` 36개(APP 12 · WEB 일반 사용자 12 · WEB 관리자 12)는 모두 `삭제` 상태입니다. §3·§5·§6의 `_DLV_` 행은 기록용이며, 코드는 git 태그 `delivery-split-base`에 있습니다. ID는 다시 쓰지 않습니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (관리자 운영 7-1 화면 7개 D-66 / 홈페이지 화면 6개 D-65 / 친구·그룹·초대 화면 5개 D-64 / 일정 화면 5개와 대화방 할 일·일정 연결 D-63 / 이메일 찾기·비밀번호 변경, 로그인 기기 관리 개발 D-62 / 약관 조회 3개 신규·회원 가입 약관 연결 D-61 / 공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (관리자 운영 7-2 화면 8개 D-67 / 관리자 운영 7-1 화면 7개 D-66 / 홈페이지 화면 6개 D-65 / 친구·그룹·초대 화면 5개 D-64 / 일정 화면 5개와 대화방 할 일·일정 연결 D-63 / 이메일 찾기·비밀번호 변경, 로그인 기기 관리 개발 D-62 / 약관 조회 3개 신규·회원 가입 약관 연결 D-61 / 공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -531,6 +531,7 @@
 | `W_Dawon_TSK_STS_REG_510200` | GET | `/api/web/admin/dawon/tsk/sts/reg/510200` | 전체 업무 목록 (검색·페이징) |
 |  | GET | `/api/web/admin/dawon/tsk/sts/reg/510200/detail?taskId=` | 업무 상세·상태 이력·증빙 |
 |  | PUT | `/api/web/admin/dawon/tsk/sts/reg/510200/file-delete` | 증빙 파일 삭제 |
+|  | GET | `/api/web/admin/dawon/tsk/sts/reg/510200/file?fileId=` | 증빙 파일 열기 (2027-01-01, D-67) |
 | `W_Dawon_TSK_STS_DSH_520000` | GET | `/api/web/admin/dawon/tsk/sts/dsh/520000` | 전체 현황 집계 |
 |  | GET | `/api/web/admin/dawon/tsk/sts/dsh/520000/alerts` | 전체 지연·미완료 목록 (페이징) |
 
@@ -698,10 +699,10 @@
 | `W_Dawon_DLV_CMP_REG_570000` | GET | `/api/web/admin/dawon/dlv/cmp/reg/570000?companyStsCd=&keyword=&page=&size=` | 업체 목록 | `requireAdmin` |
 |  | GET | `/api/web/admin/dawon/dlv/cmp/reg/570000/detail?companyId=` | 업체 상세 |  |
 |  | PUT | `/api/web/admin/dawon/dlv/cmp/reg/570000/status` | 업체 승인·보완 요청·정지·재개 (D-36) |  |
-| `W_Dawon_TSK_TEM_REG_530000` | GET | `/api/web/admin/dawon/tsk/tem/reg/530000?roomId=&keyword=&page=&size=` | 전체 팀 목록 | `requireAdmin` |
+| `W_Dawon_TSK_TEM_REG_530000` | GET | `/api/web/admin/dawon/tsk/tem/reg/530000?keyword=&page=&size=` | 전체 팀 목록 | `requireAdmin` |
 |  | GET | `/api/web/admin/dawon/tsk/tem/reg/530000/members?teamId=` | 팀원 목록 |  |
 |  | PUT | `/api/web/admin/dawon/tsk/tem/reg/530000/delete` | 팀 정리 |  |
-| `W_Dawon_TSK_CAL_LST_540000` | GET | `/api/web/admin/dawon/tsk/cal/lst/540000?fromDt=&toDt=&roomId=&teamId=&page=&size=` | 팀별 일정 집계 | `requireAdmin` |
+| `W_Dawon_TSK_CAL_LST_540000` | GET | `/api/web/admin/dawon/tsk/cal/lst/540000?fromDt=&toDt=&keyword=&page=&size=` | 팀별 일정 집계 | `requireAdmin` |
 |  | GET | `/api/web/admin/dawon/tsk/cal/lst/540000/tasks?teamId=&fromDt=&toDt=` | 팀 일정 목록 |  |
 
 ### 5.8 APP 회원·인증·친구 (7개 BE)
@@ -1187,7 +1188,7 @@
 |  | `Query_W_Dawon_TSK_STS_DSH_020000_000006` | 팀 목록 (필터용) | TB_CHAT_ROOM_TEAM | SELECT |
 |  | `Query_W_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (끝나지 않은 일정 중 미확인·불참이 있는 것, 최대 50건) | TB_TASK_ITEM, TB_TASK_MBR, TB_CHAT_ROOM_MBR | SELECT |
 
-### 6.3 WEB 관리자 (64개)
+### 6.3 WEB 관리자 (73개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1210,18 +1211,18 @@
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000011` | 직원 관리자 수 (ADMIN·STAFF·ACTIVE, 마지막 직원 관리자 보호) | TB_USER | SELECT |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000012` | 회원 검색 (이름 부분·이메일/휴대전화 해시 일치, 구분·권한·상태, 페이징, 전체 건수) | TB_USER | SELECT |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000013` | 대상 회원 잠금 조회 (구분·권한·상태, FOR UPDATE) | TB_USER | SELECT |
-| `W_Dawon_CHT_ROM_LST_510000` | `Query_W_Dawon_CHT_ROM_LST_510000_000001` | 전체 대화방 목록 (유형 DIRECT·GROUP·PARTNER·COMPANY·키워드·기간·상태, 페이징, 참여자 수·메시지 수·최근 활동) | TB_CHAT_ROOM, TB_CHAT_ROOM_MBR, TB_CHAT_MSG | SELECT |
+| `W_Dawon_CHT_ROM_LST_510000` | `Query_W_Dawon_CHT_ROM_LST_510000_000001` | 전체 대화방 목록 (유형·상태·개설 기간·방 이름/참여자 이름, 참여자·메시지·진행 중 업무 수, 정렬, 페이징) | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_MSG, TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_LST_510000_000002` | 전체 대화방 건수 | TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_LST_510000_000003` | 대화방 참여자 목록 | TB_CHAT_ROOM_MBR, TB_USER | SELECT |
-| `W_Dawon_CHT_ROM_REG_510100` | `Query_W_Dawon_CHT_ROM_REG_510100_000001` | 개설 대상 그룹 목록 (수락 회원 수·그룹장 수락 여부·기존 그룹 대화방 수) | TB_MEMBER_GROUP, TB_CHAT_ROOM | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_REG_510100_000002` | 그룹 회원 조회 (가입 수락 회원만) | TB_MEMBER_GROUP, TB_USER | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_REG_510100_000003` | 그룹 기존 대화방 조회 (중복 개설 경고) | TB_CHAT_ROOM | SELECT |
+| `W_Dawon_CHT_ROM_REG_510100` | `Query_W_Dawon_CHT_ROM_REG_510100_000001` | 개설 대상 그룹 목록 (대화할 수 있는 수락 회원 수·그룹장·지금 있는 그룹 대화방 수, 전체 건수, 페이징) | TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_REG_510100_000002` | 그룹 회원 조회 (가입을 수락한 활동 회원만) | TB_MEMBER_GROUP, TB_USER | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_REG_510100_000003` | (폐지 2027-01-01, D-67 — `_000001`에 합침) 그룹 기존 대화방 조회 (중복 개설 경고) | TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_REG_510100_000004` | 대화방 등록 | TB_CHAT_ROOM | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_REG_510100_000005` | 참여자 등록 | TB_CHAT_ROOM_MBR | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_REG_510100_000006` | 개설 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_REG_510100_000007` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
-| `W_Dawon_CHT_ROM_DTL_520000` | `Query_W_Dawon_CHT_ROM_DTL_520000_000001` | 대화방 기본 정보 (메시지 본문 제외) | TB_CHAT_ROOM, TB_USER | SELECT |
-|  | `Query_W_Dawon_CHT_ROM_DTL_520000_000002` | 참여자 목록 (입장·퇴장·마지막 읽음) | TB_CHAT_ROOM_MBR, TB_USER | SELECT |
+| `W_Dawon_CHT_ROM_DTL_520000` | `Query_W_Dawon_CHT_ROM_DTL_520000_000001` | 대화방 기본 정보 (메시지 본문 제외) | TB_CHAT_ROOM_MBR, TB_USER, TB_MEMBER_GROUP, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_520000_000002` | 참여자 목록 (입장·퇴장·마지막 읽음, 대화방 표시 이름) | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_MSG | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_520000_000003` | 일자별 메시지 수 (최근 30일, 본문 제외) | TB_CHAT_MSG | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_520000_000004` | 업무 상태 요약 | TB_TASK_ITEM | SELECT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_520000_000005` | 대화방 종료 (논리 삭제) | TB_CHAT_ROOM | UPDATE |
@@ -1230,31 +1231,40 @@
 |  | `Query_W_Dawon_CHT_ROM_DTL_520000_000008` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_W_Dawon_CHT_ROM_DTL_520000_000009` | 대상 회원 알림 등록 (종료·퇴장 사유) | TB_NOTICE_MSG | INSERT |
 |  | `Query_W_Dawon_CHT_ROM_DTL_520000_000010` | 방장 승계 (ROOM_ROLE_CD 변경) | TB_CHAT_ROOM_MBR | UPDATE |
-| `W_Dawon_TSK_SHR_REG_510000` | `Query_W_Dawon_TSK_SHR_REG_510000_000001` | 배정 대상 대화방 목록 (키워드 검색) | TB_CHAT_ROOM | SELECT |
-|  | `Query_W_Dawon_TSK_SHR_REG_510000_000002` | 대화방 참여자 조회 (담당자 후보) | TB_CHAT_ROOM_MBR, TB_USER | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_520000_000011` | 대화방 잠금 조회 (종료·퇴장을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) | TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_520000_000012` | 나간 회원이 맡은 업무의 참석자 상태 (전체 상태 다시 계산용, FOR UPDATE) (2027-01-01 추가) | TB_TASK_ITEM, TB_TASK_MBR, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_520000_000013` | 업무 전체 상태 갱신 (나간 사람을 뺀 재계산) (2027-01-01 추가) | TB_TASK_ITEM | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_520000_000014` | 참여자별 안 읽은 수 (실시간 발신용) (2027-01-01 추가) | TB_CHAT_MSG, TB_CHAT_ROOM_MBR | SELECT |
+| `W_Dawon_TSK_SHR_REG_510000` | `Query_W_Dawon_TSK_SHR_REG_510000_000001` | 배정 대상 대화방 목록 (그룹 대화방·직원 상담방, 방 이름 또는 참여자 이름, 전체 건수, 페이징) | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_SHR_REG_510000_000002` | 대화방과 참여 중인 회원 (담당자 후보) | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_TSK_SHR_REG_510000_000003` | 업무 등록 (팀·종일 여부·대표 담당자) | TB_TASK_ITEM | INSERT |
 |  | `Query_W_Dawon_TSK_SHR_REG_510000_000004` | 업무 카드 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_W_Dawon_TSK_SHR_REG_510000_000005` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_W_Dawon_TSK_SHR_REG_510000_000006` | 담당자 알림 등록 | TB_NOTICE_MSG | INSERT |
-|  | `Query_W_Dawon_TSK_SHR_REG_510000_000007` | 팀 확인 (같은 대화방, 사용 중) | TB_CHAT_ROOM_TEAM | SELECT |
+|  | `Query_W_Dawon_TSK_SHR_REG_510000_000007` | 팀 목록·확인 (같은 대화방, 사용 중) | TB_CHAT_ROOM_TEAM | SELECT |
 |  | `Query_W_Dawon_TSK_SHR_REG_510000_000008` | 담당자 행 등록 (ASSIGNEE, 확인 WAIT) | TB_TASK_MBR | INSERT |
-| `W_Dawon_TSK_STS_REG_510200` | `Query_W_Dawon_TSK_STS_REG_510200_000001` | 전체 업무 목록 (상태·유형·기간·대화방·담당자, 페이징) | TB_TASK_ITEM, TB_CHAT_ROOM, TB_USER | SELECT |
+|  | `Query_W_Dawon_TSK_SHR_REG_510000_000009` | 참여자별 안 읽은 수 (실시간 발신용) (2027-01-01 추가) | TB_CHAT_MSG, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_TSK_SHR_REG_510000_000010` | 대화방 현황 집계 (실시간 발신용) (2027-01-01 추가) | TB_TASK_ITEM | SELECT |
+| `W_Dawon_TSK_STS_REG_510200` | `Query_W_Dawon_TSK_STS_REG_510200_000001` | 전체 업무 목록 (상태·유형·마감 기간·대화방·담당자·제목, 증빙 수, 페이징) | TB_CHAT_ROOM_MBR, TB_USER, TB_TASK_MBR, TB_TASK_STATUS_LOG, TB_COMM_FILE, TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_TSK_STS_REG_510200_000002` | 전체 업무 건수 | TB_TASK_ITEM | SELECT |
-|  | `Query_W_Dawon_TSK_STS_REG_510200_000003` | 업무 상세 | TB_TASK_ITEM, TB_CHAT_ROOM, TB_USER | SELECT |
-|  | `Query_W_Dawon_TSK_STS_REG_510200_000004` | 상태 이력·증빙 파일 목록 (파일 상태·만료일시) | TB_TASK_STATUS_LOG, TB_COMM_FILE, TB_USER | SELECT |
-|  | `Query_W_Dawon_TSK_STS_REG_510200_000005` | 증빙 파일 조회 (FOR UPDATE) | TB_COMM_FILE, TB_TASK_ITEM | SELECT |
-|  | `Query_W_Dawon_TSK_STS_REG_510200_000006` | 증빙 파일 삭제 (FILE_STS_CD=DELETED, DEL_YN=Y) | TB_COMM_FILE | UPDATE |
+|  | `Query_W_Dawon_TSK_STS_REG_510200_000003` | 업무 상세 | TB_CHAT_ROOM_MBR, TB_USER, TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_STS_REG_510200_000004` | 상태 이력·증빙 파일 목록 (파일 상태·만료일시, 삭제한 파일 포함) | TB_TASK_STATUS_LOG, TB_USER, TB_COMM_FILE | SELECT |
+|  | `Query_W_Dawon_TSK_STS_REG_510200_000005` | 삭제할 증빙 파일 잠금 조회 (보관 중인 것만, FOR UPDATE) | TB_COMM_FILE | SELECT |
+|  | `Query_W_Dawon_TSK_STS_REG_510200_000006` | 증빙 파일 삭제 (FILE_STS_CD=DELETED, 저장 파일은 만료 배치가 지움) | TB_COMM_FILE | UPDATE |
 |  | `Query_W_Dawon_TSK_STS_REG_510200_000007` | 삭제 안내 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_W_Dawon_TSK_STS_REG_510200_000008` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
 |  | `Query_W_Dawon_TSK_STS_REG_510200_000009` | 업로더 알림 등록 (삭제 사유) | TB_NOTICE_MSG | INSERT |
-|  | `Query_W_Dawon_TSK_STS_REG_510200_000010` | 참석자·담당자별 상태 목록 | TB_TASK_MBR, TB_USER | SELECT |
-| `W_Dawon_TSK_STS_DSH_520000` | `Query_W_Dawon_TSK_STS_DSH_520000_000001` | 전체 상태별 건수 (기간·유형) | TB_TASK_ITEM | SELECT |
-|  | `Query_W_Dawon_TSK_STS_DSH_520000_000002` | 대화방별 상태 집계 (미완료·지연 많은 순 20개) | TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
-|  | `Query_W_Dawon_TSK_STS_DSH_520000_000003` | 담당자별 상태 집계 (20명, 개인 상태 기준) | TB_TASK_MBR, TB_TASK_ITEM, TB_USER | SELECT |
-|  | `Query_W_Dawon_TSK_STS_DSH_520000_000004` | 일자별 상태 변경 추이 (최근 30일) | TB_TASK_STATUS_LOG | SELECT |
-|  | `Query_W_Dawon_TSK_STS_DSH_520000_000005` | 사유 코드별 집계 | TB_TASK_STATUS_LOG, TB_COMM_CODE_DTL | SELECT |
-|  | `Query_W_Dawon_TSK_STS_DSH_520000_000006` | 전체 지연·미완료 목록 (최신 사유, 페이징) | TB_TASK_ITEM, TB_TASK_STATUS_LOG, TB_CHAT_ROOM, TB_USER | SELECT |
-|  | `Query_W_Dawon_TSK_STS_DSH_520000_000007` | 팀별 상태 집계 (상위 20팀) | TB_TASK_ITEM, TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_STS_REG_510200_000010` | 참석자·담당자별 상태 목록 | TB_TASK_MBR, TB_TASK_ITEM, TB_USER, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_TSK_STS_REG_510200_000011` | 증빙 파일 열기 (보관 기간 확인) (2027-01-01 추가) | TB_COMM_FILE | SELECT |
+|  | `Query_W_Dawon_TSK_STS_REG_510200_000012` | 참여자별 안 읽은 수 (실시간 발신용) (2027-01-01 추가) | TB_CHAT_MSG, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_TSK_STS_REG_510200_000013` | 대화방 현황 집계 (실시간 발신용) (2027-01-01 추가) | TB_TASK_ITEM | SELECT |
+| `W_Dawon_TSK_STS_DSH_520000` | `Query_W_Dawon_TSK_STS_DSH_520000_000001` | 전체 상태별 건수 (기간·유형) | TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_STS_DSH_520000_000002` | 대화방별 상태 집계 (미완료·지연이 있는 곳, 많은 순 20개) | TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_STS_DSH_520000_000003` | 담당자별 상태 집계 (개인 상태 기준, 대화방을 나간 사람 제외, 많은 순 20명) | TB_TASK_MBR, TB_CHAT_ROOM_MBR, TB_USER, TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_STS_DSH_520000_000004` | 일자별 상태 변경 추이 (최근 30일) | TB_TASK_STATUS_LOG, TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_STS_DSH_520000_000005` | 지연·미완료 사유별 집계 | TB_TASK_STATUS_LOG, TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_STS_DSH_520000_000006` | 전체 지연·미완료 목록 (최신 사유, 미완료 먼저, 전체 건수, 페이징) | TB_USER, TB_TASK_STATUS_LOG, TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_STS_DSH_520000_000007` | 팀별 상태 집계 (미완료·지연이 있는 팀, 많은 순 20팀) | TB_CHAT_ROOM_TEAM, TB_TASK_ITEM, TB_CHAT_ROOM | SELECT |
 
 ### 6.4 2026-12-20 확장 공통 규칙
 
@@ -1651,7 +1661,7 @@
 |  | `Query_W_Dawon_TSK_CAL_LST_040000_000006` | (폐지 2027-01-01, D-63) 참석 응답 대상 조회 (본인 행, FOR UPDATE) | TB_TASK_MBR, TB_TASK_ITEM | SELECT |
 |  | `Query_W_Dawon_TSK_CAL_LST_040000_000007` | 내 대화방 목록 (필터용, 1:1 방은 상대 이름) (2027-01-01 추가) | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_ROOM | SELECT |
 
-### 6.7 WEB 관리자 확장 (79개)
+### 6.7 WEB 관리자 확장 (80개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1721,19 +1731,20 @@
 |  | `Query_W_Dawon_DLV_CMP_REG_570000_000006` | 업체 사장 목록 (활동·수락 구성원만) | TB_DLV_COMPANY_MBR | SELECT |
 |  | `Query_W_Dawon_DLV_CMP_REG_570000_000007` | 사장 알림 등록 (사유) | TB_NOTICE_MSG | INSERT |
 |  | `Query_W_Dawon_DLV_CMP_REG_570000_000008` | 진행 중 배송 건수·내 소속 여부 | TB_DLV_REQ, TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
-| `W_Dawon_TSK_TEM_REG_530000` | `Query_W_Dawon_TSK_TEM_REG_530000_000001` | 전체 팀 목록 (대화방·키워드, 팀원 수·일정 수, 페이징) | TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM, TB_CHAT_ROOM_TEAM_MBR, TB_TASK_ITEM, TB_USER | SELECT |
-|  | `Query_W_Dawon_TSK_TEM_REG_530000_000002` | 전체 팀 건수 | TB_CHAT_ROOM_TEAM | SELECT |
-|  | `Query_W_Dawon_TSK_TEM_REG_530000_000003` | 팀원 목록 | TB_CHAT_ROOM_TEAM_MBR, TB_USER | SELECT |
+| `W_Dawon_TSK_TEM_REG_530000` | `Query_W_Dawon_TSK_TEM_REG_530000_000001` | 전체 팀 목록 (팀 이름·대화방 이름, 팀장·지금 있는 팀원 수·일정 수, 페이징) | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_ROOM_TEAM_MBR, TB_TASK_ITEM, TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_TEM_REG_530000_000002` | 전체 팀 건수 | TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM | SELECT |
+|  | `Query_W_Dawon_TSK_TEM_REG_530000_000003` | 팀원 목록 | TB_CHAT_ROOM_TEAM_MBR, TB_CHAT_ROOM_TEAM, TB_USER, TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_W_Dawon_TSK_TEM_REG_530000_000004` | 팀 잠금 조회 (FOR UPDATE) | TB_CHAT_ROOM_TEAM | SELECT |
 |  | `Query_W_Dawon_TSK_TEM_REG_530000_000005` | 팀 정리 (논리 삭제) | TB_CHAT_ROOM_TEAM | UPDATE |
 |  | `Query_W_Dawon_TSK_TEM_REG_530000_000006` | 팀 일정의 팀 연결 해제 | TB_TASK_ITEM | UPDATE |
 |  | `Query_W_Dawon_TSK_TEM_REG_530000_000007` | 운영 안내 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_W_Dawon_TSK_TEM_REG_530000_000008` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
-|  | `Query_W_Dawon_TSK_TEM_REG_530000_000009` | 방장 조회 | TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_TSK_TEM_REG_530000_000009` | 대화방 이름과 방장 조회 | TB_CHAT_ROOM_MBR, TB_USER, TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_TSK_TEM_REG_530000_000010` | 방장 알림 등록 (사유) | TB_NOTICE_MSG | INSERT |
-| `W_Dawon_TSK_CAL_LST_540000` | `Query_W_Dawon_TSK_CAL_LST_540000_000001` | 팀 일정 목록 (기간, 확인 현황) | TB_TASK_ITEM, TB_TASK_MBR | SELECT |
-|  | `Query_W_Dawon_TSK_CAL_LST_540000_000002` | 팀별 일정·확인률 집계 (기간, 페이징) | TB_TASK_ITEM, TB_TASK_MBR, TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM | SELECT |
-|  | `Query_W_Dawon_TSK_CAL_LST_540000_000003` | 팀별 집계 건수 | TB_CHAT_ROOM_TEAM, TB_TASK_ITEM | SELECT |
+|  | `Query_W_Dawon_TSK_TEM_REG_530000_000011` | 참여자별 안 읽은 수 (실시간 발신용) (2027-01-01 추가) | TB_CHAT_MSG, TB_CHAT_ROOM_MBR | SELECT |
+| `W_Dawon_TSK_CAL_LST_540000` | `Query_W_Dawon_TSK_CAL_LST_540000_000001` | 팀 일정 목록 (기간, 확인·완료 인원, 최대 200건) | TB_TASK_ITEM, TB_TASK_MBR, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_TSK_CAL_LST_540000_000002` | 팀별 일정·참석 확인·완료 집계 (기간, 팀 이름·대화방 이름, 전체 건수, 페이징) | TB_CHAT_ROOM_MBR, TB_USER, TB_TASK_ITEM, TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM, TB_TASK_MBR | SELECT |
+|  | `Query_W_Dawon_TSK_CAL_LST_540000_000003` | (폐지 2027-01-01, D-67 — `_000002`에 합침) 팀별 집계 건수 | TB_CHAT_ROOM_TEAM, TB_TASK_ITEM | SELECT |
 
 ### 6.8 APP 회원·인증·친구 (102개)
 
@@ -2300,10 +2311,10 @@
 |---|---|---|---|
 | APP | 8 | 8 | 73 |
 | WEB 일반 사용자 | 8 | 8 | 137 |
-| WEB 관리자 | 8 | 8 | 64 |
+| WEB 관리자 | 8 | 8 | 73 |
 | APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 154 |
 | WEB 일반 사용자 확장 | 14 | 14 | 224 |
-| WEB 관리자 확장 | 14 | 14 | 79 |
+| WEB 관리자 확장 | 14 | 14 | 80 |
 | APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 102 |
 | WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 114 |
 | WEB 관리자 회원·인증·친구 | 8 | 8 | 47 |
@@ -2315,9 +2326,9 @@
 | 프로젝트 관리 (`PRJ` 직원 전용 3 · 관리자 1, D-50) | 4 | 4 | 45 |
 | 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
 | 약관 조회 (D-61) | 3 | 3 | 10 |
-| **합계** | **121** | **121** | **1229** |
+| **합계** | **121** | **121** | **1239** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
-| **현재 쓰는 것** | **85** | **85** | **762** |
+| **현재 쓰는 것** | **85** | **85** | **770** |
 
 ## 8. 변경 이력
 
@@ -2371,6 +2382,8 @@
 | 2027-01-01 | 홈페이지 단계(D-65): `W_Dawon_HOM_MYP_DSH_020000`·`W_Dawon_HOM_PLT_DTL_010100`·`W_Dawon_HOM_PLT_LST_510000`·`W_Dawon_HOM_PLT_DTL_510100`·`W_Dawon_HOM_MYP_DSH_520000`·`W_Dawon_HOM_STF_DSH_530000` FE·BE 개발 완료, 공간다원 홈·직원 전용 홈·로그인 연결. API 3개 신규·2개 폐지·1개 보류와 공통 이미지 경로 1개, Query 11개 신규·2개 폐지·3개 보류. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1223개 (현재 쓰는 것 85개·756개) | Claude Code |
 
 | 2027-01-01 | 관리자 운영 7-1(D-66): `W_Dawon_HOM_TRM_LST_540000`·`W_Dawon_SYS_SIT_MNG_520000`·`W_Dawon_AUT_SGN_REG_510000`·`W_Dawon_AUT_LGN_DTL_520000`·`W_Dawon_AUT_LGN_UPD_520100`·`W_Dawon_AUT_DEV_LST_530000`·`W_Dawon_MBR_NTC_LST_550000` FE·BE 개발 완료, 사이트 키 암호화·만료 알림 배치. API 3개 신규·1개 폐지, Query 6개 신규. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1229개 (현재 쓰는 것 85개·762개) | Claude Code |
+
+| 2027-01-01 | 관리자 운영 7-2(D-67): `W_Dawon_CHT_ROM_LST_510000`·`W_Dawon_CHT_ROM_REG_510100`·`W_Dawon_CHT_ROM_DTL_520000`·`W_Dawon_TSK_SHR_REG_510000`·`W_Dawon_TSK_STS_REG_510200`·`W_Dawon_TSK_STS_DSH_520000`·`W_Dawon_TSK_TEM_REG_530000`·`W_Dawon_TSK_CAL_LST_540000` FE·BE 개발 완료, `W_Dawon_CHT_ROM_DTL_020000`에 관리자 표시. API 1개 신규, Query 10개 신규·2개 폐지. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1239개 (현재 쓰는 것 85개·770개) | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

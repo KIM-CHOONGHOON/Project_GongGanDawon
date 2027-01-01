@@ -38,6 +38,14 @@ import W_Dawon_AUT_DEV_LST_530000 from '../pages/admin/aut/W_Dawon_AUT_DEV_LST_5
 import W_Dawon_MBR_NTC_LST_550000 from '../pages/admin/mbr/W_Dawon_MBR_NTC_LST_550000.jsx';
 import W_Dawon_SYS_SIT_MNG_520000 from '../pages/admin/sys/W_Dawon_SYS_SIT_MNG_520000.jsx';
 import W_Dawon_HOM_TRM_LST_540000 from '../pages/admin/hom/W_Dawon_HOM_TRM_LST_540000.jsx';
+import W_Dawon_CHT_ROM_LST_510000 from '../pages/admin/cht/W_Dawon_CHT_ROM_LST_510000.jsx';
+import W_Dawon_CHT_ROM_REG_510100 from '../pages/admin/cht/W_Dawon_CHT_ROM_REG_510100.jsx';
+import W_Dawon_CHT_ROM_DTL_520000 from '../pages/admin/cht/W_Dawon_CHT_ROM_DTL_520000.jsx';
+import W_Dawon_TSK_SHR_REG_510000 from '../pages/admin/tsk/W_Dawon_TSK_SHR_REG_510000.jsx';
+import W_Dawon_TSK_STS_REG_510200 from '../pages/admin/tsk/W_Dawon_TSK_STS_REG_510200.jsx';
+import W_Dawon_TSK_STS_DSH_520000 from '../pages/admin/tsk/W_Dawon_TSK_STS_DSH_520000.jsx';
+import W_Dawon_TSK_TEM_REG_530000 from '../pages/admin/tsk/W_Dawon_TSK_TEM_REG_530000.jsx';
+import W_Dawon_TSK_CAL_LST_540000 from '../pages/admin/tsk/W_Dawon_TSK_CAL_LST_540000.jsx';
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_MBR_PRF_UPD_040000 from '../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx';
@@ -275,6 +283,14 @@ export const router = createBrowserRouter([
       { path: 'mbr/ntc/lst/550000', element: <W_Dawon_MBR_NTC_LST_550000 /> },
       { path: 'sys/sit/mng/520000', element: <W_Dawon_SYS_SIT_MNG_520000 /> },
       { path: 'hom/trm/lst/540000', element: <W_Dawon_HOM_TRM_LST_540000 /> },
+      { path: 'cht/rom/lst/510000', element: <W_Dawon_CHT_ROM_LST_510000 /> }, // 대화방·업무 관리 (2027-01-01, D-67)
+      { path: 'cht/rom/reg/510100', element: <W_Dawon_CHT_ROM_REG_510100 /> },
+      { path: 'cht/rom/dtl/520000', element: <W_Dawon_CHT_ROM_DTL_520000 /> },
+      { path: 'tsk/shr/reg/510000', element: <W_Dawon_TSK_SHR_REG_510000 /> },
+      { path: 'tsk/sts/reg/510200', element: <W_Dawon_TSK_STS_REG_510200 /> },
+      { path: 'tsk/sts/dsh/520000', element: <W_Dawon_TSK_STS_DSH_520000 /> },
+      { path: 'tsk/tem/reg/530000', element: <W_Dawon_TSK_TEM_REG_530000 /> },
+      { path: 'tsk/cal/lst/540000', element: <W_Dawon_TSK_CAL_LST_540000 /> },
       { path: 'prj/aip/apr/510100', element: <W_Dawon_PRJ_AIP_APR_510100 /> },
       { path: 'mbr/grp/lst/510000', element: <W_Dawon_MBR_GRP_LST_510000 /> },
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },
