@@ -2,10 +2,12 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_AUT_LGN_DTL_020000 (로그인).md §3
 // 자기 Query 파일만 호출합니다. 이메일·비밀번호·Refresh 토큰 원문은 이 요청 안에서만 쓰고 저장·로그에 남기지 않습니다.
 // 2026-12-23 작성: 3.1 로그인, 3.2 토큰 갱신, 3.3 로그아웃, 3.4 회원 구분·허용 화면(F-15).
-// 소켓: 기기 한도로 로그아웃된 기기 알림 notice:new 는 커밋 뒤 발신(2027-01-01, D-60). auth:logout 은 아직 없음(세션 종료는 다음 요청 때 확인).
+// 소켓: 기기 한도로 로그아웃된 기기 알림 notice:new 는 커밋 뒤 발신(2027-01-01, D-60). 그 기기에는 auth:logout 도 보냄(2027-01-01, D-62).
+// 문구는 TB_MESSAGE_MASTER 에서 읽고, 화면이 구분에 쓰는 detailCd 는 그대로 둡니다(D-62).
 // 권한 캐시 버전(pgmAuthVer)은 공통 인프라 requirePgmAuth 작성 전이라 0 을 돌려줍니다.
 import { withTransaction } from '../../../../../common/db.js';
 import { AppError, CODE } from '../../../../../common/response.js';
+import { msg } from '../../../../../common/message.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { REFRESH_EXPIRE_DAYS, signAccessToken } from '../../../../../common/auth.js';
 import {
@@ -18,13 +20,12 @@ import {
   verifyPassword,
 } from '../../../../../common/crypto.js';
 import * as Q from '../../../../../queries/web/user/dawon/aut/Query_W_Dawon_AUT_LGN_DTL_020000.js';
-import { emitNotices } from '../../../../../socket/socketServer.js';
+import { emitNotices, emitSessionLogout } from '../../../../../socket/socketServer.js';
 
 const SYSTEM_USER = 'SYSTEM';
 const PGM_AUTH_VER = 0;
 const DEVICE_LIMIT = { PHONE: 2, TABLET: 1, PC: 1 };
 const REFRESH_RACE_SEC = 30; // 직전 토큰이 이 시간 안에 다시 오면 탭 동시 갱신으로 보고 세션을 끊지 않음
-const LOGIN_FAIL_MESSAGE = '이메일 또는 비밀번호가 맞지 않습니다.';
 
 // 없는 이메일에도 비밀번호 확인 시간을 비슷하게 쓰기 위한 가짜 해시 (원문 의미 없음)
 let dummyHashPromise = null;
@@ -96,7 +97,7 @@ export async function login({ email, password, device, revokeSessionId, ip }) {
     const revoked = [];
     if (sessions.length >= limit) {
       if (!revokeSessionId) {
-        throw new AppError(CODE.CONFLICT, '로그인할 기기를 정해 주세요.', {
+        throw new AppError(CODE.CONFLICT, await msg('AUT_E_0032'), {
           detailCd: 'DEVICE_LIMIT',
           data: {
             deviceLimit: {
@@ -113,7 +114,7 @@ export async function login({ email, password, device, revokeSessionId, ip }) {
         });
       }
       if (!sessions.some((s) => s.sessionId === revokeSessionId)) {
-        throw new AppError(CODE.BAD_REQUEST, '로그아웃할 기기를 다시 골라 주세요.', { detailCd: 'REVOKE_SESSION_INVALID' });
+        throw new AppError(CODE.BAD_REQUEST, await msg('AUT_E_0025'), { detailCd: 'REVOKE_SESSION_INVALID' });
       }
       // ⑦ 고른 기기 + (그래도 넘치면) 가장 오래 쓰지 않은 기기 순으로 종료
       const order = [
@@ -189,7 +190,7 @@ export async function login({ email, password, device, revokeSessionId, ip }) {
       mobileVerifyRequiredYn: user.mobileVerifyRequiredYn,
       pgmAuth,
       pgmAuthVer: PGM_AUTH_VER,
-      revokedSessionIds: revoked, // 소켓 auth:logout 대상 (소켓 서버 작성 후 사용)
+      revokedSessionIds: revoked, // 커밋 뒤 auth:logout 대상
     };
   });
 
@@ -197,18 +198,17 @@ export async function login({ email, password, device, revokeSessionId, ip }) {
   switch (result.failCd) {
     case 'NO_USER':
     case 'BAD_PASSWORD':
-      throw new AppError(CODE.UNAUTHORIZED, LOGIN_FAIL_MESSAGE, { detailCd: 'LOGIN_FAILED' });
+      throw new AppError(CODE.UNAUTHORIZED, await msg('AUT_E_0028'), { detailCd: 'LOGIN_FAILED' });
     case 'LOCKED':
     case 'LOCKED_NOW': {
       const min = Math.max(1, Math.ceil(result.lockRemainSec / 60));
-      const msg = result.failCd === 'LOCKED_NOW'
-        ? `비밀번호를 5번 틀려 ${min}분 동안 로그인할 수 없습니다.`
-        : `로그인이 잠겨 있습니다. ${min}분 뒤에 다시 시도해 주세요.`;
-      throw new AppError(CODE.FORBIDDEN, msg, { detailCd: 'LOGIN_LOCKED', data: { lockRemainMin: min } });
+      const text = await msg(result.failCd === 'LOCKED_NOW' ? 'AUT_E_0029' : 'AUT_E_0030', min);
+      throw new AppError(CODE.FORBIDDEN, text, { detailCd: 'LOGIN_LOCKED', data: { lockRemainMin: min } });
     }
     case 'INACTIVE':
-      throw new AppError(CODE.FORBIDDEN, '이용이 중지된 계정입니다. 고객센터에 문의해 주세요.', { detailCd: 'USER_INACTIVE' });
+      throw new AppError(CODE.FORBIDDEN, await msg('AUT_E_0031'), { detailCd: 'USER_INACTIVE' });
     default:
+      emitSessionLogout(result.revokedSessionIds, 'DEVICE_LIMIT');
       emitNotices(notices);
       return result;
   }
@@ -265,7 +265,7 @@ export async function refresh({ refreshToken, pushToken, ip }) {
   });
 
   if (result.failCd) {
-    const message = result.failCd === 'REFRESH_RACE' ? '잠시 후 다시 시도해 주세요.' : '로그인이 끝났습니다. 다시 로그인해 주세요.';
+    const message = await msg(result.failCd === 'REFRESH_RACE' ? 'COM_E_0008' : 'AUT_E_0034');
     throw new AppError(CODE.UNAUTHORIZED, message, { detailCd: result.failCd });
   }
   return result;

@@ -1,0 +1,72 @@
+/* W_Dawon_AUT_LGN_UPD_020100 이메일 찾기·비밀번호 변경 — tokens.css 변수만 사용 */
+.page { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.title, .h2, .body { margin: 0; color: var(--color-text); }
+.title { font: var(--font-h1); }
+.h2 { font: var(--font-h2); }
+.body { font: var(--font-body); }
+.card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); }
+.section { display: flex; flex-direction: column; gap: var(--space-4); }
+.block { width: 100%; }
+
+/* 탭 */
+.tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.tab {
+  min-height: var(--touch-min); padding: 0 var(--space-1); border: 0; border-bottom: 2px solid transparent;
+  background: transparent; cursor: pointer; font: var(--font-body); color: var(--color-text-60); white-space: nowrap;
+}
+.tabOn { border-bottom-color: var(--color-primary); color: var(--color-text); font-weight: 600; }
+
+/* 입력 */
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.inline { display: flex; align-items: center; gap: var(--space-2); }
+.inlineButton { flex: none; }
+.input {
+  flex: 1; min-width: 0; width: 100%; height: var(--button-height); padding: 0 var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-button);
+  background: var(--color-card); color: var(--color-text); font: var(--font-body);
+}
+/* 세로 묶음(.field) 바로 안의 입력칸은 늘이거나 줄이지 않음 — flex: 1 이 높이 기준을 0으로 만들어 칸이 낮아지던 문제 */
+.field > .input { flex: none; }
+.input::placeholder { color: var(--color-text-40); }
+.input:focus { outline: none; border-color: var(--color-primary); }
+.input:read-only { background: var(--color-bg); }
+.pwWrap { position: relative; }
+.pwInput { padding-right: 52px; }
+.eye {
+  position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%);
+  width: var(--touch-min); height: var(--touch-min); border: 0; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--color-text-60); cursor: pointer;
+}
+.eye:hover { color: var(--color-text); }
+
+/* 인증번호 */
+.codeArea { display: flex; flex-direction: column; gap: var(--space-3); }
+.codeHead, .codeFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 18px; }
+.codeBoxes { display: flex; justify-content: space-between; gap: var(--space-2); }
+.codeBox {
+  width: 48px; height: 56px; padding: 0; text-align: center;
+  border: 1px solid var(--color-border); border-radius: var(--radius-button);
+  background: var(--color-card); color: var(--color-text); font: var(--font-h2);
+  font-variant-numeric: tabular-nums;
+}
+.codeBox:focus { outline: none; border-color: var(--color-primary); }
+.codeBox:disabled { background: var(--color-bg); color: var(--color-text-60); }
+.timer { font-variant-numeric: tabular-nums; }
+.timerUrgent { color: var(--color-alert); }
+
+/* 글자 */
+.caption { font: var(--font-caption); }
+.muted { color: var(--color-text-60); }
+.error { margin: 0; font: var(--font-caption); color: var(--color-alert); }
+.success { margin: 0; display: inline-flex; align-items: center; gap: var(--space-1); font: var(--font-caption); color: var(--color-success); }
+.hint { margin: 0; font: var(--font-caption); }
+
+/* 완료 */
+.done { align-items: center; text-align: center; padding: var(--space-4) 0; }
+.doneIcon { color: var(--color-success); }
+.found { font: var(--font-h2); overflow-wrap: anywhere; }
+.linkButton {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; height: var(--button-height);
+  border-radius: var(--radius-button); background: var(--color-primary); color: var(--color-card); font: var(--font-body-strong); text-decoration: none;
+}
+.textLink { color: var(--color-primary); font-weight: 600; }

@@ -4,6 +4,7 @@ import http from 'node:http';
 import { env } from './common/env.js';
 import { pingDb } from './common/db.js';
 import { createApp } from './app.js';
+import { startAuthCleanup } from './batch/authCleanupBatch.js';
 import { initSocketServer } from './socket/socketServer.js';
 
 async function main() {
@@ -14,6 +15,7 @@ async function main() {
   initSocketServer(server);
   server.listen(env.port, () => {
     console.log(`[SERVER] http://localhost:${env.port}`);
+    startAuthCleanup(); // 보관 기간이 지난 기록 삭제 (2027-01-01, D-62)
   });
 }
 

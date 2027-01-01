@@ -2,9 +2,11 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_AUT_LGN_DTL_020000 (로그인).md §3
 // 공개(로그인 전) API + 요청 한도. 로그아웃만 requireAuth. 화면 권한(requirePgmAuth)은 AUT 공개 API라 적용하지 않습니다.
 // 이메일·비밀번호는 요청 본문으로만 받고, Refresh 토큰은 HttpOnly 쿠키로만 주고받습니다(WEB, 기기 유형 PC 고정).
+// 문구는 TB_MESSAGE_MASTER 에서 읽고, 화면이 구분에 쓰는 detailCd 는 그대로 둡니다(2027-01-01, D-62).
 // 2026-12-23 작성: 3.1 POST /, 3.2 POST /refresh, 3.3 POST /logout.
 import { Router } from 'express';
 import { AppError, CODE, ok } from '../../../../../common/response.js';
+import { badInput, msg } from '../../../../../common/message.js';
 import { rateLimit } from '../../../../../common/rateLimit.js';
 import {
   clearRefreshCookie,
@@ -51,20 +53,20 @@ router.post(
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
     if (!email || email.length > 100 || !EMAIL_RE.test(email) || !password || password.length > 128) {
-      throw new AppError(CODE.BAD_REQUEST, '이메일과 비밀번호를 확인해 주세요.');
+      throw await badInput('AUT_E_0027');
     }
 
     const revokeSessionId = typeof body.revokeSessionId === 'string' && body.revokeSessionId
       ? body.revokeSessionId
       : null;
     if (revokeSessionId && !SESSION_ID_RE.test(revokeSessionId)) {
-      throw new AppError(CODE.BAD_REQUEST, '로그아웃할 기기를 다시 골라 주세요.', { detailCd: 'REVOKE_SESSION_INVALID' });
+      throw new AppError(CODE.BAD_REQUEST, await msg('AUT_E_0025'), { detailCd: 'REVOKE_SESSION_INVALID' });
     }
 
     // WEB 은 기기 유형을 서버가 PC 로 고정합니다
     const d = body.device && typeof body.device === 'object' ? body.device : {};
     const deviceUuid = typeof d.deviceUuid === 'string' && DEVICE_UUID_RE.test(d.deviceUuid) ? d.deviceUuid : null;
-    if (!deviceUuid) throw new AppError(CODE.BAD_REQUEST, '기기 정보가 올바르지 않습니다.');
+    if (!deviceUuid) throw await badInput('COM_E_0003', '기기 정보');
     const device = {
       deviceTypeCd: 'PC',
       deviceUuid,
@@ -89,7 +91,7 @@ router.post(
     res.set('Cache-Control', 'no-store');
     const refreshToken = readRefreshCookie(req);
     if (!refreshToken || !REFRESH_TOKEN_RE.test(refreshToken)) {
-      throw new AppError(CODE.UNAUTHORIZED, '로그인이 필요합니다.', { detailCd: 'NO_REFRESH' });
+      throw new AppError(CODE.UNAUTHORIZED, await msg('AUT_E_0033'), { detailCd: 'NO_REFRESH' });
     }
     const pushToken = shortText(readBody(req).pushToken, 512);
     try {

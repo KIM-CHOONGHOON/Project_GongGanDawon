@@ -178,12 +178,20 @@ export function maskMobile(plain) {
   return `${d.slice(0, 3)}-****-${d.slice(-4)}`;
 }
 
+/** IP 마스킹: 211.234.*.* / 2001:db8:*:* (2027-01-01, 로그인 기기 관리) */
+export function maskIp(plain) {
+  const s = String(plain ?? '').replace(/^::ffff:/i, '');
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(s)) return `${s.split('.').slice(0, 2).join('.')}.*.*`;
+  if (s === '::1') return '이 컴퓨터';
+  return s.includes(':') ? `${s.split(':').slice(0, 2).join(':')}:*:*` : '';
+}
+
 /** 암호문 → 마스킹 값 (값이 없으면 '', 복호화 실패면 '-') */
 export function maskEncrypted(enc, kind) {
   if (!enc) return '';
   try {
     const plain = decrypt(enc);
-    return kind === 'EMAIL' ? maskEmail(plain) : maskMobile(plain);
+    return { EMAIL: maskEmail, IP: maskIp }[kind]?.(plain) ?? maskMobile(plain);
   } catch {
     return '-';
   }

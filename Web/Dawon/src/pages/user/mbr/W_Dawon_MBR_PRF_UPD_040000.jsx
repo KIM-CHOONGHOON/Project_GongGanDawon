@@ -9,7 +9,7 @@ import Card from '../../../components/common/Card.jsx';
 import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import { useAuth } from '../../../router/useAuth.js';
-import { LOGIN_PATH, PROFILE_PATH } from '../../../router/paths.js';
+import { DEVICE_PATH, FIND_ACCOUNT_PATH, LOGIN_PATH, PROFILE_PATH } from '../../../router/paths.js';
 import { getBizFile, getMyInfo, postBizFile, putMyInfo } from '../../../api/W_Dawon_MBR_PRF_UPD_040000.api.js';
 import styles from './W_Dawon_MBR_PRF_UPD_040000.module.css';
 
@@ -172,6 +172,12 @@ export default function W_Dawon_MBR_PRF_UPD_040000() {
           {field('nickNm', '기본 대화명 (모든 대화방)', { max: 20, placeholder: info.userNm })}
           {field('email', '이메일 (로그인 ID)', { readOnly: true, value: info.emailMasked })}
           {field('mobile', '휴대전화', { readOnly: true, value: info.mobileMasked || '-' })}
+        </div>
+        {/* 계정 보호 화면 (2027-01-01, D-62) */}
+        <div className={styles.fileRow}>
+          <Button size="sm" variant="secondary" onClick={() => navigate(`${FIND_ACCOUNT_PATH}?tab=change`)}>비밀번호 변경</Button>
+          <Button size="sm" variant="secondary" onClick={() => navigate(`${FIND_ACCOUNT_PATH}?tab=mobile`)}>휴대전화 변경</Button>
+          <Button size="sm" variant="secondary" onClick={() => navigate(DEVICE_PATH)}>로그인 기기 관리</Button>
         </div>
       </Card>
 

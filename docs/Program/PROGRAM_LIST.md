@@ -3,7 +3,7 @@
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
 > **2027-01-01 배송 분리(D-53)**: 대분류 `DLV` 36개(APP 12 · WEB 일반 사용자 12 · WEB 관리자 12)는 모두 `삭제` 상태입니다. §3·§5·§6의 `_DLV_` 행은 기록용이며, 코드는 git 태그 `delivery-split-base`에 있습니다. ID는 다시 쓰지 않습니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (약관 조회 3개 신규·회원 가입 약관 연결 D-61 / 공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (이메일 찾기·비밀번호 변경, 로그인 기기 관리 개발 D-62 / 약관 조회 3개 신규·회원 가입 약관 연결 D-61 / 공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -1790,7 +1790,7 @@
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000012` | 내 친구 코드·번호 찾기 허용 조회 | TB_USER | SELECT |
 |  | `Query_A_Dawon_MBR_FRD_REG_030100_000013` | 번호로 찾기 허용 변경 | TB_USER | UPDATE |
 
-### 6.9 WEB 일반 사용자 회원·인증·친구 (104개)
+### 6.9 WEB 일반 사용자 회원·인증·친구 (107개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1830,13 +1830,13 @@
 | `W_Dawon_AUT_LGN_UPD_020100` | `Query_W_Dawon_AUT_LGN_UPD_020100_000001` | 번호별 당일 발송 건수 (MOBILE_HASH·용도) | TB_AUTH_SMS | SELECT |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000002` | IP별 당일 발송 건수 (REQ_IP_HASH) | TB_AUTH_SMS | SELECT |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000003` | 인증번호 등록 (CODE_HASH, 3분 만료) | TB_AUTH_SMS | INSERT |
-|  | `Query_W_Dawon_AUT_LGN_UPD_020100_000004` | 인증 대상 잠금 조회 (번호 해시·용도, 최근 미인증 건, FOR UPDATE) | TB_AUTH_SMS | SELECT |
+|  | `Query_W_Dawon_AUT_LGN_UPD_020100_000004` | 인증 대상 잠금 조회 (인증ID·용도, 만료·인증 완료 여부, FOR UPDATE) | TB_AUTH_SMS | SELECT |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000005` | 입력 시도·인증 성공 갱신 (TRY_CNT, VERIFY_DT, VERIFY_TOKEN_HASH) | TB_AUTH_SMS | UPDATE |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000006` | 인증 토큰 잠금 조회 (VERIFY_TOKEN_HASH, 미사용·10분 이내, FOR UPDATE) | TB_AUTH_SMS | SELECT |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000007` | 인증 토큰 사용 처리 (USED_YN) | TB_AUTH_SMS | UPDATE |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000008` | 회원 조회 (MOBILE_HASH, ACTIVE) | TB_USER | SELECT |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000009` | 회원 잠금 조회 (USER_ID, FOR UPDATE) | TB_USER | SELECT |
-|  | `Query_W_Dawon_AUT_LGN_UPD_020100_000010` | 최근 비밀번호 이력 3건 (PWD_HASH) | TB_USER_PWD_HIST | SELECT |
+|  | `Query_W_Dawon_AUT_LGN_UPD_020100_000010` | 최근 비밀번호 이력 3건 (PWD_HASH, 재해시 제외) | TB_USER_PWD_HIST | SELECT |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000011` | 비밀번호 갱신 (변경일시, 실패 0·잠금 해제) | TB_USER | UPDATE |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000012` | 비밀번호 이력 등록 (CHANGE·RESET, 기기·IP 암호문) | TB_USER_PWD_HIST | INSERT |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000013` | 활성 세션 목록 (현재 세션 제외, 재설정은 전체) | TB_USER_SESSION | SELECT |
@@ -1845,6 +1845,9 @@
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000016` | 기존 회원 번호 해제 (MOBILE_RELEASE_DT) | TB_USER | UPDATE |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000017` | 휴대전화 변경 (MOBILE_ENC·MOBILE_HASH·인증일시) | TB_USER | UPDATE |
 |  | `Query_W_Dawon_AUT_LGN_UPD_020100_000018` | 알림 등록 (비밀번호 변경·번호 해제 안내) | TB_NOTICE_MSG | INSERT |
+|  | `Query_W_Dawon_AUT_LGN_UPD_020100_000019` | 현재 세션의 기기 정보 (비밀번호 이력용, 2027-01-01 추가) | TB_USER_SESSION | SELECT |
+|  | `Query_W_Dawon_AUT_LGN_UPD_020100_000020` | 인증번호 무효화 (발송 실패 시 EXPIRE_DT 현재로, 2027-01-01 추가) | TB_AUTH_SMS | UPDATE |
+|  | `Query_W_Dawon_AUT_LGN_UPD_020100_000021` | 현재 비밀번호 확인 실패 횟수·잠금 (5회면 10분, 2027-01-01 추가) | TB_USER | UPDATE |
 | `W_Dawon_AUT_DEV_LST_030000` | `Query_W_Dawon_AUT_DEV_LST_030000_000001` | 내 세션 목록 (활성 + 최근 30일 종료) | TB_USER_SESSION | SELECT |
 |  | `Query_W_Dawon_AUT_DEV_LST_030000_000002` | 비밀번호 변경 이력 최근 10건 (PWD_HASH 제외) | TB_USER_PWD_HIST | SELECT |
 |  | `Query_W_Dawon_AUT_DEV_LST_030000_000003` | 대상 세션 잠금 조회 (본인, FOR UPDATE) | TB_USER_SESSION | SELECT |
@@ -2224,7 +2227,7 @@
 | WEB 일반 사용자 확장 | 14 | 14 | 221 |
 | WEB 관리자 확장 | 14 | 14 | 79 |
 | APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 102 |
-| WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 104 |
+| WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 107 |
 | WEB 관리자 회원·인증·친구 | 8 | 8 | 47 |
 | WEB 관리자 시스템 관리 (`SYS`) | 4 | 4 | 39 |
 | APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
@@ -2234,9 +2237,9 @@
 | 프로젝트 관리 (`PRJ` 직원 전용 3 · 관리자 1, D-50) | 4 | 4 | 45 |
 | 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
 | 약관 조회 (D-61) | 3 | 3 | 8 |
-| **합계** | **121** | **121** | **1169** |
+| **합계** | **121** | **121** | **1172** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
-| **현재 쓰는 것** | **85** | **85** | **712** |
+| **현재 쓰는 것** | **85** | **85** | **715** |
 
 ## 8. 변경 이력
 
@@ -2283,6 +2286,7 @@
 | 2027-01-01 | `W_Dawon_PRJ_AIP_WIZ_010100` 배치를 요청서에 맞춤(D-54, Frontend만). 신규 채번 없음, Query 1129개 유지 | Claude Code |
 | 2027-01-01 | 공통 코드·메시지 관리, 알림함(D-60): `W_Dawon_SYS_COD_MNG_540000`·`W_Dawon_SYS_MSG_MNG_550000`·`W_Dawon_MBR_NTC_LST_050000` FE·BE 개발 완료, `A_Dawon_MBR_NTC_LST_050000`·`W_Dawon_MBR_NTC_LST_550000` 명세 작성 — API 15개, Query 31개 신규. 알림을 저장하던 BE 9개에 실시간 발신 추가. 합계 FE/BE 118개·Query 1160개 (현재 쓰는 것 82개·703개) | Claude Code |
 | 2027-01-01 | 약관 조회·회원 가입 연결(D-61): `W_Dawon_HOM_TRM_LST_040000` FE·BE 개발 완료, `A_Dawon_HOM_TRM_LST_040000`·`W_Dawon_HOM_TRM_LST_540000` 명세 작성, `W_Dawon_AUT_SGN_REG_010000` API 2개·Query `_000021` 추가. 합계 FE/BE 121개·Query 1169개 (현재 쓰는 것 85개·712개) | Claude Code |
+| 2027-01-01 | 로그인 단계(D-62): `W_Dawon_AUT_LGN_UPD_020100`·`W_Dawon_AUT_DEV_LST_030000` FE·BE 개발 완료 (API 8개, Query `_000019`~`_000021` 신규), 즉시 로그아웃(`auth:logout`), 기록 자동 삭제 배치. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1172개 (현재 쓰는 것 85개·715개) | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

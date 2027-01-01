@@ -64,6 +64,7 @@
 | 공통 운영 기준 (D-55~D-58) | 파일 저장소·약관·키·운영 서버 기준은 `docs/Design/15_COMMON_POLICY.md`. 키와 비밀번호는 `.env`에만(git 제외, 값은 문서·대화에 적지 않음). 약관 원본 `Provision\{종류}`, 푸터 "약관 조회". 운영 도메인 `gonggandawon.kr` |
 | 공통 코드·메시지·알림 (D-60) | 코드 이름 `W_Dawon_SYS_COD_MNG_540000`, 문구 `W_Dawon_SYS_MSG_MNG_550000`, 알림함 `W_Dawon_MBR_NTC_LST_050000`(최근 90일, 종 모양 알림). 새 화면은 코드 이름을 `common/code.js`, 문구를 `common/message.js`로 읽음. 알림을 저장한 BE는 커밋 뒤 `emitNotices()`, 권한·구분을 바꾼 BE는 `emitPgmChanged()` |
 | 약관 (D-61) | 조회 `W_Dawon_HOM_TRM_LST_040000`(공개), 버전 `TB_TERMS`, 판정·변환은 `common/terms.js`만. 초안은 `TERMS_DRAFT_VISIBLE=true`(개발 PC)에서만 보이고, **필수 약관을 게시하기 전에는 운영에서 가입 불가**. 게시한 버전과 원본 파일은 바꾸지 않고 새 버전을 추가 |
+| 비밀번호·기기·기록 삭제 (D-62) | 화면 `W_Dawon_AUT_LGN_UPD_020100`·`W_Dawon_AUT_DEV_LST_030000`. 세션을 끝낸 BE는 커밋 뒤 `emitSessionLogout()` 호출. 찾기·재설정은 가입 여부를 알리지 않음. 보관 기간이 지난 기록은 `batch/authCleanupBatch.js`가 매일 영구 삭제 — 기간을 바꾸면 개인정보처리방침과 `10_AUTH_MEMBER.md` §7.3도 함께 변경 |
 | 개발 순서 (D-59) | 공통정보 → 회원가입 → 로그인 → 일정등록 → 친구·그룹 → 홈페이지 → 관리자 → 통합 시험 → APP. 일정과 진행 상태 `docs/Design/16_DEV_SCHEDULE.md` (단계를 마치면 갱신) |
 | 회원 구분·권한 | `TB_USER.USER_TYPE_CD`(GENERAL 일반 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처). 화면 권한 `TB_PGM_AUTH` + `TB_USER_PGM_AUTH`, 모든 Route `requirePgmAuth`(DENY 우선, 없으면 차단). 관리자 화면 = `ADMIN` + `STAFF`. 설계 `docs/Design/13` |
 | 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력. 서버 실행용 비밀값은 저장 금지(`.env`) |

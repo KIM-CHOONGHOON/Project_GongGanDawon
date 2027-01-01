@@ -60,6 +60,8 @@ function create() {
     clearTimeout(pgmTimer);
     pgmTimer = setTimeout(() => { if (getAccessToken()) refreshSession().catch(() => {}); }, Math.random() * 2000);
   });
+  // 비밀번호 변경·다른 기기에서 로그아웃 (2027-01-01, D-62) → 갱신을 시도해 세션이 끝난 것을 확인하고 바로 로그인 전 상태로
+  s.on('auth:logout', () => { refreshSession().catch(() => {}); });
   s.io.on('reconnect_attempt', () => setStatus('connecting'));
   return s;
 }

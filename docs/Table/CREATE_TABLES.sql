@@ -1999,6 +1999,29 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('AUT_E_0019', 'ERROR', 'AUT', '약관이 바뀌었습니다. 다시 읽고 동의해 주세요.', 'SYSTEM', 'SYSTEM'),
 ('AUT_E_0020', 'ERROR', 'AUT', '약관을 준비하고 있어 지금은 가입할 수 없습니다.', 'SYSTEM', 'SYSTEM');
 
+-- [2027-01-01 로그인·비밀번호·기기 관리 (D-62)] 로그인 화면 문구 이전 포함
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('AUT_E_0021', 'ERROR', 'AUT', '현재 비밀번호가 맞지 않습니다. (남은 횟수 {0}회)', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0022', 'ERROR', 'AUT', '비밀번호를 여러 번 틀려 잠겼습니다. {0}분 뒤에 다시 시도해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0023', 'ERROR', 'AUT', '지금 비밀번호나 최근에 쓴 비밀번호 3개와 다른 비밀번호를 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0024', 'ERROR', 'AUT', '입력한 정보와 맞는 계정을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0025', 'ERROR', 'AUT', '로그아웃할 기기를 다시 골라 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0026', 'ERROR', 'AUT', '지금 쓰는 기기는 여기에서 로그아웃할 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0027', 'ERROR', 'AUT', '이메일과 비밀번호를 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0028', 'ERROR', 'AUT', '이메일 또는 비밀번호가 맞지 않습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0029', 'ERROR', 'AUT', '비밀번호를 5번 틀려 {0}분 동안 로그인할 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0030', 'ERROR', 'AUT', '로그인이 잠겨 있습니다. {0}분 뒤에 다시 시도해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0031', 'ERROR', 'AUT', '이용이 중지된 계정입니다. 고객센터에 문의해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0032', 'ERROR', 'AUT', '로그인할 기기를 정해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0033', 'ERROR', 'AUT', '로그인이 필요합니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0034', 'ERROR', 'AUT', '로그인이 끝났습니다. 다시 로그인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0001', 'INFO', 'AUT', '비밀번호가 변경되었습니다', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0002', 'INFO', 'AUT', '{0}에서 비밀번호를 바꿨습니다. 그 전에 로그인한 다른 기기는 모두 로그아웃했습니다. 본인이 바꾸지 않았다면 바로 비밀번호를 재설정해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0003', 'INFO', 'AUT', '휴대전화 번호가 변경되었습니다', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0004', 'INFO', 'AUT', '이 계정의 휴대전화 번호가 {0} 번호로 바뀌었습니다. 본인이 바꾸지 않았다면 바로 비밀번호를 바꾸고 고객센터에 문의해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0005', 'INFO', 'AUT', '휴대전화 번호가 해제되었습니다', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0006', 'INFO', 'AUT', '다른 회원이 같은 휴대전화 번호로 인증해 이 계정의 번호가 해제되었습니다. 번호를 다시 인증해 주세요.', 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),

@@ -95,3 +95,4 @@
 |---|---|---|---|
 | 2026-12-20 | 신규 | APP 화면 최초 작성 (채번 2026-12-20, 설계서 `docs/Design/10·11` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_AUT_DEV_LST_030000` → `A_Dawon_AUT_DEV_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `App/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/App/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | WEB에 반영한 규칙(D-62)을 APP 개발 때 같이 적용 (`W_Dawon_AUT_DEV_LST_030000` §1·§3 참조). 이번에는 코드·Query 변경 없음 | Claude Code |

@@ -67,6 +67,18 @@ export function emitPgmChanged({ userTypeCd = null, userIds = [], newTypeCd = nu
   }
 }
 
+/**
+ * 세션 종료 안내 (커밋 뒤, 2027-01-01 D-62) — 받은 화면이 바로 로그인 전 상태로 바뀌고, 서버도 그 세션의 연결을 끊습니다.
+ * 같은 브라우저에서 다시 로그인해 끝난 세션에는 보내지 않습니다(새 로그인 쿠키와 겹침).
+ */
+export function emitSessionLogout(sessionIds, reasonCd) {
+  if (!io) return;
+  for (const id of sessionIds ?? []) {
+    io.to(`session:${id}`).emit('auth:logout', { reasonCd });
+    io.in(`session:${id}`).disconnectSockets(true);
+  }
+}
+
 /** 대화방 채널에서 특정 회원의 소켓을 모두 내보냄 (나가기·강제 퇴장 뒤) */
 export function removeUserFromRoom(userId, roomId) {
   if (io && userId && roomId) io.in(`user:${userId}`).socketsLeave(`room:${roomId}`);

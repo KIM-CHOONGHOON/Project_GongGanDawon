@@ -12,6 +12,8 @@ import { findMenuByPath } from '../layouts/staffMenu.js';
 import EmptyState from '../components/common/EmptyState.jsx';
 import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_010000.jsx';
 import W_Dawon_HOM_TRM_LST_040000 from '../pages/user/hom/W_Dawon_HOM_TRM_LST_040000.jsx';
+import W_Dawon_AUT_LGN_UPD_020100 from '../pages/user/aut/W_Dawon_AUT_LGN_UPD_020100.jsx';
+import W_Dawon_AUT_DEV_LST_030000 from '../pages/user/aut/W_Dawon_AUT_DEV_LST_030000.jsx';
 import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
 import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_020000.jsx';
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
@@ -41,6 +43,7 @@ import {
   SIGNUP_PATH,
   LOGIN_PATH,
   FIND_ACCOUNT_PATH,
+  DEVICE_PATH,
   MEMBER_HOME_PATH,
   STAFF_HOME_PATH,
   PROJECT_PATH,
@@ -116,8 +119,10 @@ export const router = createBrowserRouter([
           </>
         ),
       },
-      // 화면 파일이 아직 없는 경로 — 로그인 모달에서 이동하는 곳 (2026-12-23)
-      { path: FIND_ACCOUNT_PATH, element: <Pending pgmId="W_Dawon_AUT_LGN_UPD_020100" /> },
+      // 이메일 찾기·비밀번호 변경, 로그인 기기 관리 (2027-01-01, D-62)
+      { path: FIND_ACCOUNT_PATH, element: <W_Dawon_AUT_LGN_UPD_020100 /> },
+      { path: DEVICE_PATH, element: <W_Dawon_AUT_DEV_LST_030000 /> },
+      // 화면 파일이 아직 없는 경로
       { path: MEMBER_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_MYP_DSH_020000" /> },
       { path: INVITE_INBOX_PATH, element: <W_Dawon_MBR_INV_LST_020100 /> },
       { path: PROFILE_PATH, element: <W_Dawon_MBR_PRF_UPD_040000 /> },

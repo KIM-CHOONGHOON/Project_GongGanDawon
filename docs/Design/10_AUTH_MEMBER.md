@@ -177,6 +177,20 @@ sequenceDiagram
 | 푸시 | 세션마다 `PUSH_TOKEN`(APP은 FCM·APNs, WEB은 웹 푸시 구독 정보 — 배송 알림 D-49). 로그아웃하면 지움 |
 | 세션 상태 (`SESSION_STS`) | `ACTIVE` / `LOGOUT`(본인) / `REVOKED`(강제·한도 초과·비밀번호 변경) / `EXPIRED` |
 
+### 7.3 기록 자동 삭제 (2027-01-01, D-62)
+
+`backend/src/batch/authCleanupBatch.js`가 매일 03:30에 지웁니다. 서버가 새벽에 꺼져 있었을 수 있어 시작하고 1분 뒤에도 한 번 실행합니다. 지운 기록은 되돌릴 수 없고, 로그에는 건수만 남깁니다.
+
+| 기록 | 보관 기간 |
+|---|---|
+| 로그인 기록 `TB_USER_SESSION` | 끝난 날부터 1년 (90일 동안 쓰지 않은 로그인은 `EXPIRED`로 바꾼 뒤 1년) |
+| 비밀번호 이력 `TB_USER_PWD_HIST` | 암호값 1년, 나머지 3년 |
+| 인증번호 `TB_AUTH_SMS` | 90일 |
+| 앱 링크 문자 이력 `TB_HOM_SMS_LOG` | 1년 |
+| 알림 `TB_NOTICE_MSG` | 1년 (회원 화면에는 90일만 보임) |
+
+- 기간을 바꾸면 개인정보처리방침과 이 표를 함께 바꿉니다.
+
 ## 8. 회원 초대 (`TB_USER_INVITE`)
 
 | 항목 | 규칙 |

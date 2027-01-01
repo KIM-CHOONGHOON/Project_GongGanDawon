@@ -14,7 +14,8 @@ export const NEW_CHAT_PATH = '/web/dawon/cht/rom/reg/010100';        // W_Dawon_
 export const TERMS_PATH = '/web/dawon/hom/trm/lst/040000';           // W_Dawon_HOM_TRM_LST_040000 약관 조회 (?type=&ver=, 2027-01-01, D-61)
 export const SIGNUP_PATH = '/web/dawon/aut/sgn/reg/010000';          // W_Dawon_AUT_SGN_REG_010000 회원 가입 (모달)
 export const LOGIN_PATH = '/web/dawon/aut/lgn/dtl/020000';           // W_Dawon_AUT_LGN_DTL_020000 로그인 (모달)
-export const FIND_ACCOUNT_PATH = '/web/dawon/aut/lgn/upd/020100';    // W_Dawon_AUT_LGN_UPD_020100 이메일 찾기·비밀번호 변경
+export const FIND_ACCOUNT_PATH = '/web/dawon/aut/lgn/upd/020100';    // W_Dawon_AUT_LGN_UPD_020100 이메일 찾기·비밀번호 변경 (?tab=find|reset|change|mobile)
+export const DEVICE_PATH = '/web/dawon/aut/dev/lst/030000';          // W_Dawon_AUT_DEV_LST_030000 로그인 기기 관리 (2027-01-01, D-62)
 /** WEB 화면 ID → 화면 경로 (Root 51 이상은 관리자 영역). 알림의 이동 화면(LINK_PGM_ID)에 씁니다. WEB 화면이 아니면 null */
 export function pgmPath(pgmId) {
   const m = /^W_Dawon_([A-Z]{3})_([A-Z]{3})_([A-Z]{3})_(\d{6})$/.exec(pgmId ?? '');

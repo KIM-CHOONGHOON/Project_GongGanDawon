@@ -90,3 +90,4 @@
 | 2026-12-25 | 신규 | D-34: 회원 정보·사업자 정보 화면 신규 채번·개발 (API 4개, Query 7개, 공통 인프라 `common/ai/bizDocParser.js`·`common/storage.js` 문서 파일 함수) | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 배송 주문 권한 안내 문구 삭제. 사업자 정보 저장·확인은 그대로 | Claude Code |
 | 2027-01-01 | 수정 | 실시간 알림(D-60): 사업자 정보 확인 요청을 직원 관리자에게 커밋 뒤 `notice:new`로 발신. API·Query 변경 없음 | Claude Code |
+| 2027-01-01 | 수정 | D-62: 기본 정보에 비밀번호 변경·휴대전화 변경·로그인 기기 관리 버튼 추가 (Frontend만) | Claude Code |

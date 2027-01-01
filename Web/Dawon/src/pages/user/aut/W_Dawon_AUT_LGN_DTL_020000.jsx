@@ -104,9 +104,9 @@ function LoginForm({ email, setEmail, password, setPassword, loading, error, onS
       </Button>
 
       <div className={styles.findRow}>
-        <Link to={FIND_ACCOUNT_PATH} state={{ returnTo }} className={styles.textLink}>이메일 찾기</Link>
+        <Link to={`${FIND_ACCOUNT_PATH}?tab=find`} state={{ returnTo }} className={styles.textLink}>이메일 찾기</Link>
         <span className={styles.divider} aria-hidden="true" />
-        <Link to={FIND_ACCOUNT_PATH} state={{ returnTo }} className={styles.textLink}>비밀번호 재설정</Link>
+        <Link to={`${FIND_ACCOUNT_PATH}?tab=reset`} state={{ returnTo }} className={styles.textLink}>비밀번호 재설정</Link>
       </div>
 
       <div className={styles.joinBox}>
@@ -295,7 +295,7 @@ export default function W_Dawon_AUT_LGN_DTL_020000() {
       )}
       {view === 'reverify' && (
         <Reverify
-          onVerify={() => navigate(FIND_ACCOUNT_PATH, { replace: true, state: { mode: 'MOBILE', returnTo } })}
+          onVerify={() => navigate(`${FIND_ACCOUNT_PATH}?tab=mobile`, { replace: true, state: { returnTo } })}
           onLater={() => goAfterLogin(auth.user)}
         />
       )}
