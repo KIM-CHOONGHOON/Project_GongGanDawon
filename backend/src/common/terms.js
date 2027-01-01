@@ -11,6 +11,15 @@ import { resolveStoredFile, storageDir } from './storage.js';
 const DOCX_TYPE = { docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
 const STYLE_MAP = ["p[style-name='Title'] => h2:fresh", "p[style-name='heading 1'] => h3:fresh", "p[style-name='heading 2'] => h4:fresh"];
 const TAGS = new Set(['h2', 'h3', 'h4', 'p', 'ol', 'ul', 'li', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'strong', 'em', 'br', 'sup']);
+/** 종류별 저장 폴더와 파일 이름 (docs/Design/15_COMMON_POLICY.md §2) */
+const TERMS_FILE = {
+  TERMS: ['Terms', '이용약관'],
+  PRIVACY_POLICY: ['PrivacyPolicy', '개인정보처리방침'],
+  PRIVACY: ['PrivacyConsent', '개인정보_수집이용_동의서'],
+  MARKETING: ['MarketingConsent', '마케팅_정보_수신_동의서'],
+};
+// 게시하기 전에 실제 값으로 바꿔야 하는 글자
+const TODO_WORDS = ['초안', '게시할 때 정함'];
 const htmlCache = new Map(); // 파일 경로 → { key, html }
 
 const byVer = (a, b) => b.termsVer.localeCompare(a.termsVer, 'en', { numeric: true });
@@ -31,6 +40,28 @@ export function withStatus(rows, draftVisible = env.termsDraftVisible) {
 export function currentOf(rows, draftVisible = env.termsDraftVisible) {
   const list = withStatus(rows, draftVisible);
   return list.find((r) => r.statusCd === 'CURRENT') ?? list.find((r) => r.statusCd === 'DRAFT') ?? null;
+}
+
+/** 새 버전의 저장 위치 — { savePath, saveFileNm } (2027-01-01, D-66) */
+export function termsFileOf(termsTypeCd, termsVer) {
+  const [dir, nm] = TERMS_FILE[termsTypeCd];
+  return { savePath: `Provision/${dir}`, saveFileNm: `공간다원_${nm}_v${termsVer}.docx` };
+}
+
+/** 버전 비교 — '1.10' > '1.9' */
+export const compareVer = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+
+/** 본문에 남아 있는 게시 전 글자 목록 */
+export function todoWordsOf(html) {
+  const text = String(html).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  return TODO_WORDS.filter((w) => text.includes(w));
+}
+
+/** 정할 수 있는 가장 빠른 시행일 — 처음이면 오늘, 아니면 7일 뒤(회원에게 불리하거나 중요한 변경은 30일 뒤)이고 마지막 게시본의 시행일보다 뒤 */
+export function minEffectDt({ todayDt, lastEffectDt = null, majorYn = 'N' }) {
+  const plus = (dt, n) => new Date(Date.parse(dt) + n * 86400000).toISOString().slice(0, 10);
+  if (!lastEffectDt) return todayDt;
+  return [plus(todayDt, majorYn === 'Y' ? 30 : 7), plus(lastEffectDt, 1)].sort().at(-1);
 }
 
 /** 허용한 태그만 남기고 속성은 모두 지웁니다(칸 합치기만 유지) */
@@ -58,6 +89,17 @@ export async function readTermsFile(row) {
     return null;
   }
   return { absPath: file.absPath, buffer, hash, contentType: file.contentType, fileNm: row.saveFileNm };
+}
+
+/** 올린 워드 파일의 본문 — 읽을 수 없거나 비었으면 null */
+export async function docxHtml(buffer) {
+  try {
+    const { value } = await mammoth.convertToHtml({ buffer }, { styleMap: STYLE_MAP });
+    const html = cleanHtml(value);
+    return html.replace(/<[^>]*>/g, '').trim() ? html : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 화면용 글(HTML) — 원본을 못 쓰면 null */

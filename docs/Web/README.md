@@ -160,7 +160,7 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_MBR_FRD_REG_530100` | 친구 요청 제한 관리 | `W_Dawon_MBR_FRD_REG_030100` | [문서](<Dawon/W_Dawon_MBR_FRD_REG_530100 (친구 요청 제한 관리).md>) | 설계 |
 | `W_Dawon_MBR_INV_LST_520100` | 소속 수락 현황 | `W_Dawon_MBR_INV_LST_020100` | [문서](<Dawon/W_Dawon_MBR_INV_LST_520100 (소속 수락 현황).md>) | 설계 |
 | `W_Dawon_MBR_PRF_UPD_540000` | 사업자 정보 확인 (D-34) | `W_Dawon_MBR_PRF_UPD_040000` | [문서](<Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md>) | 설계 |
-| `W_Dawon_MBR_NTC_LST_550000` | 알림 발송 현황 (D-60, 코드는 7단계) | `W_Dawon_MBR_NTC_LST_050000` | [문서](<Dawon/W_Dawon_MBR_NTC_LST_550000 (알림 발송 현황).md>) | 설계 |
+| `W_Dawon_MBR_NTC_LST_550000` | 알림 발송 현황 (D-60, 개발 D-66) | `W_Dawon_MBR_NTC_LST_050000` | [문서](<Dawon/W_Dawon_MBR_NTC_LST_550000 (알림 발송 현황).md>) | 설계 |
 
 ### 9.3 공통 레이아웃 메뉴 (F-12, 2026-12-20)
 
@@ -198,7 +198,7 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_HOM_PLT_DTL_010100` | 플랫폼 상세 | `W_Dawon_HOM_PLT_DTL_510100` | 플랫폼 영상 관리 |
 | `W_Dawon_HOM_MYP_DSH_020000` | 회원 홈 | `W_Dawon_HOM_MYP_DSH_520000` | 홈페이지 공지 관리 |
 | `W_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | `W_Dawon_HOM_STF_DSH_530000` | 앱 링크 문자 발송 현황 |
-| `W_Dawon_HOM_TRM_LST_040000` | 약관 조회 (2027-01-01, D-61) | `W_Dawon_HOM_TRM_LST_540000` | 약관 등록·게시 관리 (코드는 7단계) |
+| `W_Dawon_HOM_TRM_LST_040000` | 약관 조회 (2027-01-01, D-61) | `W_Dawon_HOM_TRM_LST_540000` | 약관 등록·게시 관리 (개발 D-66) |
 
 ## 12. 2027-01-01 프로젝트 관리 (`PRJ`, 직원 전용 — 거래별 MD 작성 완료, D-50)
 

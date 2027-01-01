@@ -47,7 +47,7 @@
 | Query 파일 | `Query_W_Dawon_AUT_LGN_DTL_520000` | `backend/src/queries/web/admin/dawon/aut/Query_W_Dawon_AUT_LGN_DTL_520000.js` |
 | Query | `Query_W_Dawon_AUT_LGN_DTL_520000_000001` | 회원 검색 (이름 부분·이메일/휴대전화 해시 일치, 잠금 여부, 페이징) |
 | Query | `Query_W_Dawon_AUT_LGN_DTL_520000_000002` | 회원 건수 |
-| Query | `Query_W_Dawon_AUT_LGN_DTL_520000_000003` | 로그인 이력 (세션, 최근 90일) |
+| Query | `Query_W_Dawon_AUT_LGN_DTL_520000_000003` | 로그인 이력 (로그인 중 + 최근 90일, 최대 100건) |
 | Query | `Query_W_Dawon_AUT_LGN_DTL_520000_000004` | 회원 잠금 조회 (FOR UPDATE) |
 | Query | `Query_W_Dawon_AUT_LGN_DTL_520000_000005` | 로그인 잠금 해제 (실패 0, LOCK_UNTIL_DT NULL) |
 | Query | `Query_W_Dawon_AUT_LGN_DTL_520000_000006` | 대상 알림 등록 (사유) |
@@ -92,6 +92,15 @@
 3. `_000006` 대상 알림(사유)
 4. 커밋 후 `notice:new`
 
+### 3.4 개발 반영 (D-66)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/13_SYS_AUTH_SITE.md` §8.
+
+- 이메일·휴대전화는 전체 값으로만 찾습니다(일부만 넣으면 `COM_E_0003`). 잠긴 회원을 맨 위에 보입니다.
+- 로그인 이력은 로그인 중인 것과 최근 90일, 최대 100건입니다.
+- 잠겨 있지 않으면 `AUT_E_0035`. 해제 알림 문구는 `AUT_I_0007`·`0008`이고 회원의 로그인 기기 화면으로 연결합니다.
+- 비밀번호 변경 이력으로 넘어갈 때 회원번호는 주소가 아니라 화면 내부 상태로 넘깁니다. 60초 자동 갱신은 두지 않았습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -120,3 +129,4 @@
 |---|---|---|---|
 | 2026-12-20 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_Dawon_AUT_LGN_DTL_020000` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_AUT_LGN_DTL_520000` → `W_Dawon_AUT_LGN_DTL_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | D-66: Frontend·Backend 개발 완료 (API 3개, Query `_000001`~`_000006`) | Claude Code |

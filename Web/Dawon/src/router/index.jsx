@@ -31,6 +31,13 @@ import W_Dawon_HOM_PLT_LST_510000 from '../pages/admin/hom/W_Dawon_HOM_PLT_LST_5
 import W_Dawon_HOM_PLT_DTL_510100 from '../pages/admin/hom/W_Dawon_HOM_PLT_DTL_510100.jsx';
 import W_Dawon_HOM_MYP_DSH_520000 from '../pages/admin/hom/W_Dawon_HOM_MYP_DSH_520000.jsx';
 import W_Dawon_HOM_STF_DSH_530000 from '../pages/admin/hom/W_Dawon_HOM_STF_DSH_530000.jsx';
+import W_Dawon_AUT_SGN_REG_510000 from '../pages/admin/aut/W_Dawon_AUT_SGN_REG_510000.jsx';
+import W_Dawon_AUT_LGN_DTL_520000 from '../pages/admin/aut/W_Dawon_AUT_LGN_DTL_520000.jsx';
+import W_Dawon_AUT_LGN_UPD_520100 from '../pages/admin/aut/W_Dawon_AUT_LGN_UPD_520100.jsx';
+import W_Dawon_AUT_DEV_LST_530000 from '../pages/admin/aut/W_Dawon_AUT_DEV_LST_530000.jsx';
+import W_Dawon_MBR_NTC_LST_550000 from '../pages/admin/mbr/W_Dawon_MBR_NTC_LST_550000.jsx';
+import W_Dawon_SYS_SIT_MNG_520000 from '../pages/admin/sys/W_Dawon_SYS_SIT_MNG_520000.jsx';
+import W_Dawon_HOM_TRM_LST_540000 from '../pages/admin/hom/W_Dawon_HOM_TRM_LST_540000.jsx';
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_MBR_PRF_UPD_040000 from '../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx';
@@ -261,6 +268,13 @@ export const router = createBrowserRouter([
       { path: 'hom/plt/dtl/510100', element: <W_Dawon_HOM_PLT_DTL_510100 /> },
       { path: 'hom/myp/dsh/520000', element: <W_Dawon_HOM_MYP_DSH_520000 /> },
       { path: 'hom/stf/dsh/530000', element: <W_Dawon_HOM_STF_DSH_530000 /> },
+      { path: 'aut/sgn/reg/510000', element: <W_Dawon_AUT_SGN_REG_510000 /> },
+      { path: 'aut/lgn/dtl/520000', element: <W_Dawon_AUT_LGN_DTL_520000 /> },
+      { path: 'aut/lgn/upd/520100', element: <W_Dawon_AUT_LGN_UPD_520100 /> },
+      { path: 'aut/dev/lst/530000', element: <W_Dawon_AUT_DEV_LST_530000 /> },
+      { path: 'mbr/ntc/lst/550000', element: <W_Dawon_MBR_NTC_LST_550000 /> },
+      { path: 'sys/sit/mng/520000', element: <W_Dawon_SYS_SIT_MNG_520000 /> },
+      { path: 'hom/trm/lst/540000', element: <W_Dawon_HOM_TRM_LST_540000 /> },
       { path: 'prj/aip/apr/510100', element: <W_Dawon_PRJ_AIP_APR_510100 /> },
       { path: 'mbr/grp/lst/510000', element: <W_Dawon_MBR_GRP_LST_510000 /> },
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },

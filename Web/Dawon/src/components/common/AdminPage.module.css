@@ -64,3 +64,14 @@
 .moveBtn:disabled { color: var(--color-text-10); cursor: default; }
 .nowrap { white-space: nowrap; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+/* 두 칸 배치·경고 배지·탭 (2027-01-01, D-66) */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+@media (max-width: 1199px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.badgeAlert { background: var(--color-alert-10); color: var(--color-alert); }
+.badgeWarn { background: var(--color-warn-10); color: var(--color-warn); }
+.tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.tab { min-height: 44px; padding: 0 var(--space-2); border: 0; border-bottom: 2px solid transparent; background: transparent; font: var(--font-body-strong); color: var(--color-text-60); cursor: pointer; }
+.tab[aria-selected='true'] { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.detail { scroll-margin-top: 80px; display: flex; flex-direction: column; gap: var(--space-4); }
+.bar > .barText { margin-right: auto; }

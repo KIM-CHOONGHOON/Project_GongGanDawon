@@ -42,6 +42,7 @@
 - 일정·업무(D-63): 전체 상태 계산은 `common/tsk/taskRule.js`만 사용(대화방을 나간 사람 제외). 일정을 바꾼 BE는 커밋 뒤 참여자마다 `user:` 채널로 `task:changed`, 팀은 `team:updated`. 상세·등록·팀 창은 공통 `useTaskOverlay()`로 엶. 만료 파일 삭제는 `batch/fileExpireBatch.js`
 - 친구·그룹(D-64): 관계 판정은 `common/mbr/friendRule.js`, 찾은 회원은 회원번호 대신 `common/mbr/findToken.js` 토큰으로만 주고받음. 대화방·그룹 회원에게 하는 요청은 함께 있는지 확인. 상대의 차단 행은 지우지 않고 차단 사실을 응답에 드러내지 않음. 커밋 뒤 `friend:*`·`group:changed`(`user:` 채널)
 - 홈페이지(D-65): 플랫폼 로고·QR은 `common/hom/platformImage.js`로만 저장·전달(SVG 금지, PNG로 다시 만듦). 관리 수정·삭제는 `modDt` 비교, 프로젝트가 쓰는 플랫폼은 삭제 금지. 문자 받기 API는 공간다원 홈에만
+- 관리자 화면(D-66): Route의 페이지·기간·사유·회원 검색 확인은 `common/adminInput.js`만 사용. 사이트 비밀값은 `encryptSiteSecret`·`decryptSiteSecret`(키ID에 묶음)만, 본인 비밀번호 확인은 로그인과 함께 횟수를 셈. 약관 게시본은 파일도 행도 변경 금지. 알림 제목 속 회원 이름은 가려서 응답
 - 동시 변경이 잦은 트랜잭션은 공통 `withTransactionRetry`(교착 1213·1020만 재시도, 소켓 발신은 커밋 뒤)
 - Claude API는 공통 어댑터(`common/ai`)로만 호출하고 FE에서 직접 호출하지 않습니다. AI에는 전화번호·상세 주소를 보내지 않습니다(예외: 회원이 동의한 사업자등록증).
 - 회원상세구분(D-34): `TB_USER.USER_BIZ_TYPE_CD`(NONE/SELLER 판매점/BUYER 구매점/CARRIER 배송사) + 사업자 정보(없음 외 필수), 공간다원 직원이 확인(`BIZ_VERIFY_STS_CD`). 사업자등록증 AI 추출은 공통 어댑터 `common/ai/bizDocParser.js`로만, 회원 동의 시만, 요청·응답 로그 금지

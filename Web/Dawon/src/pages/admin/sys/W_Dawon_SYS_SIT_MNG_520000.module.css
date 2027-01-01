@@ -1,0 +1,11 @@
+/* W_Dawon_SYS_SIT_MNG_520000 — 사이트·키 관리 */
+.url { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.url a { color: var(--color-primary); }
+.keys, .logs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.keys li, .logs li { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: 12px; }
+.keys p, .logs p { margin: 0 0 var(--space-1); overflow-wrap: anywhere; font: var(--font-body); color: var(--color-text); }
+.keys li > p:not(.keyHead), .logs li > p + p { font: var(--font-caption); color: var(--color-text-60); }
+.keyHead { display: flex; align-items: center; gap: var(--space-2); }
+.reason { white-space: pre-wrap; }
+.secret { margin: 0; padding: var(--space-3); max-height: 240px; overflow: auto; border-radius: 8px; background: var(--color-bg); font: var(--font-body); color: var(--color-text); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.masked { -webkit-text-security: disc; }

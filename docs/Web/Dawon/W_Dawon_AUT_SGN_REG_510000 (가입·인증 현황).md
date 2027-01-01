@@ -46,10 +46,10 @@
 | Service | `Service_W_Dawon_AUT_SGN_REG_510000` | `backend/src/services/web/admin/dawon/aut/Service_W_Dawon_AUT_SGN_REG_510000.js` |
 | Query 파일 | `Query_W_Dawon_AUT_SGN_REG_510000` | `backend/src/queries/web/admin/dawon/aut/Query_W_Dawon_AUT_SGN_REG_510000.js` |
 | Query | `Query_W_Dawon_AUT_SGN_REG_510000_000001` | 일자별 가입 수 (기간) |
-| Query | `Query_W_Dawon_AUT_SGN_REG_510000_000002` | 용도별 인증번호 발송·성공·실패·만료 (기간) |
-| Query | `Query_W_Dawon_AUT_SGN_REG_510000_000003` | IP별 발송 상위 20 (기간) |
-| Query | `Query_W_Dawon_AUT_SGN_REG_510000_000004` | 약관 유형별 동의율 (기간 가입자) |
-| Query | `Query_W_Dawon_AUT_SGN_REG_510000_000005` | 번호 해제 이력 (기간, 페이징) |
+| Query | `Query_W_Dawon_AUT_SGN_REG_510000_000002` | 일자·용도별 인증번호 발송·성공·실패(5번 틀림)·만료 (기간) |
+| Query | `Query_W_Dawon_AUT_SGN_REG_510000_000003` | IP별 발송 상위 20 (2건 이상, 기간) |
+| Query | `Query_W_Dawon_AUT_SGN_REG_510000_000004` | 약관 유형별 동의 회원 수 (기간에 가입한 회원, 마지막 동의 기준) |
+| Query | `Query_W_Dawon_AUT_SGN_REG_510000_000005` | 번호 해제 이력 (다른 회원이 같은 번호로 인증해 해제됨, 기간, 페이징) |
 | Query | `Query_W_Dawon_AUT_SGN_REG_510000_000006` | 번호 해제 건수 |
 
 ## 3. 입출력 스펙
@@ -76,6 +76,15 @@
 **처리 순서 (Service)**
 1. `_000005` 목록·`_000006` 건수
 
+### 3.3 개발 반영 (D-66)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/13_SYS_AUTH_SITE.md` §8.
+
+- 통계 응답에 `kpi{ joinCnt, sendCnt, verifyCnt, failCnt }`(실패 = 5번 틀림 + 시간 초과)와 `byPurpose[].smsPurposeNm`, `topIps[]{ verifyCnt, lastDt }`, `agreeRates[]{ agreeTypeNm, agreeCnt }`를 더했습니다.
+- 접속 주소는 2건 이상 요청한 곳만 보입니다. 동의율은 그 기간에 가입한 회원의 **마지막** 동의 기준이고, 가입이 없으면 `null`입니다.
+- 기간은 90일까지(`COM_E_0016`). 인증번호 기록은 90일 뒤 삭제되므로(D-62) 더 오래된 건수는 나오지 않습니다.
+- 번호 해제 이력에 `mobileYn`(지금 번호를 다시 등록했는지)을 더했습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -100,3 +109,4 @@
 |---|---|---|---|
 | 2026-12-20 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_Dawon_AUT_SGN_REG_010000` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_AUT_SGN_REG_510000` → `W_Dawon_AUT_SGN_REG_510000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | D-66: Frontend·Backend 개발 완료 (API 2개, Query `_000001`~`_000006`) | Claude Code |

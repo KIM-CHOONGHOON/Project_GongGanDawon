@@ -64,6 +64,34 @@ export function decrypt(enc) {
 }
 
 // ---------------------------------------------------------------------
+// 사이트·키 비밀값 (2027-01-01, D-66) — 회원 개인정보 키와 나눈 SITE_SECRET_ENC_KEY (base64, 32바이트)
+// 암호문을 행(키ID·항목)에 묶어, 다른 키의 암호문과 바꿔 넣으면 풀리지 않게 합니다. 키를 잃으면 복구할 수 없습니다.
+// ---------------------------------------------------------------------
+function siteKey() {
+  const key = Buffer.from(requireEnv('SITE_SECRET_ENC_KEY'), 'base64');
+  if (key.length !== 32) throw new Error('환경 변수 SITE_SECRET_ENC_KEY 는 base64로 인코딩한 32바이트여야 합니다 (backend/.env).');
+  return key;
+}
+
+/** 사이트 비밀값 암호화 — bind 예: 'SK0000000001:SECRET' */
+export function encryptSiteSecret(plain, bind) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', siteKey(), iv).setAAD(Buffer.from(bind, 'utf8'));
+  const body = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
+  return `${ENC_KEY_VER}.${Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64')}`;
+}
+
+/** 사이트 비밀값 복호화 — 키나 묶은 값이 다르면 오류 */
+export function decryptSiteSecret(enc, bind) {
+  const [ver, payload] = String(enc ?? '').split('.');
+  if (ver !== ENC_KEY_VER || !payload) throw new Error('지원하지 않는 암호문 형식입니다.');
+  const buf = Buffer.from(payload, 'base64');
+  const decipher = createDecipheriv('aes-256-gcm', siteKey(), buf.subarray(0, 12)).setAAD(Buffer.from(bind, 'utf8'));
+  decipher.setAuthTag(buf.subarray(12, 28));
+  return Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString('utf8');
+}
+
+// ---------------------------------------------------------------------
 // 휴대전화 인증번호·인증 토큰 (2026-12-23, docs/Design/10_AUTH_MEMBER.md §3)
 // 6자리 숫자는 경우의 수가 적어 일반 SHA-256 으로는 DB 유출 시 바로 역산되므로
 // 비밀 키를 섞은 HMAC-SHA256 으로 저장합니다(CODE_HASH·VERIFY_TOKEN_HASH, CHAR(64)).

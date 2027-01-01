@@ -44,7 +44,7 @@
 | Query 파일 | `Query_W_Dawon_AUT_LGN_UPD_520100` | `backend/src/queries/web/admin/dawon/aut/Query_W_Dawon_AUT_LGN_UPD_520100.js` |
 | Query | `Query_W_Dawon_AUT_LGN_UPD_520100_000001` | 비밀번호 변경 이력 (회원·유형·기간, 페이징, PWD_HASH 제외) |
 | Query | `Query_W_Dawon_AUT_LGN_UPD_520100_000002` | 비밀번호 변경 이력 건수 |
-| Query | `Query_W_Dawon_AUT_LGN_UPD_520100_000003` | 유형별 일자 추이 (최근 30일) |
+| Query | `Query_W_Dawon_AUT_LGN_UPD_520100_000003` | 유형별 일자 추이 (기간) |
 
 ## 3. 입출력 스펙
 
@@ -69,6 +69,14 @@
 **처리 순서 (Service)**
 1. `_000003`
 
+### 3.3 개발 반영 (D-66)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/13_SYS_AUTH_SITE.md` §8.
+
+- 회원을 고르지 않고 열면 모든 회원의 이력을 보입니다. 추이는 조회 조건(회원·유형·기간)을 그대로 따릅니다.
+- 추이 응답은 `types[]`(유형 이름)와 `days[]{ dt, JOIN, CHANGE, RESET, REHASH }`(빈 날은 0)입니다. 기간은 90일까지.
+- 60초 자동 갱신은 두지 않았습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -92,3 +100,4 @@
 |---|---|---|---|
 | 2026-12-20 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_Dawon_AUT_LGN_UPD_020100` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_AUT_LGN_UPD_520100` → `W_Dawon_AUT_LGN_UPD_520100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | D-66: Frontend·Backend 개발 완료 (API 2개, Query `_000001`~`_000003`) | Claude Code |

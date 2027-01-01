@@ -16,7 +16,7 @@
 | 화면 경로 | `/web/admin/dawon/mbr/ntc/lst/550000` |
 | 근거 | 결정 D-60 (`docs/Design/README.md`), 일정 `docs/Design/16_DEV_SCHEDULE.md` 1단계 |
 
-**개발 상태**: 명세만 작성했습니다. 코드는 관리자 운영 단계(7단계)에서 만듭니다.
+**개발 상태**: 2027-01-01 개발 완료 (D-66).
 
 **화면 구성**
 - 검색 바(기간 기본 7일·최대 90일, 유형, 읽음 여부), KPI 카드(발송 / 읽음 / 안 읽음), 일자별 표, 발송 목록 표와 페이지네이션
@@ -35,7 +35,7 @@
 | Service | `Service_W_Dawon_MBR_NTC_LST_550000` | `backend/src/services/web/admin/dawon/mbr/Service_W_Dawon_MBR_NTC_LST_550000.js` |
 | Query 파일 | `Query_W_Dawon_MBR_NTC_LST_550000` | `backend/src/queries/web/admin/dawon/mbr/Query_W_Dawon_MBR_NTC_LST_550000.js` |
 | Query | `Query_W_Dawon_MBR_NTC_LST_550000_000001` | 일자·유형별 발송·읽음 건수 (기간) |
-| Query | `Query_W_Dawon_MBR_NTC_LST_550000_000002` | 알림 발송 목록 (유형·읽음·기간, 받는 사람 이름 마스킹, 내용 제외, 페이징) |
+| Query | `Query_W_Dawon_MBR_NTC_LST_550000_000002` | 알림 발송 목록 (유형·읽음·기간, 내용 제외, 페이징) |
 | Query | `Query_W_Dawon_MBR_NTC_LST_550000_000003` | 알림 발송 건수 |
 
 ## 3. 입출력 스펙
@@ -47,6 +47,14 @@
 | Request | `fromDt`, `toDt`, `noticeTypeCd`, `readYn`, `page`, `size` | 기간 최대 90일 |
 | Response | `summary[]`: `regDt`, `noticeTypeCd`, `sendCnt`, `readCnt` | 일자·유형별 집계 (`_000001`) |
 |  | `totalCnt`, `list[]`: `noticeTypeCd`, `noticeTitle`, `rcvUserNm`(마스킹), `readYn`, `regDt` | 목록 (`_000002`·`_000003`) |
+
+### 3.2 개발 반영 (D-66)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/13_SYS_AUTH_SITE.md` §8.
+
+- 응답: `kpi{ sendCnt, readCnt }`, `days[]{ dt, readCnt, unreadCnt }`, `byType[]{ noticeTypeNm, sendCnt, readCnt }`, `types[]`, `list[]`. 유형·읽음 조건은 목록에만 적용합니다.
+- **제목 맨 앞의 회원 이름도 가립니다**("홍*동님이 친구 요청을 보냈습니다"). 관리자에게 누가 누구와 친구인지 드러내지 않기 위해서입니다.
+- 화면이 보일 때 60초마다 갱신합니다. 알림은 1년 뒤 삭제됩니다(D-62).
 
 ## 4. 연관 테이블
 
@@ -65,3 +73,4 @@
 | 일자 | 구분 | 내용 | 작성 |
 |---|---|---|---|
 | 2027-01-01 | 신규 | D-60: 신규 채번·명세 작성 (코드는 7단계) | Claude Code |
+| 2027-01-01 | 수정 | D-66: Frontend·Backend 개발 완료 (API 1개, Query `_000001`~`_000003`). 제목 속 회원 이름 가림 | Claude Code |

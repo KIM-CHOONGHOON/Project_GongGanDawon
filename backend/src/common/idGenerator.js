@@ -20,6 +20,9 @@ const ID_RULES = {
   TB_PRJ_PROMPT: { column: 'PROMPT_ID', prefix: 'PP', digits: 10 },
   TB_PRJ_APPR: { column: 'APPR_ID', prefix: 'PA', digits: 10 },
   TB_TERMS: { column: 'TERMS_ID', prefix: 'TR', digits: 8 }, // 약관 (2027-01-01, D-61)
+  TB_SITE: { column: 'SITE_ID', prefix: 'ST', digits: 8 }, // 사이트·키 (2027-01-01, D-66)
+  TB_SITE_KEY: { column: 'SITE_KEY_ID', prefix: 'SK', digits: 10 },
+  TB_SITE_KEY_LOG: { column: 'SITE_LOG_ID', prefix: 'SL', digits: 12 },
   TB_TASK_ITEM: { column: 'TASK_ID', prefix: 'T', digits: 9 }, // 일정·업무·팀·파일 (2027-01-01, D-63)
   TB_TASK_STATUS_LOG: { column: 'STS_LOG_ID', prefix: 'S', digits: 11 },
   TB_CHAT_ROOM_TEAM: { column: 'TEAM_ID', prefix: 'TM', digits: 8 },

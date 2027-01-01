@@ -1,0 +1,7 @@
+/* W_Dawon_HOM_TRM_LST_540000 — 약관 등록·게시 관리 */
+.warn { margin: 0; padding: var(--space-3); border-radius: 8px; background: var(--color-warn-10); font: var(--font-body); color: var(--color-text); }
+.actions { white-space: nowrap; }
+.file { min-height: 44px; font: var(--font-body); color: var(--color-text); }
+.gap { margin-bottom: var(--space-4); }
+.sure { display: flex; gap: var(--space-2); align-items: flex-start; font: var(--font-body); color: var(--color-text); cursor: pointer; }
+.sure input { margin-top: 4px; }

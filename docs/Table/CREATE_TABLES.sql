@@ -2122,6 +2122,42 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('HOM_I_0002', 'INFO', 'HOM', '삭제했습니다. 홈페이지에는 5분 안에 반영됩니다.', 'SYSTEM', 'SYSTEM'),
 ('HOM_I_0003', 'INFO', 'HOM', '순서를 저장했습니다. 홈페이지에는 5분 안에 반영됩니다.', 'SYSTEM', 'SYSTEM');
 
+-- 관리자 운영 7-1 (2027-01-01, D-66): 약관 등록·게시, 사이트·키, 인증 관리, 알림 발송 현황 메시지 33건
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('COM_E_0015', 'ERROR', 'COM', '대상을 찾을 수 없습니다. 목록을 다시 불러와 주세요.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0016', 'ERROR', 'COM', '기간은 최대 {0}일까지 조회할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0035', 'ERROR', 'AUT', '지금은 로그인이 잠겨 있지 않은 회원입니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0007', 'INFO', 'AUT', '로그인 잠금이 해제되었습니다', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0008', 'INFO', 'AUT', '관리자가 로그인 잠금을 풀었습니다. 사유: {0}', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0009', 'INFO', 'AUT', '관리자가 로그인 기기를 로그아웃했습니다', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0010', 'INFO', 'AUT', '로그인 기기 {0}대를 로그아웃했습니다. 사유: {1}', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0011', 'INFO', 'AUT', '잠금을 해제하고 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_I_0012', 'INFO', 'AUT', '기기 {0}대를 로그아웃하고 회원에게 알렸습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0016', 'ERROR', 'HOM', '워드 파일(docx, 20MB 이하)만 올릴 수 있습니다. 내용이 비어 있지 않은지도 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0017', 'ERROR', 'HOM', '이미 있는 버전입니다. 다른 버전을 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0018', 'ERROR', 'HOM', '게시한 약관은 바꿀 수 없습니다. 바꾸려면 새 버전을 올려 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0019', 'ERROR', 'HOM', '본문에 게시 전에 정해야 할 글자가 남아 있습니다: {0}. 파일을 고쳐 다시 올려 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0020', 'ERROR', 'HOM', '시행일은 {0} 이후로 정해 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0021', 'ERROR', 'HOM', '게시한 버전({0})보다 높은 버전만 게시할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0022', 'ERROR', 'HOM', '약관 원본 파일을 읽을 수 없습니다. 파일을 다시 올려 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0023', 'ERROR', 'HOM', '저장 폴더에 같은 이름의 파일이 이미 있습니다. 파일을 확인한 뒤 다른 버전으로 올려 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_I_0004', 'INFO', 'HOM', '초안을 저장했습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_I_0005', 'INFO', 'HOM', '약관을 게시했습니다.', 'SYSTEM', 'SYSTEM'),
+('HOM_I_0006', 'INFO', 'HOM', '[약관] {0} 버전 {1} 초안을 올렸습니다', 'SYSTEM', 'SYSTEM'),
+('HOM_I_0007', 'INFO', 'HOM', '[약관] {0} 버전 {1}을 게시했습니다', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0009', 'ERROR', 'SYS', '사이트를 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0010', 'ERROR', 'SYS', '키를 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0011', 'ERROR', 'SYS', '{0}에 비밀번호나 키, 연락처로 보이는 내용이 있습니다({1}). 비밀값은 키로 등록해 주세요.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0013', 'ERROR', 'SYS', '비밀값을 읽거나 저장할 수 없습니다. 서버의 사이트 키 암호화 설정을 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0014', 'ERROR', 'SYS', '등록된 비밀값이 없습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0004', 'INFO', 'SYS', '사이트를 저장했습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0005', 'INFO', 'SYS', '사이트와 등록된 키를 삭제했습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0006', 'INFO', 'SYS', '키를 저장했습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0007', 'INFO', 'SYS', '키를 폐기했습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0008', 'INFO', 'SYS', '[사이트 키] {0} 키가 {1}일 안에 만료됩니다', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0009', 'INFO', 'SYS', '[사이트 키] {0} 키가 만료되었습니다', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0010', 'INFO', 'SYS', '사이트: {0} / 키: {1} / 만료 일시: {2}. 사이트·키 관리에서 새 키로 바꿔 주세요.', 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),

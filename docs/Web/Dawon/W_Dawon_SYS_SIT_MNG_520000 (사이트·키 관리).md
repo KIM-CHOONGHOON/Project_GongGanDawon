@@ -52,20 +52,24 @@
 | Route | `Route_W_Dawon_SYS_SIT_MNG_520000` | `backend/src/routes/web/admin/dawon/sys/Route_W_Dawon_SYS_SIT_MNG_520000.js` |
 | Service | `Service_W_Dawon_SYS_SIT_MNG_520000` | `backend/src/services/web/admin/dawon/sys/Service_W_Dawon_SYS_SIT_MNG_520000.js` |
 | Query 파일 | `Query_W_Dawon_SYS_SIT_MNG_520000` | `backend/src/queries/web/admin/dawon/sys/Query_W_Dawon_SYS_SIT_MNG_520000.js` |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000001` | 사이트 목록 (소유·유형·플랫폼·키워드, 키 수·가장 빠른 만료일, 페이징) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000001` | 사이트 목록 (키 수·가장 빠른 만료일, 페이징) |
 | Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000002` | 사이트 건수 |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000003` | 사이트 상세·키 목록 (암호문 제외, SECRET_TAIL·만료일·상태) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000003` | 사이트의 키 목록 (암호문 제외, 등록 여부와 뒤 4자리) |
 | Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000004` | 사이트 등록 |
 | Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000005` | 사이트 수정 |
 | Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000006` | 사이트 삭제 (논리 삭제) |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000007` | 키 등록 (암호문·SECRET_TAIL·만료일) |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000008` | 키 수정·교체 (암호문·만료일·상태) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000007` | 키 등록 |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000008` | 키 수정·교체 (만료일이 바뀌면 알림 기록을 지움) |
 | Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000009` | 키 잠금 조회 (암호문 포함, FOR UPDATE) |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000010` | 키 삭제·폐기 (사이트 단위 일괄 포함, 논리 삭제·REVOKED) |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000011` | 이력 등록 (등록·수정·보기·복사·교체·삭제) |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000012` | 이력 목록 (사이트·키·유형·기간, 페이징) |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000013` | 만료 임박·만료 키 목록·건수 (기준 일수) |
-| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000014` | 본인 비밀번호 해시 조회 (보기 재확인용, 응답 미포함) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000010` | 키 폐기 (한 개 또는 사이트의 모든 키, 논리 삭제) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000011` | 이력 등록 |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000012` | 이력 목록 (폐기한 키·삭제한 사이트 포함, 전체 건수, 페이징) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000013` | 만료 임박·만료 키 목록 (기준 일수 안) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000014` | 본인 비밀번호 확인용 잠금 조회 (응답에 넣지 않음, FOR UPDATE) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000015` | 비밀번호 확인 실패 횟수·잠금 (로그인과 함께 셈, 5회면 10분) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000016` | 사이트 한 건 (잠금, FOR UPDATE) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000017` | 담당자로 고를 직원 목록 (2027-01-01 추가) |
+| Query | `Query_W_Dawon_SYS_SIT_MNG_520000_000018` | 플랫폼 이름 목록 (소유가 서비스 플랫폼일 때 고름) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -183,7 +187,7 @@
 **처리 순서 (Service)**
 1. `_000012`
 
-### 3.11 `GET /api/web/admin/dawon/sys/sit/mng/520000/expiring?days=` — 만료 임박 키
+### 3.11 `GET /api/web/admin/dawon/sys/sit/mng/520000/expiring?days=` — 만료 임박 키 (폐지 2027-01-01, D-66 — 목록 응답에 합침)
 
 | 구분 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|---|
@@ -191,6 +195,21 @@
 
 **처리 순서 (Service)**
 1. `_000013` (`days` 1~90, 기본 30)
+
+### 3.12 개발 반영 (D-66)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/13_SYS_AUTH_SITE.md` §8.
+
+- **비밀번호 재확인**이 틀리면 `4010`이 아니라 `4000`(`AUT_E_0021`)입니다(`4010`은 로그인 만료로 처리됨). 틀린 횟수는 로그인과 함께 세어 5번이면 10분 동안 잠깁니다(`AUT_E_0022`). 위의 "3회 실패 시 15분"은 쓰지 않습니다.
+- **암호화**: `common/crypto.js`의 `encryptSiteSecret`·`decryptSiteSecret`. 암호문을 키ID와 항목에 묶어 다른 키의 암호문과 바꿔 넣으면 풀리지 않습니다(`SYS_E_0013`).
+- **뒤 4자리**는 12자 이상인 API Key·Secret·토큰·기타만 남깁니다. 비밀번호·인증서·SSH 키는 남기지 않습니다.
+- **목록 응답**에 `expiring[]`(30일 안 만료·만료된 키, 최대 200개)와 `options`(코드·직원·플랫폼 목록)를 함께 줍니다. `/expiring`은 없앴습니다.
+- 상세·목록은 로그인 ID를 복호화하지 않고 등록 여부(`loginIdYn`·`secretYn`)만 줍니다.
+- 수정·삭제·교체·폐기는 `modDt` 필수(`COM_E_0005`). 사이트 이름·메모·키 이름·사용처에 비밀값으로 보이는 내용이 있으면 막습니다(`SYS_E_0011`, `common/prj/secretGuard.js`).
+- 보기 창: "30초 동안 보기"와 "바로 복사"가 따로 이력에 남습니다(`VIEW`·`COPY`). 30초가 지나거나 창을 닫거나 다른 탭으로 가면 화면에서 지웁니다. 비밀번호가 틀린 시도는 이력에 남기지 않습니다.
+- 만료일은 그날 23:59:59까지로 봅니다. 만료일을 늘리면 상태가 다시 사용으로 바뀌고 알림도 새로 시작합니다.
+- 키를 폐기해도 암호문은 지우지 않고 남아 있습니다(논리 삭제). 화면에서는 다시 볼 수 없습니다.
+- 60초 자동 갱신은 두지 않았습니다.
 
 ## 4. 연관 테이블
 
@@ -217,3 +236,4 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | WEB 관리자 전용 화면 최초 작성 (회원 구분·화면 권한·사이트 관리, 결정 D-24) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_SYS_SIT_MNG_520000` → `W_Dawon_SYS_SIT_MNG_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | D-66: Frontend·Backend·만료 배치 개발 완료 (API 10개, `/expiring` 폐지, Query `_000015`~`_000018` 신규). 비밀번호 재확인은 로그인과 같은 잠금 규칙 | Claude Code |

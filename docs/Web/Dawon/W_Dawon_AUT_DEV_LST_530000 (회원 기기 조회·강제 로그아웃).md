@@ -44,11 +44,11 @@
 | Route | `Route_W_Dawon_AUT_DEV_LST_530000` | `backend/src/routes/web/admin/dawon/aut/Route_W_Dawon_AUT_DEV_LST_530000.js` |
 | Service | `Service_W_Dawon_AUT_DEV_LST_530000` | `backend/src/services/web/admin/dawon/aut/Service_W_Dawon_AUT_DEV_LST_530000.js` |
 | Query 파일 | `Query_W_Dawon_AUT_DEV_LST_530000` | `backend/src/queries/web/admin/dawon/aut/Query_W_Dawon_AUT_DEV_LST_530000.js` |
-| Query | `Query_W_Dawon_AUT_DEV_LST_530000_000001` | 회원 검색 (이름 부분·해시 일치, 활성 세션 수, 페이징) |
+| Query | `Query_W_Dawon_AUT_DEV_LST_530000_000001` | 회원 검색 (이름 부분·해시 일치, 로그인 중인 기기 수, 페이징) |
 | Query | `Query_W_Dawon_AUT_DEV_LST_530000_000002` | 회원 건수 |
-| Query | `Query_W_Dawon_AUT_DEV_LST_530000_000003` | 회원 세션 목록 (활성·최근 30일) |
-| Query | `Query_W_Dawon_AUT_DEV_LST_530000_000004` | 대상 세션 잠금 조회 (FOR UPDATE) |
-| Query | `Query_W_Dawon_AUT_DEV_LST_530000_000005` | 세션 강제 종료 (REVOKED, 사유) |
+| Query | `Query_W_Dawon_AUT_DEV_LST_530000_000003` | 회원 기기 목록 (로그인 중 + 최근 30일 안에 끝난 것) |
+| Query | `Query_W_Dawon_AUT_DEV_LST_530000_000004` | 대상 기기 잠금 조회 (그 회원의 것만, FOR UPDATE) |
+| Query | `Query_W_Dawon_AUT_DEV_LST_530000_000005` | 강제 로그아웃 (REVOKED, 푸시 토큰 삭제) |
 | Query | `Query_W_Dawon_AUT_DEV_LST_530000_000006` | 대상 알림 등록 (사유) |
 
 ## 3. 입출력 스펙
@@ -90,6 +90,15 @@
 2. `_000005` `REVOKED`(종료 사유 = 관리자 사유 요약) → `_000006` 대상 알림
 3. 커밋 후 `auth:logout`, `notice:new`
 
+### 3.4 개발 반영 (D-66)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 기준은 `docs/Design/13_SYS_AUTH_SITE.md` §8.
+
+- **관리자가 지금 쓰는 자기 기기는 로그아웃할 수 없습니다**(`currentYn`, `AUT_E_0026`).
+- 다른 회원의 기기가 섞이거나 모두 이미 끝난 기기면 `AUT_E_0025`. 한 번에 20대까지.
+- 세션의 종료 사유에는 "관리자가 로그아웃"만 남기고, 입력한 사유는 회원 알림(`AUT_I_0010`)으로 전합니다. 커밋 뒤 `emitSessionLogout(ids, 'ADMIN_LOGOUT')`을 불러 그 화면이 바로 로그인 전 상태가 됩니다.
+- 60초 자동 갱신은 두지 않았습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -119,3 +128,4 @@
 |---|---|---|---|
 | 2026-12-20 | 신규 | WEB 관리자 화면 최초 작성 (대응 일반 사용자 `W_Dawon_AUT_DEV_LST_030000` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_AUT_DEV_LST_530000` → `W_Dawon_AUT_DEV_LST_530000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | D-66: Frontend·Backend 개발 완료 (API 3개, Query `_000001`~`_000006`). 본인 현재 기기 제외 | Claude Code |
