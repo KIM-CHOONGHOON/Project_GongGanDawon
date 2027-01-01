@@ -3,7 +3,7 @@
 // 공간다원 직원 전용(D-29). 관리자 영역(/web/admin/dawon/…)과 직원 전용 홈(W_Dawon_HOM_STF_DSH_030000)이 함께 씁니다.
 // 메뉴: 대분류 → 중분류 → 화면 3단계, 데이터는 layouts/staffMenu.js 하나.
 //       로그인 응답 pgmAuth[] 에 있는 화면만, 관리자 영역 화면은 USER_ROLE_CD='ADMIN' 일 때만 보입니다. (2026-12-25)
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import BrandLogo from '../components/common/BrandLogo.jsx';
@@ -27,6 +27,12 @@ export default function WebAdminLayout() {
     if (!currentCatId) return;
     setExpanded((prev) => (prev.has(currentCatId) ? prev : new Set(prev).add(currentCatId)));
   }, [currentCatId]);
+
+  // 직원 화면 색 (D-51) — 모달이 body 에 그려지므로 html 에 표시하고, 레이아웃을 벗어나면 되돌립니다
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = 'staff';
+    return () => { delete document.documentElement.dataset.theme; };
+  }, []);
 
   const toggle = (catId) => {
     setExpanded((prev) => {
@@ -97,7 +103,10 @@ export default function WebAdminLayout() {
 
       <div className={styles.content}>
         <header className={styles.topbar}>
-          <h1 className={styles.pageTitle}>{current?.item.label ?? '관리자'}</h1>
+          <div className={styles.titleBox}>
+            {current && <p className={styles.crumb}>{current.cat.label} › {current.group.label}</p>}
+            <h1 className={styles.pageTitle}>{current?.item.label ?? '관리자'}</h1>
+          </div>
           <span className={styles.roleBadge}>{isAdmin ? '관리자' : '직원'}</span>
           {/* 직원도 그룹 가입 요청을 받으므로 받은 초대 링크 (2026-12-25) */}
           <Link to={INVITE_INBOX_PATH} className={styles.logout}>받은 초대</Link>

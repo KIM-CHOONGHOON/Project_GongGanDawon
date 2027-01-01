@@ -2,6 +2,10 @@
 export const HOME_PATH = '/web/dawon/hom/plt/lst/010000';            // W_Dawon_HOM_PLT_LST_010000 공간다원 홈
 export const MEMBER_HOME_PATH = '/web/dawon/hom/myp/dsh/020000';     // W_Dawon_HOM_MYP_DSH_020000 회원 홈
 export const STAFF_HOME_PATH = '/web/dawon/hom/stf/dsh/030000';      // W_Dawon_HOM_STF_DSH_030000 직원 전용 홈
+export const PROJECT_PATH = '/web/dawon/prj/inf/lst/010000';         // W_Dawon_PRJ_INF_LST_010000 프로젝트 목록 (2027-01-01, D-50)
+export const PROJECT_REG_PATH = '/web/dawon/prj/inf/reg/010150';     // W_Dawon_PRJ_INF_REG_010150 프로젝트 기본정보 등록 (?prjId= 수정)
+export const PROMPT_WIZARD_PATH = '/web/dawon/prj/aip/wiz/010100';   // W_Dawon_PRJ_AIP_WIZ_010100 AI 프롬프트 생성 마법사 (?prjId=)
+export const PROMPT_APPROVAL_PATH = '/web/admin/dawon/prj/aip/apr/510100'; // W_Dawon_PRJ_AIP_APR_510100 프롬프트 승인·반려
 export const INVITE_INBOX_PATH = '/web/dawon/mbr/inv/lst/020100';    // W_Dawon_MBR_INV_LST_020100 받은 초대·소속 수락 (2026-12-25)
 export const PROFILE_PATH = '/web/dawon/mbr/prf/upd/040000';      // W_Dawon_MBR_PRF_UPD_040000 회원 정보·사업자 정보 (2026-12-25, D-34)
 export const DLV_COMPANY_PATH = '/web/dawon/dlv/cmp/reg/070000';     // W_Dawon_DLV_CMP_REG_070000 배송업체 개설·설정 (2026-12-26, D-35)

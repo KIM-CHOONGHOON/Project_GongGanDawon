@@ -2,7 +2,7 @@
 -- 공간다원(GongganDawon) DDL — MySQL 8.0 / MariaDB 10.6+
 -- 엔진 InnoDB / 문자셋 utf8mb4 / 콜레이션 utf8mb4_unicode_ci
 -- 최초 작성: 2026-12-20
--- 테이블 45종 (기본 10종 + TB_CHAT_MSG + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종) — TB_TASK_FILE은 2026-12-20 삭제(TB_COMM_FILE로 전환)
+-- 테이블 54종 (기본 10종 + TB_CHAT_MSG + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종) — TB_TASK_FILE은 2026-12-20 삭제(TB_COMM_FILE로 전환)
 -- 2026-12-20 변경: TB_USER.USER_ROLE_CD, TB_PGM_MGMT.PGM_AREA_CD 추가 (WEB 관리자/일반 사용자 구분)
 --                  공통 코드 USER_ROLE, PGM_AREA 추가, WEB 프로그램 등록 32행 추가
 -- 2026-12-20 확장: 배송(DLV) 13종 + 팀 일정 3종 + 공통 파일 TB_COMM_FILE, TB_TASK_ITEM.TEAM_ID·ALL_DAY_YN 추가,
@@ -46,6 +46,8 @@
 -- 2026-12-27 증빙 사진(D-47): TB_DLV_FILE의 R2_OBJECT_KEY 삭제 → SAVE_PATH·SAVE_FILE_NM (로컬 저장소)
 -- 2026-12-27 좌표(D-48): TB_DLV_PARTNER·TB_DLV_ZONE.GEO_TRY_DT
 -- 2026-12-27 배송 알림(D-49): TB_DLV_COMPANY.SMS_NOTI_YN·SMS_DAY_LIMIT, TB_USER_SESSION.PUSH_TOKEN 1000자, TB_DLV_NOTI_LOG 신규(49번) → 48종
+-- 2027-01-01 프로젝트 관리(D-50~D-52): TB_MESSAGE_MASTER·TB_PRJ·TB_PRJ_DOMAIN·TB_PRJ_GATE·TB_PRJ_PROMPT·TB_PRJ_APPR 신규(50~55번) → 54종,
+--                  공통 코드 13그룹(CG000063~075)·CD00000220~00000262, 메시지 28건, 프로그램 PRJ 8행 + 화면 권한 STAFF
 -- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
 -- =====================================================================
 
@@ -1362,6 +1364,149 @@ CREATE TABLE IF NOT EXISTS TB_DLV_NOTI_LOG (
     CONSTRAINT FK_DLV_NOTI_LOG_02 FOREIGN KEY (RCV_USER_ID) REFERENCES TB_USER (USER_ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 알림 전달 이력 (번호 미저장)';
 
+-- ---------------------------------------------------------------------
+-- 50. TB_MESSAGE_MASTER : 공통 메시지 (D-51) — 읽기는 공통 인프라 common/message.js 만
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_MESSAGE_MASTER (
+    MSG_CD           VARCHAR(20)   NOT NULL COMMENT '메시지 코드 ({대분류}_{E|W|I}_{4자리}, 예: PRJ_E_0001)',
+    MSG_LVL_CD       VARCHAR(30)   NOT NULL COMMENT '메시지 구분 (MSG_LVL: ERROR/WARN/INFO)',
+    LRG_CD           CHAR(3)       NOT NULL COMMENT '업무 대분류 (COM 공통, PRJ 등)',
+    MSG_CN           VARCHAR(500)  NOT NULL COMMENT '문구 ({0}, {1} 자리는 서버가 채움)',
+    USE_YN           CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용 여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (MSG_CD),
+    KEY IX_MESSAGE_MASTER_01 (LRG_CD, MSG_LVL_CD),
+    CONSTRAINT CK_MESSAGE_MASTER_01 CHECK (MSG_CD REGEXP '^[A-Z]{3}_[EWI]_[0-9]{4}$')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='공통 메시지 (2027-01-01)';
+
+-- ---------------------------------------------------------------------
+-- 51. TB_PRJ : 프로젝트 (공간다원이 기획·개발·유지보수하는 플랫폼) — 설계: docs/Design/14_PRJ_MANAGEMENT.md
+--     비밀값은 저장 금지. 환경 변수는 이름만(ENV_KEY_CN).
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_PRJ (
+    PRJ_ID           CHAR(10)      NOT NULL COMMENT '프로젝트ID (PJ + 8자리)',
+    PRJ_CD           VARCHAR(30)   NOT NULL COMMENT 'Git 스코프 (소문자·숫자·하이픈, 등록 후 변경 불가. 예: gdw-mgmt)',
+    PRJ_NM           VARCHAR(100)  NOT NULL COMMENT '프로젝트(플랫폼) 이름',
+    PRJ_TYPE_CD      VARCHAR(30)   NOT NULL COMMENT '유형 (PRJ_TYPE: OWN 자체/ORDER 외주/PLAN 기획)',
+    PRJ_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '진행 상태 (PRJ_STS: ACTIVE/HOLD/CLOSED)',
+    PLATFORM_ID      CHAR(10)      NULL     COMMENT '연결한 홈페이지 플랫폼ID',
+    CLIENT_NM        VARCHAR(100)  NULL     COMMENT '발주처 이름 (ORDER 필수, 생성 프롬프트에는 넣지 않음)',
+    PM_USER_ID       CHAR(15)      NULL     COMMENT '담당 직원ID',
+    ROOT_PATH        VARCHAR(300)  NULL     COMMENT '프로젝트 루트 경로',
+    STORAGE_PATH     VARCHAR(300)  NULL     COMMENT '자료 저장소 경로',
+    WEB_URL          VARCHAR(300)  NULL     COMMENT '화면 주소',
+    API_URL          VARCHAR(300)  NULL     COMMENT 'API 주소',
+    CONCEPT_CN       TEXT          NULL     COMMENT '핵심 개념·방향',
+    WEB_YN           CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '웹 채널 개발',
+    APP_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT 'Android 앱 채널 개발 (폴더 app)',
+    IOS_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT 'iOS 앱 채널 개발 (폴더 ios)',
+    WEB_STACK_CD     VARCHAR(30)   NULL     COMMENT '웹 기술 (STACK_WEB)',
+    APP_STACK_CD     VARCHAR(30)   NULL     COMMENT '앱 기술 (STACK_APP)',
+    BACK_STACK_CD    VARCHAR(30)   NULL     COMMENT '서버 기술 (STACK_BACK)',
+    DB_CD            VARCHAR(30)   NULL     COMMENT '데이터베이스 1종 (STACK_DB)',
+    ENV_KEY_CN       VARCHAR(1000) NULL     COMMENT '환경 변수 이름 목록 (쉼표 구분, 값 저장 금지)',
+    AUTH_WEB_CDS     VARCHAR(200)  NULL     COMMENT '공통·웹 인증 방식 (AUTH_WEB, 쉼표 구분)',
+    AUTH_APP_CDS     VARCHAR(200)  NULL     COMMENT '앱 전용 인증 방식 (AUTH_APP, 쉼표 구분)',
+    VERSION_NO       INT           NOT NULL DEFAULT 1 COMMENT '버전 (낙관적 잠금)',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PRJ_ID),
+    UNIQUE KEY UK_PRJ_01 (PRJ_CD),
+    KEY IX_PRJ_01 (DEL_YN, PRJ_STS_CD, PRJ_NM),
+    CONSTRAINT FK_PRJ_01 FOREIGN KEY (PLATFORM_ID) REFERENCES TB_HOM_PLATFORM (PLATFORM_ID),
+    CONSTRAINT FK_PRJ_02 FOREIGN KEY (PM_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT CK_PRJ_01 CHECK (PRJ_CD REGEXP '^[a-z][a-z0-9-]{1,29}$')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='프로젝트 (2027-01-01)';
+
+-- ---------------------------------------------------------------------
+-- 52. TB_PRJ_DOMAIN : 프로젝트 업무 대분류·중분류별 개발 방향과 중점 관리
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_PRJ_DOMAIN (
+    PRJ_ID           CHAR(10)      NOT NULL COMMENT '프로젝트ID',
+    DOMAIN_SEQ       INT           NOT NULL COMMENT '순서 (1부터, 화면 순서와 같음)',
+    LRG_CD           VARCHAR(30)   NOT NULL COMMENT '업무 대분류 (PRJ_LRG)',
+    MID_NM           VARCHAR(100)  NOT NULL COMMENT '중분류',
+    DIRECTION_CN     VARCHAR(1000) NULL     COMMENT '개발 방향',
+    FOCUS_CN         VARCHAR(1000) NULL     COMMENT '중점 관리 내용 (시험 통과 기준·OS 분리·보안)',
+    PROMPT_YN        CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '생성 프롬프트 반영 여부',
+    DEL_YN           CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PRJ_ID, DOMAIN_SEQ),
+    CONSTRAINT FK_PRJ_DOMAIN_01 FOREIGN KEY (PRJ_ID) REFERENCES TB_PRJ (PRJ_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='프로젝트 업무 분류별 개발 방향 (2027-01-01)';
+
+-- ---------------------------------------------------------------------
+-- 53. TB_PRJ_GATE : 프로젝트 개발 우선순위와 시험(UT) 통과 상태
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_PRJ_GATE (
+    PRJ_ID           CHAR(10)      NOT NULL COMMENT '프로젝트ID',
+    GATE_SEQ         INT           NOT NULL COMMENT '우선순위 (1~5)',
+    GATE_NM          VARCHAR(100)  NOT NULL COMMENT '단계 이름',
+    TARGET_CN        VARCHAR(500)  NULL     COMMENT '통과 기준',
+    UT_STS_CD        VARCHAR(30)   NOT NULL DEFAULT 'WAIT' COMMENT '시험 상태 (UT_STS: WAIT/PASSED/CRIT)',
+    EVIDENCE_CN      VARCHAR(1000) NULL     COMMENT '증빙 (실행한 시험과 결과)',
+    CHECK_USER_ID    CHAR(15)      NULL     COMMENT '확인한 직원ID',
+    CHECK_DT         DATETIME      NULL     COMMENT '확인일시',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PRJ_ID, GATE_SEQ),
+    CONSTRAINT FK_PRJ_GATE_01 FOREIGN KEY (PRJ_ID) REFERENCES TB_PRJ (PRJ_ID),
+    CONSTRAINT FK_PRJ_GATE_02 FOREIGN KEY (CHECK_USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='프로젝트 우선순위·시험 통과 상태 (2027-01-01)';
+
+-- ---------------------------------------------------------------------
+-- 54. TB_PRJ_PROMPT : 생성 프롬프트 버전 — 승인(LOCKED)된 행은 바꾸지 않고, 고치면 새 버전
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_PRJ_PROMPT (
+    PROMPT_ID        CHAR(12)      NOT NULL COMMENT '프롬프트ID (PP + 10자리)',
+    PRJ_ID           CHAR(10)      NOT NULL COMMENT '프로젝트ID',
+    VER_NO           INT           NOT NULL COMMENT '버전 번호 (프로젝트별 1부터)',
+    PROMPT_STS_CD    VARCHAR(30)   NOT NULL DEFAULT 'DRAFT' COMMENT '상태 (PROMPT_STS: DRAFT 초안/READY 승인 요청/LOCKED 승인·잠금/REJECTED 반려)',
+    PROMPT_CN        MEDIUMTEXT    NOT NULL COMMENT '생성 프롬프트 전문',
+    REQ_USER_ID      CHAR(15)      NULL     COMMENT '승인 요청자ID',
+    REQ_DT           DATETIME      NULL     COMMENT '승인 요청일시',
+    APPR_USER_ID     CHAR(15)      NULL     COMMENT '처리한 관리자ID',
+    APPR_DT          DATETIME      NULL     COMMENT '처리일시',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (PROMPT_ID),
+    UNIQUE KEY UK_PRJ_PROMPT_01 (PRJ_ID, VER_NO),
+    KEY IX_PRJ_PROMPT_01 (PROMPT_STS_CD, REQ_DT),
+    CONSTRAINT FK_PRJ_PROMPT_01 FOREIGN KEY (PRJ_ID) REFERENCES TB_PRJ (PRJ_ID),
+    CONSTRAINT FK_PRJ_PROMPT_02 FOREIGN KEY (REQ_USER_ID) REFERENCES TB_USER (USER_ID),
+    CONSTRAINT FK_PRJ_PROMPT_03 FOREIGN KEY (APPR_USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='프로젝트 생성 프롬프트 버전 (2027-01-01)';
+
+-- ---------------------------------------------------------------------
+-- 55. TB_PRJ_APPR : 프롬프트 승인 요청·승인·반려·취소 이력 (삭제하지 않음)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_PRJ_APPR (
+    APPR_ID          CHAR(12)      NOT NULL COMMENT '승인 이력ID (PA + 10자리)',
+    PROMPT_ID        CHAR(12)      NOT NULL COMMENT '프롬프트ID',
+    APPR_ACT_CD      VARCHAR(30)   NOT NULL COMMENT '처리 (APPR_ACT: REQUEST/CANCEL/APPROVE/REJECT)',
+    REASON_CN        VARCHAR(500)  NULL     COMMENT '사유 (승인·반려 필수)',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '처리자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '처리일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (APPR_ID),
+    KEY IX_PRJ_APPR_01 (PROMPT_ID, APPR_ID),
+    CONSTRAINT FK_PRJ_APPR_01 FOREIGN KEY (PROMPT_ID) REFERENCES TB_PRJ_PROMPT (PROMPT_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='프로젝트 프롬프트 승인 이력 (2027-01-01)';
+
 -- =====================================================================
 -- 초기 데이터 (공통 코드)
 -- =====================================================================
@@ -1681,6 +1826,95 @@ INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD
 -- 2026-12-27 매입·판매점 확인 (D-45)
 ('CD00000218', 'CG000021', 'PURCHASE', '매입', 3, NULL, 'SYSTEM', 'SYSTEM'),
 ('CD00000219', 'CG000023', 'WAIT_SELLER', '판매점 확인 대기', 0, '#3D2B1F', 'SYSTEM', 'SYSTEM');
+
+-- 2027-01-01 프로젝트 관리 (D-50~D-52) — docs/Design/14_PRJ_MANAGEMENT.md
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000063', 'MSG_LVL', '메시지 구분', 'SYSTEM', 'SYSTEM'),
+('CG000064', 'PRJ_TYPE', '프로젝트 유형', 'SYSTEM', 'SYSTEM'),
+('CG000065', 'PRJ_STS', '프로젝트 진행 상태', 'SYSTEM', 'SYSTEM'),
+('CG000066', 'PRJ_LRG', '프로젝트 업무 대분류', 'SYSTEM', 'SYSTEM'),
+('CG000067', 'STACK_WEB', '웹 기술', 'SYSTEM', 'SYSTEM'),
+('CG000068', 'STACK_APP', '앱 기술', 'SYSTEM', 'SYSTEM'),
+('CG000069', 'STACK_BACK', '서버 기술', 'SYSTEM', 'SYSTEM'),
+('CG000070', 'STACK_DB', '데이터베이스', 'SYSTEM', 'SYSTEM'),
+('CG000071', 'AUTH_WEB', '공통·웹 인증', 'SYSTEM', 'SYSTEM'),
+('CG000072', 'AUTH_APP', '앱 전용 인증', 'SYSTEM', 'SYSTEM'),
+('CG000073', 'UT_STS', '시험 상태', 'SYSTEM', 'SYSTEM'),
+('CG000074', 'PROMPT_STS', '프롬프트 상태', 'SYSTEM', 'SYSTEM'),
+('CG000075', 'APPR_ACT', '승인 처리', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000220', 'CG000063', 'ERROR', '오류', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000221', 'CG000063', 'WARN', '경고', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000222', 'CG000063', 'INFO', '안내', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000223', 'CG000064', 'OWN', '자체 플랫폼', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000224', 'CG000064', 'ORDER', '외주 개발', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000225', 'CG000064', 'PLAN', '기획', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000226', 'CG000065', 'ACTIVE', '진행', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000227', 'CG000065', 'HOLD', '보류', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000228', 'CG000065', 'CLOSED', '종료', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000229', 'CG000066', 'COM', '공통·인증', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000230', 'CG000066', 'MBR', '회원', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000231', 'CG000066', 'ADM', '관리자·시스템', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000232', 'CG000066', 'PRJ', '프로젝트', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000233', 'CG000066', 'SCH', '일정', 5, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000234', 'CG000066', 'CHT', '대화', 6, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000235', 'CG000066', 'DLV', '배송', 7, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000236', 'CG000066', 'HOM', '홈페이지', 8, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000237', 'CG000066', 'DEV', '개발', 9, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000238', 'CG000066', 'MNT', '유지보수', 10, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000239', 'CG000067', 'NEXT_TS', 'React + Next.js + TypeScript', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000240', 'CG000067', 'VITE_JS', 'React + Vite + JavaScript', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000241', 'CG000068', 'RN_EXPO_TS', 'React Native / Expo + TypeScript', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000242', 'CG000069', 'NODE', 'Node.js', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000243', 'CG000069', 'JAVA_SPRING', 'Java · Spring', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000244', 'CG000070', 'MYSQL', 'MySQL', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000245', 'CG000070', 'MARIADB', 'MariaDB', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000246', 'CG000071', 'EMAIL', '이메일', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000247', 'CG000071', 'SNS', 'SNS 로그인', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000248', 'CG000071', 'TERMS', '약관 동의', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000249', 'CG000072', 'BIO_IOS', 'iOS 생체 인증', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000250', 'CG000072', 'BIO_AOS', 'Android 생체 인증', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000251', 'CG000072', 'PIN6', '6자리 인증', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000252', 'CG000073', 'WAIT', '대기', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000253', 'CG000073', 'PASSED', '통과', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000254', 'CG000073', 'CRIT', '실패', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000255', 'CG000074', 'DRAFT', '초안', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000256', 'CG000074', 'READY', '승인 요청', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000257', 'CG000074', 'LOCKED', '승인·잠금', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000258', 'CG000074', 'REJECTED', '반려', 4, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000259', 'CG000075', 'REQUEST', '승인 요청', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000260', 'CG000075', 'CANCEL', '요청 취소', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000261', 'CG000075', 'APPROVE', '승인', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000262', 'CG000075', 'REJECT', '반려', 4, NULL, 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('COM_E_0001', 'ERROR', 'COM', '{0}을(를) 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0002', 'ERROR', 'COM', '{0}은(는) {1}자 이하로 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0003', 'ERROR', 'COM', '{0} 값이 올바르지 않습니다.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0004', 'ERROR', 'COM', '사유는 10~500자로 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0005', 'ERROR', 'COM', '다른 직원이 먼저 바꿨습니다. 다시 불러온 뒤 저장해 주세요.', 'SYSTEM', 'SYSTEM'),
+('COM_E_0006', 'ERROR', 'COM', '공간다원 직원만 사용할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0001', 'ERROR', 'PRJ', '프로젝트를 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0002', 'ERROR', 'PRJ', '이미 쓰고 있는 Git 스코프입니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0003', 'ERROR', 'PRJ', 'Git 스코프는 영문 소문자로 시작하는 소문자·숫자·하이픈 2~30자입니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0004', 'ERROR', 'PRJ', '승인 요청 중에는 바꿀 수 없습니다. 요청을 취소한 뒤 수정해 주세요.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0005', 'ERROR', 'PRJ', '비밀값이나 개인정보로 보이는 내용이 있습니다: {0}', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0006', 'ERROR', 'PRJ', '승인을 요청하기 전에 채워야 할 내용이 있습니다: {0}', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0007', 'ERROR', 'PRJ', '앞 순위 시험을 먼저 통과해야 합니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0008', 'ERROR', 'PRJ', '시험 결과를 남기려면 증빙을 10자 이상 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0009', 'ERROR', 'PRJ', '본인이 요청한 건은 승인하거나 반려할 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0010', 'ERROR', 'PRJ', '승인 요청 상태가 아닙니다. 목록을 다시 불러와 주세요.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0011', 'ERROR', 'PRJ', '외주 프로젝트는 발주처를 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0012', 'ERROR', 'PRJ', '종료된 프로젝트는 바꿀 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0013', 'ERROR', 'PRJ', '환경 변수는 이름만 적어 주세요. 값은 적을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_E_0014', 'ERROR', 'PRJ', '요청한 직원이나 직원 관리자만 취소할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_I_0001', 'INFO', 'PRJ', '프로젝트를 등록했습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_I_0002', 'INFO', 'PRJ', '초안을 저장했습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_I_0003', 'INFO', 'PRJ', '승인을 요청했습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_I_0004', 'INFO', 'PRJ', '승인 요청을 취소했습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_I_0005', 'INFO', 'PRJ', '시험 결과를 저장했습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_I_0006', 'INFO', 'PRJ', '승인했습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_I_0007', 'INFO', 'PRJ', '반려했습니다.', 'SYSTEM', 'SYSTEM'),
+('PRJ_I_0008', 'INFO', 'PRJ', '프로젝트 정보를 저장했습니다.', 'SYSTEM', 'SYSTEM');
 
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
@@ -2017,6 +2251,19 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_MBR_PRF_UPD_040000', 'BE', '회원 정보·사업자 정보', 'WEB', 'USER', 'MBR', 'PRF', 'UPD', '040000', NULL, '/api/web/dawon/mbr/prf/upd/040000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_MBR_PRF_UPD_540000', 'FE', '사업자 정보 확인', 'WEB', 'ADMIN', 'MBR', 'PRF', 'UPD', '540000', NULL, '/web/admin/dawon/mbr/prf/upd/540000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_MBR_PRF_UPD_540000', 'BE', '사업자 정보 확인', 'WEB', 'ADMIN', 'MBR', 'PRF', 'UPD', '540000', NULL, '/api/web/admin/dawon/mbr/prf/upd/540000', 'docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+
+-- =====================================================================
+-- 2027-01-01 프로젝트 관리(PRJ) 프로그램 등록부 (WEB 직원 전용 3개 + 관리자 1개, 8행) — docs/Design/14
+-- =====================================================================
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
+('W_Dawon_PRJ_INF_LST_010000', 'FE', '프로젝트 목록', 'WEB', 'STAFF', 'PRJ', 'INF', 'LST', '010000', NULL, '/web/dawon/prj/inf/lst/010000', 'docs/Web/Dawon/W_Dawon_PRJ_INF_LST_010000 (프로젝트 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_PRJ_INF_LST_010000', 'BE', '프로젝트 목록', 'WEB', 'STAFF', 'PRJ', 'INF', 'LST', '010000', NULL, '/api/web/dawon/prj/inf/lst/010000', 'docs/Web/Dawon/W_Dawon_PRJ_INF_LST_010000 (프로젝트 목록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_PRJ_INF_REG_010150', 'FE', '프로젝트 기본정보 등록', 'WEB', 'STAFF', 'PRJ', 'INF', 'REG', '010150', 'W_Dawon_PRJ_INF_LST_010000', '/web/dawon/prj/inf/reg/010150', 'docs/Web/Dawon/W_Dawon_PRJ_INF_REG_010150 (프로젝트 기본정보 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_PRJ_INF_REG_010150', 'BE', '프로젝트 기본정보 등록', 'WEB', 'STAFF', 'PRJ', 'INF', 'REG', '010150', 'W_Dawon_PRJ_INF_LST_010000', '/api/web/dawon/prj/inf/reg/010150', 'docs/Web/Dawon/W_Dawon_PRJ_INF_REG_010150 (프로젝트 기본정보 등록).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_PRJ_AIP_WIZ_010100', 'FE', 'AI 프롬프트 생성 마법사', 'WEB', 'STAFF', 'PRJ', 'AIP', 'WIZ', '010100', 'W_Dawon_PRJ_INF_LST_010000', '/web/dawon/prj/aip/wiz/010100', 'docs/Web/Dawon/W_Dawon_PRJ_AIP_WIZ_010100 (AI 프롬프트 생성 마법사).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_PRJ_AIP_WIZ_010100', 'BE', 'AI 프롬프트 생성 마법사', 'WEB', 'STAFF', 'PRJ', 'AIP', 'WIZ', '010100', 'W_Dawon_PRJ_INF_LST_010000', '/api/web/dawon/prj/aip/wiz/010100', 'docs/Web/Dawon/W_Dawon_PRJ_AIP_WIZ_010100 (AI 프롬프트 생성 마법사).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_PRJ_AIP_APR_510100', 'FE', '프롬프트 승인·반려', 'WEB', 'ADMIN', 'PRJ', 'AIP', 'APR', '510100', NULL, '/web/admin/dawon/prj/aip/apr/510100', 'docs/Web/Dawon/W_Dawon_PRJ_AIP_APR_510100 (프롬프트 승인·반려).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_PRJ_AIP_APR_510100', 'BE', '프롬프트 승인·반려', 'WEB', 'ADMIN', 'PRJ', 'AIP', 'APR', '510100', NULL, '/api/web/admin/dawon/prj/aip/apr/510100', 'docs/Web/Dawon/W_Dawon_PRJ_AIP_APR_510100 (프롬프트 승인·반려).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
 -- 2026-12-21 제품 구분 (D-26 → D-29): 제품은 공간다원 하나 — 모든 프로그램 SVC_CD = 'DAWON' (DEFAULT)
 

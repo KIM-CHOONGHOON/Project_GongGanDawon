@@ -36,7 +36,7 @@
 **필요 시에만 읽는 문서** (해당 거래를 작업할 때 반드시 먼저 읽음 — 분량이 커서 자동으로 읽지 않음, 2026-12-23)
 - 거래별 명세: `docs/App/Dawon/*.md`, `docs/Web/Dawon/*.md`
 - DDL 원본: `docs/Table/CREATE_TABLES.sql`
-- 확장 설계서 각 장 `docs/Design/01~13_*.md`(배송 `DLV`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): 목차 `docs/Design/README.md` → 해당 장. **배송·팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
+- 확장 설계서 각 장 `docs/Design/01~14_*.md`(프로젝트 관리 `PRJ`·배송 `DLV`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): 목차 `docs/Design/README.md` → 해당 장. **배송·팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
 
 ---
 
@@ -45,7 +45,7 @@
 | 항목 | 규칙 |
 |---|---|
 | 작업 방식 | **선(先) 분석 → 사용자 승인 → 실행**. 승인 문구 전에는 파일 생성·수정·삭제 금지 |
-| FE/BE ID | `{W\|A}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, App `A_Dawon_…` (일련번호 = Root2 + Child2 + 분기Seq2). **제품은 공간다원(`Dawon`) 하나**(D-29): 대분류 `HOM`·`AUT`·`SYS`(홈페이지·인증·시스템)과 공간톡 기능 `CHT`·`TSK`·`DLV`·`MBR`. 옛 `APP_`·`WEB_`(D-26)·`_MeerKat_`(D-29) 대응표 `PROGRAM_LIST.md` §9·§10 |
+| FE/BE ID | `{W\|A}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, App `A_Dawon_…` (일련번호 = Root2 + Child2 + 분기Seq2). **제품은 공간다원(`Dawon`) 하나**(D-29): 대분류 `PRJ`·`HOM`·`AUT`·`SYS`(프로젝트·홈페이지·인증·시스템)과 공간톡 기능 `CHT`·`TSK`·`DLV`·`MBR`. 옛 `APP_`·`WEB_`(D-26)·`_MeerKat_`(D-29) 대응표 `PROGRAM_LIST.md` §9·§10 |
 | WEB 영역 | **모든 APP 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유.** 일반 사용자 Root `01~50`(APP과 같은 번호), 관리자 Root `51~99`(일반 사용자 Root + 50). 관리자 API `/api/web/admin/dawon/...` + `requireAdmin`. **관리자·직원 전용 화면은 공간다원 직원(`STAFF`)만** — 영역 `PGM_AREA_CD` `ADMIN`(관리자)·`STAFF`(일반 영역의 직원 전용), 목록 `PROGRAM_LIST.md` §4.14 |
 | Route / Service / Query | `Route_{BE_ID}` / `Service_{BE_ID}` / `Query_{BE_ID}_{000001~}` |
 | 격리 원칙 | 다른 ID 영역의 코드를 공유하거나 임의로 수정하지 않음 |
@@ -54,7 +54,8 @@
 | 삭제 | 연관 ID 전수 조사 + 영향도 분석 보고 → 승인 → 삭제 → 목록·MD 갱신 |
 | 스택 | **React Web·React App**(FE, 앱 2개 `Web/Dawon`·`App/Dawon`) / **Node.js 서버 1개**(Express: Router → Service → Query, REST API + Socket.IO) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
 | 폴더 | 화면 `Web/Dawon`·`App/Dawon`(FE만), 서버 `backend/`(`routes·services·queries/{app\|web/user\|web/admin}/dawon/{대}/`), 거래별 MD `docs/{App\|Web}/Dawon/`. URL `/api/{app\|web\|web/admin}/dawon/{대}/{중}/{소}/{일련번호}`. 저장소 밖 자료 `C:\GongGanDaWon_Storage` (`PROJECT_GUIDE.md` §8.6) |
-| DB | 48종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제, `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2026-12-27 추가), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
+| 중심 방향 (2027-01-01, D-50~D-52) | 공간다원 플랫폼의 중심은 **프로젝트 관리**(대분류 `PRJ`, 직원 전용): 플랫폼 등록 → AI 프롬프트 마법사 → 승인. 공간톡·배송·홈페이지는 유지. 화면 `W_Dawon_PRJ_INF_LST_010000`·`INF_REG_010150`·`AIP_WIZ_010100`·`AIP_APR_510100`. 승인본은 변경 금지(새 버전), 요청 본인 승인 불가, 프롬프트·입력의 비밀값은 `common/prj/secretGuard.js`로 차단. 새 BE 문구는 `common/message.js`(`TB_MESSAGE_MASTER`), 새 기능은 `backend/test`에 시험 작성. 설계 `docs/Design/14` |
+| DB | 54종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제, `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2026-12-27 추가), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
 | 관리자 원칙 | 메시지 본문 비노출, 개인정보 마스킹, 변경 사유 필수, 관리자 화면은 소켓 대신 폴링 |
 | 배송(`DLV`) | 배송업체 사장·관리자·기사 화면은 **APP + WEB 일반 사용자 영역** + `requireCompanyRole`. WEB 관리자 영역은 서비스 운영자 전용. 모든 배송 Query에 `COMPANY_ID` 조건. 업체 개설은 직원 확인을 마친 배송사 회원만(D-35) |
 | 배송 종류·분배·전달 (2026-12-27) | 배송 / **매입**(구매점이 요청, 판매점 확인 `WAIT_SELLER` 뒤 접수) / 반품 / 조회(D-45). 배송관리자 = 사장 또는 사장이 지정한 관리자, 사장·관리자도 배송 담당 가능, 직원별 담당 권역(D-46). 분배는 **최종으로 받는 곳 주소의 좌표** 기준 → 배송사가 조정(D-48). 배차·변경은 푸시, 못 받으면 문자(D-49) |
@@ -64,7 +65,7 @@
 | 회원 구분·권한 | `TB_USER.USER_TYPE_CD`(GENERAL 일반 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처). 화면 권한 `TB_PGM_AUTH` + `TB_USER_PGM_AUTH`, 모든 Route `requirePgmAuth`(DENY 우선, 없으면 차단). 관리자 화면 = `ADMIN` + `STAFF`. 설계 `docs/Design/13` |
 | 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력. 서버 실행용 비밀값은 저장 금지(`.env`) |
 | 회사·홈페이지 | 공간다원 플랫폼 5종(하늘꽃송이·쓸고딱고·버스탐스·온암공간갤러리·공간톡). 홈페이지 대분류 `HOM`(12개, 거래별 MD 작성 완료, 앱 링크 문자는 `HOM_SMS_ENABLED`로 기본 중지), 도메인은 `gonggandawon.kr`(홈페이지)·`app.gonggandawon.kr`(로그인 후 화면)·`api.gonggandawon.kr`(API)만 사용(`meerkat.kr` 미사용, D-29). 설계 `docs/Design/12` |
-| 디자인 | Primary `#D99B52` · Text `#3D2B1F` · Alert `#FF5A5F` · Success `#10B981` · BG `#FFF8EE` · Card `#FFFFFF`/`#F0E4D4` · 폰트 `Pretendard` |
+| 디자인 | Primary `#D99B52` · Text `#3D2B1F` · Alert `#FF5A5F` · Success `#10B981` · BG `#FFF8EE` · Card `#FFFFFF`/`#F0E4D4` · 폰트 `Pretendard`. **직원·관리자 화면만** Primary `#2563EB` · Text `#1E293B` · BG `#F8FAFC` · Border `#E2E8F0`(`data-theme="staff"`, D-51), 지연·주의는 `--color-warn` `#D99B52` |
 | 로고 (2026-12-21) | 공간다원 로고 2종: **로고 전체**(가로형)는 **모든 WEB 페이지·모달·슬라이드 패널 왼쪽 위에 상시 고정**(헤더·사이드바 32px, 모달 24px, 공통 레이아웃·모달에서만 구현), **로고만**(정사각 인장)은 파비콘·정사각 자리. 로고 고유 색은 이미지 안에서만 예외 허용(다시 칠하기 금지). 원본 경로·가공본 규칙 `DESIGN_SYSTEM.md` §5.1. APP 아이콘·마스코트는 **공간톡 심볼**(言 말풍선 이미지, 원본 `Article\Logo\공간톡_심볼.webp`, 이미지 안 색상 예외, 표정 없음 — 상태는 색·아이콘으로 구분, D-29). **상황 심볼 3종**(D-30): 무언(無言, 빈 목록)·무화면(無畫面, 준비 중·404)·안돼(경고, 권한 없음·차단) — 원본 같은 폴더 `무언.png`·`무화면.png`·`않돼.png`, 사용 규칙 `DESIGN_SYSTEM.md` §5.2. 감정·행동 심볼 4종 이봐요들·모여봐·출발·싫어싫어(2026-12-25). 심볼은 `TB_SYMBOL` + 관리 화면 `W_Dawon_SYS_SYM_MNG_530000`에서 관리(D-31) |
 | 문서 동기화 | 코드가 바뀌면 같은 작업 안에서 거래별 MD·`PROGRAM_LIST.md`·`TABLE_LIST.md`를 함께 갱신 |
 

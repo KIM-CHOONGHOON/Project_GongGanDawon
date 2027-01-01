@@ -191,3 +191,14 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_HOM_PLT_DTL_010100` | 플랫폼 상세 | `W_Dawon_HOM_PLT_DTL_510100` | 플랫폼 영상 관리 |
 | `W_Dawon_HOM_MYP_DSH_020000` | 회원 홈 | `W_Dawon_HOM_MYP_DSH_520000` | 홈페이지 공지 관리 |
 | `W_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | `W_Dawon_HOM_STF_DSH_530000` | 앱 링크 문자 발송 현황 |
+
+## 12. 2027-01-01 프로젝트 관리 (`PRJ`, 직원 전용 — 거래별 MD 작성 완료, D-50)
+
+> 설계: `docs/Design/14_PRJ_MANAGEMENT.md`. 사이드바 "프로젝트 관리"(현황 바로 아래). APP·회원 화면 대응이 없습니다.
+
+| FE ID | 화면명 | 영역 |
+|---|---|---|
+| `W_Dawon_PRJ_INF_LST_010000` | 프로젝트 목록 | 직원 전용 |
+| `W_Dawon_PRJ_INF_REG_010150` | 프로젝트 기본정보 등록 | 직원 전용 |
+| `W_Dawon_PRJ_AIP_WIZ_010100` | AI 프롬프트 생성 마법사 | 직원 전용 |
+| `W_Dawon_PRJ_AIP_APR_510100` | 프롬프트 승인·반려 | 관리자 |

@@ -378,3 +378,4 @@
 | 2026-12-25 | 수정 | F-18(D-34 보완): 배송 취소는 배송일자 당일 이후 요청만(`PAST_DATE`, 3개월 취소 규칙 폐지), 취소·반품 조회 구분 `modeCd`(반품은 오늘~3개월 전 배송 완료 건), 반품 원 배송 3개월 제한(`ORG_TOO_OLD`), 지난 날짜 전표 약속어 취소 대상 없음, 모달 취소/반품 탭. 신규 Query 없음 | Claude Code |
 | 2026-12-25 | 수정 | F-18(D-34 보완 2): 배송 등록은 대화방 참여자 모두 사업자등록증·사업자 정보·직원 확인일 때만(`MEMBER_BIZ_MISSING`), 약속어 출발·도착을 참여자 대화방 별명으로 찾고 `TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`에 회원ID 저장(`PARTY_NOT_MEMBER`), 카드·배송 탭 안내. Query `_000058` 신규, `_000021` 변경, `POST /dlv` `final.fromUserId`·`toUserId` 추가 | Claude Code |
 | 2026-12-27 | 수정 | D-45·D-49 확정·FE·BE 개발 완료: 매입(판매점 확인 대기)·조회 약속어, 유형·방향 바로잡기, 배차 뒤 취소 알림 전달. Query `_000059`~`_000061` 신규 | Claude Code |
+| 2027-01-01 | 수정 | 직원 화면 색 도입(D-51): 요약 바 "지연" 칩 색을 `--color-primary` → `--color-warn`(회원 화면은 같은 색) — Frontend만 | Claude Code |

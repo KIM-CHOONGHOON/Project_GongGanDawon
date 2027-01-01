@@ -1,0 +1,7 @@
+/* W_Dawon_PRJ_AIP_APR_510100 — 프롬프트 승인·반려 (색은 tokens.css 변수만) */
+.detail { display: flex; flex-direction: column; gap: var(--space-3); }
+.tabs { display: flex; gap: var(--space-2); }
+.text { margin: 0; padding: var(--space-3); max-height: 46vh; overflow: auto; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-bg); font: var(--font-caption); white-space: pre-wrap; overflow-wrap: anywhere; }
+.add { padding: 2px var(--space-2); background: var(--color-success-10); }
+.del { padding: 2px var(--space-2); background: var(--color-alert-10); }
+.history { margin: 0; padding-left: var(--space-4); max-height: 120px; overflow: auto; font: var(--font-caption); }

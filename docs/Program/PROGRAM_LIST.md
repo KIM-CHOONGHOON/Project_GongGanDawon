@@ -2,7 +2,7 @@
 
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-27 (매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -11,7 +11,7 @@
 |---|---|
 | FE / BE | `{W\|A}_Dawon_{대3}_{중3}_{소3}_{Root2 Child2 분기Seq2}` (대표 BE = FE와 동일 문자열) |
 | 채널 | `W` = Web (React Web, 폴더 `Web/`), `A` = App (React App, 폴더 `App/`) |
-| 제품 | `Dawon` = 공간다원 하나 (`HOM`·`AUT`·`SYS` + 공간톡 `CHT`·`TSK`·`DLV`·`MBR`, D-29, `PROJECT_GUIDE.md` §5.1.1) |
+| 제품 | `Dawon` = 공간다원 하나 (`HOM`·`AUT`·`SYS`·`PRJ` + 공간톡 `CHT`·`TSK`·`DLV`·`MBR`, D-29, `PROJECT_GUIDE.md` §5.1.1) |
 | Route | `Route_{BE_ID}` |
 | Service | `Service_{BE_ID}` |
 | Query | `Query_{BE_ID}_{000001~}` |
@@ -55,6 +55,8 @@
 | `W` | `Dawon` | 관리자 | `CHT` | 51 (Child 00, 01), 52 | 53 | |
 | `W` | `Dawon` | 관리자 | `TSK` | 51 (Child 00, 02), 52, 53, 54 | 55 | Root 51의 Child 01은 예약 |
 | `W` | `Dawon` | 관리자 | `DLV` | 51 (Child 00, 01), 52 (Child 00, 01), 53 (Child 00, 01, 02), 54, 55, 56 (Child 00, 01), 57 | 58 | 서비스 운영자용 |
+| `W` | `Dawon` | 직원 전용 | `PRJ` | 01 (중분류 `INF` Child 00·01 분기 50, `AIP` Child 01) | 02 | 2027-01-01 신설 — 직원 전용(`STAFF`), APP·회원 대응 없음 |
+| `W` | `Dawon` | 관리자 | `PRJ` | 51 (Child 01) | 52 | 프롬프트 승인 |
 
 - **배송업체 관리자(사장·관리자·기사) 화면은 APP과 WEB 일반 사용자 영역**에 있고, 업체 역할(`requireCompanyRole`)로 권한을 확인합니다. WEB 관리자 영역은 **서비스 운영자 전용**입니다(설계 결정 D-02).
 
@@ -100,6 +102,7 @@
 | 회원 구분별 화면 권한 관리 | – | – | `W_Dawon_SYS_PGM_MNG_510000` (관리자 전용) |
 | 회원별 권한 예외 관리 | – | – | `W_Dawon_SYS_PGM_MNG_510100` (관리자 전용) |
 | 사이트·키 관리 | – | – | `W_Dawon_SYS_SIT_MNG_520000` (관리자 전용) |
+| 프로젝트 목록·기본정보·AI 프롬프트 마법사 | – | `W_Dawon_PRJ_INF_LST_010000` · `W_Dawon_PRJ_INF_REG_010150` · `W_Dawon_PRJ_AIP_WIZ_010100` (직원 전용) | `W_Dawon_PRJ_AIP_APR_510100` — 프롬프트 승인·반려 (2027-01-01) |
 | 공간톡 심볼 관리 | – | – | `W_Dawon_SYS_SYM_MNG_530000` (관리자 전용, 2026-12-25) |
 
 ## 4. 프로그램 목록
@@ -307,8 +310,11 @@
 |---|---|---|---|---|
 | 1 | `A_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | APP | `requireAuth` + `requirePgmAuth`(STAFF) + Service 직원 재확인 |
 | 2 | `W_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | WEB | `requireAuth` + `requirePgmAuth`(STAFF) + Service 직원 재확인 |
+| 3 | `W_Dawon_PRJ_INF_LST_010000` | 프로젝트 목록 (2027-01-01) | WEB | 위와 같음 |
+| 4 | `W_Dawon_PRJ_INF_REG_010150` | 프로젝트 기본정보 등록 (2027-01-01) | WEB | 위와 같음 |
+| 5 | `W_Dawon_PRJ_AIP_WIZ_010100` | AI 프롬프트 생성 마법사 (2027-01-01) | WEB | 위와 같음 |
 
-**② 관리자 영역 (`PGM_AREA_CD = ADMIN`, Root 51~99, 39개)**
+**② 관리자 영역 (`PGM_AREA_CD = ADMIN`, Root 51~99, 40개)**
 
 | No | 대분류 | FE ID | 화면명 |
 |---|---|---|---|
@@ -351,6 +357,7 @@
 | 37 | `SYS` | `W_Dawon_SYS_SIT_MNG_520000` | 사이트·키 관리 |
 | 38 | `SYS` | `W_Dawon_SYS_SYM_MNG_530000` | 공간톡 심볼 관리 |
 | 39 | `MBR` | `W_Dawon_MBR_PRF_UPD_540000` | 사업자 정보 확인 (2026-12-25, D-34) |
+| 40 | `PRJ` | `W_Dawon_PRJ_AIP_APR_510100` | 프롬프트 승인·반려 (2027-01-01, D-50) |
 
 ### 4.15 회원 정보·사업자 정보 — 2026-12-25 (`MBR` Root 04, D-34)
 
@@ -361,6 +368,17 @@
 | 1 | `A_Dawon_MBR_PRF_UPD_040000` | 회원 정보·사업자 정보 | – | – | APP | `A_Dawon_MBR_PRF_UPD_040000` | `Route_A_Dawon_MBR_PRF_UPD_040000` | `Service_A_Dawon_MBR_PRF_UPD_040000` | 설계 |
 | 2 | `W_Dawon_MBR_PRF_UPD_040000` | 회원 정보·사업자 정보 | – | `A_Dawon_MBR_PRF_UPD_040000` | WEB 일반 사용자 (`USER`) | `W_Dawon_MBR_PRF_UPD_040000` | `Route_W_Dawon_MBR_PRF_UPD_040000` | `Service_W_Dawon_MBR_PRF_UPD_040000` | 설계 |
 | 3 | `W_Dawon_MBR_PRF_UPD_540000` | 사업자 정보 확인 | – | `W_Dawon_MBR_PRF_UPD_040000` | WEB 관리자 (`ADMIN`) | `W_Dawon_MBR_PRF_UPD_540000` | `Route_W_Dawon_MBR_PRF_UPD_540000` | `Service_W_Dawon_MBR_PRF_UPD_540000` | 설계 |
+
+### 4.16 프로젝트 관리 — 2027-01-01 (`PRJ`, D-50)
+
+> 근거: `docs/Design/14_PRJ_MANAGEMENT.md`. 직원 전용이라 APP·회원 화면을 채번하지 않습니다.
+
+| No | FE ID | 화면명 | 상위 ID | 대응 | 영역 | BE ID | Route | Service | 상태 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `W_Dawon_PRJ_INF_LST_010000` | 프로젝트 목록 | – | – | WEB 직원 전용 (`STAFF`) | `W_Dawon_PRJ_INF_LST_010000` | `Route_W_Dawon_PRJ_INF_LST_010000` | `Service_W_Dawon_PRJ_INF_LST_010000` | 설계 |
+| 2 | `W_Dawon_PRJ_INF_REG_010150` | 프로젝트 기본정보 등록 | `W_Dawon_PRJ_INF_LST_010000` | – | WEB 직원 전용 (`STAFF`) | `W_Dawon_PRJ_INF_REG_010150` | `Route_W_Dawon_PRJ_INF_REG_010150` | `Service_W_Dawon_PRJ_INF_REG_010150` | 설계 |
+| 3 | `W_Dawon_PRJ_AIP_WIZ_010100` | AI 프롬프트 생성 마법사 | `W_Dawon_PRJ_INF_LST_010000` | – | WEB 직원 전용 (`STAFF`) | `W_Dawon_PRJ_AIP_WIZ_010100` | `Route_W_Dawon_PRJ_AIP_WIZ_010100` | `Service_W_Dawon_PRJ_AIP_WIZ_010100` | 설계 |
+| 4 | `W_Dawon_PRJ_AIP_APR_510100` | 프롬프트 승인·반려 | – | – | WEB 관리자 (`ADMIN`) | `W_Dawon_PRJ_AIP_APR_510100` | `Route_W_Dawon_PRJ_AIP_APR_510100` | `Service_W_Dawon_PRJ_AIP_APR_510100` | 설계 |
 
 ## 5. API 경로
 
@@ -836,6 +854,26 @@
 | `W_Dawon_MBR_PRF_UPD_540000` | GET | `/api/web/admin/dawon/mbr/prf/upd/540000?bizVerifyStsCd=&userBizTypeCd=&keyword=&page=&size=` | 사업자 회원 목록 | `requireAdmin` + `requirePgmAuth` + `USER_TYPE_CD=STAFF` |
 |  | GET | `/api/web/admin/dawon/mbr/prf/upd/540000/file?userId=` | 사업자등록증 보기 |  |
 |  | PUT | `/api/web/admin/dawon/mbr/prf/upd/540000/verify` | 확인 완료·반려 (사유 10~500자) |  |
+
+### 5.16 프로젝트 관리 (4개 BE, 2027-01-01, D-50)
+
+| BE ID | Method | 경로 | 기능 | 권한 |
+|---|---|---|---|---|
+| `W_Dawon_PRJ_INF_LST_010000` | GET | `/api/web/dawon/prj/inf/lst/010000` | 프로젝트 목록 (검색·페이징) | `requireAuth` + `requirePgmAuth` (직원만) |
+| `W_Dawon_PRJ_INF_REG_010150` | GET | `/api/web/dawon/prj/inf/reg/010150/init?prjId=` | 코드·플랫폼·직원 목록과 수정 대상 | `requireAuth` + `requirePgmAuth` (직원만) |
+|  | POST | `/api/web/dawon/prj/inf/reg/010150` | 프로젝트 등록 |  |
+|  | PUT | `/api/web/dawon/prj/inf/reg/010150` | 기본정보 수정 |  |
+| `W_Dawon_PRJ_AIP_WIZ_010100` | GET | `/api/web/dawon/prj/aip/wiz/010100/init` | 프로젝트 선택 목록·코드·승인할 관리자 수 | `requireAuth` + `requirePgmAuth` (직원만) |
+|  | GET | `/api/web/dawon/prj/aip/wiz/010100?prjId=` | 프로젝트 한 건 |  |
+|  | POST | `/api/web/dawon/prj/aip/wiz/010100/preview` | 미리보기 (저장하지 않음) |  |
+|  | PUT | `/api/web/dawon/prj/aip/wiz/010100` | 초안 저장 |  |
+|  | PUT | `/api/web/dawon/prj/aip/wiz/010100/request` | 승인 요청 |  |
+|  | PUT | `/api/web/dawon/prj/aip/wiz/010100/request/cancel` | 승인 요청 취소 |  |
+|  | PUT | `/api/web/dawon/prj/aip/wiz/010100/gate` | 시험 결과 기록 |  |
+|  | GET | `/api/web/dawon/prj/aip/wiz/010100/version?promptId=` | 저장된 버전 본문 |  |
+| `W_Dawon_PRJ_AIP_APR_510100` | GET | `/api/web/admin/dawon/prj/aip/apr/510100` | 승인 목록 | `requireAdmin` + `requirePgmAuth` |
+|  | GET | `/api/web/admin/dawon/prj/aip/apr/510100/detail?promptId=` | 상세 |  |
+|  | PUT | `/api/web/admin/dawon/prj/aip/apr/510100/decide` | 승인·반려 |  |
 
 ## 6. Query 목록
 
@@ -2006,6 +2044,56 @@
 |  | `Query_W_Dawon_MBR_PRF_UPD_540000_000005` | 대상 회원 알림 등록 (결과·사유) | TB_NOTICE_MSG | INSERT |
 |  | `Query_W_Dawon_MBR_PRF_UPD_540000_000006` | 사업자등록증 파일 정보 조회 | TB_USER | SELECT |
 
+### 6.16 프로젝트 관리 (45개, 2027-01-01, D-50)
+
+| BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
+|---|---|---|---|---|
+| `W_Dawon_PRJ_INF_LST_010000` | `Query_W_Dawon_PRJ_INF_LST_010000_000001` | 프로젝트 목록 (최신 프롬프트 버전·상태, 시험 통과 수) | TB_PRJ_GATE, TB_PRJ, TB_PRJ_PROMPT, TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_LST_010000_000002` | 프로젝트 건수 | TB_PRJ, TB_PRJ_PROMPT, TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_LST_010000_000003` | 공통 코드 (이 화면이 쓰는 그룹) | TB_COMM_CODE_GRP, TB_COMM_CODE_DTL | SELECT |
+| `W_Dawon_PRJ_INF_REG_010150` | `Query_W_Dawon_PRJ_INF_REG_010150_000001` | 공통 코드 (이 화면이 쓰는 그룹) | TB_COMM_CODE_GRP, TB_COMM_CODE_DTL | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000002` | 연결할 홈페이지 플랫폼 목록 | TB_HOM_PLATFORM | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000003` | 담당자로 고를 직원 목록 | TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000004` | 프로젝트 기본정보 (최신 프롬프트 상태) | TB_PRJ_PROMPT, TB_PRJ | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000005` | Git 스코프 중복 확인 (삭제 포함) | TB_PRJ | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000006` | 프로젝트 등록 | TB_PRJ | INSERT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000007` | 기본 우선순위 등록 | TB_PRJ_GATE | INSERT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000008` | 프롬프트 버전 1 초안 등록 | TB_PRJ_PROMPT | INSERT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000009` | 프로젝트 잠금 조회 (FOR UPDATE) | TB_PRJ | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000010` | 최신 프롬프트 상태 | TB_PRJ_PROMPT | SELECT |
+|  | `Query_W_Dawon_PRJ_INF_REG_010150_000011` | 기본정보 수정 (Git 스코프 제외, 버전 +1) | TB_PRJ | UPDATE |
+| `W_Dawon_PRJ_AIP_WIZ_010100` | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000001` | 프로젝트 선택 목록 (종료 제외) | TB_PRJ | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000002` | 공통 코드 (이 화면이 쓰는 그룹) | TB_COMM_CODE_GRP, TB_COMM_CODE_DTL | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000003` | 프로젝트 상세 (발주처는 있는지만) | TB_PRJ | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000004` | 업무 분류 목록 | TB_PRJ_DOMAIN | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000005` | 우선순위·시험 상태 | TB_PRJ_GATE, TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000006` | 프롬프트 버전 목록 (본문 제외, 마지막 처리 사유) | TB_PRJ_APPR, TB_PRJ_PROMPT, TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000007` | 프로젝트 잠금 조회 (FOR UPDATE) | TB_PRJ | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000008` | 개념·기술·인증 저장 (버전 +1) | TB_PRJ | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000009` | 업무 분류 비우기 (논리 삭제, 이어서 _000010 으로 다시 채움) | TB_PRJ_DOMAIN | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000010` | 업무 분류 저장 (같은 순서의 행은 다시 씀) | TB_PRJ_DOMAIN | INSERT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000011` | 우선순위 이름·통과 기준 저장 | TB_PRJ_GATE | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000012` | 최신 프롬프트 잠금 조회 (FOR UPDATE) | TB_PRJ_PROMPT | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000013` | 새 버전 초안 등록 (승인된 버전 다음) | TB_PRJ_PROMPT | INSERT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000014` | 초안 본문 갱신 (반려된 건은 다시 초안) | TB_PRJ_PROMPT | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000015` | 승인 요청 | TB_PRJ_PROMPT | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000016` | 승인 요청 취소 | TB_PRJ_PROMPT | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000017` | 승인 이력 등록 | TB_PRJ_APPR | INSERT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000018` | 승인할 수 있는 직원 관리자 (본인 제외) | TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000019` | 승인 요청 알림 등록 | TB_NOTICE_MSG | INSERT |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000020` | 시험 결과 저장 | TB_PRJ_GATE | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000021` | 통과 표시 되돌리기 (통과 기준이 바뀌었거나 앞 순위가 통과가 아닐 때, 증빙은 남김) | TB_PRJ_GATE | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_WIZ_010100_000022` | 버전 본문 | TB_PRJ_PROMPT | SELECT |
+| `W_Dawon_PRJ_AIP_APR_510100` | `Query_W_Dawon_PRJ_AIP_APR_510100_000001` | 승인 대상 목록 (초안 제외, 승인 요청 먼저) | TB_PRJ_PROMPT, TB_PRJ, TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_APR_510100_000002` | 건수와 승인 대기 수 | TB_PRJ_PROMPT, TB_PRJ | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_APR_510100_000003` | 상세 (본문) | TB_PRJ_PROMPT, TB_PRJ, TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_APR_510100_000004` | 처리 이력 | TB_PRJ_APPR, TB_USER | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_APR_510100_000005` | 바로 앞 승인본 (달라진 줄 비교용) | TB_PRJ_PROMPT | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_APR_510100_000006` | 처리 대상 잠금 조회 (FOR UPDATE) | TB_PRJ_PROMPT, TB_PRJ | SELECT |
+|  | `Query_W_Dawon_PRJ_AIP_APR_510100_000007` | 승인·반려 | TB_PRJ_PROMPT | UPDATE |
+|  | `Query_W_Dawon_PRJ_AIP_APR_510100_000008` | 승인 이력 등록 | TB_PRJ_APPR | INSERT |
+|  | `Query_W_Dawon_PRJ_AIP_APR_510100_000009` | 요청자 알림 등록 | TB_NOTICE_MSG | INSERT |
+
 ## 7. 집계
 
 | 구분 | 화면(FE) | BE | Query |
@@ -2024,7 +2112,8 @@
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
 | 회원 정보·사업자 정보 (`MBR_PRF` APP 1 · WEB 1 · 관리자 1, D-34) | 3 | 3 | 20 |
-| **합계** | **109** | **109** | **1084** |
+| 프로젝트 관리 (`PRJ` 직원 전용 3 · 관리자 1, D-50) | 4 | 4 | 45 |
+| **합계** | **113** | **113** | **1129** |
 
 ## 8. 변경 이력
 
@@ -2066,6 +2155,7 @@
 | 2026-12-26 | `W_Dawon_DLV_REQ_LST_030000`(배송 요청 통합 목록) FE·BE 개발 완료(D-40) — API 5개(`/companies`·`/detail` 신규), Query 9개 구현·4개 신규(`_000012`~`_000015`), `_000003`·`_000011` 폐지. 신규 화면 채번 없음, 합계 Query 1040개 | Claude Code |
 | 2026-12-26 | 배송 화면 5개 FE·BE 개발 완료: `W_Dawon_DLV_GRP_MNG_040000`(묶음·배차, D-41)·`W_Dawon_DLV_WRK_LST_060000`·`W_Dawon_DLV_WRK_REG_060100`(기사 배차·수거·배송 확인, D-42)·`W_Dawon_DLV_REQ_DTL_030200`(상세·취소, D-43)·`W_Dawon_DLV_STS_DSH_050000`(당일 현황, D-44). Query 19개 신규(040000 5 · 060000 3 · 060100 3 · 030200 6 · 050000 1 · 030100 1), `/release` 폐지·`/presign` 보류. 신규 화면 채번 없음, 합계 Query 1059개 | Claude Code |
 | 2026-12-27 | 매입·조회(D-45), 배송 담당·담당 권역·관리자 지정(D-46), 증빙 사진(D-47), 최종 배송지 기준 좌표 분배(D-48), 푸시·문자 전달(D-49) FE·BE 개발 완료 — API 8개 신규(`/inquiry`·`/waiting`·`/confirm`·`/file`·`/noti`·`/push` 2·`/promote`), `/presign` 폐지, Query 25개 신규(대화방 3 · 030100 5 · 030200 3 · 040000 2 · 060000 3 · 060100 1 · 070000 3 · 020100 5). 신규 화면 채번 없음, 합계 Query 1084개 | Claude Code |
+| 2027-01-01 | 프로젝트 관리(D-50~D-52): 대분류 `PRJ` 신설, `W_Dawon_PRJ_INF_LST_010000`·`W_Dawon_PRJ_INF_REG_010150`·`W_Dawon_PRJ_AIP_WIZ_010100`·`W_Dawon_PRJ_AIP_APR_510100` FE·BE 개발 완료 — API 15개, Query 45개, 공통 인프라 `common/message.js`·`common/prj/`, 단위 시험 9건. 합계 FE/BE 113개·Query 1129개 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

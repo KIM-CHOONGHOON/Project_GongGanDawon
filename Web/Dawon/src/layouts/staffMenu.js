@@ -12,8 +12,9 @@ import {
   IconTruck,
   IconWorld,
   IconSettings,
+  IconFolderCode,
 } from '@tabler/icons-react';
-import { STAFF_HOME_PATH } from '../router/paths.js';
+import { PROJECT_PATH, PROJECT_REG_PATH, PROMPT_WIZARD_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 
 const A = (pgmId, label) => {
   // W_Dawon_DLV_REQ_LST_530000 → /web/admin/dawon/dlv/req/lst/530000
@@ -26,6 +27,20 @@ export const STAFF_MENU = [
     id: 'dashboard', label: '현황', Icon: IconLayoutDashboard,
     groups: [
       { label: '홈', items: [{ pgmId: 'W_Dawon_HOM_STF_DSH_030000', label: '직원 전용 홈', area: 'STAFF', path: STAFF_HOME_PATH }] },
+    ],
+  },
+  // 프로젝트 관리 (2027-01-01, D-50) — 공간다원이 기획·개발·유지보수하는 플랫폼을 관리하는 중심 메뉴
+  {
+    id: 'project', label: '프로젝트 관리', Icon: IconFolderCode,
+    groups: [
+      { label: '프로젝트', items: [
+        { pgmId: 'W_Dawon_PRJ_INF_LST_010000', label: '프로젝트 목록', area: 'STAFF', path: PROJECT_PATH },
+        { pgmId: 'W_Dawon_PRJ_INF_REG_010150', label: '프로젝트 기본정보 등록', area: 'STAFF', path: PROJECT_REG_PATH },
+      ] },
+      { label: 'AI 프롬프트', items: [
+        { pgmId: 'W_Dawon_PRJ_AIP_WIZ_010100', label: 'AI 프롬프트 생성 마법사', area: 'STAFF', path: PROMPT_WIZARD_PATH },
+        A('W_Dawon_PRJ_AIP_APR_510100', '프롬프트 승인·반려'),
+      ] },
     ],
   },
   {

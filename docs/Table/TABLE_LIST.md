@@ -1,7 +1,7 @@
 # TABLE_LIST — 공간다원(GongganDawon) 테이블 목록
 
 > DDL 원본: `docs/Table/CREATE_TABLES.sql` / DBMS: MySQL 8.0, MariaDB 10.6+ / InnoDB, utf8mb4_unicode_ci
-> 최초 작성: 2026-12-20 · 테이블 **48종** (2026-12-27 배송 `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2종 추가, 2026-12-25 공간톡 심볼 `TB_SYMBOL` 1종 추가, 기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
+> 최초 작성: 2026-12-20 · 테이블 **54종** (2027-01-01 공통 메시지·프로젝트 관리 6종 추가, 2026-12-27 배송 `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2종 추가, 2026-12-25 공간톡 심볼 `TB_SYMBOL` 1종 추가, 기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
 
 ## 1. 테이블 목록
 
@@ -86,6 +86,17 @@
 |---|---|---|---|---|---|---|
 | 48 | `TB_DLV_ZONE_MBR` | 배송 권역 담당 직원 | `ZONE_ID` + `USER_ID` | – | DLV_ZONE, DLV_COMPANY_MBR | 04 |
 | 49 | `TB_DLV_NOTI_LOG` | 배송 알림 전달 이력 (푸시·문자, 번호 미저장) | `NOTI_LOG_ID` | `NL` + 12자리 (`NL000000000001`) | DLV_COMPANY, USER | 04 |
+
+### 1.8 2027-01-01 공통 메시지·프로젝트 관리 (설계서 `docs/Design/14_PRJ_MANAGEMENT.md`, 결정 D-50~D-52)
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
+|---|---|---|---|---|---|---|
+| 50 | `TB_MESSAGE_MASTER` | 공통 메시지 (오류·안내 문구) | `MSG_CD` | `{대분류}_{E\|W\|I}_{4자리}` (`PRJ_E_0001`) | – | 14 |
+| 51 | `TB_PRJ` | 프로젝트 (개념·기술·경로, 환경 변수는 이름만) | `PRJ_ID` | `PJ` + 8자리 (`PJ00000001`) | HOM_PLATFORM, USER | 14 |
+| 52 | `TB_PRJ_DOMAIN` | 업무 분류별 개발 방향·중점 관리 | `PRJ_ID` + `DOMAIN_SEQ` | – | PRJ | 14 |
+| 53 | `TB_PRJ_GATE` | 개발 순서·시험 통과 상태 | `PRJ_ID` + `GATE_SEQ` | – | PRJ, USER | 14 |
+| 54 | `TB_PRJ_PROMPT` | 생성 프롬프트 버전 (승인본은 변경 안 함) | `PROMPT_ID` | `PP` + 10자리 (`PP0000000001`) | PRJ, USER | 14 |
+| 55 | `TB_PRJ_APPR` | 프롬프트 승인 이력 (삭제 없음) | `APPR_ID` | `PA` + 10자리 (`PA0000000001`) | PRJ_PROMPT | 14 |
 
 ### 1.2 기존 테이블 변경 (2026-12-20)
 
@@ -186,6 +197,8 @@ TB_HOM_PLATFORM 1─N TB_HOM_SMS_LOG (MOBILE_HASH·REQ_IP_HASH만)
 TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 ```
 
+[2027-01-01 프로젝트 관리] TB_HOM_PLATFORM 1─N TB_PRJ 1─N TB_PRJ_DOMAIN / TB_PRJ_GATE / TB_PRJ_PROMPT 1─N TB_PRJ_APPR
+
 전체 관계도(Mermaid): `docs/Design/02_DOMAIN_ROLE.md` §2
 
 ## 4. 공통 코드 그룹 (초기 데이터)
@@ -254,6 +267,19 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000060 | `USER_BIZ_TYPE` | NONE(없음), SELLER(판매점 — `ATTR1` WHOLESALE), BUYER(구매점 — `ATTR1` RETAIL), CARRIER(배송사) (2026-12-25, D-34) |
 | CG000061 | `BIZ_VERIFY_STS` | WAIT(확인 대기), VERIFIED(확인 완료), REJECTED(반려) (D-34) |
 | CG000062 | `DLV_REQ_SIDE` | RETAIL(소매점), WHOLESALE(도매점), COMPANY(배송업체) — 배송 요청한 쪽 (D-34) |
+| CG000063 | `MSG_LVL` | ERROR(오류), WARN(경고), INFO(안내) (D-50) |
+| CG000064 | `PRJ_TYPE` | OWN(자체 플랫폼), ORDER(외주 개발), PLAN(기획) (D-50) |
+| CG000065 | `PRJ_STS` | ACTIVE(진행), HOLD(보류), CLOSED(종료) (D-50) |
+| CG000066 | `PRJ_LRG` | COM(공통·인증), MBR(회원), ADM(관리자·시스템), PRJ(프로젝트), SCH(일정), CHT(대화), DLV(배송), HOM(홈페이지), DEV(개발), MNT(유지보수) (D-50) |
+| CG000067 | `STACK_WEB` | NEXT_TS(React + Next.js + TypeScript), VITE_JS(React + Vite + JavaScript) (D-50) |
+| CG000068 | `STACK_APP` | RN_EXPO_TS(React Native / Expo + TypeScript) (D-50) |
+| CG000069 | `STACK_BACK` | NODE(Node.js), JAVA_SPRING(Java · Spring) (D-50) |
+| CG000070 | `STACK_DB` | MYSQL(MySQL), MARIADB(MariaDB) (D-50) |
+| CG000071 | `AUTH_WEB` | EMAIL(이메일), SNS(SNS 로그인), TERMS(약관 동의) (D-50) |
+| CG000072 | `AUTH_APP` | BIO_IOS(iOS 생체 인증), BIO_AOS(Android 생체 인증), PIN6(6자리 인증) (D-50) |
+| CG000073 | `UT_STS` | WAIT(대기), PASSED(통과), CRIT(실패) (D-50) |
+| CG000074 | `PROMPT_STS` | DRAFT(초안), READY(승인 요청), LOCKED(승인·잠금), REJECTED(반려) (D-50) |
+| CG000075 | `APPR_ACT` | REQUEST(승인 요청), CANCEL(요청 취소), APPROVE(승인), REJECT(반려) (D-50) |
 
 - 기존 그룹 추가 값: `NOTICE_TYPE`에 `DLV`(배송), `MSG_TYPE`에 `DLV`(배송 카드), `PGM_STS`에 `PLANNED`(채번, MD 대기). 상세 코드는 `CD00000105`까지 사용.
 - 회원·인증·친구 확장(2026-12-20): `ROOM_TYPE`에 `PARTNER`·`COMPANY`, `NOTICE_TYPE`에 `FRIEND`·`AUTH`, `PRODUCT_TYPE`에 `WOMEN`(여성의류)·`MEN`(남성의류)·`KIDS`(아동복) 추가, `USER_STS.INVITED`는 사용 중지(`USE_YN = 'N'`). 상세 코드는 `CD00000149`까지 사용.
@@ -266,6 +292,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 직원 상담방(2026-12-25, D-32): `ROOM_TYPE`에 `STAFF` 1건(`CD00000207`). `SYMBOL_TONE`(`CD00000205`~`206`)에 이어 상세 코드는 `CD00000207`까지 사용.
 - 회원상세구분·당일 배송(2026-12-25, D-34): `USER_BIZ_TYPE`·`BIZ_VERIFY_STS`·`DLV_REQ_SIDE` 3그룹·10건(`CD00000208`~`217`), 상세 코드는 `CD00000217`까지 사용. 프로그램 `MBR_PRF` 6행·화면 권한 7행.
 - 매입·판매점 확인(2026-12-27, D-45): `DLV_TYPE.PURCHASE`(`CD00000218`)·`DLV_STS.WAIT_SELLER`(`CD00000219`) 2건, 상세 코드는 `CD00000219`까지 사용. 시스템 기본 키워드 매입·사입·조회 3건(`W000000035`~`037`).
+- 프로젝트 관리(2027-01-01, D-50): 13그룹·43건(`CG000063`~`075`, `CD00000220`~`262`), 상세 코드는 `CD00000262`까지 사용. 메시지 28건(`COM_E_0001`~`0006`, `PRJ_E_0001`~`0014`, `PRJ_I_0001`~`0008`). 프로그램 `PRJ` 8행·화면 권한 4행(`STAFF`).
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -333,3 +360,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-26 | 배송업체 개설·설정(D-35): `TB_DLV_ZONE.CENTER_ADDR` 추가 (46종 유지) | Claude Code |
 | 2026-12-26 | 배송업체 승인·정지(D-36): `TB_DLV_COMPANY` 상태 사유 컬럼 3개 추가 (46종 유지) | Claude Code |
 | 2026-12-27 | 매입·담당 권역·증빙 사진·좌표·알림 전달(D-45~D-49): `TB_DLV_ZONE_MBR`(48)·`TB_DLV_NOTI_LOG`(49) 신규 → 48종, `TB_DLV_FILE` 저장 방식 변경, 컬럼 6개 추가, 공통 코드 2건·키워드 3건 | Claude Code |
+| 2027-01-01 | 공통 메시지·프로젝트 관리(D-50~D-52): `TB_MESSAGE_MASTER`·`TB_PRJ`·`TB_PRJ_DOMAIN`·`TB_PRJ_GATE`·`TB_PRJ_PROMPT`·`TB_PRJ_APPR` 신규(50~55) → 54종, 공통 코드 13그룹·43건, 메시지 28건 | Claude Code |

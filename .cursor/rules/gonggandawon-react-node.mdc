@@ -34,6 +34,8 @@ alwaysApply: false
 - 증빙 사진(D-47): 공통 `common/dlv/photo.js`로만 가공·저장(`shipping\{COMPANY_ID}\{배송일자}`), 조회는 요청을 볼 수 있는 사람만 서버를 거쳐서. 만료는 `batch/fileExpireBatch.js`
 - 분배(D-48): 최종으로 받는 도착 거래처 기준. 좌표는 `batch/geoFillBatch.js`가 채우고 화면 BE는 `kickGeoFill()`만 부름. 주소를 바꾸면 좌표와 `GEO_TRY_DT`를 비움
 - 배송 알림(D-49): 커밋 뒤 공통 `common/dlv/dlvNotifier.js`의 `notifyDelivery`만 사용(푸시 → 문자 → `TB_DLV_NOTI_LOG`). 제목·내용에 주소·전화·거래처 이름을 넣지 않음
+- 프로젝트 관리(D-50·D-52): 글 조립 `common/prj/promptBuilder.js`, 비밀값 검사 `common/prj/secretGuard.js`만 사용(찾은 값은 응답·로그에 남기지 않음). `LOCKED` 버전은 UPDATE 금지 → 새 버전 INSERT, 요청한 본인은 승인·반려 불가, 시험 통과는 앞 순위부터
+- 공통 메시지(D-51): 새 BE의 오류·안내 문구는 `common/message.js`로 `TB_MESSAGE_MASTER`에서 읽음(코드에 직접 쓰지 않음). 단위 시험 `backend/test/*.test.js`, `npm test`
 - 동시 변경이 잦은 트랜잭션은 공통 `withTransactionRetry`(교착 1213·1020만 재시도, 소켓 발신은 커밋 뒤)
 - 소속 본인 수락(D-21): 그룹·업체·거래처 소속은 `REQUESTED`로 등록 → 본인이 `*_MBR_INV_LST_020100`에서 수락. 권한은 `JOIN_STS_CD='ACCEPTED'` + `ACTIVE_YN='Y'`
 - 사업자 회원·당일 배송(D-34): 회원상세구분 `TB_USER.USER_BIZ_TYPE_CD`(NONE/SELLER 판매점=도매점/BUYER 구매점=소매점/CARRIER 배송사) + 사업자 정보, 공간다원 직원 확인(`VERIFIED`) 후에만 같은 사업자등록번호의 거래처·배송업체로 배송 권한. 대화방 배송은 당일만·시간 없음, 취소는 당일 이후 요청만(반품 조회 3개월), 같은 구간 중복은 경고 후 같은 건 확인/추가 요청, 대화방 참여자 모두 사업자등록증·직원 확인이어야 등록, 출발·도착은 참여자 대화방 별명 → 저장은 회원ID(`FROM_USER_ID`·`TO_USER_ID`)

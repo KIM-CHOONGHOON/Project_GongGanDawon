@@ -12,6 +12,7 @@
   --color-bg: #FFF8EE;
   --color-card: #FFFFFF;
   --color-border: #F0E4D4;
+  --color-warn: #D99B52; /* 주의·지연 — 직원 화면에서도 같은 값 (2027-01-01, D-51) */
 
   /* 투명도 변형 (보조 텍스트 60%, 비활성 40%, 칩 배경 10%) */
   --color-text-60: color-mix(in srgb, var(--color-text) 60%, transparent);
@@ -19,6 +20,7 @@
   --color-text-10: color-mix(in srgb, var(--color-text) 10%, transparent);
   --color-primary-10: color-mix(in srgb, var(--color-primary) 10%, transparent);
   --color-alert-10: color-mix(in srgb, var(--color-alert) 10%, transparent);
+  --color-warn-10: color-mix(in srgb, var(--color-warn) 10%, transparent);
   --color-success-10: color-mix(in srgb, var(--color-success) 10%, transparent);
   --color-dim: color-mix(in srgb, var(--color-text) 40%, transparent);
   --shadow-modal: 0 8px 24px color-mix(in srgb, var(--color-text) 12%, transparent);
@@ -50,4 +52,17 @@
   --touch-min: 44px;
   --button-height: 48px;
   --field-height-admin: 40px;
+}
+
+/*
+ * 직원·관리자 화면 색 (2027-01-01, D-51) — DESIGN_SYSTEM.md §1.1
+ * 직원 레이아웃(WebAdminLayout)이 <html data-theme="staff"> 를 켜고 끕니다. 모달·패널도 같은 색을 씁니다.
+ * 홈페이지·공간톡(회원 화면)은 위 고정 7색 그대로입니다. 투명도 변형은 위 식이 이 값으로 다시 계산됩니다.
+ */
+:root[data-theme='staff'] {
+  --color-primary: #2563EB;
+  --color-text: #1E293B;
+  --color-bg: #F8FAFC;
+  --color-border: #E2E8F0;
+  --header-height: 56px;
 }

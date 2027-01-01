@@ -33,6 +33,10 @@ import W_Dawon_CHT_ROM_REG_010100 from '../pages/user/cht/W_Dawon_CHT_ROM_REG_01
 import W_Dawon_CHT_ROM_DTL_020000 from '../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx';
 import { useAuth } from './useAuth.js';
 import W_Dawon_SYS_PGM_MNG_510000 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx';
+import W_Dawon_PRJ_INF_LST_010000 from '../pages/user/prj/W_Dawon_PRJ_INF_LST_010000.jsx';
+import W_Dawon_PRJ_INF_REG_010150 from '../pages/user/prj/W_Dawon_PRJ_INF_REG_010150.jsx';
+import W_Dawon_PRJ_AIP_WIZ_010100 from '../pages/user/prj/W_Dawon_PRJ_AIP_WIZ_010100.jsx';
+import W_Dawon_PRJ_AIP_APR_510100 from '../pages/admin/prj/W_Dawon_PRJ_AIP_APR_510100.jsx';
 import W_Dawon_SYS_PGM_MNG_510100 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx';
 import W_Dawon_SYS_SYM_MNG_530000 from '../pages/admin/sys/W_Dawon_SYS_SYM_MNG_530000.jsx';
 import W_Dawon_DLV_CMP_REG_570000 from '../pages/admin/dlv/W_Dawon_DLV_CMP_REG_570000.jsx';
@@ -48,6 +52,9 @@ import {
   FIND_ACCOUNT_PATH,
   MEMBER_HOME_PATH,
   STAFF_HOME_PATH,
+  PROJECT_PATH,
+  PROJECT_REG_PATH,
+  PROMPT_WIZARD_PATH,
   INVITE_INBOX_PATH,
   PROFILE_PATH,
   DLV_COMPANY_PATH,
@@ -194,6 +201,19 @@ export const router = createBrowserRouter([
     ),
     children: [{ index: true, element: <W_Dawon_HOM_STF_DSH_030000 /> }],
   },
+  // 프로젝트 관리 — 직원 전용 영역 (2027-01-01, D-50)
+  {
+    element: (
+      <StaffGuard>
+        <WebAdminLayout />
+      </StaffGuard>
+    ),
+    children: [
+      { path: PROJECT_PATH, element: <W_Dawon_PRJ_INF_LST_010000 /> },
+      { path: PROJECT_REG_PATH, element: <W_Dawon_PRJ_INF_REG_010150 /> },
+      { path: PROMPT_WIZARD_PATH, element: <W_Dawon_PRJ_AIP_WIZ_010100 /> },
+    ],
+  },
   {
     path: '/web/admin/dawon',
     element: (
@@ -204,6 +224,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to={ADMIN_HOME_PATH} replace /> },
       // 관리자 화면 (2026-12-25~) — 경로는 화면 ID 규칙 /web/admin/dawon/{대}/{중}/{소}/{일련번호}
+      { path: 'prj/aip/apr/510100', element: <W_Dawon_PRJ_AIP_APR_510100 /> },
       { path: 'mbr/grp/lst/510000', element: <W_Dawon_MBR_GRP_LST_510000 /> },
       { path: 'mbr/grp/reg/510100', element: <W_Dawon_MBR_GRP_REG_510100 /> },
       { path: 'mbr/prf/upd/540000', element: <W_Dawon_MBR_PRF_UPD_540000 /> },

@@ -12,6 +12,7 @@
 | 회사 | **공간다원** — 웹·앱 플랫폼을 개발·배포하는 플랫폼 회사 |
 | 사업자 정보 (2026-12-21) | 상호 공간다원 · 대표 김충훈 · 사업자등록번호 199-34-01487 (일반과세자, 개업 2026-05-14) · 주소 서울특별시 서대문구 신촌로1길 90-5, 1동 1층 1호 (창천동, 수목쌈지) · 전화 031-979-3457 · 이메일 gonggandawon_corp@gmail.com. 근거: 사업자등록증명(2026-12-04 발급). 홈페이지 Footer(`Web/Dawon/src/layouts/WebUserLayout.jsx`)에 표시. 통신판매업 신고번호는 미등록(신고 시 추가) |
 | 플랫폼 | **하늘꽃송이**(장례 역경매) · **쓸고딱고**(청소 청약) · **버스탐스**(버스 임대 청약) · **온암공간갤러리**(작품 미리 걸기·구매) · **공간톡**(일정·대화 공유, 2026-12-21 미어캣에서 이름 변경). 계속 늘어날 수 있음 |
+| 중심 방향 (2027-01-01, D-50) | **여러 플랫폼의 기획·개발·유지보수를 관리하는 사내 시스템**. 플랫폼을 프로젝트로 등록해 개발 방향을 정하고, 승인된 AI 개발 프롬프트를 만듦(대분류 `PRJ`, 직원 전용). 공간톡과 홈페이지는 그대로 유지. 설계 `docs/Design/14_PRJ_MANAGEMENT.md` |
 | 이 프로젝트 | **공간다원 하나의 제품**(D-29): **공간톡**(일반 회원·직원 누구나 쓰는 대화·일정관리·배송·회원 기능) + **공간다원 홈페이지**(대분류 `HOM`: 플랫폼 홍보, 유튜브 영상, Google Play QR·링크, 앱 링크 문자 받기, 직원 전용 / 그 외 회원 기능 분리) |
 | 도메인 | `gonggandawon.kr`(홈페이지)·`app.gonggandawon.kr`(로그인 후 공간톡·관리자 화면)·`api.gonggandawon.kr`(API·Socket.IO)만 사용. `meerkat.kr`은 쓰지 않음 (§8.5, D-29) |
 | 관리자·직원 전용 | 관리자 화면은 공간다원 직원(`USER_TYPE_CD='STAFF'` + `USER_ROLE_CD='ADMIN'`)만 사용. 직원만 쓰는 거래·화면은 영역 `PGM_AREA_CD`(`ADMIN`·`STAFF`)로 구분해 `PROGRAM_LIST.md` §4.14에서 따로 관리 (D-29) |
@@ -126,6 +127,9 @@ Project_GongGanDawon/
       ├─ queries/{app|web/user|web/admin}/dawon/{대}/Query_{BE_ID}.js
       ├─ common/                 # env.js(환경 변수), storage.js(저장소 밖 이미지·문서 파일 — 사업자등록증 `Member\Biz\{USER_ID}`, 2026-12-25 D-34), db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
       │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
+      │  ├─ message.js           # 공통 메시지 — TB_MESSAGE_MASTER 읽기 (2027-01-01 D-51)
+      │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
+      │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ dlv/promiseParser.js # 배송 약속어 규칙 분석기 (DB 없는 순수 함수, 2026-12-25 D-33)
       │  ├─ dlv/photo.js         # 배송 증빙 사진 가공·저장 (로컬 저장소, 2026-12-27 D-47)
       │  ├─ dlv/dlvNotifier.js   # 배송 정보 전달 — 푸시 → 문자 → 이력 (2026-12-27 D-49)
@@ -195,7 +199,7 @@ Project_GongGanDawon/
 |---|---|---|---|---|---|
 | 채널 | `W` | Web (React Web) | – | `Web/{제품}/` | `web` |
 | 채널 | `A` | App (React App) | – | `App/{제품}/` | `app` |
-| 제품 | `Dawon` | 공간다원 — 홈페이지·통합 계정·시스템 관리 + 공간톡 기능(대화·일정·배송·회원) | `HOM`, `AUT`, `SYS`, `CHT`, `TSK`, `DLV`, `MBR` | `Dawon` | `dawon` |
+| 제품 | `Dawon` | 공간다원 — 프로젝트 관리·홈페이지·통합 계정·시스템 관리 + 공간톡 기능(대화·일정·배송·회원) | `PRJ`, `HOM`, `AUT`, `SYS`, `CHT`, `TSK`, `DLV`, `MBR` | `Dawon` | `dawon` |
 
 - 제품은 **공간다원(`Dawon`) 하나**입니다(D-29). 새 대분류를 만들 때도 제품은 `Dawon`이고, 대분류를 이 표에 먼저 추가합니다. 대·중·소분류는 영문 대문자 3자리입니다.
 - 2026-12-21 미어캣 제품(`MeerKat`) 78개 ID를 공간다원(`Dawon`)으로 다시 채번했습니다(대분류·일련번호 유지, D-29). 대응표는 `PROGRAM_LIST.md` §10입니다. `_MeerKat_` 형식은 다시 쓰지 않습니다.
@@ -251,6 +255,7 @@ Project_GongGanDawon/
 |  |  | `STF` | 직원 전용 (`HOM`) |  |  |
 |  |  | `SYM` | 심볼 (`SYS`, 2026-12-25) |  |  |
 |  |  | `PRF` | 회원 정보 (`MBR`, 2026-12-25 D-34) |  |  |
+| `PRJ` | 프로젝트 관리 (2027-01-01, 직원 전용, D-50) | `INF` / `AIP` | 기본정보 / AI 프롬프트 (`PRJ`) | `WIZ` / `APR` | 마법사 / 승인 |
 
 - `DLV`는 기존 중분류 `GRP`(묶음)·`STS`(현황)도 함께 씁니다. 중분류 코드의 의미는 대분류 문맥으로 구분합니다(`MBR_GRP` = 회원 그룹, `DLV_GRP` = 배송 묶음).
 
@@ -283,6 +288,7 @@ Project_GongGanDawon/
 - 배송 API: 요청 헤더 `X-Company-Id`(현재 업체) + `requireCompanyRole(roles)` 또는 `requirePartnerMember`. 모든 배송 Query는 검증된 `COMPANY_ID`로 조건을 겁니다.
 - 동시 변경: 배송 요청·묶음 변경 API는 `versionNo`를 받아 다르면 `4090` + 최신 상태를 반환합니다.
 - 화면 권한(2026-12-21, D-24): 모든 Route는 자기 FE 화면 ID로 `requirePgmAuth(pgmId)`를 적용합니다(공개 `AUT`·`HOM` 홈·상세 제외). 판정은 회원별 예외 + 회원 구분 권한, **DENY 우선, 행이 없으면 차단**(`4030`). 업무 규칙(업체 역할·친구·소속 수락)은 Service가 그대로 확인합니다. 관리자 API는 `requireAdmin` + `USER_TYPE_CD='STAFF'`.
+- 메시지(2027-01-01, D-51): 새로 만드는 BE의 오류·안내 문구는 `common/message.js`(`msg`·`msgError`·`badInput`)로 `TB_MESSAGE_MASTER`에서 읽고, 메시지 코드를 `data.detailCd`로 내려 줍니다. 단위 시험은 `backend/test/*.test.js`, 실행 `npm test`.
 
 ## 8. 실시간(Socket.IO) 규약
 
@@ -408,6 +414,7 @@ Project_GongGanDawon/
 | 배송·팀 일정 거래별 MD 42개 | 2026-12-20 작성 완료 (Query 355개, `PROGRAM_LIST.md` §5.5~5.7·§6.5~6.7). `requireCompanyRole`(승인 대기 예외 포함)은 2026-12-26 구현(D-35). 남은 것: 관리자 사이드바 "배송 관리" 메뉴(공통 인프라) |
 | 기존 ID 후속 수정 F-01~F-06 | 2026-12-20 거래별 MD 반영 완료(13개, Query 합계 841개), `TB_TASK_FILE` 삭제. 남은 것: 공통 인프라 구현(`fileExpireBatch.js`, R2 수명 주기, `common/ai/dlvParser.js`) |
 | AI 분석 비용 상한, 거래처 셀프 가입 | 미정 (`docs/Design/09_EXTENSION_ROADMAP.md` §5) |
+| 프로젝트 관리 (2027-01-01) | WEB 4개 화면 개발 완료. 남은 것: 직원 관리자 2명 이상 지정(본인 요청은 본인이 승인 불가), 메시지 관리 화면, 기존 화면 문구를 `TB_MESSAGE_MASTER`로 이전 |
 | 배송 분배·알림 운영 준비 (2026-12-27) | 카카오 로컬 API 키 등록, 운영 서버 HTTPS(푸시 필수), 배송 사진 폴더 백업, 배송 문자 발송 여부·한도 결정, 푸시·문자의 개인정보 처리 위탁 고지 확인 |
 | 회원·친구 후속 수정 F-07~F-13 | 2026-12-20 거래별 MD 반영 완료(기존 44개 수정 + 신규 3개, Query 합계 779개). F-14 소속 수락 조건 보완도 반영 완료(18개). 남은 것: F-01~F-06 (`09_EXTENSION_ROADMAP.md` §4) |
 | 문자 발송·운영 DB 이관 | 문자 발송 업체 알리고 확정(발신번호·서버 IP 등록, 처리 위탁 고지 남음). 회원번호·암호화 컬럼 이관 스크립트 (별도 승인) |
