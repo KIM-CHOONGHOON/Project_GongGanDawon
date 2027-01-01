@@ -75,6 +75,8 @@
 | Query | `Query_W_Dawon_AUT_SGN_REG_010000_000019` | 친구 코드 중복 확인 (FRIEND_CD) |
 | Query | `Query_W_Dawon_AUT_SGN_REG_010000_000020` | 인증번호 무효화 (발송 실패 시 EXPIRE_DT 현재로, 2026-12-23 추가) |
 | Query | `Query_W_Dawon_AUT_SGN_REG_010000_000021` | 가입에 쓰는 약관 버전 (종류·버전·상태·시행일·원본 파일, 2027-01-01 추가) |
+| Query | `Query_W_Dawon_AUT_SGN_REG_010000_000022` | 그룹 초대 확인 (초대한 사람이 아직 그룹장·관리자인지, 2027-01-01 D-64) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_AUT_SGN_REG_010000_000023` | 그룹 가입 요청 등록 (가입한 회원이 받은 초대에서 수락, 2027-01-01 D-64) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -202,3 +204,4 @@
 | 2026-12-21 | 수정 | 화면 작성(Frontend): 가운데 카드 페이지 → 모달로 변경, 헤더 "회원 가입" 버튼으로 진입, 가입 후 이동 화면을 회원 홈으로 변경. 파일 `Web/Dawon/src/pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx`·`.module.css`, `Web/Dawon/src/api/W_Dawon_AUT_SGN_REG_010000.api.js`. Backend(Route·Service·Query)는 미작성 | Claude Code |
 | 2027-01-01 | 수정 | 실시간 알림(D-60): 번호가 해제된 회원과 초대한 회원에게 커밋 뒤 `notice:new` 발신. `friend:accepted`는 친구 기능 때 추가. API·Query 변경 없음 | Claude Code |
 | 2027-01-01 | 수정 | 약관 연결(D-61): 약관 보기 창, 시행 중인 버전 확인과 다시 동의, 필수 약관 미게시 때 가입 중지, API 2개(`/terms`·`/terms/view`)·Query `_000021` 신규. 서버 문구를 공통 메시지로 이전(`data.detailCd`가 메시지 코드로 바뀜). 가입 직후 로그인 상태가 화면에 반영되지 않던 문제와 인증 시간이 지났을 때 되돌아갈 수 없던 문제 수정 | Claude Code |
+| 2027-01-01 | 수정 | D-64: 초대한 사람을 대화명으로 표시, 그룹 초대로 가입하면 그룹 가입 요청 자동 등록(Query `_000022`·`_000023` 신규), 초대 친구 자동 성립 때 `friend:accepted` 발신 | Claude Code |

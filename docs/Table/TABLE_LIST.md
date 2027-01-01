@@ -257,7 +257,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000041 | `INVITE_TYPE` | FRIEND, GROUP, PARTNER, COMPANY |
 | CG000042 | `INVITE_STS` | ISSUED, JOINED, EXPIRED, CANCELED |
 | CG000043 | `FRIEND_STS` | REQUESTED, RECEIVED, ACCEPTED, REJECTED, BLOCKED |
-| CG000044 | `FRIEND_SRC` | PHONE, EMAIL, INVITE, ROOM, CODE |
+| CG000044 | `FRIEND_SRC` | PHONE, EMAIL, INVITE, ROOM, CODE, GROUP(같은 그룹, 2027-01-01 D-64) |
 | CG000045 | `REPORT_REASON` | SPAM(스팸·광고), ABUSE(욕설·괴롭힘), FRAUD(사기·사칭), ETC |
 | CG000046 | `REPORT_STS` | RECEIVED(접수), REVIEWED(처리 완료), DISMISSED(기각) |
 | CG000047 | `JOIN_STS` | REQUESTED(수락 대기), ACCEPTED(수락), REJECTED(거절), CANCELED(요청 취소) |
@@ -309,6 +309,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 약관(2027-01-01, D-61): 2그룹·6건(`CG000076`~`077`, `CD00000263`~`268`), 상세 코드는 `CD00000268`까지 사용. 메시지 22건(`AUT_E_0001`~`0020`, `HOM_E_0001`, `COM_E_0008`) → 64건. 약관 초안 4행(`TR00000001`~`004`), 프로그램 6행·화면 권한 7행.
 - 로그인·비밀번호·기기 관리(2027-01-01, D-62): 메시지 20건(`AUT_E_0021`~`0034`, `AUT_I_0001`~`0006`) → 84건. 테이블·공통 코드 변경 없음.
 - 일정등록(2027-01-01, D-63): 1그룹·2건(`CG000078`, `CD00000269`~`270`), 상세 코드는 `CD00000270`까지 사용. 메시지 35건(`COM_E_0009`~`0014`, `TSK_E_0001`~`0018`, `TSK_I_0001`~`0011`) → 119건.
+- 친구·그룹(2027-01-01, D-64): `FRIEND_SRC.GROUP` 1건(`CD00000271`), 상세 코드는 `CD00000271`까지 사용. 메시지 32건(`MBR_E_0002`~`0023`, `MBR_I_0002`~`0011`) → 151건.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -384,3 +385,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2027-01-01 | 약관(D-61): `TB_TERMS` 신규(56) → 55종, 공통 코드 2그룹·6건, 메시지 22건 | Claude Code |
 | 2027-01-01 | 로그인 단계(D-62): 메시지 20건 추가, 기록 보관 기간 확정 (55종 유지) | Claude Code |
 | 2027-01-01 | 일정등록 단계(D-63): `TB_COMM_FILE` 저장 키·저장 위치 컬럼 변경, 공통 코드 1그룹·2건, 메시지 35건 (55종 유지) | Claude Code |
+| 2027-01-01 | 친구·그룹 단계(D-64): 공통 코드 1건, 메시지 32건 (테이블 변경 없음, 55종 유지) | Claude Code |

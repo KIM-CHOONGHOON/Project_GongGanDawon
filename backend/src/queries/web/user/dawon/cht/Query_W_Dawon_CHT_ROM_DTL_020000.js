@@ -225,3 +225,11 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000062 = `
 /** 업무 전체 상태 갱신 (나간 사람을 뺀 재계산) — taskStsCd, taskStsCd, modUserId, taskId */
 export const Query_W_Dawon_CHT_ROM_DTL_020000_000063 = `
   UPDATE TB_TASK_ITEM SET DONE_DT = IF(? = 'DONE', COALESCE(DONE_DT, NOW()), NULL), TASK_STS_CD = ?, MOD_USER_ID = ? WHERE TASK_ID = ?`;
+
+/** 참여자와 나의 친구 관계 (2027-01-01, D-64) — userId, userId, roomId */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000064 = `
+  SELECT M.USER_ID AS userId, F.FRIEND_STS_CD AS myStsCd, B.FRIEND_STS_CD AS peerStsCd
+    FROM TB_CHAT_ROOM_MBR M
+    LEFT JOIN TB_USER_FRIEND F ON F.USER_ID = ? AND F.FRIEND_USER_ID = M.USER_ID AND F.DEL_YN = 'N'
+    LEFT JOIN TB_USER_FRIEND B ON B.USER_ID = M.USER_ID AND B.FRIEND_USER_ID = ? AND B.DEL_YN = 'N'
+   WHERE M.ROOM_ID = ? AND M.LEAVE_YN = 'N'`;

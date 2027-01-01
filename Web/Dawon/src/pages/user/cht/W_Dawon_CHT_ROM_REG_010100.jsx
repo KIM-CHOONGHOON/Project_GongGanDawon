@@ -2,7 +2,7 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_CHT_ROM_REG_010100 (1대1 및 N대N 대화방 개설).md
 // 공간다원 직원은 회원 검색으로 친구가 아닌 회원과도 상담방(STAFF)을 엽니다(D-32). 그 밖의 회원은 친구만 고릅니다(F-11).
 // 공통 라우터가 대화방 목록을 배경으로 이 모달을 띄웁니다. 열린 뒤 /web/dawon/cht/rom/lst/010000/{roomId} 로 이동합니다.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { IconSearch, IconStarFilled, IconX } from '@tabler/icons-react';
 import Button from '../../../components/common/Button.jsx';
@@ -31,8 +31,11 @@ export default function W_Dawon_CHT_ROM_REG_010100() {
   const [keyword, setKeyword] = useState('');
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
-  const [selected, setSelected] = useState([]); // { userId, dispNm, sub }
-  const [roomNm, setRoomNm] = useState('');
+  // 친구·그룹 화면에서 고른 상대 — preset { userId, dispNm }(auto 면 바로 열기), group { grpId, grpNm } (2027-01-01, D-64)
+  const { preset, auto, group } = location.state ?? {};
+  const autoRef = useRef(Boolean(preset && auto));
+  const [selected, setSelected] = useState(() => (preset ? [{ ...preset, sub: '친구' }] : [])); // { userId, dispNm, sub }
+  const [roomNm, setRoomNm] = useState(group?.grpNm ?? '');
   const [myNick, setMyNick] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -80,17 +83,17 @@ export default function W_Dawon_CHT_ROM_REG_010100() {
     }
   };
 
-  const multi = selected.length >= 2;
+  const multi = Boolean(group) || selected.length >= 2;
   const nickTooLong = len(myNick.trim()) > NICK_MAX;
   const roomNmTooLong = len(roomNm.trim()) > ROOM_NM_MAX;
-  const canSubmit = selected.length > 0 && !nickTooLong && !roomNmTooLong && !saving;
+  const canSubmit = (group || selected.length > 0) && !nickTooLong && !roomNmTooLong && !saving;
 
   const submit = async () => {
     setSaving(true);
     setError('');
     try {
       const d = await createRoom({
-        userIds: selected.map((s) => s.userId),
+        ...(group ? { grpId: group.grpId } : { userIds: selected.map((s) => s.userId) }),
         roomNm: multi ? roomNm.trim() || undefined : undefined,
         myRoomNickNm: myNick.trim() || undefined,
       });
@@ -102,10 +105,18 @@ export default function W_Dawon_CHT_ROM_REG_010100() {
     }
   };
 
+  // 친구의 "대화"를 누른 경우 — 창을 거치지 않고 바로 열고, 실패하면 이 창에서 이유를 보여 줌
+  useEffect(() => {
+    if (!isLoggedIn || !autoRef.current) return;
+    autoRef.current = false;
+    submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn]);
+
   return (
     <Modal
       open
-      title="새 대화"
+      title={group ? '그룹 대화 열기' : '새 대화'}
       onClose={close}
       width={720}
       footer={(
@@ -115,8 +126,9 @@ export default function W_Dawon_CHT_ROM_REG_010100() {
         </>
       )}
     >
-      <div className={styles.grid}>
-        <div className={styles.pick}>
+      {group && <p className={styles.hint}>&lsquo;{group.grpNm}&rsquo; 그룹에서 가입을 수락한 회원이 모두 참여합니다. 나중에 들어온 회원은 자동으로 참여하지 않습니다.</p>}
+      <div className={group ? undefined : styles.grid}>
+        {!group && <div className={styles.pick}>
           {isStaff && (
             <section className={styles.section}>
               <h3 className={styles.sectionTitle}>회원 찾기 <span className={styles.staffTag}>직원</span></h3>
@@ -185,10 +197,10 @@ export default function W_Dawon_CHT_ROM_REG_010100() {
               </ul>
             )}
           </section>
-        </div>
+        </div>}
 
-        <div className={styles.side}>
-          <h3 className={styles.sectionTitle}>선택 {selected.length}명 {selected.length > 0 && <span className={styles.kind}>{isStaff ? (multi ? '상담 그룹' : '1:1 상담') : (multi ? '그룹 대화' : '1:1 대화')}</span>}</h3>
+        <div className={group ? styles.groupSide : styles.side}>
+          {!group && <><h3 className={styles.sectionTitle}>선택 {selected.length}명 {selected.length > 0 && <span className={styles.kind}>{isStaff ? (multi ? '상담 그룹' : '1:1 상담') : (multi ? '그룹 대화' : '1:1 대화')}</span>}</h3>
           <div className={styles.chips}>
             {selected.length === 0 && <p className={styles.hint}>대화할 회원을 왼쪽에서 고르세요.</p>}
             {selected.map((s) => (
@@ -197,7 +209,7 @@ export default function W_Dawon_CHT_ROM_REG_010100() {
                 <button type="button" onClick={() => toggle(s)} aria-label={`${s.dispNm} 빼기`}><IconX size={14} /></button>
               </span>
             ))}
-          </div>
+          </div></>}
           {multi && (
             <label className={styles.field}>
               <span className={styles.fieldLabel}>방 이름</span>

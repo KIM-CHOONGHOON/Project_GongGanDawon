@@ -142,3 +142,4 @@
 | 2026-12-25 | 수정 | 공간톡 상황 심볼 적용(D-30, `DESIGN_SYSTEM.md` §5.2): 빈 목록을 무언 심볼(`symbol="noTalk"`)로 — Frontend만, 신규 채번 없음 | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 업체 구성원·거래처 직원 요청과 업무 방 자동 참여 삭제, 그룹 가입 요청만(`refTypeCd=GROUP`). 응답에서 `companyNm`·`companyStsCd`·`roomId` 제외, Query 9개 폐지·`_000004` 변경 | Claude Code |
 | 2027-01-01 | 수정 | 실시간 알림(D-60): 수락·거절 결과를 요청한 사람에게 커밋 뒤 `notice:new`로 발신. 알림함의 "바로 가기"로도 들어옴. API·Query 변경 없음 | Claude Code |
+| 2027-01-01 | 수정 | D-64: 친구·그룹 화면의 위쪽 탭(`MemberTabs`) 안으로 옮기고 메뉴 이름을 "친구"로 통합, 새 요청을 실시간으로 반영. 직원은 직원 레이아웃에서 봄. API 변경 없음 | Claude Code |

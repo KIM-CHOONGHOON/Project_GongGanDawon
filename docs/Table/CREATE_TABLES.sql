@@ -995,7 +995,7 @@ CREATE TABLE IF NOT EXISTS TB_USER_FRIEND (
     USER_ID           CHAR(15)      NOT NULL COMMENT '회원번호 (나)',
     FRIEND_USER_ID    CHAR(15)      NOT NULL COMMENT '상대 회원번호',
     FRIEND_STS_CD     VARCHAR(30)   NOT NULL COMMENT '상태 (FRIEND_STS: REQUESTED/RECEIVED/ACCEPTED/REJECTED/BLOCKED)',
-    FRIEND_SRC_CD     VARCHAR(30)   NOT NULL COMMENT '경로 (FRIEND_SRC: PHONE/EMAIL/INVITE/ROOM/CODE)',
+    FRIEND_SRC_CD     VARCHAR(30)   NOT NULL COMMENT '경로 (FRIEND_SRC: PHONE/EMAIL/INVITE/ROOM/CODE/GROUP)',
     REQ_MSG           VARCHAR(50)   NULL     COMMENT '요청 인사말',
     REQ_DT            DATETIME      NOT NULL COMMENT '요청일시',
     ACCEPT_DT         DATETIME      NULL     COMMENT '수락일시',
@@ -2065,6 +2065,43 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('TSK_I_0009', 'INFO', 'TSK', '{0}님이 ''{1}'' 일정을 {2}(으)로 바꿨습니다.', 'SYSTEM', 'SYSTEM'),
 ('TSK_I_0010', 'INFO', 'TSK', '''{0}'' 팀을 만들었습니다.', 'SYSTEM', 'SYSTEM'),
 ('TSK_I_0011', 'INFO', 'TSK', '''{0}'' 팀을 없앴습니다.', 'SYSTEM', 'SYSTEM');
+
+-- 친구·그룹·초대 (2027-01-01, D-64)
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000271', 'CG000044', 'GROUP', '같은 그룹', 6, NULL, 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('MBR_E_0002', 'ERROR', 'MBR', '회원을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0003', 'ERROR', 'MBR', '내 계정입니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0004', 'ERROR', 'MBR', '찾은 지 10분이 지났습니다. 다시 찾아 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0005', 'ERROR', 'MBR', '지금은 친구 요청을 보낼 수 없습니다. {0}부터 보낼 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0006', 'ERROR', 'MBR', '친구 요청은 하루 50건까지 보낼 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0007', 'ERROR', 'MBR', '답을 기다리는 친구 요청이 200건입니다. 보낸 요청을 정리해 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0008', 'ERROR', 'MBR', '이미 친구입니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0009', 'ERROR', 'MBR', '이미 친구 요청을 보냈습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0010', 'ERROR', 'MBR', '내가 차단한 회원입니다. 차단을 풀고 요청해 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0011', 'ERROR', 'MBR', '이미 처리되었거나 바뀐 내용입니다. 목록을 다시 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0012', 'ERROR', 'MBR', '같은 회원은 24시간에 한 번만 신고할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0013', 'ERROR', 'MBR', '신고는 하루 10건까지 할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0014', 'ERROR', 'MBR', '같은 대화방이나 그룹에 있는 회원에게만 요청할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0015', 'ERROR', 'MBR', '그룹을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0016', 'ERROR', 'MBR', '그룹장과 그룹 관리자만 할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0017', 'ERROR', 'MBR', '그룹장만 할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0018', 'ERROR', 'MBR', '그룹장은 나갈 수 없습니다. 그룹장을 넘기거나 그룹을 삭제해 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0019', 'ERROR', 'MBR', '그룹 회원을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0020', 'ERROR', 'MBR', '회원을 한 명 이상, 한 번에 100명까지 골라 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0021', 'ERROR', 'MBR', '초대는 하루 30건까지 만들 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0022', 'ERROR', 'MBR', '취소할 수 있는 초대가 아닙니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0023', 'ERROR', 'MBR', '친구이거나 방금 찾은 회원만 추가할 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0002', 'INFO', 'MBR', '{0}님이 친구 요청을 보냈습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0003', 'INFO', 'MBR', '{0}님과 친구가 되었습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0004', 'INFO', 'MBR', '그룹 가입 요청이 왔습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0005', 'INFO', 'MBR', '{0}님이 ''{1}'' 그룹에 초대했습니다. 받은 초대에서 수락하면 그룹에 들어갑니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0006', 'INFO', 'MBR', '그룹에서 제외되었습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0007', 'INFO', 'MBR', '그룹 역할이 {0}(으)로 바뀌었습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0008', 'INFO', 'MBR', '그룹이 삭제되었습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0009', 'INFO', 'MBR', '{0}님이 그룹을 나갔습니다', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0010', 'INFO', 'MBR', '[공간다원] {0}님이 공간톡에 초대했습니다. 7일 안에 아래 주소에서 가입해 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0011', 'INFO', 'MBR', '{0}님을 ''{1}'' 그룹에 초대했습니다. 수락하면 그룹 회원이 됩니다.', 'SYSTEM', 'SYSTEM');
 
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES

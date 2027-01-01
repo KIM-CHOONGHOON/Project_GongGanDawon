@@ -3,10 +3,11 @@
 // 자기 Query 파일만 호출합니다. 개설은 한 트랜잭션, 소켓 발신(room:created)은 커밋 뒤에 합니다.
 // 방 종류는 서버가 정합니다(F-11, D-32):
 //   - 공간다원 직원이 회원을 고르면 STAFF(직원 상담방) — 친구 조건 없음, 1명이면 1:1(방 이름 없음)
-//   - 그 밖에는 친구만: 1명 DIRECT, 2명 이상 GROUP / 그룹 전체(grpId)는 GROUP(수락 회원만)
+//   - 그 밖에는 친구만: 1명 DIRECT, 2명 이상 GROUP / 그룹 전체(grpId)는 GROUP(그룹장·관리자가 열고 수락 회원만 참여)
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { AppError, CODE } from '../../../../../common/response.js';
+import { msgError } from '../../../../../common/message.js';
 import { emailHash, maskEncrypted, mobileHash, normalizeEmail, normalizeMobile } from '../../../../../common/crypto.js';
 import { emitToUser } from '../../../../../socket/socketServer.js';
 import * as Q from '../../../../../queries/web/user/dawon/cht/Query_W_Dawon_CHT_ROM_REG_010100.js';
@@ -76,9 +77,12 @@ export async function create({ auth, userIds, grpId, roomNm, myRoomNickNm }) {
     if (grpId) {
       // 그룹 전체 — 내가 수락 회원이어야 하고, 수락 회원만 참여자
       const rows = await tx.query(Q.Query_W_Dawon_CHT_ROM_REG_010100_000004, [grpId]);
-      if (!rows.some((r) => r.userId === me)) {
+      const mine = rows.find((r) => r.userId === me);
+      if (!mine) {
         throw new AppError(CODE.FORBIDDEN, '내가 수락한 그룹만 대화방을 열 수 있습니다.', { detailCd: 'NOT_GROUP_MEMBER' });
       }
+      // 그룹 전체 대화방은 그룹장·관리자만 (2027-01-01, D-64)
+      if (!['OWNER', 'ADMIN'].includes(mine.grpRoleCd)) throw await msgError(CODE.FORBIDDEN, 'MBR_E_0016');
       memberIds = rows.map((r) => r.userId).filter((id) => id !== me);
       if (!memberIds.length) throw new AppError(CODE.BAD_REQUEST, '그룹에 대화할 회원이 없습니다.');
       roomTypeCd = 'GROUP';

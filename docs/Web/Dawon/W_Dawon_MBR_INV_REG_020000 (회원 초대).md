@@ -46,14 +46,15 @@
 | Service | `Service_W_Dawon_MBR_INV_REG_020000` | `backend/src/services/web/user/dawon/mbr/Service_W_Dawon_MBR_INV_REG_020000.js` |
 | Query 파일 | `Query_W_Dawon_MBR_INV_REG_020000` | `backend/src/queries/web/user/dawon/mbr/Query_W_Dawon_MBR_INV_REG_020000.js` |
 | Query | `Query_W_Dawon_MBR_INV_REG_020000_000001` | 초대 코드 중복 확인 |
-| Query | `Query_W_Dawon_MBR_INV_REG_020000_000002` | 초대 등록 |
-| Query | `Query_W_Dawon_MBR_INV_REG_020000_000003` | 내 초대 목록 (상태·가입자 이름, 페이징) |
+| Query | `Query_W_Dawon_MBR_INV_REG_020000_000002` | 초대 등록 (7일) |
+| Query | `Query_W_Dawon_MBR_INV_REG_020000_000003` | 내 초대 목록 (그룹 이름, 가입자 대화명, 최근 100건) |
 | Query | `Query_W_Dawon_MBR_INV_REG_020000_000004` | 당일 발급 건수 |
-| Query | `Query_W_Dawon_MBR_INV_REG_020000_000005` | 초대 잠금 조회 (본인·발급 상태, FOR UPDATE) |
+| Query | `Query_W_Dawon_MBR_INV_REG_020000_000005` | 초대 잠금 조회 (본인·발급 상태·기한 안, FOR UPDATE) |
 | Query | `Query_W_Dawon_MBR_INV_REG_020000_000006` | 초대 취소 (CANCELED) |
-| Query | `Query_W_Dawon_MBR_INV_REG_020000_000007` | 그룹 역할 확인 (OWNER·ADMIN, 내 행 ACCEPTED) |
-| Query | `Query_W_Dawon_MBR_INV_REG_020000_000008` | 업체 역할 확인 (OWNER·MANAGER, 활동·수락 구성원) |
-| Query | `Query_W_Dawon_MBR_INV_REG_020000_000009` | 거래처 확인 (내가 활동·수락한 사장·관리자인 업체의 사용 중 거래처) |
+| Query | `Query_W_Dawon_MBR_INV_REG_020000_000007` | 내가 초대할 수 있는 그룹 (그룹장·관리자, 내 행 ACCEPTED) |
+| Query | `Query_W_Dawon_MBR_INV_REG_020000_000008` | (폐지 2027-01-01, D-53) 업체 역할 확인 (OWNER·MANAGER, 활동·수락 구성원) |
+| Query | `Query_W_Dawon_MBR_INV_REG_020000_000009` | (폐지 2027-01-01, D-53) 거래처 확인 (내가 활동·수락한 사장·관리자인 업체의 사용 중 거래처) |
+| Query | `Query_W_Dawon_MBR_INV_REG_020000_000010` | 내 행 잠금과 표시 이름 (하루 한도를 정확히 세기 위해 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -95,6 +96,23 @@
 - 소속 판정(결정 D-21): 업체·거래처 구성원은 `ACTIVE_YN='Y'`·`JOIN_STS_CD='ACCEPTED'`, 그룹 회원은 `JOIN_STS_CD='ACCEPTED'`·`DEL_YN='N'`인 행만 소속으로 봅니다. 수락 대기(`REQUESTED`)·거절·취소 행은 권한·목록·알림·대화방 참여 어디에도 쓰지 않습니다.
 - 초대 발급 권한(`_000007`~`_000009`)은 수락한 소속에서만 인정합니다. 수락 대기 중인 그룹 관리자·업체 관리자는 초대 코드를 발급할 수 없습니다(`4030`).
 
+### 3.5 개발 반영 (D-64)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 규칙은 `docs/Design/11_FRIEND_CHAT.md` §11.
+
+- 유형은 `FRIEND`·`GROUP` 두 가지입니다. 그룹 초대는 그룹장·관리자만 합니다.
+- **서버가 문자를 보내지 않습니다.** 화면이 만든 글과 링크 `/i/{초대 코드}`를 회원이 복사해 직접 보냅니다. 받는 사람의 번호는 입력받지도 저장하지도 않습니다.
+
+| Method | 경로 | 요청 | 응답 |
+|---|---|---|---|
+| POST | `/api/web/dawon/mbr/inv/reg/020000` | `inviteTypeCd`, `refId`(그룹) | `inviteId`, `inviteCd`, `shareText` |
+| GET | `/api/web/dawon/mbr/inv/reg/020000` | – | `groups[]{ grpId, grpNm }`, `leftCnt`(오늘 남은 횟수), `list[]{ inviteId, inviteCd(발급 상태만), inviteTypeNm, refNm, inviteStsCd·Nm, joinDispNm, expireDt, joinDt, regDt }` |
+| PUT | `/api/web/dawon/mbr/inv/reg/020000/cancel` | `inviteId` | – |
+
+- 하루 30번, 코드 하나로 한 명, 7일. 목록은 최근 것만 한 번에 내려 줍니다(페이징 없음).
+- `/i/{코드}`를 열면 가입 화면으로 가고, 이미 로그인한 회원에게는 안내만 보입니다.
+- 그룹 초대로 가입하면 **가입과 함께 그룹 가입 요청이 만들어지고** 본인이 받은 초대에서 수락하면 그룹 회원이 됩니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -124,3 +142,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_INV_REG_020000` → `W_MeerKat_MBR_INV_REG_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_INV_REG_020000` → `W_Dawon_MBR_INV_REG_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
+| 2027-01-01 | 수정 | D-64: Frontend·Backend 개발 완료 (API 3개, Query `_000010` 신규, `_000008`·`_000009` 폐지). 초대 링크 `/i/코드`, 그룹 초대 가입 연결 | Claude Code |

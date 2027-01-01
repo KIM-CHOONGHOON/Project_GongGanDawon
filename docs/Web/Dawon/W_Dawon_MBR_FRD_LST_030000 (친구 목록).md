@@ -43,19 +43,20 @@
 | Route | `Route_W_Dawon_MBR_FRD_LST_030000` | `backend/src/routes/web/user/dawon/mbr/Route_W_Dawon_MBR_FRD_LST_030000.js` |
 | Service | `Service_W_Dawon_MBR_FRD_LST_030000` | `backend/src/services/web/user/dawon/mbr/Service_W_Dawon_MBR_FRD_LST_030000.js` |
 | Query 파일 | `Query_W_Dawon_MBR_FRD_LST_030000` | `backend/src/queries/web/user/dawon/mbr/Query_W_Dawon_MBR_FRD_LST_030000.js` |
-| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000001` | 친구 목록 (두 행 ACCEPTED, 이름·별명·즐겨찾기, 숨김 제외) |
-| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000002` | 받은 요청 목록 (RECEIVED) |
-| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000003` | 보낸 요청 목록 (REQUESTED, 상대 거절도 요청됨 표시) |
-| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000004` | 차단 목록 (BLOCKED) |
-| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000005` | 받은 요청 건수 |
+| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000001` | 관계 목록 (내 행 상태별, 상대 행 상태 포함) |
+| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000002` | (폐지 2027-01-01, D-64) 받은 요청 목록 (RECEIVED) |
+| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000003` | (폐지 2027-01-01, D-64) 보낸 요청 목록 (REQUESTED, 상대 거절도 요청됨 표시) |
+| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000004` | (폐지 2027-01-01, D-64) 차단 목록 (BLOCKED) |
+| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000005` | 받은 요청 건수 (친구 요청·그룹 가입 요청, 메뉴 배지) |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000006` | 관계 두 행 잠금 조회 (FOR UPDATE) |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000007` | 두 행 수락 (ACCEPTED, 수락일시) |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000008` | 내 행 상태 갱신 (거절·차단) |
-| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000009` | 두 행 논리 삭제 (요청 취소·친구 삭제·차단 해제) |
+| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000009` | 한 행 논리 삭제 (요청 취소·친구 삭제·차단 해제) |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000010` | 내 행 설정 갱신 (별명·즐겨찾기·숨김) |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000011` | 신고 등록 |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000012` | 알림 등록 (친구 수락 안내) |
 | Query | `Query_W_Dawon_MBR_FRD_LST_030000_000013` | 신고 중복·당일 건수 확인 (같은 대상 24시간) |
+| Query | `Query_W_Dawon_MBR_FRD_LST_030000_000014` | 내 행 잠금과 표시 이름 (같은 회원의 신고·수락을 한 줄로 세움, FOR UPDATE) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -102,6 +103,25 @@
 6. `REPORT` → `_000013` 중복(24시간)·당일 10건 확인 → `_000011` 신고 등록(`RECEIVED`)
 7. 커밋 후 `ACCEPT`는 `friend:accepted`(양쪽)·`notice:new`, `DELETE`는 `friend:removed`(상대)
 
+### 3.4 개발 반영 (D-64)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 규칙은 `docs/Design/11_FRIEND_CHAT.md` §11.
+
+- **화면**: 위쪽 탭(친구 · 친구 찾기 · 그룹 · 받은 초대 · 초대하기)은 공통 `MemberTabs`. 받은 요청이 있으면 그 탭을 먼저 엽니다. 직원은 직원 레이아웃(회원 관리 > 내 친구·그룹)에서 같은 화면을 씁니다. 프로필 사진은 이름 첫 글자.
+- 목록은 한 번에 모두 내려 주고(`keyword`·`page`·`size`는 쓰지 않음) 검색은 화면에서 합니다.
+
+| Method | 경로 | 요청 | 응답 |
+|---|---|---|---|
+| GET | `/api/web/dawon/mbr/frd/lst/030000?tabCd=` | `FRIEND`·`RECEIVED`·`SENT`·`BLOCKED` | `receivedCnt`, `groupCnt`, `reasons[]`, `list[]{ friendUserId, dispNm, nickNm, friendNickNm, friendSrcNm, reqMsg, reqDt, acceptDt, favoriteYn, hideYn }` |
+| GET | `/api/web/dawon/mbr/frd/lst/030000/count` | – | `receivedCnt`(친구 요청), `groupCnt`(그룹 가입 요청) — 메뉴 배지는 둘의 합 |
+| PUT | `/api/web/dawon/mbr/frd/lst/030000` | `friendUserId`, `actionCd`(`ACCEPT`·`REJECT`·`CANCEL`·`DELETE`·`BLOCK`·`UNBLOCK`) | `actionCd` |
+| PUT | `/api/web/dawon/mbr/frd/lst/030000/setting` | `friendUserId`, `friendNickNm`(20자), `favoriteYn`, `hideYn` | – |
+| POST | `/api/web/dawon/mbr/frd/lst/030000/report` | `friendUserId`, `reportReasonCd`, `reportCn`(200자) | – |
+
+- 설정과 신고는 관계 변경(`PUT`)에서 나누어 각각의 주소로 받습니다.
+- **삭제·차단 해제는 상대의 차단을 지우지 않습니다.** 상대가 나를 차단했으면 내 행만 지웁니다(위의 "두 행 논리 삭제"를 바꿈).
+- 거절하거나 차단당한 쪽에는 그 사실을 알리지 않습니다. 보낸 요청에는 "요청됨"으로 계속 보입니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -128,6 +148,8 @@
 |---|---|
 | 프로필 이미지 | `TB_USER.PROFILE_IMG_KEY`로 Presigned GET URL(유효 10분) 발급. 업로드는 이 화면 범위 밖 |
 
+- **소켓 (D-64)**: `friend:accepted { userId }`(양쪽), `friend:removed { userId }`(상대 — 삭제·요청 취소로 상대 목록에서도 사라질 때), `friend:changed { userId }`(내 다른 탭). 메뉴 배지는 이 이벤트와 `group:changed`·`notice:new`를 받으면 다시 셉니다.
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -135,3 +157,4 @@
 | 2026-12-20 | 신규 | WEB 일반 사용자 화면 최초 작성 (대응 APP `A_MeerKat_MBR_FRD_LST_030000` 기준) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_FRD_LST_030000` → `W_MeerKat_MBR_FRD_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_FRD_LST_030000` → `W_Dawon_MBR_FRD_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-64: Frontend·Backend 개발 완료 (API 5개 — `/setting`·`/report` 신규, Query `_000014` 신규, `_000002`~`_000004` 폐지). 상대 차단 보존 | Claude Code |

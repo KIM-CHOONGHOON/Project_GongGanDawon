@@ -178,7 +178,9 @@ export const Query_W_Dawon_AUT_SGN_REG_010000_000015 = `
 SELECT I.INVITE_ID       AS inviteId,
        I.INVITE_TYPE_CD  AS inviteTypeCd,
        I.INVITER_USER_ID AS inviterUserId,
-       U.USER_NM         AS inviterNm,
+       COALESCE(NULLIF(U.NICK_NM, ''), U.USER_NM) AS inviterNm,
+       I.REF_ID          AS refId,
+       (SELECT MAX(G.GRP_NM) FROM TB_MEMBER_GROUP G WHERE G.GRP_ID = I.REF_ID AND G.DEL_YN = 'N') AS grpNm,
        I.EXPIRE_DT       AS expireDt
   FROM TB_USER_INVITE I
   JOIN TB_USER U
@@ -240,4 +242,24 @@ SELECT TERMS_TYPE_CD AS termsTypeCd, TERMS_VER AS termsVer, TERMS_STS_CD AS term
        SAVE_PATH AS savePath, SAVE_FILE_NM AS saveFileNm, FILE_HASH AS fileHash
   FROM TB_TERMS
  WHERE TERMS_TYPE_CD IN ('TERMS', 'PRIVACY', 'MARKETING')
+`;
+
+/** 그룹 초대 확인 (초대한 사람이 아직 그룹장·관리자인지, 2027-01-01 D-64) — grpId, inviterUserId */
+export const Query_W_Dawon_AUT_SGN_REG_010000_000022 = `
+SELECT GRP_NM AS grpNm, GRP_TYPE_CD AS grpTypeCd, GRP_DESC AS grpDesc
+  FROM TB_MEMBER_GROUP
+ WHERE GRP_ID = ?
+   AND USER_ID = ?
+   AND GRP_ROLE_CD IN ('OWNER', 'ADMIN')
+   AND JOIN_STS_CD = 'ACCEPTED'
+   AND DEL_YN = 'N'
+   FOR UPDATE
+`;
+
+/** 그룹 가입 요청 등록 (가입한 회원이 받은 초대에서 수락, 2027-01-01 D-64) — grpId, userId, grpNm, grpTypeCd, grpDesc, regUserId, modUserId(초대한 사람) */
+export const Query_W_Dawon_AUT_SGN_REG_010000_000023 = `
+INSERT INTO TB_MEMBER_GROUP (
+       GRP_ID, USER_ID, GRP_NM, GRP_TYPE_CD, GRP_DESC, GRP_ROLE_CD, JOIN_STS_CD,
+       REG_USER_ID, MOD_USER_ID)
+VALUES (?, ?, ?, ?, ?, 'MEMBER', 'REQUESTED', ?, ?)
 `;

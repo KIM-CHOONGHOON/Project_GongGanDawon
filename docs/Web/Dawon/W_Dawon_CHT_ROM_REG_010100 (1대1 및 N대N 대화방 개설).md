@@ -150,3 +150,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_CHT_ROM_REG_010100` → `W_MeerKat_CHT_ROM_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_REG_010100` → `W_Dawon_CHT_ROM_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-25 | 수정 | F-16(D-32) 반영·FE·BE 개발 완료: 직원 상담방(`STAFF`), 후보·직원 회원 검색 API 2개, 내 대화명, Query `_000008`~`_000011` 신규, `_000003` 재입장·대화명 | Claude Code |
+| 2027-01-01 | 수정 | D-64: 친구·그룹 화면에서 고른 상대로 바로 열기, 그룹 전체 대화는 그룹장·관리자만(`MBR_E_0016`). 그룹 대화 창 추가 | Claude Code |

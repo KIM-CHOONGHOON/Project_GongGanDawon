@@ -7,6 +7,11 @@ export const PROJECT_REG_PATH = '/web/dawon/prj/inf/reg/010150';     // W_Dawon_
 export const PROMPT_WIZARD_PATH = '/web/dawon/prj/aip/wiz/010100';   // W_Dawon_PRJ_AIP_WIZ_010100 AI 프롬프트 생성 마법사 (?prjId=)
 export const PROMPT_APPROVAL_PATH = '/web/admin/dawon/prj/aip/apr/510100'; // W_Dawon_PRJ_AIP_APR_510100 프롬프트 승인·반려
 export const INVITE_INBOX_PATH = '/web/dawon/mbr/inv/lst/020100';    // W_Dawon_MBR_INV_LST_020100 받은 초대·소속 수락 (2026-12-25)
+export const FRIEND_PATH = '/web/dawon/mbr/frd/lst/030000';          // W_Dawon_MBR_FRD_LST_030000 친구 목록 (2027-01-01, D-64)
+export const FRIEND_FIND_PATH = '/web/dawon/mbr/frd/reg/030100';     // W_Dawon_MBR_FRD_REG_030100 친구 찾기·요청 (?code=)
+export const GROUP_PATH = '/web/dawon/mbr/grp/lst/010000';           // W_Dawon_MBR_GRP_LST_010000 회원 그룹 목록 (?grpId=)
+export const GROUP_REG_PATH = '/web/dawon/mbr/grp/reg/010100';       // W_Dawon_MBR_GRP_REG_010100 그룹 만들기·회원 추가 (?grpId=&edit=Y)
+export const INVITE_PATH = '/web/dawon/mbr/inv/reg/020000';          // W_Dawon_MBR_INV_REG_020000 회원 초대 (?grpId=)
 export const NOTICE_PATH = '/web/dawon/mbr/ntc/lst/050000';          // W_Dawon_MBR_NTC_LST_050000 알림함 (2027-01-01, D-60)
 export const PROFILE_PATH = '/web/dawon/mbr/prf/upd/040000';      // W_Dawon_MBR_PRF_UPD_040000 회원 정보·사업자 정보 (2026-12-25, D-34)
 export const CHAT_PATH = '/web/dawon/cht/rom/lst/010000';            // W_Dawon_CHT_ROM_LST_010000 대화방 목록 (+ /:roomId 대화방 메인, 2026-12-25)

@@ -12,11 +12,12 @@ setInterval(() => {
 
 /**
  * Express 미들웨어 — 같은 이름(name) 안에서 IP별 windowMs 동안 limit 회까지 허용
- * @param {{ name: string, limit: number, windowMs: number, message?: string }} opt
+ * by: 'user' 면 IP 대신 로그인한 회원별로 셉니다 — requireAuth 뒤에 씀 (2027-01-01, D-64)
+ * @param {{ name: string, limit: number, windowMs: number, message?: string, by?: 'ip'|'user' }} opt
  */
-export function rateLimit({ name, limit, windowMs, message }) {
+export function rateLimit({ name, limit, windowMs, message, by = 'ip' }) {
   return (req, res, next) => {
-    const key = `${name}:${req.ip}`;
+    const key = `${name}:${by === 'user' && req.auth ? req.auth.userId : req.ip}`;
     const now = Date.now();
     let b = buckets.get(key);
     if (!b || b.resetAt <= now) {

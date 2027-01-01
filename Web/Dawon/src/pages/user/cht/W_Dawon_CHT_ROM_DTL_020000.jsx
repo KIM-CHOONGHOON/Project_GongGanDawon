@@ -25,7 +25,7 @@ import EmptyState from '../../../components/common/EmptyState.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import TaskStatusChip from '../../../components/common/TaskStatusChip.jsx';
 import { periodText } from '../../../components/common/taskFormat.js';
-import { CALENDAR_PATH, TASK_DASH_PATH } from '../../../router/paths.js';
+import { CALENDAR_PATH, FRIEND_FIND_PATH, FRIEND_PATH, TASK_DASH_PATH } from '../../../router/paths.js';
 import { useTaskOverlay } from '../../../router/taskOverlay.js';
 import { emitWithAck, getSocket, useSocketStatus } from '../../../socket/socketClient.js';
 import { getMessages, getRoom, getTasks, putLeave, putNick, putRead, putRoomName } from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
@@ -36,8 +36,8 @@ const MSG_MAX = 2000;
 const NICK_MAX = 20;
 const ROOM_NM_MAX = 100;
 const LOCK_TEXT = {
-  NOT_FRIEND: '친구가 아니어서 메시지를 보낼 수 없습니다.',
-  BLOCKED: '차단된 대화 상대라 메시지를 보낼 수 없습니다.',
+  NOT_FRIEND: '친구가 아니거나 지금 대화할 수 없는 회원이라 메시지를 보낼 수 없습니다.',
+  BLOCKED: '내가 차단한 회원이라 메시지를 보낼 수 없습니다. 친구 목록에서 차단을 풀 수 있습니다.',
   ROOM_CLOSED: '운영이 종료된 대화방입니다.',
 };
 const ROLE_TEXT = { OWNER: '방장' };
@@ -90,6 +90,9 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   const room = info?.room;
   const members = useMemo(() => info?.members ?? [], [info]);
   const canSend = room?.canSendYn === 'Y';
+  const canAsk = (m) => m.relationCd === 'NONE' || m.relationCd === 'RECEIVED';
+  const askFriend = (m) => navigate(FRIEND_FIND_PATH, { state: { target: { roomId, userId: m.userId, dispNm: m.dispNm } } });
+  const peerToAsk = info?.members.find(canAsk);
 
   const showToast = useCallback((msg) => {
     setToast(msg);
@@ -252,6 +255,14 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
       if (p.task) setMessages((prev) => prev.map((m) => (m.task?.taskId === p.task.taskId ? { ...m, task: { ...m.task, ...p.task } } : m)));
       setTaskSeq((n) => n + 1);
     };
+    // 친구가 되거나 끊기면 입력창 잠금과 "친구 요청" 버튼을 바로 맞춤 (D-64)
+    const onFriend = (p) => {
+      if (!p?.userId) return;
+      getRoom(roomId).then((d) => setInfo((prev) => (prev && d.room.roomId === prev.room.roomId ? { ...prev, room: d.room, members: d.members } : prev))).catch(() => {});
+    };
+    s.on('friend:accepted', onFriend);
+    s.on('friend:removed', onFriend);
+    s.on('friend:changed', onFriend);
     s.on('task:changed', onTask);
     s.on('message:new', onNew);
     s.on('room:renamed', onRenamed);
@@ -261,6 +272,9 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
     s.on('room:closed', onClosed);
     return () => {
       s.off('task:changed', onTask);
+      s.off('friend:accepted', onFriend);
+      s.off('friend:removed', onFriend);
+      s.off('friend:changed', onFriend);
       s.off('message:new', onNew);
       s.off('room:renamed', onRenamed);
       s.off('message:read', onRead);
@@ -507,7 +521,11 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
             </div>
           </div>
         ) : (
-          <div className={styles.lockBar} role="status">{LOCK_TEXT[room.lockReasonCd] ?? '메시지를 보낼 수 없습니다.'}</div>
+          <div className={styles.lockBar} role="status">
+            {LOCK_TEXT[room.lockReasonCd] ?? '메시지를 보낼 수 없습니다.'}
+            {room.lockReasonCd === 'BLOCKED' && <Button size="sm" variant="text" onClick={() => navigate(FRIEND_PATH)}>친구 목록</Button>}
+            {room.lockReasonCd === 'NOT_FRIEND' && peerToAsk && <Button size="sm" variant="text" onClick={() => askFriend(peerToAsk)}>친구 요청</Button>}
+          </div>
         )}
         </div>
       </div>
@@ -539,6 +557,8 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
                 </span>
                 {ROLE_TEXT[m.roomRoleCd] && <span className={styles.roleChip}>{ROLE_TEXT[m.roomRoleCd]}</span>}
                 {m.staffYn === 'Y' && <span className={styles.staffChip}>직원</span>}
+                {/* 친구가 아닌 참여자에게 친구 요청 (D-64) */}
+                {canAsk(m) && <Button size="sm" variant="text" onClick={() => askFriend(m)}>친구 요청</Button>}
               </li>
             ))}
           </ul>

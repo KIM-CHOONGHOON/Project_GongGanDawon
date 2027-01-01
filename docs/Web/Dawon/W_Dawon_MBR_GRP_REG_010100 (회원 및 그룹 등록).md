@@ -40,15 +40,19 @@
 | BE | `W_Dawon_MBR_GRP_REG_010100` | – |
 | Route | `Route_W_Dawon_MBR_GRP_REG_010100` | `backend/src/routes/web/user/dawon/mbr/Route_W_Dawon_MBR_GRP_REG_010100.js` |
 | Service | `Service_W_Dawon_MBR_GRP_REG_010100` | `backend/src/services/web/user/dawon/mbr/Service_W_Dawon_MBR_GRP_REG_010100.js` |
-| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000001` | 회원 조회 (EMAIL_HASH·MOBILE_HASH 일치, ACTIVE) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000001` | 회원 조회 (번호 찾기를 허용한 MOBILE_HASH·EMAIL_HASH·FRIEND_CD 일치, ACTIVE) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_010100_000002` | (폐지 2026-12-20) 회원 등록 |
-| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000003` | 그룹-회원 등록 (개설자 ACCEPTED, 추가 회원 REQUESTED, 거절·취소 행은 재요청) |
-| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000004` | 기존 그룹 정보 조회 (기존 그룹에 추가 시) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000003` | 그룹-회원 등록 (거절·취소·나간 행은 다시 씀) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000004` | 그룹 전체 행 잠금 조회 (권한·기존 회원·거절 30일 확인, FOR UPDATE) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_010100_000005` | 대상 회원 알림 등록 (그룹 가입 요청) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000006` | 추가할 수 있는 내 친구 (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000007` | 그룹 정보 수정 (같은 GRP_ID 전체 행) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000008` | 추가할 회원의 상태와 나와의 관계 (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_010100_000009` | 내 표시 이름 (알림 글) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
-### 3.1 `POST /api/web/dawon/mbr/grp/reg/010100/check` — 회원 중복 확인
+### 3.1 `POST /api/web/dawon/mbr/grp/reg/010100/check` — 회원 중복 확인 (폐지 2027-01-01, D-64 — `/search`로 바꿈)
 
 | 구분 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|---|
@@ -99,6 +103,23 @@
 - 회원 입력 행: 휴대전화 또는 이메일 입력 → "찾기" → 가입 회원이면 마스킹 이름 칩, 미가입이면 "초대" 버튼(→ `W_Dawon_MBR_INV_REG_020000`, `inviteTypeCd='GROUP'`, `refId=grpId`). 이름 직접 입력 칸은 없앱니다.
 - 등록 완료 토스트: "N명에게 그룹 가입 요청을 보냈어요. 수락하면 그룹에 들어와요."
 
+### 3.4 개발 반영 (D-64)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 규칙은 `docs/Design/11_FRIEND_CHAT.md` §11.
+
+- **화면**: 새 그룹, `?grpId=` 회원 추가, `?grpId=&edit=Y` 정보 수정. 친구 목록에서 고르거나 휴대전화 번호·이메일·친구 코드로 찾습니다. 여러 줄 입력과 엑셀 등록은 만들지 않았습니다.
+
+| Method | 경로 | 요청 | 응답 |
+|---|---|---|---|
+| GET | `/api/web/dawon/mbr/grp/reg/010100?grpId=` | – | `types[]`, `friends[]{ userId, dispNm, inGroupYn }`, `group`(있으면) |
+| POST | `/api/web/dawon/mbr/grp/reg/010100/search` | `keyword` | `user{ dispNm, findToken }` |
+| POST | `/api/web/dawon/mbr/grp/reg/010100` | `grpNm`, `grpTypeCd`, `grpDesc`, `members[]{ userId \| findToken, mbrAliasNm }`(0~100명) | `grpId`, `addedCnt`, `skippedCnt` |
+| POST | `/api/web/dawon/mbr/grp/reg/010100/members` | `grpId`, `members[]`(1~100명) | 위와 같음 |
+| PUT | `/api/web/dawon/mbr/grp/reg/010100` | `grpId`, `grpNm`, `grpTypeCd`, `grpDesc` | – |
+
+- `userId`는 **내 친구만** 받습니다. 친구가 아닌 회원은 찾아서 받은 `findToken`으로만 추가합니다.
+- 회원 추가와 수정은 그룹장·관리자만 합니다. 이미 있는 회원과 나를 차단한 회원은 이유를 밝히지 않고 건너뛴 수에 넣습니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -117,6 +138,8 @@
 
 - 발신(BE) `notice:new` → 대상 `user:{USER_ID}` `{ noticeId, noticeTitle }`, 등록 커밋 후 (F-07)
 
+- **소켓 (D-64)**: 회원을 추가하거나 정보를 고치면 그룹 회원마다 `group:changed { grpId }`, 가입 요청을 받은 회원에게는 `notice:new`.
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -126,3 +149,4 @@
 | 2026-12-21 | 수정 | `_000004` Query 설명을 등록부(`PROGRAM_LIST.md` §6.2)와 일치시킴: "기존 그룹 정보 조회 (기존 그룹에 추가 시)" — 문서 정정, 동작 변경 없음 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_GRP_REG_010100` → `W_MeerKat_MBR_GRP_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_GRP_REG_010100` → `W_Dawon_MBR_GRP_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-64: Frontend·Backend 개발 완료 (API 5개 — `/search`·`/members`·GET·PUT 신규, `/check` 폐지, Query `_000006`~`_000009` 신규) | Claude Code |

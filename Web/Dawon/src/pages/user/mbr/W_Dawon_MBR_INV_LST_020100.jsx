@@ -5,10 +5,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { IconCircleCheck } from '@tabler/icons-react';
+import MemberTabs from '../../../components/common/MemberTabs.jsx';
+import { refreshFriendCount } from '../../../components/common/friendStore.js';
 import Card from '../../../components/common/Card.jsx';
 import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import { useAuth } from '../../../router/useAuth.js';
+import { getSocket } from '../../../socket/socketClient.js';
 import { INVITE_INBOX_PATH, LOGIN_PATH } from '../../../router/paths.js';
 import { decideInvite, getInvites, getPendingCount } from '../../../api/W_Dawon_MBR_INV_LST_020100.api.js';
 import styles from './W_Dawon_MBR_INV_LST_020100.module.css';
@@ -48,7 +51,12 @@ export default function W_Dawon_MBR_INV_LST_020100() {
     setList(null);
     load(ctl.signal);
     const timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, POLL_MS);
-    return () => { ctl.abort(); clearInterval(timer); };
+    // 새 요청·요청 취소를 바로 반영 (D-64)
+    const s = getSocket();
+    const again = () => load(ctl.signal);
+    s.on('notice:new', again);
+    s.on('group:changed', again);
+    return () => { ctl.abort(); clearInterval(timer); s.off('notice:new', again); s.off('group:changed', again); };
   }, [load, isLoggedIn]);
 
   useEffect(() => {
@@ -74,6 +82,7 @@ export default function W_Dawon_MBR_INV_LST_020100() {
       load();
     } finally {
       setBusyKey('');
+      refreshFriendCount();
     }
   }
 
@@ -92,7 +101,7 @@ export default function W_Dawon_MBR_INV_LST_020100() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>받은 초대·소속 수락</h1>
+      <MemberTabs title="받은 초대" />
       <p className={styles.caption}>그룹에서 보낸 가입 요청입니다. 수락해야 그룹 회원이 됩니다.</p>
 
       <div className={styles.tabs} role="tablist">

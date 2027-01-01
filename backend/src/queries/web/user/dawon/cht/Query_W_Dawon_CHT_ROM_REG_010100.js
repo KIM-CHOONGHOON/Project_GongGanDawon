@@ -32,7 +32,8 @@ export const Query_W_Dawon_CHT_ROM_REG_010100_000003 = `
 /** 그룹 회원 조회 (가입 수락 회원만, 내 행 ACCEPTED 확인) — grpId */
 export const Query_W_Dawon_CHT_ROM_REG_010100_000004 = `
   SELECT G.USER_ID AS userId,
-         G.GRP_NM  AS grpNm
+         G.GRP_NM  AS grpNm,
+         G.GRP_ROLE_CD AS grpRoleCd
     FROM TB_MEMBER_GROUP G
     JOIN TB_USER U
       ON U.USER_ID = G.USER_ID

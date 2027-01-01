@@ -3,9 +3,10 @@
 // 본문 최대 폭 1200px, 최소 너비 1024px (DESIGN_SYSTEM.md §7.1·§8)
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import BrandLogo from '../components/common/BrandLogo.jsx';
+import FriendLink from '../components/common/FriendLink.jsx';
 import NoticeBell from '../components/common/NoticeBell.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
-import { CALENDAR_PATH, CHAT_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH, TERMS_PATH } from '../router/paths.js';
+import { CALENDAR_PATH, CHAT_PATH, HOME_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH, TERMS_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
 
 // 홈페이지 메뉴 — 공간다원 홈 화면의 구역으로 이동합니다(구역 id는 홈 화면이 정함).
@@ -61,14 +62,14 @@ export default function WebUserLayout({ children }) {
                 {user?.userTypeCd === 'STAFF' && (
                   <NavLink to={STAFF_HOME_PATH} className={styles.staffBadge}>직원 전용</NavLink>
                 )}
+                {/* 친구·그룹·받은 초대 — 받은 요청 수 배지 (2027-01-01, D-64) */}
+                <FriendLink className={styles.navItem} />
                 {/* 공간톡 대화 (2026-12-25) */}
                 <NavLink to={CHAT_PATH} className={styles.navItem}>대화</NavLink>
                 {/* 내 모든 일정 (2027-01-01, D-63) */}
                 <NavLink to={CALENDAR_PATH} className={styles.navItem}>일정</NavLink>
                 {/* 종 모양 알림 — 안 읽은 수·새 알림 표시 (2027-01-01, D-60) */}
                 <NoticeBell />
-                {/* 받은 초대 (2026-12-25) */}
-                <NavLink to={INVITE_INBOX_PATH} className={styles.navItem}>받은 초대</NavLink>
                 {/* 회원 정보·사업자 정보 (2026-12-25, D-34) */}
                 <NavLink to={PROFILE_PATH} className={styles.navItem}>내 정보</NavLink>
                 <NavLink to={MEMBER_HOME_PATH} className={styles.navItem}>{user?.userNm}님</NavLink>

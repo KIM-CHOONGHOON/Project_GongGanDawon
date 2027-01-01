@@ -10,6 +10,7 @@
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { calcTaskSts } from '../../../../../common/tsk/taskRule.js';
+import { isFriend, relationOf } from '../../../../../common/mbr/friendRule.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import { emitToRoom, emitToUser, removeUserFromRoom } from '../../../../../socket/socketServer.js';
 import * as Q from '../../../../../queries/web/user/dawon/cht/Query_W_Dawon_CHT_ROM_DTL_020000.js';
@@ -61,12 +62,15 @@ async function checkMember(run, auth, roomId, { requireOpen = true } = {}) {
   return row;
 }
 
-/** 1:1(DIRECT) 발신 가능 여부 — 두 행 모두 ACCEPTED 여야 함 */
+/**
+ * 1:1(DIRECT) 발신 가능 여부 — 두 행 모두 ACCEPTED 여야 함
+ * BLOCKED 는 내가 차단했을 때만. 상대가 나를 차단한 사실은 알리지 않고 NOT_FRIEND 로 답합니다 (2027-01-01, D-64)
+ */
 async function directLock(run, auth, peerUserId) {
   if (!peerUserId) return 'NOT_FRIEND';
   const [f] = await run(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000008, [auth.userId, peerUserId, peerUserId, auth.userId]);
-  if (f?.myStsCd === 'BLOCKED' || f?.peerStsCd === 'BLOCKED') return 'BLOCKED';
-  if (f?.myStsCd === 'ACCEPTED' && f?.peerStsCd === 'ACCEPTED') return null;
+  if (f?.myStsCd === 'BLOCKED') return 'BLOCKED';
+  if (isFriend(f?.myStsCd, f?.peerStsCd)) return null;
   return 'NOT_FRIEND';
 }
 
@@ -115,12 +119,15 @@ async function recalcTasks(tx, auth, roomId) {
 /** 3.1 GET /?roomId= — 초기 정보 (종료된 방도 조회 가능) */
 export async function getRoom({ auth, roomId }) {
   const room = await checkMember(query, auth, roomId, { requireOpen: false });
-  const [mbrRows, [summary], msgRows] = await Promise.all([
+  const [mbrRows, [summary], msgRows, relRows] = await Promise.all([
     query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000002, [roomId]),
     query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000007, [roomId]),
     query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000003, [roomId, null, null]),
+    query(Q.Query_W_Dawon_CHT_ROM_DTL_020000_000064, [auth.userId, auth.userId, roomId]),
   ]);
-  const members = toMembers(mbrRows, auth);
+  const relations = new Map(relRows.map((r) => [r.userId, relationOf(r.myStsCd, r.peerStsCd)]));
+  // 친구 관계 — 참여자에게 친구 요청을 보낼 수 있는지 (D-64)
+  const members = toMembers(mbrRows, auth).map((m) => ({ ...m, relationCd: m.meYn === 'Y' ? 'ME' : relations.get(m.userId) ?? 'NONE' }));
   const peer = isOneToOne(room) ? mbrRows.find((m) => m.userId !== auth.userId) : null;
 
   let lockReasonCd = null;

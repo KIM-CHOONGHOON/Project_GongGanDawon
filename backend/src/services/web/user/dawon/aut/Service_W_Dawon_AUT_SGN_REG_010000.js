@@ -3,10 +3,10 @@
 // 자기 Query 파일만 호출합니다. 휴대전화 번호·인증번호 원문은 이 요청 안에서만 쓰고 저장·로그에 남기지 않습니다.
 // 2026-12-23 작성: 3.1 인증번호 발송, 3.2 인증번호 확인, 3.3 이메일 중복 확인, 3.4 초대 코드 확인, 3.5 가입.
 // 2027-01-01(D-61): 3.6 약관 버전, 3.7 약관 본문. 동의 버전은 화면 값을 믿지 않고 지금 시행 중인 버전과 비교합니다.
-// 소켓: 번호 해제·초대 가입 알림 notice:new 는 커밋 뒤 발신(2027-01-01, D-60). friend:accepted 는 친구 기능 때 추가합니다.
+// 소켓: 번호 해제·초대 가입 알림 notice:new 는 커밋 뒤 발신(2027-01-01, D-60). friend:accepted 도 커밋 뒤(D-64).
 import { query, withTransaction } from '../../../../../common/db.js';
 import { CODE } from '../../../../../common/response.js';
-import { badInput, msgError } from '../../../../../common/message.js';
+import { badInput, msgError, msg } from '../../../../../common/message.js';
 import { currentOf, readTermsHtml } from '../../../../../common/terms.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { REFRESH_EXPIRE_DAYS, signAccessToken } from '../../../../../common/auth.js';
@@ -29,7 +29,7 @@ import {
 } from '../../../../../common/crypto.js';
 import { sendSms } from '../../../../../common/sms/smsSender.js';
 import * as Q from '../../../../../queries/web/user/dawon/aut/Query_W_Dawon_AUT_SGN_REG_010000.js';
-import { emitNotices } from '../../../../../socket/socketServer.js';
+import { emitNotices, emitToUser } from '../../../../../socket/socketServer.js';
 
 const PURPOSE_CD = 'JOIN';
 const SYSTEM_USER = 'SYSTEM';
@@ -183,7 +183,7 @@ export async function getInvite({ inviteCd }) {
   const rows = await query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000015, [inviteCd]);
   const row = rows[0];
   if (!row) throw await msgError(CODE.NOT_FOUND, 'AUT_E_0015');
-  return { inviteTypeCd: row.inviteTypeCd, inviterNm: row.inviterNm, expireDt: row.expireDt };
+  return { inviteTypeCd: row.inviteTypeCd, inviterNm: row.inviterNm, grpNm: row.grpNm, expireDt: row.expireDt };
 }
 
 /** 알림 등록 — _000018 */
@@ -327,6 +327,17 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
           ]);
           friendYn = 'Y';
         }
+        // 그룹 초대 — 가입 요청을 만들어 두고, 새 회원이 받은 초대에서 수락하면 그룹 회원 (D-64)
+        if (invite.inviteTypeCd === 'GROUP') {
+          const [g] = await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000022, [invite.refId, invite.inviterUserId]);
+          if (g) {
+            await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000023, [invite.refId, userId, g.grpNm, g.grpTypeCd, g.grpDesc, invite.inviterUserId, invite.inviterUserId]);
+            await addNotice(tx, notices, {
+              rcvUserId: userId, noticeTypeCd: 'SYSTEM', noticeTitle: await msg('MBR_I_0004'), noticeCn: await msg('MBR_I_0005', invite.inviterNm, g.grpNm),
+              linkPgmId: 'W_Dawon_MBR_INV_LST_020100', regUserId: invite.inviterUserId,
+            });
+          }
+        }
         await addNotice(tx, notices, {
           rcvUserId: invite.inviterUserId,
           noticeTypeCd: invite.inviteTypeCd === 'FRIEND' ? 'FRIEND' : 'SYSTEM',
@@ -370,10 +381,12 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
       ]);
 
       const accessToken = signAccessToken({ userId, sessionId, userRoleCd: 'USER' });
-      return { accessToken, refreshToken, user: { userNm, friendCd }, friendYn };
+      return { accessToken, refreshToken, user: { userNm, friendCd }, friendYn, friendOf: friendYn === 'Y' ? { userId, inviterUserId: invite.inviterUserId } : null };
     });
     emitNotices(notices); // 커밋 뒤
-    return joined;
+    const { friendOf, ...result } = joined;
+    if (friendOf) emitToUser(friendOf.inviterUserId, 'friend:accepted', { userId: friendOf.userId }); // 초대한 사람의 친구 목록 (D-64)
+    return result;
   } catch (err) {
     if (isDuplicate(err)) {
       throw await msgError(CODE.CONFLICT, 'AUT_E_0018');

@@ -500,6 +500,7 @@ function StepAccount({ mobile, verifyToken, docs, agrees, invite, inviteCd, onDo
       {invite && (
         <div className={styles.inviteCard}>
           <p className={styles.strong}>{invite.inviterNm}님의 초대로 가입합니다</p>
+          {invite.inviteTypeCd === 'GROUP' && invite.grpNm && <p>가입하면 &lsquo;{invite.grpNm}&rsquo; 그룹 가입 요청을 받습니다. 친구 메뉴의 받은 초대에서 수락할 수 있습니다.</p>}
           {invite.inviteTypeCd === 'FRIEND' && (
             <label className={styles.checkRow}>
               <input

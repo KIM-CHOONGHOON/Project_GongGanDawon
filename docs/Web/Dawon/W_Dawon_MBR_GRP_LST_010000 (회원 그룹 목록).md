@@ -41,8 +41,13 @@
 | BE | `W_Dawon_MBR_GRP_LST_010000` | – |
 | Route | `Route_W_Dawon_MBR_GRP_LST_010000` | `backend/src/routes/web/user/dawon/mbr/Route_W_Dawon_MBR_GRP_LST_010000.js` |
 | Service | `Service_W_Dawon_MBR_GRP_LST_010000` | `backend/src/services/web/user/dawon/mbr/Service_W_Dawon_MBR_GRP_LST_010000.js` |
-| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000001` | 내 그룹 목록 (내 행 ACCEPTED, 그룹별 수락 회원 수·수락 대기 수) |
-| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000002` | 그룹별 회원 목록 (가입 수락 상태, 친구 여부) |
+| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000001` | 내 그룹 목록 (내 행 ACCEPTED, 수락 회원 수·수락 대기 수) |
+| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000002` | 그룹 회원 목록 (가입 수락 상태, 나와의 친구 관계) |
+| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000003` | 그룹 전체 행 잠금 (권한·상태 확인, FOR UPDATE) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000004` | 그룹에서 빠짐 (나가기·제외·요청 취소, 논리 삭제) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000005` | 역할 변경 (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000006` | 그룹 삭제 (전체 행 논리 삭제, 수락 대기는 취소) (2027-01-01 추가) |
+| Query | `Query_W_Dawon_MBR_GRP_LST_010000_000007` | 알림 등록 (제외·역할 변경·삭제·나감) (2027-01-01 추가) |
 
 ## 3. 입출력 스펙
 
@@ -83,6 +88,23 @@
 | `members[].joinStsCd` | string | `ACCEPTED` / `REQUESTED` |
 | `members[].friendYn` | string | 나와 친구(두 행 `ACCEPTED`)인지 |
 
+### 3.4 개발 반영 (D-64)
+
+**2027-01-01 개발 내용입니다. 위 내용과 다르면 이 절이 우선합니다.** 공통 규칙은 `docs/Design/11_FRIEND_CHAT.md` §11.
+
+| Method | 경로 | 누가 | 요청 |
+|---|---|---|---|
+| GET | `/api/web/dawon/mbr/grp/lst/010000` | 회원 | – → `types[]`, `groups[]{ grpId, grpNm, grpTypeCd·Nm, grpDesc, myRoleCd·Nm, mbrCnt, pendingCnt }` |
+| GET | `/api/web/dawon/mbr/grp/lst/010000/members?grpId=` | 그 그룹 회원 | → `myRoleCd`, `members[]{ userId, dispNm, mbrAliasNm, grpRoleCd·Nm, joinStsCd, relationCd }` |
+| PUT | `/api/web/dawon/mbr/grp/lst/010000/leave` | 그룹장이 아닌 회원 | `grpId` |
+| PUT | `/api/web/dawon/mbr/grp/lst/010000/member/remove` | 그룹장, 관리자(일반 회원만) | `grpId`, `userId` — 수락 대기면 요청 취소 |
+| PUT | `/api/web/dawon/mbr/grp/lst/010000/role` | 그룹장 | `grpId`, `userId`, `grpRoleCd` — `OWNER`면 그룹장을 넘기고 나는 관리자가 됨 |
+| PUT | `/api/web/dawon/mbr/grp/lst/010000/delete` | 그룹장 | `grpId` |
+
+- 수락 대기인 회원은 그룹장·관리자에게만 보입니다.
+- 나가기·제외·삭제는 그룹만 바꿉니다. **이미 열린 대화방과 대화 내용은 그대로** 남고, 대화방은 대화방에서 따로 나갑니다.
+- 그룹 대화는 그룹장·관리자만 엽니다. 친구인 회원은 "대화", 친구가 아닌 회원은 "친구 요청"을 표시합니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 조건 |
@@ -100,6 +122,8 @@
 
 - `friend:accepted`·`friend:removed` 수신(`user:{USER_ID}`) 시 회원 행의 1:1 대화 버튼을 다시 계산합니다.
 
+- **소켓 (D-64)**: 회원이 바뀌거나 그룹 정보가 바뀌면 그 그룹 회원마다 `user:{USER_ID}` 채널로 `group:changed { grpId }`.
+
 ## 6. 수정·삭제 이력
 
 | 일자 | 구분 | 내용 | 작성 |
@@ -108,3 +132,4 @@
 | 2026-12-20 | 수정 | F-07 반영: 수락 회원만 표시, 수락 대기 수·친구 여부, `INVITED` 칩 폐지 (`10_AUTH_MEMBER.md` §8, `11_FRIEND_CHAT.md` §4) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_GRP_LST_010000` → `W_MeerKat_MBR_GRP_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_GRP_LST_010000` → `W_Dawon_MBR_GRP_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | D-64: Frontend·Backend 개발 완료 (API 6개 — 나가기·제외·역할·삭제 신규, Query `_000003`~`_000007` 신규) | Claude Code |

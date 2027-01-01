@@ -3,7 +3,7 @@
 //   일반 사용자 : /web/dawon/{대}/{중}/{소}/{일련번호}       → WebUserLayout
 //   관리자      : /web/admin/dawon/{대}/{중}/{소}/{일련번호} → AdminGuard + WebAdminLayout
 // 화면(FE ID) 파일이 생기면 해당 경로의 element 를 그 화면 컴포넌트로 바꿉니다.
-import { createBrowserRouter, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { createBrowserRouter, Navigate, useLocation, useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import WebUserLayout from '../layouts/WebUserLayout.jsx';
 import WebAdminLayout from '../layouts/WebAdminLayout.jsx';
 import AdminGuard from './AdminGuard.jsx';
@@ -14,6 +14,12 @@ import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_01
 import W_Dawon_HOM_TRM_LST_040000 from '../pages/user/hom/W_Dawon_HOM_TRM_LST_040000.jsx';
 import W_Dawon_TSK_CAL_LST_040000 from '../pages/user/tsk/W_Dawon_TSK_CAL_LST_040000.jsx';
 import W_Dawon_TSK_STS_DSH_020000 from '../pages/user/tsk/W_Dawon_TSK_STS_DSH_020000.jsx';
+import W_Dawon_MBR_FRD_LST_030000 from '../pages/user/mbr/W_Dawon_MBR_FRD_LST_030000.jsx';
+import W_Dawon_MBR_FRD_REG_030100 from '../pages/user/mbr/W_Dawon_MBR_FRD_REG_030100.jsx';
+import W_Dawon_MBR_GRP_LST_010000 from '../pages/user/mbr/W_Dawon_MBR_GRP_LST_010000.jsx';
+import W_Dawon_MBR_GRP_REG_010100 from '../pages/user/mbr/W_Dawon_MBR_GRP_REG_010100.jsx';
+import W_Dawon_MBR_INV_REG_020000 from '../pages/user/mbr/W_Dawon_MBR_INV_REG_020000.jsx';
+import Button from '../components/common/Button.jsx';
 import TaskOverlay from './TaskOverlay.jsx';
 import W_Dawon_AUT_LGN_UPD_020100 from '../pages/user/aut/W_Dawon_AUT_LGN_UPD_020100.jsx';
 import W_Dawon_AUT_DEV_LST_030000 from '../pages/user/aut/W_Dawon_AUT_DEV_LST_030000.jsx';
@@ -58,6 +64,11 @@ import {
   TERMS_PATH,
   CHAT_PATH,
   NEW_CHAT_PATH,
+  FRIEND_PATH,
+  FRIEND_FIND_PATH,
+  GROUP_PATH,
+  GROUP_REG_PATH,
+  INVITE_PATH,
   CALENDAR_PATH,
   TASK_DASH_PATH,
   TASK_DETAIL_PATH,
@@ -110,6 +121,22 @@ function OpenOnCalendar({ from, to }) {
   return <Navigate to={`${CALENDAR_PATH}?${next}`} replace />;
 }
 
+/** 친구 링크 /f/코드 (D-64) → 친구 찾기에서 그 코드로 찾기 */
+function FriendLinkEntry() {
+  const { code } = useParams();
+  return <Navigate to={`${FRIEND_FIND_PATH}?code=${encodeURIComponent(code)}`} replace />;
+}
+
+/** 초대 링크 /i/코드 (D-64) → 회원가입. 이미 로그인한 회원에게는 안내만 */
+function InviteLinkEntry() {
+  const { code } = useParams();
+  const { ready, isLoggedIn } = useAuth();
+  const navigate = useNavigate();
+  if (!ready) return null;
+  if (!isLoggedIn) return <Navigate to={`${SIGNUP_PATH}?inviteCd=${encodeURIComponent(code)}`} replace />;
+  return <EmptyState title="이미 가입한 회원입니다" description="초대 링크는 새로 가입하는 사람이 씁니다. 친구가 되려면 친구 찾기에서 요청해 주세요." action={<Button onClick={() => navigate(FRIEND_FIND_PATH)}>친구 찾기</Button>} />;
+}
+
 function NotFound() {
   return <EmptyState symbol="noScreen" title="페이지를 찾을 수 없습니다" />;
 }
@@ -148,7 +175,8 @@ export const router = createBrowserRouter([
       { path: DEVICE_PATH, element: <W_Dawon_AUT_DEV_LST_030000 /> },
       // 화면 파일이 아직 없는 경로
       { path: MEMBER_HOME_PATH, element: <Pending pgmId="W_Dawon_HOM_MYP_DSH_020000" /> },
-      { path: INVITE_INBOX_PATH, element: <W_Dawon_MBR_INV_LST_020100 /> },
+      { path: '/i/:code', element: <InviteLinkEntry /> },
+      { path: '/f/:code', element: <FriendLinkEntry /> },
       { path: PROFILE_PATH, element: <W_Dawon_MBR_PRF_UPD_040000 /> },
       { path: '*', element: <NotFound /> },
     ],
@@ -159,6 +187,13 @@ export const router = createBrowserRouter([
     children: [
       // 알림함 (2027-01-01, D-60)
       { path: NOTICE_PATH, element: <W_Dawon_MBR_NTC_LST_050000 /> },
+      // 친구·그룹·초대 (2027-01-01, D-64)
+      { path: FRIEND_PATH, element: <W_Dawon_MBR_FRD_LST_030000 /> },
+      { path: FRIEND_FIND_PATH, element: <W_Dawon_MBR_FRD_REG_030100 /> },
+      { path: GROUP_PATH, element: <W_Dawon_MBR_GRP_LST_010000 /> },
+      { path: GROUP_REG_PATH, element: <W_Dawon_MBR_GRP_REG_010100 /> },
+      { path: INVITE_PATH, element: <W_Dawon_MBR_INV_REG_020000 /> },
+      { path: INVITE_INBOX_PATH, element: <W_Dawon_MBR_INV_LST_020100 /> },
       // 일정 (2027-01-01, D-63)
       { path: CALENDAR_PATH, element: <W_Dawon_TSK_CAL_LST_040000 /> },
       { path: TASK_DASH_PATH, element: <W_Dawon_TSK_STS_DSH_020000 /> },

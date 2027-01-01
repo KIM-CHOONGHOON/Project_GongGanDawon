@@ -1,4 +1,4 @@
-.page { max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.page { display: flex; flex-direction: column; gap: var(--space-3); }
 .title { font: var(--font-h1); color: var(--color-text); margin: 0; }
 .caption { font: var(--font-caption); color: var(--color-text-60); margin: 0; }
 .tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); }
@@ -7,7 +7,7 @@
   background: transparent; cursor: pointer; font: var(--font-body); color: var(--color-text-60);
 }
 .tabOn { border-bottom-color: var(--color-primary); color: var(--color-text); font-weight: 600; }
-.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.list { max-width: 720px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 .card { display: flex; flex-direction: column; gap: var(--space-2); }
 .head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .typeBadge {

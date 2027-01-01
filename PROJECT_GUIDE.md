@@ -128,6 +128,8 @@ Project_GongGanDawon/
       │  ├─ message.js           # 공통 메시지 — TB_MESSAGE_MASTER 읽기 (2027-01-01 D-51)
       │  ├─ terms.js             # 약관 — 버전 상태 판정, 워드 원본을 화면용 글로 변환 (2027-01-01 D-61)
       │  ├─ tsk/taskRule.js      # 일정 전체 상태 계산, 달력 기간 (DB 없는 순수 함수, 2027-01-01 D-63)
+      │  ├─ mbr/friendRule.js    # 친구 관계 판정 (DB 없는 순수 함수, 2027-01-01 D-64)
+      │  ├─ mbr/findToken.js     # 찾은 회원 확인 토큰 — 회원번호 대신 내려 줌, 10분 (2027-01-01 D-64)
       │  ├─ code.js              # 공통 코드 이름 — TB_COMM_CODE_* 읽기 (2027-01-01 D-60)
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
@@ -295,6 +297,7 @@ Project_GongGanDawon/
 - 관리자 화면은 대화방 소켓 채널에 입장하지 않습니다. 실시간 갱신이 필요하면 폴링을 씁니다.
 - 일정 이벤트(2027-01-01, D-63): `task:changed`(일정 등록·수정·취소·상태·참석 확인)와 `team:updated`를 대화방 참여자마다 `user:{USER_ID}` 채널로 보냄. 대화방을 열지 않은 달력·현황 화면도 받음
 - 일정 창(D-63): 일정 상세·등록·팀은 지금 화면 위에 창으로 열고 주소에 `?task=`·`?taskForm=`·`?teams=`를 붙임. 공통 인프라 `router/TaskOverlay.jsx`, 여는 함수 `useTaskOverlay()`
+- 친구·그룹 이벤트(2027-01-01, D-64): `friend:requested`·`friend:accepted`·`friend:removed`·`friend:changed`·`group:changed` — 모두 커밋 뒤 `user:{USER_ID}` 채널. 메뉴의 "친구" 배지(`components/common/friendStore.js`)가 받아 다시 셈. 기준 `docs/Design/11_FRIEND_CHAT.md` §11
 - 알림 이벤트(2027-01-01, D-60): `notice:new`(채널 `user:{USER_ID}`, 제목만) — `TB_NOTICE_MSG`를 저장한 BE는 **커밋 뒤 `emitNotices()`를 반드시 부름**. `notice:read`는 읽음 처리 뒤 같은 회원의 다른 탭 배지를 맞춤. 종 모양 알림(`components/common/NoticeBell.jsx`)과 알림함 `W_Dawon_MBR_NTC_LST_050000`이 받음
 - 권한 이벤트(2026-12-21, 2027-01-01 구현): `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`) — 권한·구분을 바꾼 BE가 커밋 뒤 `emitPgmChanged()`로 보내고, 공통 소켓 클라이언트가 받아 토큰 갱신으로 허용 화면 목록을 다시 받음
 - 인증·친구 이벤트: `auth:logout`(채널 `session:{SESSION_ID}`, 비밀번호 변경·기기 로그아웃·기기 한도, 커밋 뒤 `emitSessionLogout()` — 2027-01-01 구현), `friend:requested`·`friend:accepted`·`friend:removed`(채널 `user:{USER_ID}`)

@@ -13,7 +13,7 @@ import {
   IconSettings,
   IconFolderCode,
 } from '@tabler/icons-react';
-import { CALENDAR_PATH, NOTICE_PATH, PROJECT_PATH, PROJECT_REG_PATH, PROMPT_WIZARD_PATH, STAFF_HOME_PATH } from '../router/paths.js';
+import { CALENDAR_PATH, FRIEND_FIND_PATH, FRIEND_PATH, GROUP_PATH, GROUP_REG_PATH, INVITE_INBOX_PATH, INVITE_PATH, NOTICE_PATH, PROJECT_PATH, PROJECT_REG_PATH, PROMPT_WIZARD_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 
 const A = (pgmId, label) => {
   // W_Dawon_CHT_ROM_LST_510000 → /web/admin/dawon/cht/rom/lst/510000
@@ -47,6 +47,15 @@ export const STAFF_MENU = [
   {
     id: 'member', label: '회원 관리', Icon: IconUsers,
     groups: [
+      // 회원과 함께 쓰는 화면을 직원 레이아웃에서 씀 (2027-01-01, D-64)
+      { label: '내 친구·그룹', items: [
+        { pgmId: 'W_Dawon_MBR_FRD_LST_030000', label: '친구', area: 'STAFF', path: FRIEND_PATH },
+        { pgmId: 'W_Dawon_MBR_FRD_REG_030100', label: '친구 찾기', area: 'STAFF', path: FRIEND_FIND_PATH },
+        { pgmId: 'W_Dawon_MBR_GRP_LST_010000', label: '내 그룹', area: 'STAFF', path: GROUP_PATH },
+        { pgmId: 'W_Dawon_MBR_GRP_REG_010100', label: '그룹 만들기', area: 'STAFF', path: GROUP_REG_PATH },
+        { pgmId: 'W_Dawon_MBR_INV_LST_020100', label: '받은 초대', area: 'STAFF', path: INVITE_INBOX_PATH },
+        { pgmId: 'W_Dawon_MBR_INV_REG_020000', label: '초대하기', area: 'STAFF', path: INVITE_PATH },
+      ] },
       { label: '그룹·회원', items: [A('W_Dawon_MBR_GRP_LST_510000', '전체 그룹·회원 관리 목록'), A('W_Dawon_MBR_GRP_REG_510100', '회원·그룹 대리 및 일괄 등록'), A('W_Dawon_MBR_PRF_UPD_540000', '사업자 정보 확인')] },
       { label: '초대·소속', items: [A('W_Dawon_MBR_INV_REG_520000', '초대 현황'), A('W_Dawon_MBR_INV_LST_520100', '소속 수락 현황')] },
       { label: '친구·신고', items: [A('W_Dawon_MBR_FRD_LST_530000', '친구 요청·신고 현황'), A('W_Dawon_MBR_FRD_REG_530100', '친구 요청 제한 관리')] },
