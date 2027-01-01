@@ -1,5 +1,7 @@
 # W_Dawon_DLV_DRV_REG_020100 (기사 등록)
 
+> **삭제된 화면 (2027-01-01, D-53)** — 배송 기능은 다른 프로젝트에서 개발합니다. 아래 내용은 기록용이고, 마지막 코드는 git 태그 `delivery-split-base`에 있습니다.
+
 > WEB 일반 사용자 화면 · 대응 APP `A_Dawon_DLV_DRV_REG_020100` · 대응 관리자 `W_Dawon_DLV_DRV_REG_520100`
 
 ## 1. 화면 개요
@@ -190,3 +192,4 @@
 | 2026-12-26 | 수정 | D-37 확정·FE·BE 개발 완료: 회원번호 미응답, 다시 초대·초대 취소, 해제 시 공지방 퇴장. Query `_000001`~`_000007` 구현·`_000008`~`_000010` 신규 | Claude Code |
 | 2026-12-26 | 수정 | D-38: 공통 `withTransactionRetry` 사용(동시 변경으로 되돌려진 트랜잭션만 다시 실행, 동작 변화 없음) | Claude Code |
 | 2026-12-27 | 수정 | D-46 확정·FE·BE 개발 완료: 배송 담당·담당 권역 저장, 관리자 지정(`PUT /promote`). Query `_000011`~`_000015` 신규 | Claude Code |
+| 2027-01-01 | 삭제 | 배송 기능 분리(D-53): Frontend·Backend 코드 삭제. 보관본은 git 태그 `delivery-split-base`. ID·Query 번호는 다시 쓰지 않음 | Claude Code |

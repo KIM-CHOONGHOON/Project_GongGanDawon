@@ -19,10 +19,9 @@ const TABS = [
   { cd: 'ALL', label: '전체' },
   { cd: 'STAFF', label: '상담' },
   { cd: 'PERSONAL', label: '친구·그룹' },
-  { cd: 'WORK', label: '거래처·업체' },
 ];
-const TYPE_BADGE = { STAFF: '상담', PARTNER: '거래처', COMPANY: '업체' };
-const EMPTY = { rooms: [], tabUnread: { ALL: 0, STAFF: 0, PERSONAL: 0, WORK: 0 }, totalUnreadMsgCnt: 0 };
+const TYPE_BADGE = { STAFF: '상담' };
+const EMPTY = { rooms: [], tabUnread: { ALL: 0, STAFF: 0, PERSONAL: 0 }, totalUnreadMsgCnt: 0 };
 
 /** 목록 시각 — 오늘은 HH:mm, 올해는 MM.DD, 그 전은 YYYY.MM.DD */
 function timeLabel(dt) {

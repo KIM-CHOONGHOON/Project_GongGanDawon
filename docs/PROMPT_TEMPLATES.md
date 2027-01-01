@@ -10,7 +10,7 @@
 ```
 [신규 요청]
 - 채널: {APP(A) | WEB(W)}
-- 제품: Dawon (공간다원 하나 — HOM·AUT·SYS + 공간톡 CHT·TSK·DLV·MBR, D-29)
+- 제품: Dawon (공간다원 하나 — HOM·AUT·SYS + 공간톡 CHT·TSK·MBR + 프로젝트 관리 PRJ, D-29·D-50)
 - WEB 영역: {일반 사용자 | 관리자 | APP 신규 시 자동으로 둘 다}
 - 대/중/소 분류: {예: TSK / STS / UPD}
 - 상위 화면 ID: {예: A_Dawon_TSK_SHR_REG_010000 | 없음}
@@ -252,6 +252,8 @@ Rules:
 
 ### 4.3 공간톡 대화 — 직원 대화방·대화명·배송 약속어 Web 화면 (`W_Dawon_CHT_ROM_LST_010000` + `DTL_020000` + `REG_010100`, 2026-12-25)
 
+> **기록용 (2027-01-01, D-53)**: 배송 탭·확인 카드·요약어·취소 조회 부분은 쓰지 않습니다.
+
 > 근거: 결정 D-32, 거래별 MD 3개(F-16), `docs/Design/05_DLV_PARSER.md`(약속어). 1단계(대화·대화명)는 개발 완료, 배송 탭·요약어 관리·3개월 취소 조회는 2단계 시안입니다. 결과 HEX는 반영 전에 `tokens.css` 변수로 바꿉니다(`DESIGN_SYSTEM.md` §6).
 
 ```
@@ -325,6 +327,8 @@ Never redraw or recolor symbol images. Never show member IDs; show masked email/
 ```
 
 ### 4.4 공간톡 배송 — 배송업체 개설·설정 Web 화면 (`W_Dawon_DLV_CMP_REG_070000`, 2026-12-26)
+
+> **기록용 (2027-01-01, D-53)**: 배송 기능을 다른 프로젝트로 분리해 이 저장소에서는 쓰지 않습니다.
 
 > 근거: 거래별 MD `docs/Web/Dawon/W_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md` §1·§3, 설계 `docs/Design/02_DOMAIN_ROLE.md` §3~§5, `04_DLV_GROUP_DISPATCH.md` §1, 결정 D-34. 결과 HEX는 반영 전에 `tokens.css` 변수로 바꿉니다(`DESIGN_SYSTEM.md` §6).
 > **2026-12-26 개발 완료(D-35)**: 시안 없이 이 구성으로 개발했습니다. 사업자등록번호는 회원 정보 값을 읽기 전용으로 보이고, "주소 찾기"와 "초대 코드 보내기" 버튼은 넣지 않았습니다. 다시 시안을 만들 때 쓰도록 아래 프롬프트도 맞췄습니다.
@@ -435,6 +439,40 @@ RULES
 ```
 
 - 시안 HTML은 파일로 저장한 뒤 §8 형식(`신규 : W_Dawon_DLV_CMP_REG_070000 … HTML 파일: {경로}`)으로 React 화면 작성을 요청합니다.
+
+### 4.5 공간다원 관리 — AI 프롬프트 생성 마법사 (`W_Dawon_PRJ_AIP_WIZ_010100`, 2027-01-01)
+
+> 사용자가 제공한 요청서 **원문**입니다(고치지 않음). 방향 전환 D-50의 기준이며, 항목별 반영 결과는 `docs/Design/14_PRJ_MANAGEMENT.md` §9에 있습니다.
+> 원문의 `w_PRJ_AI_WIZ_010100`은 `W_Dawon_PRJ_AIP_WIZ_010100`, `w_PRJ_INF_REG_010150`은 `W_Dawon_PRJ_INF_REG_010150`입니다(기존 ID 규칙).
+
+```
+Create a high-density Korean enterprise B2B SaaS desktop web UI for "공간다원 관리 (Gonggandawon Management)" — Frontend ID `w_PRJ_AI_WIZ_010100` (linked to `w_PRJ_INF_REG_010150`), focused on platform concept input, domain/subdomain development direction matrix, and one-click generation-prompt injection.
+
+Layout & Visual System:
+- Light enterprise surface (#F8FAFC canvas, #FFFFFF cards, #E2E8F0 borders), slate/indigo primary (#1E293B / #2563EB), status chips (DRAFT, LOCKED, READY, PASSED, CRIT).
+- Left rail (240px): 공간다원 fixed logo, active project selector, step jump links.
+- Top bar (56px): Breadcrumb, `DB: MySQL 단일` badge, `초안 저장`, `승인 요청`.
+- 3-step horizontal stepper + split workspace (left 65% form & matrix / right 35% live Generated AI Prompt & Governance Preview).
+
+Step 1 — 기본 개념 & 대분류·중분류 방향 입력:
+- Card 1 (기본 개념): 플랫폼명, Git 스코프(`gdw-mgmt`), 유형(OWN/ORDER/PLAN), 루트/스토리지 경로, 핵심 개념·방향 textarea.
+- Card 2 (스택·DB·URL 요약): Web(`React + Next.js + TS`), App(`React Native / Expo + TS`, `app`/`ios` 분리), Backend(`Node.js` / `Java·Spring`), DB 택1(`MySQL` | `MariaDB`), `.env` 키 참조 안내.
+- Card 3 (업무 대분류·중분류 개발 방향 & 중점 관리 테이블):
+  Add/remove/reorder rows with columns:
+  `대분류(COM/MBR/ADM/PRJ/SCH/CHT/DEV/MNT)` | `중분류` | `개발 방향` | `중점 관리 내용(UT 게이트·OS 분리·보안)` | `프롬프트 반영(토글)`.
+  Include quick preset buttons (`공통·인증`, `프로젝트·스택`, `일정·대화`, `유지보수·영향도`).
+
+Step 2 — 채널·폴더·인증·선행 UT 게이트:
+- `project_gonggandawon/{frontend,backend,router,service,restapi,query}/{web,app,ios}/{업무구분}` folder preview.
+- Auth split: 공통/웹(이메일·SNS·약관) vs 앱 전용(iOS/Android 분리 생체·6자리 인증).
+- Priority & UT gate table (`1순위 공통코드·메시지` -> `2순위 회원등록` -> `3순위 로그인` -> `4순위 코어` -> `5순위 협업·유지보수`).
+
+Step 3 — 생성 프롬프트 조립 & 승인 게이트:
+- Live assembled prompt box for Claude Code / Antigravity AI showing the injected `[기본 개념]` and `[대분류·중분류 중점 관리]` sections, with a red/amber guard badge: "시크릿·.env 원문 자동 제외 / TB_MESSAGE_MASTER 기준".
+- Buttons: `프롬프트 복사`, `초안 저장`, `승인 요청(ADM)`.
+
+All labels in natural Korean; no production mock data.
+```
 
 ## 5. Claude Code 실행 요청 (일괄 작업)
 

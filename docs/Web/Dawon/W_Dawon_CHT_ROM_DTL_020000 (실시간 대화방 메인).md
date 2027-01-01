@@ -1,5 +1,7 @@
 # W_Dawon_CHT_ROM_DTL_020000 (실시간 대화방 메인)
 
+> **배송 분리 (2027-01-01, D-53)** — 이 문서의 배송·배송업체·거래처 내용(거래처 방·업체 공지방·배송 탭·약속어·소속 수락 포함)은 더 이상 쓰지 않습니다. 기록으로만 남깁니다.
+
 > WEB 일반 사용자 화면 · 대응 APP `A_Dawon_CHT_ROM_DTL_020000` · 대응 관리자 `W_Dawon_CHT_ROM_DTL_520000`
 
 ## 1. 화면 개요
@@ -49,23 +51,23 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000009` | 내 방별 알림 단계 갱신 (NOTI_LEVEL_CD·NOTI_YN) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000010` | 초대 참여자 등록 (퇴장 회원은 재입장) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000011` | 초대 시스템 메시지 등록 |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000012` | 방의 배송업체·업체 설정 (거래처 방은 그 거래처의 업체, 직원 상담방은 `TB_CHAT_ROOM.DLV_COMPANY_ID`, D-33) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000013` | 내 거래처 소속 (업체 기준, 활동·수락) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000014` | 업체 사장·관리자 목록 (활동·수락, 확인 카드 대상) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000015` | 거래처·별칭 사전 (업체 단위, 사용 중 거래처, 요약어 관리 별칭 목록 겸용) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000016` | 약속어 키워드 (시스템 기본 + 업체, 업체 우선, 요약어 목록 겸용) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000017` | 분석 이력 등록 (RULE, 메시지ID·보낸 사람 거래처, 확인 카드 RESULT_JSON) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000018` | 분석 이력 잠금 조회 (같은 업체·방, FOR UPDATE) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000019` | 분석 이력 확정·거절 갱신 (PARSED 일 때만) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000020` | 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000021` | 배송 요청 등록 (전표번호·묶음 기준 소매점·원 요청·자동 접수·출발·도착 회원ID) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000022` | 요청 품목 등록 |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000023` | 요청 단위 종류 등록 |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000024` | 배송 상태 이력 등록 |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000025` | 배송 카드 메시지 등록 (MSG_TYPE=DLV) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000026` | 당일 현황 집계 (요청·취소·미배차·수거·배송 완료 건수) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000012` | (폐지 2027-01-01, D-53) 방의 배송업체·업체 설정 (거래처 방은 그 거래처의 업체, 직원 상담방은 `TB_CHAT_ROOM.DLV_COMPANY_ID`, D-33) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000013` | (폐지 2027-01-01, D-53) 내 거래처 소속 (업체 기준, 활동·수락) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000014` | (폐지 2027-01-01, D-53) 업체 사장·관리자 목록 (활동·수락, 확인 카드 대상) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000015` | (폐지 2027-01-01, D-53) 거래처·별칭 사전 (업체 단위, 사용 중 거래처, 요약어 관리 별칭 목록 겸용) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000016` | (폐지 2027-01-01, D-53) 약속어 키워드 (시스템 기본 + 업체, 업체 우선, 요약어 목록 겸용) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000017` | (폐지 2027-01-01, D-53) 분석 이력 등록 (RULE, 메시지ID·보낸 사람 거래처, 확인 카드 RESULT_JSON) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000018` | (폐지 2027-01-01, D-53) 분석 이력 잠금 조회 (같은 업체·방, FOR UPDATE) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000019` | (폐지 2027-01-01, D-53) 분석 이력 확정·거절 갱신 (PARSED 일 때만) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000020` | (폐지 2027-01-01, D-53) 전표번호 채번 (업체·배송일자 MAX FOR UPDATE) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000021` | (폐지 2027-01-01, D-53) 배송 요청 등록 (전표번호·묶음 기준 소매점·원 요청·자동 접수·출발·도착 회원ID) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000022` | (폐지 2027-01-01, D-53) 요청 품목 등록 |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000023` | (폐지 2027-01-01, D-53) 요청 단위 종류 등록 |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000024` | (폐지 2027-01-01, D-53) 배송 상태 이력 등록 |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000025` | (폐지 2027-01-01, D-53) 배송 카드 메시지 등록 (MSG_TYPE=DLV) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000026` | (폐지 2027-01-01, D-53) 당일 현황 집계 (요청·취소·미배차·수거·배송 완료 건수) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000027` | 할 일 탭 목록 (팀·참석자 확인 현황) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000028` | 배송 탭 목록 (이 방에서 등록한 요청, 일자, 전표·품목·종류·상태·소매점) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000028` | (폐지 2027-01-01, D-53) 배송 탭 목록 (이 방에서 등록한 요청, 일자, 전표·품목·종류·상태·소매점) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000029` | 파일 탭 목록 (대화·업무 파일, 만료 상태) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000030` | 대화 첨부 파일 등록 (REF_TYPE=CHAT, 15일 만료) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000031` | 파일 조회 (다운로드 권한·만료 확인) |
@@ -74,31 +76,31 @@
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000034` | 이후 메시지 (재연결 보충) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000035` | 참여자별 안 읽은 수 (room:updated 발신용) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000036` | 대화방 나가기 (D-32) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000037` | 내가 사장·관리자인 업체 목록 (직원 상담방 업체 연결용, D-33) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000038` | 직원 상담방 배송업체 연결·해제 (D-33) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000039` | 업체 요약어 중복 확인 (유형·입력어, 사용 중) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000040` | 업체 요약어 등록 |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000041` | 업체 요약어 사용 중지 (시스템 기본 제외) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000042` | 거래처 별칭 등록 (지운 같은 별칭은 복원, 학습 겸용) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000043` | 거래처 별칭 삭제 (논리 삭제) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000044` | 취소 대상 조회 (배송일자 오늘~3개월 전·예약분, 거래처·전표·상태, 페이징) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000045` | 취소 대상 건수 |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000046` | 요청 잠금 조회 (업체 조건, FOR UPDATE — 취소·반품 원 요청) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000047` | 전표번호로 요청 조회 (약속어 취소, 같은 업체·배송일자) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000048` | 요청 취소 (CANCELED, 버전 비교·증가) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000049` | 배송 취소 알림 등록 (요청자·배정 기사) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000050` | 확정 전 확인 카드 (최근 24시간, 이 방) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000051` | 내 사업자 정보 (회원상세구분·사업자등록번호·확인 상태, D-34) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000052` | 같은 사업자등록번호의 거래처 (업체·번호·거래처 유형, D-34) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000053` | 요청 상세 (거래처·요청자·기사 이름, 품목·종류, 요청한 쪽·상대 확인 일시, D-34) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000054` | 요청 상태 이력 (메모·등록자 대화명, D-34) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000055` | 같은 날·같은 구간 요청 (취소 제외, FOR UPDATE — 중복 경고, D-34) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000056` | 상대 쪽 같은 건 확인 (`CONFIRM_SIDE_DT`, 버전 +1, 아직 확인 전일 때만, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000037` | (폐지 2027-01-01, D-53) 내가 사장·관리자인 업체 목록 (직원 상담방 업체 연결용, D-33) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000038` | (폐지 2027-01-01, D-53) 직원 상담방 배송업체 연결·해제 (D-33) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000039` | (폐지 2027-01-01, D-53) 업체 요약어 중복 확인 (유형·입력어, 사용 중) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000040` | (폐지 2027-01-01, D-53) 업체 요약어 등록 |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000041` | (폐지 2027-01-01, D-53) 업체 요약어 사용 중지 (시스템 기본 제외) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000042` | (폐지 2027-01-01, D-53) 거래처 별칭 등록 (지운 같은 별칭은 복원, 학습 겸용) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000043` | (폐지 2027-01-01, D-53) 거래처 별칭 삭제 (논리 삭제) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000044` | (폐지 2027-01-01, D-53) 취소 대상 조회 (배송일자 오늘~3개월 전·예약분, 거래처·전표·상태, 페이징) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000045` | (폐지 2027-01-01, D-53) 취소 대상 건수 |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000046` | (폐지 2027-01-01, D-53) 요청 잠금 조회 (업체 조건, FOR UPDATE — 취소·반품 원 요청) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000047` | (폐지 2027-01-01, D-53) 전표번호로 요청 조회 (약속어 취소, 같은 업체·배송일자) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000048` | (폐지 2027-01-01, D-53) 요청 취소 (CANCELED, 버전 비교·증가) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000049` | (폐지 2027-01-01, D-53) 배송 취소 알림 등록 (요청자·배정 기사) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000050` | (폐지 2027-01-01, D-53) 확정 전 확인 카드 (최근 24시간, 이 방) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000051` | (폐지 2027-01-01, D-53) 내 사업자 정보 (회원상세구분·사업자등록번호·확인 상태, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000052` | (폐지 2027-01-01, D-53) 같은 사업자등록번호의 거래처 (업체·번호·거래처 유형, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000053` | (폐지 2027-01-01, D-53) 요청 상세 (거래처·요청자·기사 이름, 품목·종류, 요청한 쪽·상대 확인 일시, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000054` | (폐지 2027-01-01, D-53) 요청 상태 이력 (메모·등록자 대화명, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000055` | (폐지 2027-01-01, D-53) 같은 날·같은 구간 요청 (취소 제외, FOR UPDATE — 중복 경고, D-34) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000056` | (폐지 2027-01-01, D-53) 상대 쪽 같은 건 확인 (`CONFIRM_SIDE_DT`, 버전 +1, 아직 확인 전일 때만, D-34) |
 | Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000057` | 방 이름 변경 (D-34) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000058` | 대화방 참여자 사업자 정보 (나가지 않은 참여자, 회원상세구분·사업자등록번호·확인 상태·등록증 있음 여부, D-34 보완) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000059` | 매입 요청 판매점 확인 (요청 또는 자동 접수로, 버전 증가) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000060` | 조회 — 그날 등록한 요청 (유형·내 거래처) |
-| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000061` | 매입 확인 요청 알림 등록 (판매점 참여자) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000058` | (폐지 2027-01-01, D-53) 대화방 참여자 사업자 정보 (나가지 않은 참여자, 회원상세구분·사업자등록번호·확인 상태·등록증 있음 여부, D-34 보완) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000059` | (폐지 2027-01-01, D-53) 매입 요청 판매점 확인 (요청 또는 자동 접수로, 버전 증가) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000060` | (폐지 2027-01-01, D-53) 조회 — 그날 등록한 요청 (유형·내 거래처) |
+| Query | `Query_W_Dawon_CHT_ROM_DTL_020000_000061` | (폐지 2027-01-01, D-53) 매입 확인 요청 알림 등록 (판매점 참여자) |
 
 ## 3. 입출력 스펙
 
@@ -379,3 +381,4 @@
 | 2026-12-25 | 수정 | F-18(D-34 보완 2): 배송 등록은 대화방 참여자 모두 사업자등록증·사업자 정보·직원 확인일 때만(`MEMBER_BIZ_MISSING`), 약속어 출발·도착을 참여자 대화방 별명으로 찾고 `TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`에 회원ID 저장(`PARTY_NOT_MEMBER`), 카드·배송 탭 안내. Query `_000058` 신규, `_000021` 변경, `POST /dlv` `final.fromUserId`·`toUserId` 추가 | Claude Code |
 | 2026-12-27 | 수정 | D-45·D-49 확정·FE·BE 개발 완료: 매입(판매점 확인 대기)·조회 약속어, 유형·방향 바로잡기, 배차 뒤 취소 알림 전달. Query `_000059`~`_000061` 신규 | Claude Code |
 | 2027-01-01 | 수정 | 직원 화면 색 도입(D-51): 요약 바 "지연" 칩 색을 `--color-primary` → `--color-warn`(회원 화면은 같은 색) — Frontend만 | Claude Code |
+| 2027-01-01 | 수정 | 배송 기능 분리(D-53): 약속어 감지·확인 카드·배송 탭·대화/주문 구분·요약어 관리·취소 조회와 `/dlv*` API 15개·`dlv:*` 이벤트·배송 Query 40개 삭제. 메시지·읽음·대화명·방 이름·나가기는 그대로 | Claude Code |

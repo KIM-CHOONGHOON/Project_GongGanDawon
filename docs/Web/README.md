@@ -86,24 +86,26 @@ Dawon/{FE_ID} ({화면명}).md
 
 ## 8. 2026-12-20 확장 화면 (거래별 MD 작성 완료)
 
+> **2027-01-01 배송 분리(D-53)**: 아래 `DLV` 24개 화면은 삭제했습니다. 표는 기록용이며 팀 일정(`TSK`) 화면만 유효합니다.
+
 > 설계서: `docs/Design/`. 배송업체 사장·관리자·기사 화면은 **일반 사용자 영역**(업체 역할 권한 `requireCompanyRole`)에 있고, 관리자 영역은 서비스 운영자용입니다.
 
 ### 8.1 WEB 일반 사용자 (14개)
 
 | FE ID | 화면명 | 대응 APP | 주 사용자 | 문서 | 상태 |
 |---|---|---|---|---|---|
-| `W_Dawon_DLV_PRT_LST_010000` | 거래처 목록 | `A_Dawon_DLV_PRT_LST_010000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_PRT_LST_010000 (거래처 목록).md>) | 설계 |
-| `W_Dawon_DLV_PRT_REG_010100` | 거래처 등록 | `A_Dawon_DLV_PRT_REG_010100` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_PRT_REG_010100 (거래처 등록).md>) | 설계 |
-| `W_Dawon_DLV_DRV_LST_020000` | 기사 목록 | `A_Dawon_DLV_DRV_LST_020000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_DRV_LST_020000 (기사 목록).md>) | 설계 |
-| `W_Dawon_DLV_DRV_REG_020100` | 기사 등록 | `A_Dawon_DLV_DRV_REG_020100` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_DRV_REG_020100 (기사 등록).md>) | 설계 |
-| `W_Dawon_DLV_REQ_LST_030000` | 배송 요청 통합 목록 | `A_Dawon_DLV_REQ_LST_030000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록).md>) | 설계 |
-| `W_Dawon_DLV_REQ_REG_030100` | 배송·반품 요청 등록 | `A_Dawon_DLV_REQ_REG_030100` | 소매점·도매점 (관리자 대리) | [문서](<Dawon/W_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록).md>) | 설계 |
-| `W_Dawon_DLV_REQ_DTL_030200` | 배송 요청 상세·취소 | `A_Dawon_DLV_REQ_DTL_030200` | 요청자·업체 관리자 | [문서](<Dawon/W_Dawon_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md>) | 설계 |
-| `W_Dawon_DLV_GRP_MNG_040000` | 배송 묶음 조정·기사 배정 | `A_Dawon_DLV_GRP_MNG_040000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md>) | 설계 |
-| `W_Dawon_DLV_STS_DSH_050000` | 당일 실시간 배송 현황 | `A_Dawon_DLV_STS_DSH_050000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md>) | 설계 |
-| `W_Dawon_DLV_WRK_LST_060000` | 기사 배차 목록 | `A_Dawon_DLV_WRK_LST_060000` | 기사 | [문서](<Dawon/W_Dawon_DLV_WRK_LST_060000 (기사 배차 목록).md>) | 설계 |
-| `W_Dawon_DLV_WRK_REG_060100` | 수거·배송 확인 등록 | `A_Dawon_DLV_WRK_REG_060100` | 기사 | [문서](<Dawon/W_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록).md>) | 설계 |
-| `W_Dawon_DLV_CMP_REG_070000` | 배송업체 개설·설정 | `A_Dawon_DLV_CMP_REG_070000` | 업체 사장 | [문서](<Dawon/W_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md>) | 설계 |
+| `W_Dawon_DLV_PRT_LST_010000` | 거래처 목록 | `A_Dawon_DLV_PRT_LST_010000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_PRT_LST_010000 (거래처 목록).md>) | 삭제 |
+| `W_Dawon_DLV_PRT_REG_010100` | 거래처 등록 | `A_Dawon_DLV_PRT_REG_010100` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_PRT_REG_010100 (거래처 등록).md>) | 삭제 |
+| `W_Dawon_DLV_DRV_LST_020000` | 기사 목록 | `A_Dawon_DLV_DRV_LST_020000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_DRV_LST_020000 (기사 목록).md>) | 삭제 |
+| `W_Dawon_DLV_DRV_REG_020100` | 기사 등록 | `A_Dawon_DLV_DRV_REG_020100` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_DRV_REG_020100 (기사 등록).md>) | 삭제 |
+| `W_Dawon_DLV_REQ_LST_030000` | 배송 요청 통합 목록 | `A_Dawon_DLV_REQ_LST_030000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록).md>) | 삭제 |
+| `W_Dawon_DLV_REQ_REG_030100` | 배송·반품 요청 등록 | `A_Dawon_DLV_REQ_REG_030100` | 소매점·도매점 (관리자 대리) | [문서](<Dawon/W_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록).md>) | 삭제 |
+| `W_Dawon_DLV_REQ_DTL_030200` | 배송 요청 상세·취소 | `A_Dawon_DLV_REQ_DTL_030200` | 요청자·업체 관리자 | [문서](<Dawon/W_Dawon_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md>) | 삭제 |
+| `W_Dawon_DLV_GRP_MNG_040000` | 배송 묶음 조정·기사 배정 | `A_Dawon_DLV_GRP_MNG_040000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md>) | 삭제 |
+| `W_Dawon_DLV_STS_DSH_050000` | 당일 실시간 배송 현황 | `A_Dawon_DLV_STS_DSH_050000` | 업체 사장·관리자 | [문서](<Dawon/W_Dawon_DLV_STS_DSH_050000 (당일 실시간 배송 현황).md>) | 삭제 |
+| `W_Dawon_DLV_WRK_LST_060000` | 기사 배차 목록 | `A_Dawon_DLV_WRK_LST_060000` | 기사 | [문서](<Dawon/W_Dawon_DLV_WRK_LST_060000 (기사 배차 목록).md>) | 삭제 |
+| `W_Dawon_DLV_WRK_REG_060100` | 수거·배송 확인 등록 | `A_Dawon_DLV_WRK_REG_060100` | 기사 | [문서](<Dawon/W_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록).md>) | 삭제 |
+| `W_Dawon_DLV_CMP_REG_070000` | 배송업체 개설·설정 | `A_Dawon_DLV_CMP_REG_070000` | 업체 사장 | [문서](<Dawon/W_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정).md>) | 삭제 |
 | `W_Dawon_TSK_TEM_REG_030000` | 대화방 팀 등록 | `A_Dawon_TSK_TEM_REG_030000` | 대화방 개설자 | [문서](<Dawon/W_Dawon_TSK_TEM_REG_030000 (대화방 팀 등록).md>) | 설계 |
 | `W_Dawon_TSK_CAL_LST_040000` | 팀 일정 달력 | `A_Dawon_TSK_CAL_LST_040000` | 대화방 참여자 | [문서](<Dawon/W_Dawon_TSK_CAL_LST_040000 (팀 일정 달력).md>) | 설계 |
 
@@ -111,18 +113,18 @@ Dawon/{FE_ID} ({화면명}).md
 
 | FE ID | 화면명 | 대응 WEB 일반 사용자 | 문서 | 상태 |
 |---|---|---|---|---|
-| `W_Dawon_DLV_PRT_LST_510000` | 전체 거래처 조회 | `W_Dawon_DLV_PRT_LST_010000` | [문서](<Dawon/W_Dawon_DLV_PRT_LST_510000 (전체 거래처 조회).md>) | 설계 |
-| `W_Dawon_DLV_PRT_REG_510100` | 거래처 정보 정정 | `W_Dawon_DLV_PRT_REG_010100` | [문서](<Dawon/W_Dawon_DLV_PRT_REG_510100 (거래처 정보 정정).md>) | 설계 |
-| `W_Dawon_DLV_DRV_LST_520000` | 전체 기사 조회 | `W_Dawon_DLV_DRV_LST_020000` | [문서](<Dawon/W_Dawon_DLV_DRV_LST_520000 (전체 기사 조회).md>) | 설계 |
-| `W_Dawon_DLV_DRV_REG_520100` | 기사 소속·상태 정정 | `W_Dawon_DLV_DRV_REG_020100` | [문서](<Dawon/W_Dawon_DLV_DRV_REG_520100 (기사 소속·상태 정정).md>) | 설계 |
-| `W_Dawon_DLV_REQ_LST_530000` | 전체 배송 요청 조회 | `W_Dawon_DLV_REQ_LST_030000` | [문서](<Dawon/W_Dawon_DLV_REQ_LST_530000 (전체 배송 요청 조회).md>) | 설계 |
-| `W_Dawon_DLV_REQ_REG_530100` | 배송 요청 장애 대응 대리 등록 | `W_Dawon_DLV_REQ_REG_030100` | [문서](<Dawon/W_Dawon_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md>) | 설계 |
-| `W_Dawon_DLV_REQ_DTL_530200` | 배송 요청 이력·강제 취소 | `W_Dawon_DLV_REQ_DTL_030200` | [문서](<Dawon/W_Dawon_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md>) | 설계 |
-| `W_Dawon_DLV_GRP_MNG_540000` | 전체 묶음·배차 현황 | `W_Dawon_DLV_GRP_MNG_040000` | [문서](<Dawon/W_Dawon_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md>) | 설계 |
-| `W_Dawon_DLV_STS_DSH_550000` | 전체 업체 배송 현황 대시보드 | `W_Dawon_DLV_STS_DSH_050000` | [문서](<Dawon/W_Dawon_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md>) | 설계 |
-| `W_Dawon_DLV_WRK_LST_560000` | 기사 처리 이력 조회 | `W_Dawon_DLV_WRK_LST_060000` | [문서](<Dawon/W_Dawon_DLV_WRK_LST_560000 (기사 처리 이력 조회).md>) | 설계 |
-| `W_Dawon_DLV_WRK_REG_560100` | 기사 확인 정정 | `W_Dawon_DLV_WRK_REG_060100` | [문서](<Dawon/W_Dawon_DLV_WRK_REG_560100 (기사 확인 정정).md>) | 설계 |
-| `W_Dawon_DLV_CMP_REG_570000` | 배송업체 승인·정지 관리 | `W_Dawon_DLV_CMP_REG_070000` | [문서](<Dawon/W_Dawon_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md>) | 설계 |
+| `W_Dawon_DLV_PRT_LST_510000` | 전체 거래처 조회 | `W_Dawon_DLV_PRT_LST_010000` | [문서](<Dawon/W_Dawon_DLV_PRT_LST_510000 (전체 거래처 조회).md>) | 삭제 |
+| `W_Dawon_DLV_PRT_REG_510100` | 거래처 정보 정정 | `W_Dawon_DLV_PRT_REG_010100` | [문서](<Dawon/W_Dawon_DLV_PRT_REG_510100 (거래처 정보 정정).md>) | 삭제 |
+| `W_Dawon_DLV_DRV_LST_520000` | 전체 기사 조회 | `W_Dawon_DLV_DRV_LST_020000` | [문서](<Dawon/W_Dawon_DLV_DRV_LST_520000 (전체 기사 조회).md>) | 삭제 |
+| `W_Dawon_DLV_DRV_REG_520100` | 기사 소속·상태 정정 | `W_Dawon_DLV_DRV_REG_020100` | [문서](<Dawon/W_Dawon_DLV_DRV_REG_520100 (기사 소속·상태 정정).md>) | 삭제 |
+| `W_Dawon_DLV_REQ_LST_530000` | 전체 배송 요청 조회 | `W_Dawon_DLV_REQ_LST_030000` | [문서](<Dawon/W_Dawon_DLV_REQ_LST_530000 (전체 배송 요청 조회).md>) | 삭제 |
+| `W_Dawon_DLV_REQ_REG_530100` | 배송 요청 장애 대응 대리 등록 | `W_Dawon_DLV_REQ_REG_030100` | [문서](<Dawon/W_Dawon_DLV_REQ_REG_530100 (배송 요청 장애 대응 대리 등록).md>) | 삭제 |
+| `W_Dawon_DLV_REQ_DTL_530200` | 배송 요청 이력·강제 취소 | `W_Dawon_DLV_REQ_DTL_030200` | [문서](<Dawon/W_Dawon_DLV_REQ_DTL_530200 (배송 요청 이력·강제 취소).md>) | 삭제 |
+| `W_Dawon_DLV_GRP_MNG_540000` | 전체 묶음·배차 현황 | `W_Dawon_DLV_GRP_MNG_040000` | [문서](<Dawon/W_Dawon_DLV_GRP_MNG_540000 (전체 묶음·배차 현황).md>) | 삭제 |
+| `W_Dawon_DLV_STS_DSH_550000` | 전체 업체 배송 현황 대시보드 | `W_Dawon_DLV_STS_DSH_050000` | [문서](<Dawon/W_Dawon_DLV_STS_DSH_550000 (전체 업체 배송 현황 대시보드).md>) | 삭제 |
+| `W_Dawon_DLV_WRK_LST_560000` | 기사 처리 이력 조회 | `W_Dawon_DLV_WRK_LST_060000` | [문서](<Dawon/W_Dawon_DLV_WRK_LST_560000 (기사 처리 이력 조회).md>) | 삭제 |
+| `W_Dawon_DLV_WRK_REG_560100` | 기사 확인 정정 | `W_Dawon_DLV_WRK_REG_060100` | [문서](<Dawon/W_Dawon_DLV_WRK_REG_560100 (기사 확인 정정).md>) | 삭제 |
+| `W_Dawon_DLV_CMP_REG_570000` | 배송업체 승인·정지 관리 | `W_Dawon_DLV_CMP_REG_070000` | [문서](<Dawon/W_Dawon_DLV_CMP_REG_570000 (배송업체 승인·정지 관리).md>) | 삭제 |
 | `W_Dawon_TSK_TEM_REG_530000` | 전체 팀 관리 | `W_Dawon_TSK_TEM_REG_030000` | [문서](<Dawon/W_Dawon_TSK_TEM_REG_530000 (전체 팀 관리).md>) | 설계 |
 | `W_Dawon_TSK_CAL_LST_540000` | 전체 팀 일정 현황 | `W_Dawon_TSK_CAL_LST_040000` | [문서](<Dawon/W_Dawon_TSK_CAL_LST_540000 (전체 팀 일정 현황).md>) | 설계 |
 
@@ -162,10 +164,10 @@ Dawon/{FE_ID} ({화면명}).md
 
 | 레이아웃 | 메뉴 |
 |---|---|
-| `WebUserLayout` 헤더 — 공간톡 메뉴 (로그인 후, 공간다원 Web) | 친구 · 대화 · 일정 · 배송(업체·거래처 소속일 때만) · 알림(받은 초대 포함) · 프로필. 현재(2026-12-25)는 "대화"(`W_Dawon_CHT_ROM_LST_010000`, D-32)·"배송 요청"(`W_Dawon_DLV_REQ_REG_030100`, D-39)·"기사 배차"(`W_Dawon_DLV_WRK_LST_060000`, D-42)·"배송업체"(`W_Dawon_DLV_CMP_REG_070000`, D-35)·"내 정보"(`W_Dawon_MBR_PRF_UPD_040000`, D-34)와 "받은 초대"(`W_Dawon_MBR_INV_LST_020100`) 링크만 있음 |
+| `WebUserLayout` 헤더 — 공간톡 메뉴 (로그인 후, 공간다원 Web) | 친구 · 대화 · 일정 · 알림(받은 초대 포함) · 프로필. 현재(2027-01-01)는 "대화"(`W_Dawon_CHT_ROM_LST_010000`)·"받은 초대"(`W_Dawon_MBR_INV_LST_020100`)·"내 정보"(`W_Dawon_MBR_PRF_UPD_040000`) 링크만 있음. 배송 메뉴는 D-53으로 삭제 |
 | `WebUserLayout` 헤더 (공간다원 Web, 2026-12-21) | 플랫폼 · 영상 · 앱 다운로드 · 회사 소개 · 로그인(로그인 후 이름 → 회원 홈, 직원이면 "직원 전용" 배지). 공간다원 홈 거래별 MD §1 화면 구성 기준 |
-| `AppLayout` 하단 탭 | 친구 / 대화 / 일정 / 배송(소속일 때만). 친구 탭 배지 = 받은 친구 요청 + 수락 대기 소속 요청 |
-| `WebAdminLayout` 사이드바 (공간다원 Web 하나에 모든 관리자 메뉴, D-29) | `DESIGN_SYSTEM.md` §7.2 — 대분류 → 중분류 → 화면 3단계(2026-12-25): 현황(직원 전용 홈) · 회원 관리 · 인증·로그인 관리 · 대화방 관리 · 업무·일정 관리 · 배송 관리 · 홈페이지 관리 · 시스템 관리. 데이터 `layouts/staffMenu.js`. 관리자 영역과 직원 전용 홈(`W_Dawon_HOM_STF_DSH_030000`)이 함께 씀. 대화방 관리 > 직원 대화(직원 대화방·새 대화 열기)는 일반 영역 대화 화면을 직원 레이아웃에서 씀(2026-12-25, D-32) |
+| `AppLayout` 하단 탭 | 친구 / 대화 / 일정. 친구 탭 배지 = 받은 친구 요청 + 수락 대기 소속 요청 |
+| `WebAdminLayout` 사이드바 (공간다원 Web 하나에 모든 관리자 메뉴, D-29) | `DESIGN_SYSTEM.md` §7.2 — 대분류 → 중분류 → 화면 3단계(2026-12-25): 현황(직원 전용 홈) · 회원 관리 · 인증·로그인 관리 · 대화방 관리 · 업무·일정 관리 · 홈페이지 관리 · 시스템 관리. 데이터 `layouts/staffMenu.js`. 관리자 영역과 직원 전용 홈(`W_Dawon_HOM_STF_DSH_030000`)이 함께 씀. 대화방 관리 > 직원 대화(직원 대화방·새 대화 열기)는 일반 영역 대화 화면을 직원 레이아웃에서 씀(2026-12-25, D-32) |
 
 - 레이아웃은 공통 인프라이므로 거래별 MD가 없고, 구현 시 이 표를 따릅니다.
 - **공간다원 로고 (2026-12-21)**: `WebUserLayout` 헤더·`WebAdminLayout` 사이드바 상단·공간다원 홈페이지 헤더, 그리고 모든 WEB 모달·슬라이드 패널의 **왼쪽 위에 공간다원 로고 전체를 상시 고정**합니다(헤더·사이드바 32px, 모달 24px). 공통 레이아웃·공통 모달에서만 구현하며, 거래별 MD에 "공간톡 로고·공간톡 아이콘"으로 적힌 WEB 헤더 로고도 이 규칙을 따릅니다. 원본: `DESIGN_SYSTEM.md` §5.1

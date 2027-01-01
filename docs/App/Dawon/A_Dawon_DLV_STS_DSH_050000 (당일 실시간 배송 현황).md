@@ -1,5 +1,7 @@
 # A_Dawon_DLV_STS_DSH_050000 (당일 실시간 배송 현황)
 
+> **삭제된 화면 (2027-01-01, D-53)** — 배송 기능은 다른 프로젝트에서 개발합니다. 아래 내용은 기록용이고, 마지막 코드는 git 태그 `delivery-split-base`에 있습니다.
+
 ## 1. 화면 개요
 
 | 항목 | 내용 |
@@ -96,3 +98,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_DLV_STS_DSH_050000` → `A_Dawon_DLV_STS_DSH_050000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-44 결정 기록: APP 코드 개발 때 `W_Dawon_DLV_STS_DSH_050000` §3.2의 확정 사항을 같게 적용 (문서만) | Claude Code |
 | 2026-12-27 | 수정 | D-45 결정 기록: APP 코드 개발 때 `W_Dawon_DLV_STS_DSH_050000` §3.3의 확정 사항을 같게 적용 (문서만) | Claude Code |
+| 2027-01-01 | 삭제 | 배송 기능 분리(D-53): 개발하지 않고 삭제 상태로 둠(코드 없음). ID는 다시 쓰지 않음 | Claude Code |

@@ -1,5 +1,7 @@
 # W_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록)
 
+> **삭제된 화면 (2027-01-01, D-53)** — 배송 기능은 다른 프로젝트에서 개발합니다. 아래 내용은 기록용이고, 마지막 코드는 git 태그 `delivery-split-base`에 있습니다.
+
 > WEB 일반 사용자 화면 · 대응 APP `A_Dawon_DLV_REQ_REG_030100` · 대응 관리자 `W_Dawon_DLV_REQ_REG_530100`
 
 ## 1. 화면 개요
@@ -274,3 +276,4 @@
 | 2026-12-26 | 수정 | D-40: 사장·관리자에게 요청 목록 이동 버튼 추가 | Claude Code |
 | 2026-12-26 | 수정 | D-43: 취소 약속어를 상세 화면으로 연결, 반품할 원 배송(`orgDlvReqId`) 연결, 최근 등록에 상세 링크. Query `_000027` 신규·`_000018` 변경 | Claude Code |
 | 2026-12-27 | 수정 | D-45 확정·FE·BE 개발 완료: 매입 유형·판매점 확인 대기, 등록 조회(`GET /inquiry`), 확인할 매입(`GET /waiting`) 추가. Query `_000028`~`_000032` 신규 | Claude Code |
+| 2027-01-01 | 삭제 | 배송 기능 분리(D-53): Frontend·Backend 코드 삭제. 보관본은 git 태그 `delivery-split-base`. ID·Query 번호는 다시 쓰지 않음 | Claude Code |

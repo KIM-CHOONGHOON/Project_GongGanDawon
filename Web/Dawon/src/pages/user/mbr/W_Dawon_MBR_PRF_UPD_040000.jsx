@@ -2,7 +2,7 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md
 // 회원상세구분(없음/판매점/구매점/배송사)을 고르고, "없음"이 아니면 사업자등록번호·업장 주소·대표자·업태·업종을 필수로 받습니다.
 // 사업자등록증을 올리면(동의 시) AI 가 항목을 읽어 칸을 채우고, 회원이 확인한 뒤 저장합니다. 헤더·로고·푸터는 WebUserLayout.
-// 공간다원 직원이 확인(W_Dawon_MBR_PRF_UPD_540000)해야 대화방에서 같은 사업자등록번호의 거래처·배송업체로 주문·취소를 할 수 있습니다.
+// 공간다원 직원이 확인(W_Dawon_MBR_PRF_UPD_540000)하면 사업자 회원으로 표시됩니다. 배송 기능은 2027-01-01 다른 프로젝트로 분리했습니다(D-53).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Card from '../../../components/common/Card.jsx';
@@ -15,9 +15,9 @@ import styles from './W_Dawon_MBR_PRF_UPD_040000.module.css';
 
 const TYPES = [
   { cd: 'NONE', nm: '없음', hint: '일반 회원입니다. 사업자 정보를 받지 않습니다.' },
-  { cd: 'SELLER', nm: '판매점', hint: '도매점(파는 쪽)입니다. 확인되면 같은 사업자등록번호의 도매점 거래처로 배송을 요청·취소할 수 있습니다.' },
-  { cd: 'BUYER', nm: '구매점', hint: '소매점(사는 쪽)입니다. 확인되면 같은 사업자등록번호의 소매점 거래처로 주문을 요청·취소할 수 있습니다.' },
-  { cd: 'CARRIER', nm: '배송사', hint: '배송업체입니다. 확인되면 같은 사업자등록번호의 배송업체 대화방에서 배송을 등록·취소할 수 있습니다.' },
+  { cd: 'SELLER', nm: '판매점', hint: '도매점(파는 쪽)입니다.' },
+  { cd: 'BUYER', nm: '구매점', hint: '소매점(사는 쪽)입니다.' },
+  { cd: 'CARRIER', nm: '배송사', hint: '배송업체입니다.' },
 ];
 const STS_NM = { WAIT: '확인 대기', VERIFIED: '확인 완료', REJECTED: '반려' };
 const EXTRACT_MSG = {
@@ -104,7 +104,7 @@ export default function W_Dawon_MBR_PRF_UPD_040000() {
       const d = await putMyInfo({ ...form, bizRegNo: bizNoDigits });
       fill(d);
       setNeedKeys([]);
-      setMsg({ text: d.waitYn === 'Y' ? '저장했습니다. 공간다원 직원이 사업자 정보를 확인하면 배송 주문을 할 수 있습니다.' : '저장했습니다.', ok: true });
+      setMsg({ text: d.waitYn === 'Y' ? '저장했습니다. 공간다원 직원이 사업자 정보를 확인합니다.' : '저장했습니다.', ok: true });
     } catch (e) {
       if (Array.isArray(e.data?.fields)) setNeedKeys(e.data.fields);
       if (e.detailCd === 'BIZ_REG_NO') setNeedKeys(['bizRegNo']);
@@ -220,7 +220,7 @@ export default function W_Dawon_MBR_PRF_UPD_040000() {
             {field('bizCondNm', '업태', { required: true, placeholder: '예: 도소매' })}
             {field('bizItemNm', '업종(종목)', { required: true, placeholder: '예: 의류' })}
           </div>
-          <p className={styles.caption}>사업자 정보를 바꾸면 다시 확인 대기가 되고, 확인될 때까지 배송 주문·취소를 할 수 없습니다.</p>
+          <p className={styles.caption}>사업자 정보를 바꾸면 다시 확인 대기가 됩니다.</p>
         </Card>
       )}
 

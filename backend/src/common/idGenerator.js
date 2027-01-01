@@ -12,18 +12,6 @@ const ID_RULES = {
   TB_NOTICE_MSG: { column: 'NOTICE_ID', prefix: 'N', digits: 11 },
   TB_CHAT_ROOM: { column: 'ROOM_ID', prefix: 'R', digits: 9 }, // 대화방 (2026-12-25, 대화방 개설)
   TB_CHAT_MSG: { column: 'MSG_ID', prefix: 'M', digits: 12 }, // 대화 메시지 (2026-12-25, 업무 방 입장 시스템 메시지)
-  // 배송 (2026-12-25, 대화방 배송 처리 D-33)
-  TB_DLV_PARSE_LOG: { column: 'PARSE_LOG_ID', prefix: 'X', digits: 11 },
-  TB_DLV_REQ: { column: 'DLV_REQ_ID', prefix: 'D', digits: 11 },
-  TB_DLV_GROUP: { column: 'DLV_GROUP_ID', prefix: 'K', digits: 11 }, // 배송 묶음 (2026-12-26, D-41)
-  TB_DLV_FILE: { column: 'DLV_FILE_ID', prefix: 'E', digits: 11 }, // 배송 증빙 사진 (2026-12-27, D-47)
-  TB_DLV_NOTI_LOG: { column: 'NOTI_LOG_ID', prefix: 'NL', digits: 12 }, // 배송 알림 전달 이력 (2026-12-27, D-49)
-  TB_DLV_STATUS_LOG: { column: 'DLV_STS_LOG_ID', prefix: 'L', digits: 11 },
-  TB_DLV_KEYWORD: { column: 'KEYWORD_ID', prefix: 'W', digits: 9 },
-  TB_DLV_COMPANY: { column: 'COMPANY_ID', prefix: 'B', digits: 9 }, // 배송업체 (2026-12-26, D-35)
-  TB_DLV_ZONE: { column: 'ZONE_ID', prefix: 'Z', digits: 9 }, // 배송 권역 (2026-12-26, D-35)
-  TB_DLV_PARTNER: { column: 'PARTNER_ID', prefix: 'P', digits: 9 }, // 거래처 (2026-12-26, D-38)
-  TB_DLV_PARTNER_ALIAS: { column: 'ALIAS_ID', prefix: 'A', digits: 11 },
   TB_SYMBOL: { column: 'SYMBOL_ID', prefix: 'SY', digits: 8 }, // 공간톡 심볼 (2026-12-25)
   TB_PRJ: { column: 'PRJ_ID', prefix: 'PJ', digits: 8 }, // 프로젝트 (2027-01-01, D-50)
   TB_PRJ_PROMPT: { column: 'PROMPT_ID', prefix: 'PP', digits: 10 },

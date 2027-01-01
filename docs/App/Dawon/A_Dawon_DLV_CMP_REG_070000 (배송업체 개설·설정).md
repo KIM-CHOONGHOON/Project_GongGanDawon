@@ -1,5 +1,7 @@
 # A_Dawon_DLV_CMP_REG_070000 (배송업체 개설·설정)
 
+> **삭제된 화면 (2027-01-01, D-53)** — 배송 기능은 다른 프로젝트에서 개발합니다. 아래 내용은 기록용이고, 마지막 코드는 git 태그 `delivery-split-base`에 있습니다.
+
 ## 1. 화면 개요
 
 | 항목 | 내용 |
@@ -224,3 +226,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_DLV_CMP_REG_070000` → `A_MeerKat_DLV_CMP_REG_070000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `App/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/App/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `A_MeerKat_DLV_CMP_REG_070000` → `A_Dawon_DLV_CMP_REG_070000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/App/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-27 | 수정 | D-46·D-48·D-49 결정 기록: APP 코드 개발 때 `W_Dawon_DLV_CMP_REG_070000` §3.14의 확정 사항을 같게 적용 (문서만) | Claude Code |
+| 2027-01-01 | 삭제 | 배송 기능 분리(D-53): 개발하지 않고 삭제 상태로 둠(코드 없음). ID는 다시 쓰지 않음 | Claude Code |

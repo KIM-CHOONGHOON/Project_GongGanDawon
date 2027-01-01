@@ -1,5 +1,7 @@
 # W_Dawon_DLV_REQ_LST_030000 (배송 요청 통합 목록)
 
+> **삭제된 화면 (2027-01-01, D-53)** — 배송 기능은 다른 프로젝트에서 개발합니다. 아래 내용은 기록용이고, 마지막 코드는 git 태그 `delivery-split-base`에 있습니다.
+
 > WEB 일반 사용자 화면 · 대응 APP `A_Dawon_DLV_REQ_LST_030000` · 대응 관리자 `W_Dawon_DLV_REQ_LST_530000`
 
 ## 1. 화면 개요
@@ -181,3 +183,4 @@
 | 2026-12-26 | 수정 | D-40 확정·FE·BE 개발 완료: 30초 조회, 요청자별 알림 묶음, 지난 날짜 미접수 안내, 상세 패널. `GET /companies`·`GET /detail` 신규. Query 9개 구현·`_000012`~`_000015` 신규, `_000003`·`_000011` 폐지 | Claude Code |
 | 2026-12-26 | 수정 | D-41·D-43·D-44: 묶음·배차·배송 현황 이동 버튼, 상세 패널에서 상세·취소 화면으로 연결 (FE만) | Claude Code |
 | 2026-12-27 | 수정 | D-45: 유형에 매입, 상태에 판매점 확인 대기(`WAIT_SELLER`) 추가. 확인 전 매입은 접수할 수 없음(`INVALID_STATUS`) | Claude Code |
+| 2027-01-01 | 삭제 | 배송 기능 분리(D-53): Frontend·Backend 코드 삭제. 보관본은 git 태그 `delivery-split-base`. ID·Query 번호는 다시 쓰지 않음 | Claude Code |

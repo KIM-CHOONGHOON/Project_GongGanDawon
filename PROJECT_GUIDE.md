@@ -12,8 +12,8 @@
 | 회사 | **공간다원** — 웹·앱 플랫폼을 개발·배포하는 플랫폼 회사 |
 | 사업자 정보 (2026-12-21) | 상호 공간다원 · 대표 김충훈 · 사업자등록번호 199-34-01487 (일반과세자, 개업 2026-05-14) · 주소 서울특별시 서대문구 신촌로1길 90-5, 1동 1층 1호 (창천동, 수목쌈지) · 전화 031-979-3457 · 이메일 gonggandawon_corp@gmail.com. 근거: 사업자등록증명(2026-12-04 발급). 홈페이지 Footer(`Web/Dawon/src/layouts/WebUserLayout.jsx`)에 표시. 통신판매업 신고번호는 미등록(신고 시 추가) |
 | 플랫폼 | **하늘꽃송이**(장례 역경매) · **쓸고딱고**(청소 청약) · **버스탐스**(버스 임대 청약) · **온암공간갤러리**(작품 미리 걸기·구매) · **공간톡**(일정·대화 공유, 2026-12-21 미어캣에서 이름 변경). 계속 늘어날 수 있음 |
-| 중심 방향 (2027-01-01, D-50) | **여러 플랫폼의 기획·개발·유지보수를 관리하는 사내 시스템**. 플랫폼을 프로젝트로 등록해 개발 방향을 정하고, 승인된 AI 개발 프롬프트를 만듦(대분류 `PRJ`, 직원 전용). 공간톡과 홈페이지는 그대로 유지. 설계 `docs/Design/14_PRJ_MANAGEMENT.md` |
-| 이 프로젝트 | **공간다원 하나의 제품**(D-29): **공간톡**(일반 회원·직원 누구나 쓰는 대화·일정관리·배송·회원 기능) + **공간다원 홈페이지**(대분류 `HOM`: 플랫폼 홍보, 유튜브 영상, Google Play QR·링크, 앱 링크 문자 받기, 직원 전용 / 그 외 회원 기능 분리) |
+| 중심 방향 (2027-01-01, D-50) | **여러 플랫폼의 기획·개발·유지보수를 관리하는 사내 시스템**. 플랫폼을 프로젝트로 등록해 개발 방향을 정하고, 승인된 AI 개발 프롬프트를 만듦(대분류 `PRJ`, 직원 전용). 공간톡과 홈페이지는 그대로 유지하고, 배송 기능은 다른 프로젝트로 분리(D-53). 설계 `docs/Design/14_PRJ_MANAGEMENT.md` |
+| 이 프로젝트 | **공간다원 하나의 제품**(D-29): **공간톡**(일반 회원·직원 누구나 쓰는 대화·일정관리·회원 기능) + **공간다원 홈페이지**(대분류 `HOM`: 플랫폼 홍보, 유튜브 영상, Google Play QR·링크, 앱 링크 문자 받기, 직원 전용 / 그 외 회원 기능 분리) |
 | 도메인 | `gonggandawon.kr`(홈페이지)·`app.gonggandawon.kr`(로그인 후 공간톡·관리자 화면)·`api.gonggandawon.kr`(API·Socket.IO)만 사용. `meerkat.kr`은 쓰지 않음 (§8.5, D-29) |
 | 관리자·직원 전용 | 관리자 화면은 공간다원 직원(`USER_TYPE_CD='STAFF'` + `USER_ROLE_CD='ADMIN'`)만 사용. 직원만 쓰는 거래·화면은 영역 `PGM_AREA_CD`(`ADMIN`·`STAFF`)로 구분해 `PROGRAM_LIST.md` §4.14에서 따로 관리 (D-29) |
 
@@ -29,10 +29,6 @@
 | 상태·사유·증빙 | 완료 / 지연 / 미완료 상태와 사유, 사진·파일(Cloudflare R2)을 실시간 공유 |
 | 현황 요약 바 | 대화방 상단에 완료·지연·미완료·대기 건수를 고정 표시 |
 | 대시보드 | 대화방별 실시간 업무 현황 집계 |
-| **배송 요청·배차** (2026-12-20) | 소매점·도매상의 배송·반품 요청(예약·실시간, 취소)을 배송업체 관리자에게 모으고, 소매점 주소 권역별로 자동 묶음 → 관리자 조정 → 기사 배정 |
-| **매입·조회, 실시간 전달** (2026-12-27) | 구매점이 판매점에 요청하는 매입(판매점 확인 뒤 접수), 날짜별 등록 조회, 최종 받는 곳 주소 기준 분배, 담당 권역 직원 추천, 배차 정보 푸시·문자 전달, 수거·배송 증빙 사진 (D-45~D-49) |
-| **약속어·대화형 입력** (2026-12-20) | `동대문A>강남슈즈 대2 신발` 같은 약속어나 일상 대화를 분석(규칙 + Claude API)해 출발·도착·봉투 크기·수량·종류를 추출, 확인 카드로 확정 |
-| **기사 확인·실시간 현황** (2026-12-20) | 기사의 수거·배송 확인, 당일 요청·수거(대·중·소)·배송 완료(대·중·소) 실시간 집계 |
 | **팀 일정** (2026-12-20) | 대화방 개설자가 만든 팀별·일자별·시간대별 일정, 참석자·담당자별 확인·완료·증빙 |
 | **파일 보관** (2026-12-20) | 대화 내용은 계속 보존, 업로드 파일·사진은 15일 보관 후 다운로드 불가 |
 | **회원 가입·로그인** (2026-12-20) | 이메일 = ID, 휴대전화 인증 후 번호 등록, 회원번호는 내부 15자리 일련번호, 1인 최대 4대(휴대전화 2·태블릿 1·PC 1) 항상 로그인 유지 |
@@ -40,6 +36,8 @@
 | **초대·친구** (2026-12-20) | 회원이 자기 휴대폰 문자로 초대 코드 공유, **서로 친구로 허락한 회원끼리만** 개인 대화방 개설·대화 |
 
 ### 1.2 배송·팀 일정 확장 (2026-12-20) — 설계서 `docs/Design/`
+
+> **2027-01-01 배송 분리(D-53)**: 아래 표의 배송 내용(대상 사용자·업체 단위 분리·화면 위치·상태 흐름·묶음·문구 분석·실시간·배송 파일·약속어)은 기록용입니다. 배송 기능은 다른 프로젝트에서 개발하고, 이 저장소의 코드는 삭제했습니다(git 태그 `delivery-split-base`). DB 테이블은 남겨 두었습니다.
 
 | 항목 | 요약 | 설계 문서 |
 |---|---|---|
@@ -103,14 +101,14 @@ Project_GongGanDawon/
 │  └─ App/                       # App 거래별 MD
 │     └─ Dawon/                  # A_Dawon_*
 ├─ Web/                          # React Web — 화면(FE)만 (폴더 생성 2026-12-21, 코드 예정)
-│  └─ Dawon/                     # 공간다원 Web (홈페이지·가입·로그인·공간톡(대화·일정·배송·회원)·관리자)
+│  └─ Dawon/                     # 공간다원 Web (홈페이지·가입·로그인·공간톡(대화·일정·회원)·관리자)
 │  │  ├─ src/
 │  │  │  ├─ pages/user/{대}/{FE_ID}.jsx     # Web 일반 사용자 (Root 01~50)
 │  │  │  ├─ pages/admin/{대}/{FE_ID}.jsx    # Web 관리자 (Root 51~99)
 │  │  │  ├─ api/{FE_ID}.api.js
 │  │  │  ├─ api/http.js          # 공통 API 호출기 (응답 형식·오류 코드·토큰 첨부, 공통 인프라)
 │  │  │  ├─ router/              # 라우트 설정 (공통 인프라, 관리자 경로 가드 포함)
-│  │  │  ├─ layouts/             # WebUserLayout, WebAdminLayout (공통 인프라)
+│  │  │  ├─ layouts/             # WebUserLayout, WebAdminLayout, StaffSlots(직원 화면별 자리) (공통 인프라)
 │  │  │  ├─ components/common/   # 공통 UI (버튼, 카드, 상태 배지, 요약 바, 표, 페이지네이션, 모달)
 │  │  │  ├─ socket/socketClient.js # 공통 소켓 클라이언트
 │  │  │  └─ styles/tokens.css    # 디자인 토큰 (DESIGN_SYSTEM.md §1)
@@ -130,15 +128,8 @@ Project_GongGanDawon/
       │  ├─ message.js           # 공통 메시지 — TB_MESSAGE_MASTER 읽기 (2027-01-01 D-51)
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
-      │  ├─ dlv/promiseParser.js # 배송 약속어 규칙 분석기 (DB 없는 순수 함수, 2026-12-25 D-33)
-      │  ├─ dlv/photo.js         # 배송 증빙 사진 가공·저장 (로컬 저장소, 2026-12-27 D-47)
-      │  ├─ dlv/dlvNotifier.js   # 배송 정보 전달 — 푸시 → 문자 → 이력 (2026-12-27 D-49)
-      │  ├─ push/webPush.js      # 웹 푸시 발송 어댑터 (VAPID, 2026-12-27 D-49)
-      │  ├─ geo/geocoder.js      # 주소 → 좌표 어댑터 (카카오 로컬, 공급자 교체 가능, 2026-12-27 D-48)
-      │  ├─ ai/dlvParser.js      # 배송 문구 AI 분석 어댑터 (Claude API)
       │  └─ ai/bizDocParser.js   # 사업자등록증 항목 추출 어댑터 (Claude API 구조화 출력, 회원 동의 시만, 2026-12-25 D-34)
-      ├─ batch/fileExpireBatch.js # 파일 만료 배치 — 배송 사진 구현(매시, 2026-12-27 D-47), 대화·업무 파일은 R2 연결 때
-      ├─ batch/geoFillBatch.js   # 거래처·권역 좌표 채우기 (주소 저장 직후 + 매시, 2026-12-27 D-48)
+      ├─ batch/fileExpireBatch.js # 파일 만료 배치 — 대화·업무 파일, R2 연결 때 구현
       ├─ batch/authCleanupBatch.js # 인증번호·만료 세션·비밀번호 이력 보관 기간 정리
       ├─ batch/siteKeyExpireBatch.js # 사이트 키 만료 알림·만료 처리 (매일)
       ├─ common/botGuard.js      # 공개 API 봇 확인 (Cloudflare Turnstile, 홈페이지 문자 받기)
@@ -150,11 +141,11 @@ Project_GongGanDawon/
 
 **Frontend 골격 — Web/Dawon (2026-12-21)**: Vite + React 19 + React Router 7. `package.json`·`vite.config.js`(개발 중 `/api` → Node.js 서버 프록시)·`index.html`·`.env.example`(공개 값 `VITE_*`만)·`.npmrc`(공식 npm 레지스트리), `src/main.jsx`, `src/router/`(경로·관리자 가드·로그인 상태 `useAuth.js` — Access 토큰 메모리 보관·`/refresh`로 복원, 2026-12-23), `src/styles/`(`tokens.css`·`base.css`, 글꼴은 npm `pretendard`), `src/layouts/`(`WebUserLayout` 홈페이지 헤더 메뉴, `WebAdminLayout` 이 앱의 관리자 메뉴), `src/components/common/`(로고·버튼·카드·칩·모달·슬라이드 패널·빈 상태·Turnstile), `src/api/http.js`, `public/brand/`(로고 가공본·파비콘). 화면 파일이 없는 경로는 "준비 중" 자리표시. 로그인 후 헤더·직원 상단 바의 "받은 초대" 링크(`W_Dawon_MBR_INV_LST_020100`, 2026-12-25). 로그인 상태 보관·401 자동 갱신(`api/http.js`)·헤더 로그아웃은 로그인 화면(`W_Dawon_AUT_LGN_DTL_020000`) 작업 때 구현했습니다(2026-12-23). `pgmAuth[]` 메뉴(대분류·중분류·화면 3단계 메뉴 데이터 `layouts/staffMenu.js`, 직원 가드 `router/StaffGuard.jsx`, `WebAdminLayout` 사이드바·로그아웃)는 직원 전용 홈(`W_Dawon_HOM_STF_DSH_030000`) 작업 때 구현했습니다(2026-12-25). 소켓 클라이언트 `src/socket/socketClient.js`(연결 하나, 토큰 만료·세션 종료 시 갱신 후 다시 접속, 로그아웃 때 끊음, 연결 상태 `useSocketStatus`)는 대화 화면 작업 때 구현했습니다(2026-12-25, D-32). `App/Dawon` 골격은 다음 순서입니다(Web/Dawon 하나에 공간톡·관리자 화면을 함께 둡니다, D-29).
 
-**Backend 골격 (2026-12-21)**: Node.js 22 + Express 5 + mysql2, ESM(`"type": "module"`). `backend/package.json`·`.npmrc`(공식 npm 레지스트리), `src/server.js`(DB 연결 확인 후 시작, `PORT` 기본 4000), `src/app.js`(CORS·JSON 100kb·`trust proxy` loopback, **`src/routes` 아래 `Route_*.js`를 찾아 자동 등록** — 각 Route 파일이 `basePath`·`router`를 export하므로 공통 파일을 고치지 않고 화면을 추가), `src/common/`(`env.js` 환경 변수, `db.js` 연결 풀·트랜잭션(동시 변경 재시도 `withTransactionRetry`, 2026-12-26), `response.js` 공통 응답·`AppError`·오류 처리, `idGenerator.js` 채번(테이블별 규칙 등록, 그룹ID `TB_MEMBER_GROUP`·메시지ID `TB_CHAT_MSG` 2026-12-25, 배송 묶음ID `TB_DLV_GROUP` 2026-12-26), `crypto.js` 검색 해시·AES-256-GCM·Argon2id·인증번호·토큰(2026-12-23)·마스킹 `maskEmail`·`maskMobile`·`maskEncrypted`(2026-12-25), `auth.js` Access JWT(`utp` 클레임)·Refresh 쿠키 설정·읽기·삭제·`requireAuth`(JWT + 세션·회원 ACTIVE)(2026-12-23)·`requirePgmAuth(pgmId)`(화면 권한, DENY 우선·행 없으면 `4030`, 요청마다 DB 판정 — 2026-12-25 직원 전용 홈 작업 때, `pgmAuthVer` 캐시는 추후)·`requireAdmin`(DB `USER_ROLE_CD='ADMIN'` 그리고 `USER_TYPE_CD='STAFF'`, 아니면 `4030 ADMIN_ONLY` — 2026-12-25 직원 등록·권한 화면 작업 때), `rateLimit.js` 메모리 요청 한도(2026-12-23, 서버 1대 전제), `storage.js` 저장소 밖 이미지 파일 확인(`STORAGE_ROOT` 안만), `botGuard.js` Turnstile, `symbol.js` 공간톡 심볼 공개 이미지 경로 `/api/common/dawon/symbol/{SYMBOL_CD}`(`app.js`가 등록, 모든 화면 공통)·이미지 형식 확인·투명 배경 가공·저장(2026-12-25, D-31), `sms/smsSender.js` 알리고 — 키가 없으면 발송·확인하지 않고 `NOT_CONFIGURED`). 실행 `cd backend && npm start`(개발 `npm run dev`). 첫 BE: `W_Dawon_HOM_PLT_LST_010000`. R2는 해당 화면 작업 때 추가합니다. 배치는 `server.js`가 시작 1분 뒤와 매시 실행합니다(배송 사진 정리·좌표 채우기, 2026-12-27). 관리자 화면 공통 UI(사유 입력 모달 `ReasonModal`·페이지네이션·권한 칩 `AuthChip`·표·검색 바 스타일 `AdminPage.module.css`)는 `Web/Dawon/src/components/common/`에 있습니다(2026-12-25). 패키지: `@node-rs/argon2`(비밀번호), `jsonwebtoken`(JWT) — 2026-12-23, `multer`(관리 화면 이미지 업로드, 메모리만)·`sharp`(이미지 가공) — 2026-12-25, `socket.io`(소켓 서버) — 2026-12-25, `web-push`(웹 푸시) — 2026-12-27. 소켓 서버 `src/socket/socketServer.js`(2026-12-25, D-32): 경로 `/api/socket.io`, 접속 때 Access JWT·세션·회원 ACTIVE 확인(`common/auth.js` `verifyAccessToken`), 개인·세션·회원 구분 채널 자동 입장, 화면 BE가 채널(WEB·APP)+이벤트로 처리기를 등록(`registerSocketHandler`), 이벤트 10초 30건 한도, 1분마다 세션 재확인, 커밋 뒤 `emitToUser`·`emitToRoom`. 프론트엔드 `api/http.js`는 `FormData` 업로드와 로그인 필요 이미지 `http.blob()`을 지원(2026-12-25)
+**Backend 골격 (2026-12-21)**: Node.js 22 + Express 5 + mysql2, ESM(`"type": "module"`). `backend/package.json`·`.npmrc`(공식 npm 레지스트리), `src/server.js`(DB 연결 확인 후 시작, `PORT` 기본 4000), `src/app.js`(CORS·JSON 100kb·`trust proxy` loopback, **`src/routes` 아래 `Route_*.js`를 찾아 자동 등록** — 각 Route 파일이 `basePath`·`router`를 export하므로 공통 파일을 고치지 않고 화면을 추가), `src/common/`(`env.js` 환경 변수, `db.js` 연결 풀·트랜잭션(동시 변경 재시도 `withTransactionRetry`, 2026-12-26), `response.js` 공통 응답·`AppError`·오류 처리, `idGenerator.js` 채번(테이블별 규칙 등록, 그룹ID `TB_MEMBER_GROUP`·메시지ID `TB_CHAT_MSG` 2026-12-25), `crypto.js` 검색 해시·AES-256-GCM·Argon2id·인증번호·토큰(2026-12-23)·마스킹 `maskEmail`·`maskMobile`·`maskEncrypted`(2026-12-25), `auth.js` Access JWT(`utp` 클레임)·Refresh 쿠키 설정·읽기·삭제·`requireAuth`(JWT + 세션·회원 ACTIVE)(2026-12-23)·`requirePgmAuth(pgmId)`(화면 권한, DENY 우선·행 없으면 `4030`, 요청마다 DB 판정 — 2026-12-25 직원 전용 홈 작업 때, `pgmAuthVer` 캐시는 추후)·`requireAdmin`(DB `USER_ROLE_CD='ADMIN'` 그리고 `USER_TYPE_CD='STAFF'`, 아니면 `4030 ADMIN_ONLY` — 2026-12-25 직원 등록·권한 화면 작업 때), `rateLimit.js` 메모리 요청 한도(2026-12-23, 서버 1대 전제), `storage.js` 저장소 밖 이미지 파일 확인(`STORAGE_ROOT` 안만), `botGuard.js` Turnstile, `symbol.js` 공간톡 심볼 공개 이미지 경로 `/api/common/dawon/symbol/{SYMBOL_CD}`(`app.js`가 등록, 모든 화면 공통)·이미지 형식 확인·투명 배경 가공·저장(2026-12-25, D-31), `sms/smsSender.js` 알리고 — 키가 없으면 발송·확인하지 않고 `NOT_CONFIGURED`). 실행 `cd backend && npm start`(개발 `npm run dev`). 첫 BE: `W_Dawon_HOM_PLT_LST_010000`. R2는 해당 화면 작업 때 추가합니다. 배치는 아직 없습니다(배송 사진·좌표 배치는 D-53으로 삭제). 관리자 화면 공통 UI(사유 입력 모달 `ReasonModal`·페이지네이션·권한 칩 `AuthChip`·표·검색 바 스타일 `AdminPage.module.css`)는 `Web/Dawon/src/components/common/`에 있습니다(2026-12-25). 패키지: `@node-rs/argon2`(비밀번호), `jsonwebtoken`(JWT) — 2026-12-23, `multer`(관리 화면 이미지 업로드, 메모리만)·`sharp`(이미지 가공) — 2026-12-25, `socket.io`(소켓 서버) — 2026-12-25. 소켓 서버 `src/socket/socketServer.js`(2026-12-25, D-32): 경로 `/api/socket.io`, 접속 때 Access JWT·세션·회원 ACTIVE 확인(`common/auth.js` `verifyAccessToken`), 개인·세션·회원 구분 채널 자동 입장, 화면 BE가 채널(WEB·APP)+이벤트로 처리기를 등록(`registerSocketHandler`), 이벤트 10초 30건 한도, 1분마다 세션 재확인, 커밋 뒤 `emitToUser`·`emitToRoom`. 프론트엔드 `api/http.js`는 `FormData` 업로드와 로그인 필요 이미지 `http.blob()`을 지원(2026-12-25)
 
-**Web 푸시 서비스 워커 (2026-12-27, D-49)**: `Web/Dawon/public/sw.js`는 배송 알림을 받아 보여 주고 누르면 기사 배차 목록을 엽니다. 화면 저장(오프라인) 기능은 없습니다.
+**Web 푸시 (2027-01-01)**: 배송 알림용 서비스 워커(`sw.js`)와 `web-push`는 배송 분리(D-53)로 삭제했습니다.
 
-**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `public/brand/`, 프론트엔드 `api/http.js`(공통 API 호출기), `common/`(geo·ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 프론트엔드 공통 인프라는 앱 2개(`Web/Dawon`·`App/Dawon`)가 각자 `src/`에 두고, 같은 앱 안에서만 공유합니다(디자인 토큰 값의 원본은 `DESIGN_SYSTEM.md`). 업무 로직은 공통 모듈에 넣지 않습니다.
+**격리 원칙의 예외(공통 인프라)**: 위 `router/`, `layouts/`, `components/common`, `socket/`, `styles/`, `public/brand/`, 프론트엔드 `api/http.js`(공통 API 호출기), `common/`(ai 어댑터 포함), `r2/`, `batch/` 만 여러 ID 영역에서 공유할 수 있습니다. 프론트엔드 공통 인프라는 앱 2개(`Web/Dawon`·`App/Dawon`)가 각자 `src/`에 두고, 같은 앱 안에서만 공유합니다(디자인 토큰 값의 원본은 `DESIGN_SYSTEM.md`). 업무 로직은 공통 모듈에 넣지 않습니다.
 
 **공간다원 로고 (2026-12-21)**: 로고 전체(가로형)는 모든 WEB 페이지·모달·슬라이드 패널의 왼쪽 위에 상시 고정하며 `layouts/`·`components/common`(모달·슬라이드 패널)에서만 구현합니다. 로고만(정사각 인장)은 파비콘·정사각 자리에 씁니다. 원본은 `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo`(§8.6), 크기·가공 규칙은 `DESIGN_SYSTEM.md` §5.1.
 
@@ -199,7 +190,7 @@ Project_GongGanDawon/
 |---|---|---|---|---|---|
 | 채널 | `W` | Web (React Web) | – | `Web/{제품}/` | `web` |
 | 채널 | `A` | App (React App) | – | `App/{제품}/` | `app` |
-| 제품 | `Dawon` | 공간다원 — 프로젝트 관리·홈페이지·통합 계정·시스템 관리 + 공간톡 기능(대화·일정·배송·회원) | `PRJ`, `HOM`, `AUT`, `SYS`, `CHT`, `TSK`, `DLV`, `MBR` | `Dawon` | `dawon` |
+| 제품 | `Dawon` | 공간다원 — 프로젝트 관리·홈페이지·통합 계정·시스템 관리 + 공간톡 기능(대화·일정·회원) | `PRJ`, `HOM`, `AUT`, `SYS`, `CHT`, `TSK`, `MBR` | `Dawon` | `dawon` |
 
 - 제품은 **공간다원(`Dawon`) 하나**입니다(D-29). 새 대분류를 만들 때도 제품은 `Dawon`이고, 대분류를 이 표에 먼저 추가합니다. 대·중·소분류는 영문 대문자 3자리입니다.
 - 2026-12-21 미어캣 제품(`MeerKat`) 78개 ID를 공간다원(`Dawon`)으로 다시 채번했습니다(대분류·일련번호 유지, D-29). 대응표는 `PROGRAM_LIST.md` §10입니다. `_MeerKat_` 형식은 다시 쓰지 않습니다.
@@ -237,7 +228,7 @@ Project_GongGanDawon/
 | `TSK` | 일정·약속·업무 | `SHR` | 공유 | `DTL` | 상세 |
 | `SYS` | 시스템 (2026-12-21, 관리자 전용) | `STS` | 상태 | `DSH` | 대시보드 |
 | `AUT` | 인증 (2026-12-20) | `LGN` | 로그인 | `UPD` / `DEL` / `POP` | 수정 / 삭제 / 팝업 |
-| `DLV` | 배송 (2026-12-20) | `PRT` | 거래처 | `MNG` | 관리(조정·배정 등 복합 편집) |
+| `DLV` | 배송 (2026-12-20, 2027-01-01 삭제 D-53) | `PRT` | 거래처 | `MNG` | 관리(조정·배정 등 복합 편집) |
 |  |  | `DRV` | 기사 |  |  |
 |  |  | `REQ` | 배송 요청 |  |  |
 |  |  | `WRK` | 기사 업무 |  |  |
@@ -285,8 +276,7 @@ Project_GongGanDawon/
 - 응답: `{ "success": boolean, "code": "0000", "message": string, "data": object }`
 - 공통 코드: `0000` 성공 / `4000` 입력 오류 / `4010` 인증 실패 / `4030` 권한 없음 / `4040` 데이터 없음 / `4090` 중복 / `5000` 서버 오류
 - 날짜 형식: `YYYY-MM-DD HH:mm:ss` (KST)
-- 배송 API: 요청 헤더 `X-Company-Id`(현재 업체) + `requireCompanyRole(roles)` 또는 `requirePartnerMember`. 모든 배송 Query는 검증된 `COMPANY_ID`로 조건을 겁니다.
-- 동시 변경: 배송 요청·묶음 변경 API는 `versionNo`를 받아 다르면 `4090` + 최신 상태를 반환합니다.
+- 동시 변경: 동시에 고칠 수 있는 자료(프로젝트 등)의 변경 API는 `versionNo`를 받아 다르면 `4090` + 최신 상태를 반환합니다.
 - 화면 권한(2026-12-21, D-24): 모든 Route는 자기 FE 화면 ID로 `requirePgmAuth(pgmId)`를 적용합니다(공개 `AUT`·`HOM` 홈·상세 제외). 판정은 회원별 예외 + 회원 구분 권한, **DENY 우선, 행이 없으면 차단**(`4030`). 업무 규칙(업체 역할·친구·소속 수락)은 Service가 그대로 확인합니다. 관리자 API는 `requireAdmin` + `USER_TYPE_CD='STAFF'`.
 - 메시지(2027-01-01, D-51): 새로 만드는 BE의 오류·안내 문구는 `common/message.js`(`msg`·`msgError`·`badInput`)로 `TB_MESSAGE_MASTER`에서 읽고, 메시지 코드를 `data.detailCd`로 내려 줍니다. 단위 시험은 `backend/test/*.test.js`, 실행 `npm test`.
 
@@ -296,7 +286,6 @@ Project_GongGanDawon/
 - DB 저장 성공 후 emit. 연결 시 JWT 검증, 입장 시 참여자 검증
 
 - 관리자 화면은 대화방 소켓 채널에 입장하지 않습니다. 실시간 갱신이 필요하면 폴링을 씁니다.
-- 업체 채널 `company:{COMPANY_ID}`: 배송업체 사장·관리자만 입장. (2026-12-26 D-44: 아직 만들지 않음 — 배송 화면은 30초 폴링) 이벤트 `dlv:requested`·`dlv:status`·`dlv:canceled`·`dlv:assigned`·`dlv:group-updated`·`dlv:stats`(1초 디바운스)·`dlv:parse-card`
 - 팀 일정 이벤트(대화방 채널): `team:updated`, `task:member-status`
 - 권한 이벤트(2026-12-21): `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`) — 공통 레이아웃이 받아 토큰 갱신으로 허용 화면 목록을 다시 받음
 - 인증·친구 이벤트: `auth:logout`(채널 `session:{SESSION_ID}`, 강제 로그아웃·비밀번호 변경), `friend:requested`·`friend:accepted`·`friend:removed`(채널 `user:{USER_ID}`)
@@ -307,8 +296,7 @@ Project_GongGanDawon/
 |---|---|
 | 대화 내용 | 메시지 본문은 삭제하지 않고 계속 조회 가능 |
 | 대화·업무 파일 | `TB_COMM_FILE`, 업로드 후 **15일** 보관. 이후 `EXPIRED`로 바뀌고 다운로드 불가 |
-| 배송 파일 | `TB_DLV_FILE`, 업체 설정 보관 일수(기본 15일, 1~90일). R2가 아니라 로컬 저장소 `shipping`에 저장(2026-12-27, D-47) |
-| 만료 처리 | 다운로드 전 만료 확인 + 매시 만료 배치 + R2 수명 주기 규칙(`comm/` 16일). 배송 사진은 배치가 저장 파일을 직접 지움 |
+| 만료 처리 | 다운로드 전 만료 확인 + 매시 만료 배치 + R2 수명 주기 규칙(`comm/` 16일). |
 | 기존 테이블 | `TB_TASK_FILE`은 2026-12-20 삭제(F-05). 업무 증빙·대화 첨부는 `TB_COMM_FILE` |
 
 ## 8.3 회원·개인정보 보호 원칙 (2026-12-20, 설계: `docs/Design/10_AUTH_MEMBER.md`)
@@ -363,10 +351,9 @@ Project_GongGanDawon/
 | 공간톡 심볼 | `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\공간톡_심볼.webp` | 공간톡 마스코트·앱 아이콘 원본 (`DESIGN_SYSTEM.md` §5, D-29). 웹용 가공본은 `Web/Dawon/public/brand/`. `C:\GongGanDaWon_Storage\meerkat` 폴더는 2026-12-21 삭제 |
 | 공간톡 상황 심볼 (2026-12-25) | `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\무언.png`, `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\무화면.png`, `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo\않돼.png` | 대화 없음·거래 화면 없음·안돼(경고) 심볼 원본 (2048×2048, `DESIGN_SYSTEM.md` §5.2, D-30). 웹용 가공본은 `Web/Dawon/public/brand/gonggantalk-no-talk.png`·`gonggantalk-no-screen.png`·`gonggantalk-no-way.png` |
 | 공간톡 심볼 관리 저장 폴더 (2026-12-25) | `C:\GongGanDaWon_Storage\gonggandawon\Article\Symbol\{SYMBOL_ID}` | `TB_SYMBOL` 심볼별 원본(`{SYMBOL_ID}_ORG.{png\|webp}`)·웹용 가공본(`{SYMBOL_ID}_WEB.png`). 관리 화면 `W_Dawon_SYS_SYM_MNG_530000`이 저장·교체, 공개 경로가 읽어 전달(D-31). `Article\Logo`의 원본은 최초 등록용 |
-| 배송 증빙 사진 (2026-12-27, D-47) | `C:\GongGanDaWon_Storage\shipping\{COMPANY_ID}\{배송일자 YYYYMMDD}` | 수거·배송 확인 사진(`{임의 이름}.jpg`, `TB_DLV_FILE`). 폴더는 서버가 만들고, 보관 기간이 지나면 배치가 파일을 지움. **서버 디스크에만 있으므로 백업은 운영자가 준비**, 남은 공간 1GB 미만이면 사진을 받지 않음 |
 
 - 저장소 폴더는 개발 PC의 원본 보관 위치입니다. 저장소(git)에 넣지 않고, 화면에 쓰는 가공본만 각 앱의 `public/brand/`에 둡니다.
-- 서비스 운영 중 사용자가 올리는 파일은 기존대로 Cloudflare R2(§8.2)에 둡니다(배송 증빙 사진과 사업자등록증은 저장소 폴더).
+- 서비스 운영 중 사용자가 올리는 파일은 기존대로 Cloudflare R2(§8.2)에 둡니다(사업자등록증은 저장소 폴더).
 
 ## 8.1 관리자 운영 원칙
 
@@ -386,10 +373,7 @@ Project_GongGanDawon/
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | 인증 |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare R2 |
 | `CORS_ORIGIN`, `PORT` | 서버 설정 |
-| `GEO_PROVIDER`, `GEO_API_KEY` | 주소 → 좌표 변환 (`KAKAO`, 카카오 로컬 REST API 키). 없으면 좌표 없이 권역·직접 조정으로 동작(D-48) |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | 배송 알림 웹 푸시(D-49). 서버마다 새로 만들고 바꾸면 기존 구독이 모두 끊김. `VAPID_PRIVATE_KEY`는 비밀 값 |
-| `WEB_BASE_URL` | 배송 문자에 넣을 화면 주소 (운영 `https://app.gonggandawon.kr`, 비밀 값 아님) |
-| `ANTHROPIC_API_KEY`, `DLV_PARSER_MODEL` | 배송 문구 AI 분석 (기본 모델 `claude-opus-5-5`) |
+| `ANTHROPIC_API_KEY`, `BIZ_DOC_PARSER_MODEL` | 사업자등록증 AI 읽기 (기본 모델 `claude-opus-5-5`) |
 | `USER_DATA_ENC_KEY`, `USER_DATA_HASH_KEY`, `PWD_PEPPER` | 개인정보 암호화 키·검색 해시 키·비밀번호 페퍼 (운영은 KMS 보관 권장) |
 | `SMS_PROVIDER`(=`ALIGO`), `SMS_API_KEY`, `SMS_USER_ID`, `SMS_SENDER_NO` | 휴대전화 인증번호·앱 링크 문자 발송 (알리고 API 키·계정 ID·사전 등록 발신번호) |
 | `SMS_TEST_MODE` | 알리고 테스트 모드 (`Y`: 실제 발송 없음·요금 없음 / `N`: 실제 발송, 2026-12-23). 비밀 값 아님 |
@@ -412,10 +396,9 @@ Project_GongGanDawon/
 | 마스코트 최종 이름 | 공간톡 심볼(言 말풍선) 이미지는 확정(D-29), 부를 이름은 미정 |
 | APP 네이티브 래핑 방식 | 미정 (PWA 우선) |
 | 배송·팀 일정 거래별 MD 42개 | 2026-12-20 작성 완료 (Query 355개, `PROGRAM_LIST.md` §5.5~5.7·§6.5~6.7). `requireCompanyRole`(승인 대기 예외 포함)은 2026-12-26 구현(D-35). 남은 것: 관리자 사이드바 "배송 관리" 메뉴(공통 인프라) |
-| 기존 ID 후속 수정 F-01~F-06 | 2026-12-20 거래별 MD 반영 완료(13개, Query 합계 841개), `TB_TASK_FILE` 삭제. 남은 것: 공통 인프라 구현(`fileExpireBatch.js`, R2 수명 주기, `common/ai/dlvParser.js`) |
 | AI 분석 비용 상한, 거래처 셀프 가입 | 미정 (`docs/Design/09_EXTENSION_ROADMAP.md` §5) |
 | 프로젝트 관리 (2027-01-01) | WEB 4개 화면 개발 완료. 남은 것: 직원 관리자 2명 이상 지정(본인 요청은 본인이 승인 불가), 메시지 관리 화면, 기존 화면 문구를 `TB_MESSAGE_MASTER`로 이전 |
-| 배송 분배·알림 운영 준비 (2026-12-27) | 카카오 로컬 API 키 등록, 운영 서버 HTTPS(푸시 필수), 배송 사진 폴더 백업, 배송 문자 발송 여부·한도 결정, 푸시·문자의 개인정보 처리 위탁 고지 확인 |
+| 배송 이관 (2027-01-01, D-53) | 새 프로젝트가 정해지면 git 태그 `delivery-split-base`의 코드와 `TB_DLV_*` 데이터를 넘기고, 그 뒤 이 DB의 테이블 삭제 여부를 결정(별도 승인) |
 | 회원·친구 후속 수정 F-07~F-13 | 2026-12-20 거래별 MD 반영 완료(기존 44개 수정 + 신규 3개, Query 합계 779개). F-14 소속 수락 조건 보완도 반영 완료(18개). 남은 것: F-01~F-06 (`09_EXTENSION_ROADMAP.md` §4) |
 | 문자 발송·운영 DB 이관 | 문자 발송 업체 알리고 확정(발신번호·서버 IP 등록, 처리 위탁 고지 남음). 회원번호·암호화 컬럼 이관 스크립트 (별도 승인) |
 | 메일 발송·회원 탈퇴 | 비밀번호 변경·번호 해제 안내 메일 어댑터 미정(현재 알림·푸시), 회원 탈퇴 화면 미채번 |

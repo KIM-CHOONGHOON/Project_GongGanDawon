@@ -15,6 +15,11 @@
   display: inline-flex; align-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill);
   background: var(--color-text); color: var(--color-card); font: var(--font-micro);
 }
+/* 화면별 자리 (StaffSlots.jsx, D-54) — 비어 있으면 보이지 않음 */
+.rail { flex: 0 0 auto; max-height: 60vh; overflow-y: auto; padding: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.rail:empty, .tools:empty { display: none; }
+.tools { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2); }
+
 .nav { flex: 1; overflow-y: auto; padding: var(--space-3) var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); }
 
 .catButton {
@@ -48,6 +53,7 @@
 }
 .titleBox { flex: 1; min-width: 0; }
 .crumb { font: var(--font-micro); color: var(--color-text-60); }
+.crumb, .pageTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pageTitle { font: var(--font-h2); }
 .userName { font: var(--font-body-strong); }
 .logout {
@@ -56,4 +62,9 @@
   background: transparent; color: var(--color-primary); font: var(--font-body-strong); cursor: pointer;
 }
 .logout:hover { text-decoration: underline; }
+.userName, .logout { white-space: nowrap; }
+/* 좁은 화면에서 화면별 버튼이 있으면 개인 메뉴를 접어 제목 자리를 남김 (다른 직원 화면에는 그대로 보임) */
+@media (max-width: 1279px) {
+  .tools:not(:empty) ~ .roleBadge, .tools:not(:empty) ~ a { display: none; }
+}
 .main { flex: 1; padding: var(--space-6); }

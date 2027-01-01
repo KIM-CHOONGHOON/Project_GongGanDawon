@@ -41,7 +41,7 @@ router.get('/', async (req, res) => {
   const filter = {
     channelCd: pick(q.channelCd, ['APP', 'WEB'], 'channelCd'),
     areaCd: pick(q.areaCd, ['USER', 'ADMIN', 'STAFF'], 'areaCd'),
-    lrgCd: pick(q.lrgCd, ['HOM', 'AUT', 'SYS', 'CHT', 'TSK', 'DLV', 'MBR'], 'lrgCd'),
+    lrgCd: pick(q.lrgCd, ['PRJ', 'HOM', 'AUT', 'SYS', 'CHT', 'TSK', 'MBR'], 'lrgCd'),
     keyword,
     unassignedYn: pick(q.unassignedYn, ['Y', 'N'], 'unassignedYn') || 'N',
   };

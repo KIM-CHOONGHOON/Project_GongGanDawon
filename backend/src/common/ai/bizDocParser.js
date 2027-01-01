@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema';
 import './../env.js';
 
-const MODEL = process.env.BIZ_DOC_PARSER_MODEL || process.env.DLV_PARSER_MODEL || 'claude-opus-5-5';
+const MODEL = process.env.BIZ_DOC_PARSER_MODEL || 'claude-opus-5-5';
 const MEDIA_TYPE = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf' };
 
 const SCHEMA = {

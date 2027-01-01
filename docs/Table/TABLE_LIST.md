@@ -2,6 +2,7 @@
 
 > DDL 원본: `docs/Table/CREATE_TABLES.sql` / DBMS: MySQL 8.0, MariaDB 10.6+ / InnoDB, utf8mb4_unicode_ci
 > 최초 작성: 2026-12-20 · 테이블 **54종** (2027-01-01 공통 메시지·프로젝트 관리 6종 추가, 2026-12-27 배송 `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2종 추가, 2026-12-25 공간톡 심볼 `TB_SYMBOL` 1종 추가, 기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
+> **2027-01-01 배송 분리(D-53)**: `TB_DLV_*` 16종과 `TB_CHAT_ROOM.DLV_COMPANY_ID`, 배송 공통 코드는 구조와 데이터를 그대로 남겨 두지만 이 프로젝트의 코드는 더 이상 쓰지 않습니다(다른 프로젝트로 이관할 때까지 보관, 물리 삭제는 별도 승인).
 
 ## 1. 테이블 목록
 
@@ -361,3 +362,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-26 | 배송업체 승인·정지(D-36): `TB_DLV_COMPANY` 상태 사유 컬럼 3개 추가 (46종 유지) | Claude Code |
 | 2026-12-27 | 매입·담당 권역·증빙 사진·좌표·알림 전달(D-45~D-49): `TB_DLV_ZONE_MBR`(48)·`TB_DLV_NOTI_LOG`(49) 신규 → 48종, `TB_DLV_FILE` 저장 방식 변경, 컬럼 6개 추가, 공통 코드 2건·키워드 3건 | Claude Code |
 | 2027-01-01 | 공통 메시지·프로젝트 관리(D-50~D-52): `TB_MESSAGE_MASTER`·`TB_PRJ`·`TB_PRJ_DOMAIN`·`TB_PRJ_GATE`·`TB_PRJ_PROMPT`·`TB_PRJ_APPR` 신규(50~55) → 54종, 공통 코드 13그룹·43건, 메시지 28건 | Claude Code |
+| 2027-01-01 | 배송 분리(D-53): 테이블·데이터 변경 없음(54종 유지). `TB_PGM_MGMT`의 `DLV` 프로그램 72행 `PGM_STS_CD` = `DELETED` | Claude Code |

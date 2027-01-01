@@ -9,7 +9,6 @@ import {
   IconLock,
   IconMessages,
   IconCalendarCheck,
-  IconTruck,
   IconWorld,
   IconSettings,
   IconFolderCode,
@@ -17,7 +16,7 @@ import {
 import { PROJECT_PATH, PROJECT_REG_PATH, PROMPT_WIZARD_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 
 const A = (pgmId, label) => {
-  // W_Dawon_DLV_REQ_LST_530000 → /web/admin/dawon/dlv/req/lst/530000
+  // W_Dawon_CHT_ROM_LST_510000 → /web/admin/dawon/cht/rom/lst/510000
   const [, , lrg, mid, sml, seq] = pgmId.split('_');
   return { pgmId, label, area: 'ADMIN', path: `/web/admin/dawon/${lrg}/${mid}/${sml}/${seq}`.toLowerCase() };
 };
@@ -76,18 +75,6 @@ export const STAFF_MENU = [
       { label: '업무 배정', items: [A('W_Dawon_TSK_SHR_REG_510000', '관리자 업무 배정 등록')] },
       { label: '업무 상태', items: [A('W_Dawon_TSK_STS_REG_510200', '업무 상태 이력·증빙 관리'), A('W_Dawon_TSK_STS_DSH_520000', '전체 업무 현황 대시보드')] },
       { label: '팀·일정', items: [A('W_Dawon_TSK_TEM_REG_530000', '전체 팀 관리'), A('W_Dawon_TSK_CAL_LST_540000', '전체 팀 일정 현황')] },
-    ],
-  },
-  {
-    id: 'delivery', label: '배송 관리', Icon: IconTruck,
-    groups: [
-      { label: '업체', items: [A('W_Dawon_DLV_CMP_REG_570000', '배송업체 승인·정지 관리')] },
-      { label: '거래처', items: [A('W_Dawon_DLV_PRT_LST_510000', '전체 거래처 조회'), A('W_Dawon_DLV_PRT_REG_510100', '거래처 정보 정정')] },
-      { label: '기사', items: [A('W_Dawon_DLV_DRV_LST_520000', '전체 기사 조회'), A('W_Dawon_DLV_DRV_REG_520100', '기사 소속·상태 정정')] },
-      { label: '배송 요청', items: [A('W_Dawon_DLV_REQ_LST_530000', '전체 배송 요청 조회'), A('W_Dawon_DLV_REQ_REG_530100', '배송 요청 장애 대응 대리 등록'), A('W_Dawon_DLV_REQ_DTL_530200', '배송 요청 이력·강제 취소')] },
-      { label: '묶음·배차', items: [A('W_Dawon_DLV_GRP_MNG_540000', '전체 묶음·배차 현황')] },
-      { label: '기사 처리', items: [A('W_Dawon_DLV_WRK_LST_560000', '기사 처리 이력 조회'), A('W_Dawon_DLV_WRK_REG_560100', '기사 확인 정정')] },
-      { label: '현황', items: [A('W_Dawon_DLV_STS_DSH_550000', '전체 업체 배송 현황 대시보드')] },
     ],
   },
   {

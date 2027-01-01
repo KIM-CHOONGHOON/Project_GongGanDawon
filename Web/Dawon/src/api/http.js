@@ -97,7 +97,7 @@ function buildQuery(query) {
  * @param {'GET'|'POST'|'PUT'} method
  * @param {string} path  예: '/api/web/dawon/hom/plt/lst/010000'
  * @param {{ query?: object, body?: object|FormData, signal?: AbortSignal, responseType?: 'json'|'blob', headers?: object }} [options]
- *   headers 는 추가 요청 헤더입니다(예: 배송 화면의 X-Company-Id, 2026-12-26).
+ *   headers 는 추가 요청 헤더입니다.
  *   body 가 FormData 면 multipart 로 보냅니다(파일 업로드, 2026-12-25).
  *   responseType 'blob' 이면 성공 응답을 Blob 으로 돌려줍니다(로그인이 필요한 이미지 미리보기, 2026-12-25).
  * @returns {Promise<any>} 성공 시 data (blob 이면 Blob)

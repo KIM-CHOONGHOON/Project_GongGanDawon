@@ -1,5 +1,7 @@
 # W_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락)
 
+> **배송 분리 (2027-01-01, D-53)** — 이 문서의 배송·배송업체·거래처 내용(거래처 방·업체 공지방·배송 탭·약속어·소속 수락 포함)은 더 이상 쓰지 않습니다. 기록으로만 남깁니다.
+
 > WEB 일반 사용자 화면 · 대응 APP `A_Dawon_MBR_INV_LST_020100` · 대응 관리자 `W_Dawon_MBR_INV_LST_520100`
 
 ## 1. 화면 개요
@@ -39,18 +41,18 @@
 | Service | `Service_W_Dawon_MBR_INV_LST_020100` | `backend/src/services/web/user/dawon/mbr/Service_W_Dawon_MBR_INV_LST_020100.js` |
 | Query 파일 | `Query_W_Dawon_MBR_INV_LST_020100` | `backend/src/queries/web/user/dawon/mbr/Query_W_Dawon_MBR_INV_LST_020100.js` |
 | Query | `Query_W_Dawon_MBR_INV_LST_020100_000001` | 받은 그룹 가입 요청 목록 (REQUESTED, 그룹명·요청자 이름) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000002` | 받은 업체 구성원 요청 목록 (REQUESTED, 업체명·역할) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000003` | 받은 거래처 소속 요청 목록 (REQUESTED, 거래처명·업체명·역할) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000004` | 수락 대기 건수 (그룹·업체·거래처 합계) |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000002` | (폐지 2027-01-01, D-53) 받은 업체 구성원 요청 목록 (REQUESTED, 업체명·역할) |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000003` | (폐지 2027-01-01, D-53) 받은 거래처 소속 요청 목록 (REQUESTED, 거래처명·업체명·역할) |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000004` | 수락 대기 건수 (그룹 가입 요청) |
 | Query | `Query_W_Dawon_MBR_INV_LST_020100_000005` | 그룹 요청 잠금 조회 (본인 행, FOR UPDATE) |
 | Query | `Query_W_Dawon_MBR_INV_LST_020100_000006` | 그룹 가입 수락·거절 (ACCEPTED·REJECTED, 수락일시) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000007` | 업체 요청 잠금 조회 (본인 행, 업체 상태·공지방ID, FOR UPDATE) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000008` | 업체 구성원 수락·거절 (ACCEPTED·ACTIVE_YN=Y / REJECTED) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000009` | 거래처 요청 잠금 조회 (본인 행, 거래처 방ID, FOR UPDATE) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000010` | 거래처 소속 수락·거절 (ACCEPTED·ACTIVE_YN=Y / REJECTED) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000011` | 업무 방 참여자 등록 (퇴장 회원은 재입장) |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000012` | 입장 시스템 메시지 등록 |
-| Query | `Query_W_Dawon_MBR_INV_LST_020100_000013` | 대화방 최근 메시지 갱신 |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000007` | (폐지 2027-01-01, D-53) 업체 요청 잠금 조회 (본인 행, 업체 상태·공지방ID, FOR UPDATE) |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000008` | (폐지 2027-01-01, D-53) 업체 구성원 수락·거절 (ACCEPTED·ACTIVE_YN=Y / REJECTED) |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000009` | (폐지 2027-01-01, D-53) 거래처 요청 잠금 조회 (본인 행, 거래처 방ID, FOR UPDATE) |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000010` | (폐지 2027-01-01, D-53) 거래처 소속 수락·거절 (ACCEPTED·ACTIVE_YN=Y / REJECTED) |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000011` | (폐지 2027-01-01, D-53) 업무 방 참여자 등록 (퇴장 회원은 재입장) |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000012` | (폐지 2027-01-01, D-53) 입장 시스템 메시지 등록 |
+| Query | `Query_W_Dawon_MBR_INV_LST_020100_000013` | (폐지 2027-01-01, D-53) 대화방 최근 메시지 갱신 |
 | Query | `Query_W_Dawon_MBR_INV_LST_020100_000014` | 요청자 알림 등록 (수락·거절 결과) |
 
 ## 3. 입출력 스펙
@@ -138,3 +140,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_INV_LST_020100` → `W_Dawon_MBR_INV_LST_020100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-25 | 개발 | Frontend·Backend 개발 완료: API 3개, Query `_000001`~`_000014` 구현(잠금 조회에 본인 이름 추가), 공통 `idGenerator` 메시지ID 규칙, 헤더·상단 바 "받은 초대" 링크, `requirePgmAuth` 적용, 요청자 표시 기준·응답 코드 보완. 소켓 발신은 소켓 서버 구현 때. 신규 채번 없음 | Claude Code |
 | 2026-12-25 | 수정 | 공간톡 상황 심볼 적용(D-30, `DESIGN_SYSTEM.md` §5.2): 빈 목록을 무언 심볼(`symbol="noTalk"`)로 — Frontend만, 신규 채번 없음 | Claude Code |
+| 2027-01-01 | 수정 | 배송 기능 분리(D-53): 업체 구성원·거래처 직원 요청과 업무 방 자동 참여 삭제, 그룹 가입 요청만(`refTypeCd=GROUP`). 응답에서 `companyNm`·`companyStsCd`·`roomId` 제외, Query 9개 폐지·`_000004` 변경 | Claude Code |

@@ -11,12 +11,12 @@ export const basePath = '/api/web/dawon/cht/rom/lst/010000';
 export const router = Router();
 router.use(requireAuth, requirePgmAuth(PGM_ID));
 
-const TABS = ['ALL', 'WORK', 'PERSONAL', 'STAFF'];
+const TABS = ['ALL', 'PERSONAL', 'STAFF'];
 
 /** GET /?tabCd=&keyword= — 내 대화방 목록 */
 router.get('/', async (req, res) => {
   const tabCd = req.query.tabCd ?? 'ALL';
-  if (!TABS.includes(tabCd)) throw new AppError(CODE.BAD_REQUEST, 'tabCd 는 ALL·WORK·PERSONAL·STAFF 중 하나입니다.');
+  if (!TABS.includes(tabCd)) throw new AppError(CODE.BAD_REQUEST, 'tabCd 는 ALL·PERSONAL·STAFF 중 하나입니다.');
   const raw = typeof req.query.keyword === 'string' ? req.query.keyword.trim() : '';
   if (raw.length > 50) throw new AppError(CODE.BAD_REQUEST, '검색어는 50자 이하로 입력해 주세요.');
   const data = await service.getList({ auth: req.auth, tabCd, keyword: raw || null });

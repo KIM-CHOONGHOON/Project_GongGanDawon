@@ -1,7 +1,6 @@
 // Service_W_Dawon_MBR_PRF_UPD_540000 — 사업자 정보 확인 (WEB 관리자, D-34)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md §3
 // 공간다원 직원 관리자가 회원의 사업자 정보·사업자등록증을 보고 확인(VERIFIED) 또는 반려(REJECTED)합니다.
-// 확인된 사업자 회원만 대화방에서 같은 사업자등록번호의 거래처·배송업체로 배송 요청·취소를 할 수 있습니다.
 // 변경 사유 10~500자 필수, 대상 회원에게 알림. 이메일은 마스킹해서만 내려 줍니다.
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';

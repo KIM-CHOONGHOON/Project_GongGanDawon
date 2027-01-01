@@ -1,7 +1,7 @@
 // Service_W_Dawon_MBR_PRF_UPD_040000 — 회원 정보·사업자 정보 (WEB 일반 사용자, D-34)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md §3
 // 회원상세구분(없음/판매점/구매점/배송사)과 사업자 정보를 본인이 저장합니다. "없음"이 아니면 사업자등록번호·업장 주소·대표자·업태·업종 필수.
-// 사업자 정보가 바뀌면 확인 대기(WAIT)가 되고, 공간다원 직원이 W_Dawon_MBR_PRF_UPD_540000 에서 확인해야 배송 권한이 생깁니다.
+// 사업자 정보가 바뀌면 확인 대기(WAIT)가 되고, 공간다원 직원이 W_Dawon_MBR_PRF_UPD_540000 에서 확인합니다.
 // 사업자등록증 파일은 저장소 밖(STORAGE_ROOT\gonggandawon\Member\Biz\{USER_ID})에 두고, AI 자동 추출은 회원이 동의했을 때만 합니다.
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';

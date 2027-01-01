@@ -1,5 +1,7 @@
 # W_Dawon_DLV_DRV_LST_520000 (전체 기사 조회)
 
+> **삭제된 화면 (2027-01-01, D-53)** — 배송 기능은 다른 프로젝트에서 개발합니다. 아래 내용은 기록용이고, 마지막 코드는 git 태그 `delivery-split-base`에 있습니다.
+
 > WEB 관리자 화면 · 대응 일반 사용자 `W_Dawon_DLV_DRV_LST_020000` · 대응 APP `A_Dawon_DLV_DRV_LST_020000`
 
 ## 1. 화면 개요
@@ -92,3 +94,4 @@
 | 2026-12-20 | 수정 | F-09·F-10 반영: 연락처 복호화·마스킹, 수락 상태 열 | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_DRV_LST_520000` → `W_MeerKat_DLV_DRV_LST_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_DRV_LST_520000` → `W_Dawon_DLV_DRV_LST_520000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 삭제 | 배송 기능 분리(D-53): 개발하지 않고 삭제 상태로 둠(코드 없음). ID는 다시 쓰지 않음 | Claude Code |

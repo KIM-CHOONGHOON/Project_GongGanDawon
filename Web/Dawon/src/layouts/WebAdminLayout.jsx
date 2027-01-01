@@ -1,15 +1,16 @@
 // WEB 관리자·직원 레이아웃 (공간다원 Web) — 공통 인프라 (DESIGN_SYSTEM.md §7.2)
-// 좌측 사이드바 240px 고정(상단 왼쪽 위 공간다원 로고 전체 32px, "직원 전용" 배지) + 상단 바 64px(화면 제목·배지·이름·로그아웃)
+// 좌측 사이드바 240px 고정(상단 왼쪽 위 공간다원 로고 전체 32px, "직원 전용" 배지) + 상단 바 56px(화면 제목·배지·이름·로그아웃)
 // 공간다원 직원 전용(D-29). 관리자 영역(/web/admin/dawon/…)과 직원 전용 홈(W_Dawon_HOM_STF_DSH_030000)이 함께 씁니다.
 // 메뉴: 대분류 → 중분류 → 화면 3단계, 데이터는 layouts/staffMenu.js 하나.
 //       로그인 응답 pgmAuth[] 에 있는 화면만, 관리자 영역 화면은 USER_ROLE_CD='ADMIN' 일 때만 보입니다. (2026-12-25)
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
 import { HOME_PATH, INVITE_INBOX_PATH, PROFILE_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import { findMenuByPath, visibleMenu } from './staffMenu.js';
+import { StaffSlotContext } from './StaffSlots.jsx';
 import styles from './WebAdminLayout.module.css';
 
 export default function WebAdminLayout() {
@@ -19,6 +20,11 @@ export default function WebAdminLayout() {
   const menu = visibleMenu(user, pgmAuth);
   const current = findMenuByPath(pathname);
   const isAdmin = user?.userRoleCd === 'ADMIN';
+
+  // 화면이 내용을 넣는 자리 — 왼쪽 메뉴 위쪽, 상단 바 오른쪽 (D-54)
+  const [rail, setRail] = useState(null);
+  const [tools, setTools] = useState(null);
+  const slots = useMemo(() => ({ rail, tools }), [rail, tools]);
 
   // 지금 화면이 있는 대분류만 펼친 상태로 시작합니다(다른 대분류는 눌러서 펼침)
   const [expanded, setExpanded] = useState(() => new Set(current ? [current.cat.id] : []));
@@ -57,6 +63,7 @@ export default function WebAdminLayout() {
           </Link>
           <span className={styles.badge}>직원 전용</span>
         </div>
+        <div ref={setRail} className={styles.rail} />
         <nav aria-label="직원 메뉴" className={styles.nav}>
           {menu.map((cat) => {
             const open = expanded.has(cat.id);
@@ -107,6 +114,7 @@ export default function WebAdminLayout() {
             {current && <p className={styles.crumb}>{current.cat.label} › {current.group.label}</p>}
             <h1 className={styles.pageTitle}>{current?.item.label ?? '관리자'}</h1>
           </div>
+          <div ref={setTools} className={styles.tools} />
           <span className={styles.roleBadge}>{isAdmin ? '관리자' : '직원'}</span>
           {/* 직원도 그룹 가입 요청을 받으므로 받은 초대 링크 (2026-12-25) */}
           <Link to={INVITE_INBOX_PATH} className={styles.logout}>받은 초대</Link>
@@ -115,7 +123,9 @@ export default function WebAdminLayout() {
           <button type="button" className={styles.logout} onClick={handleLogout}>로그아웃</button>
         </header>
         <main className={styles.main}>
-          <Outlet />
+          <StaffSlotContext.Provider value={slots}>
+            <Outlet />
+          </StaffSlotContext.Provider>
         </main>
       </div>
     </div>

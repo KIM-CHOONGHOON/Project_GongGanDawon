@@ -12,7 +12,7 @@ export const router = Router();
 router.use(requireAuth, requirePgmAuth(PGM_ID));
 
 const bad = (msg) => new AppError(CODE.BAD_REQUEST, msg);
-const REF_ID_RE = { GROUP: /^G\d{9}$/, COMPANY: /^B\d{9}$/, PARTNER: /^P\d{9}$/ };
+const REF_ID_RE = { GROUP: /^G\d{9}$/ };
 
 /** 3.1 GET /?tabCd= — 받은 요청 목록 */
 router.get('/', async (req, res) => {

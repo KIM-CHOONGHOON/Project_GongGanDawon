@@ -1,5 +1,7 @@
 # W_Dawon_MBR_INV_LST_520100 (소속 수락 현황)
 
+> **배송 분리 (2027-01-01, D-53)** — 이 문서의 배송·배송업체·거래처 내용(거래처 방·업체 공지방·배송 탭·약속어·소속 수락 포함)은 더 이상 쓰지 않습니다. 기록으로만 남깁니다.
+
 > WEB 관리자 화면 · 대응 일반 사용자 `W_Dawon_MBR_INV_LST_020100` · 대응 APP `A_Dawon_MBR_INV_LST_020100`
 
 ## 1. 화면 개요
@@ -111,3 +113,4 @@
 | 2026-12-20 | 신규 | 최초 작성 (후속 수정 F-07·F-10 — 소속 수락 현황 신규 채번) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_MBR_INV_LST_520100` → `W_MeerKat_MBR_INV_LST_520100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_MBR_INV_LST_520100` → `W_Dawon_MBR_INV_LST_520100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
+| 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |

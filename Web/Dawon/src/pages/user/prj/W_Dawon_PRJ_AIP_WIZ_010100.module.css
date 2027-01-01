@@ -1,7 +1,16 @@
 /* W_Dawon_PRJ_AIP_WIZ_010100 — AI 프롬프트 생성 마법사 (색은 tokens.css 변수만) */
 .page { max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.picker select { min-width: 260px; font: var(--font-body-strong); }
+/* 왼쪽 메뉴 자리 (StaffRail) */
+.railPicker { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-2); }
+.railPicker select { width: 100%; min-width: 0; }
+.railStep, .railJump { width: 100%; border: 0; border-left: 4px solid transparent; background: transparent; color: var(--color-text); text-align: left; cursor: pointer; }
+.railStep { min-height: 40px; padding: 0 var(--space-2); font: 600 13px/18px var(--font-family); }
+.railJump { min-height: 32px; padding: 0 var(--space-2) 0 24px; font: var(--font-caption); color: var(--color-text-60); }
+.railStep:hover, .railJump:hover { background: var(--color-bg); }
+.railOn { border-left-color: var(--color-primary); background: var(--color-primary-10); color: var(--color-primary); }
+.card[id] { scroll-margin-top: calc(var(--header-height) + var(--space-3)); }
+.promptActions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 .headButtons { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 .dirty { font: var(--font-caption); color: var(--color-text-60); }
 .notice, .noticeAlert { padding: var(--space-2) var(--space-4); border-radius: 8px; border: 1px solid var(--color-warn); background: var(--color-warn-10); overflow-wrap: anywhere; }
@@ -51,7 +60,7 @@ select.cell { height: 32px; }
 .matrix th { padding: var(--space-2); background: var(--color-bg); border-bottom: 1px solid var(--color-border); font: 600 13px/18px var(--font-family); text-align: left; }
 .matrix td { padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--color-border); vertical-align: top; }
 .off { opacity: 0.55; }
-.cLrg { width: 128px; } .cMid { width: 112px; } .cOn { width: 52px; } .cAct { width: 112px; } .cGate { width: 136px; } .cSts { width: 84px; } .cRes { width: 104px; }
+.cLrg { width: 128px; } .cMid { width: 112px; } .cOn { width: 52px; } .cUse { width: 68px; } .cAct { width: 112px; } .cGate { width: 136px; } .cSts { width: 84px; } .cRes { width: 104px; }
 .matrix .center { text-align: center; padding-top: var(--space-3); }
 .rowActs { display: flex; gap: 2px; }
 .icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-card); cursor: pointer; }

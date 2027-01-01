@@ -1,6 +1,7 @@
 // W_Dawon_PRJ_AIP_WIZ_010100 — AI 프롬프트 생성 마법사 (WEB 직원 전용, 2027-01-01, D-50)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_PRJ_AIP_WIZ_010100 (AI 프롬프트 생성 마법사).md
 // 3단계: ① 기본 개념·업무 분류 방향 ② 채널·폴더·인증·시험 순서 ③ 프롬프트·승인 요청. 왼쪽 입력 65%, 오른쪽 실시간 미리보기 35%.
+// 왼쪽 메뉴에 프로젝트 선택·단계 바로가기, 상단 바에 DB·초안 저장·승인 요청(ADM)을 둡니다(StaffSlots, D-54).
 // 미리보기 글은 서버가 저장과 같은 조립기로 만들고, 비밀값으로 보이는 부분은 가려서 돌려줍니다.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
@@ -12,6 +13,7 @@ import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import ui from '../../../components/common/AdminPage.module.css';
+import { StaffRail, StaffTools } from '../../../layouts/StaffSlots.jsx';
 import { PROJECT_PATH, PROJECT_REG_PATH } from '../../../router/paths.js';
 import {
   getInit, getProject, getVersion, postPreview, putCancel, putDraft, putGate, putRequest,
@@ -19,6 +21,12 @@ import {
 import styles from './W_Dawon_PRJ_AIP_WIZ_010100.module.css';
 
 const STEPS = ['기본 개념·업무 분류', '채널·인증·시험 순서', '프롬프트·승인'];
+// 왼쪽 메뉴의 단계별 바로가기 — id 는 본문 카드의 id
+const JUMPS = [
+  [['wiz-concept', '기본 개념'], ['wiz-stack', '기술·DB·주소'], ['wiz-domains', '업무 분류·개발 방향']],
+  [['wiz-channel', '채널·폴더'], ['wiz-auth', '인증'], ['wiz-gates', '개발 순서·시험(UT)']],
+  [['wiz-check', '승인 전 확인'], ['wiz-prompt', '생성 프롬프트']],
+];
 const MAX_DOMAINS = 30;
 const PRJ_KEYS = ['prjCd', 'prjNm', 'prjTypeCd', 'rootPath', 'storagePath', 'webUrl', 'apiUrl', 'conceptCn', 'webYn', 'appYn', 'iosYn',
   'webStackCd', 'appStackCd', 'backStackCd', 'dbCd', 'envKeyCn', 'authWebCds', 'authAppCds'];
@@ -73,6 +81,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
   const [view, setView] = useState(null); // 미리보기 { promptCn, folder, missing, findings }
   const [viewErr, setViewErr] = useState('');
   const [step, setStep] = useState(0);
+  const [jump, setJump] = useState(null); // 왼쪽 메뉴에서 누른 카드 id
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -105,6 +114,13 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
     setInfo(null); setDraft(null); setError(''); setDone('');
     if (prjId) load().catch((e) => setError(e.message));
   }, [prjId, load]);
+
+  // 단계를 바꿔 그린 뒤 누른 카드로 이동
+  useEffect(() => {
+    if (!jump) return;
+    document.getElementById(jump)?.scrollIntoView({ block: 'start' });
+    setJump(null);
+  }, [jump, step]);
 
   // 입력이 멈추면 서버가 만든 미리보기로 갱신
   useEffect(() => {
@@ -253,26 +269,45 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
     </label>
   );
 
+  const actions = (
+    <>
+      <Button size="sm" variant="secondary" onClick={save} disabled={(!dirty && !changed) || locked || busy}>초안 저장</Button>
+      {sts === 'READY'
+        ? <Button size="sm" variant="secondary" onClick={cancel} disabled={busy || closed}>요청 취소</Button>
+        : <Button size="sm" onClick={request} disabled={!canRequest || busy}>승인 요청(ADM)</Button>}
+    </>
+  );
+
   return (
     <div className={styles.page}>
-      {/* 프로젝트 선택·상태·저장 */}
-      <div className={styles.head}>
-        <label className={styles.picker}>
-          <span className="sr-only">프로젝트 선택</span>
+      <StaffRail>
+        <label className={styles.railPicker}>
+          <span className={styles.label}>작업할 프로젝트</span>
           <select className={ui.select} value={prjId} onChange={(e) => setParams({ prjId: e.target.value })}>
             {!init.projects.some((p) => p.prjId === prjId) && <option value={prjId}>{info.project.prjNm}</option>}
             {init.projects.map((p) => <option key={p.prjId} value={p.prjId}>{p.prjNm} ({p.prjCd})</option>)}
           </select>
         </label>
-        <span className={ui.badge} style={PROMPT_STYLE[sts]}>{sts} · v{latest.verNo} {nameOf('PROMPT_STS', sts)}</span>
+        <nav aria-label="마법사 단계 바로가기">
+          {STEPS.map((s, n) => (
+            <div key={s}>
+              <button type="button" className={[styles.railStep, n === step ? styles.railOn : ''].join(' ')} aria-current={n === step ? 'step' : undefined} onClick={() => setStep(n)}>{n + 1}. {s}</button>
+              {n === step && JUMPS[n].map(([id, nm]) => <button key={id} type="button" className={styles.railJump} onClick={() => setJump(id)}>{nm}</button>)}
+            </div>
+          ))}
+        </nav>
+      </StaffRail>
+      <StaffTools>
         {prj.dbCd && <span className={ui.badge}>DB: {nameOf('STACK_DB', prj.dbCd)} 단일</span>}
+        {actions}
+      </StaffTools>
+
+      {/* 상태 */}
+      <div className={styles.head}>
+        <span className={ui.badge} style={PROMPT_STYLE[sts]}>{sts} · v{latest.verNo} {nameOf('PROMPT_STS', sts)}</span>
         {dirty && <span className={styles.dirty}>저장하지 않은 내용이 있습니다</span>}
         <div className={styles.headButtons}>
           <Link className={ui.rowButton} to={`${PROJECT_REG_PATH}?prjId=${prjId}`}>기본정보</Link>
-          <Button size="sm" variant="secondary" onClick={save} disabled={(!dirty && !changed) || locked || busy}>초안 저장</Button>
-          {sts === 'READY'
-            ? <Button size="sm" variant="secondary" onClick={cancel} disabled={busy || closed}>요청 취소</Button>
-            : <Button size="sm" onClick={request} disabled={!canRequest || busy}>승인 요청</Button>}
         </div>
       </div>
 
@@ -302,7 +337,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
         <fieldset className={styles.left} disabled={locked || busy}>
           {step === 0 && (
             <>
-              <Card className={styles.card}>
+              <Card id="wiz-concept" className={styles.card}>
                 <h2 className={ui.h2}>기본 개념</h2>
                 <div className={styles.grid}>
                   {input('prjNm', '플랫폼명', { max: 100 })}
@@ -322,7 +357,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
                   </label>
                 </div>
               </Card>
-              <Card className={styles.card}>
+              <Card id="wiz-stack" className={styles.card}>
                 <h2 className={ui.h2}>기술·DB·주소</h2>
                 <div className={styles.grid}>
                   {choice('webStackCd', '웹', 'STACK_WEB')}
@@ -338,7 +373,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
                   </label>
                 </div>
               </Card>
-              <Card className={styles.card}>
+              <Card id="wiz-domains" className={styles.card}>
                 <div className={ui.bar}>
                   <h2 className={ui.h2} style={{ marginRight: 'auto' }}>업무 분류별 개발 방향과 중점 관리</h2>
                   <span className={ui.caption}>{draft.domains.length} / {MAX_DOMAINS}행</span>
@@ -353,8 +388,8 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
                 </div>
                 <div className={ui.tableWrap}>
                   <table className={styles.matrix}>
-                    <colgroup><col className={styles.cLrg} /><col className={styles.cMid} /><col /><col /><col className={styles.cOn} /><col className={styles.cAct} /></colgroup>
-                    <thead><tr><th>대분류</th><th>중분류</th><th>개발 방향</th><th>중점 관리 내용</th><th>반영</th><th>순서·삭제</th></tr></thead>
+                    <colgroup><col className={styles.cLrg} /><col className={styles.cMid} /><col /><col /><col className={styles.cUse} /><col className={styles.cAct} /></colgroup>
+                    <thead><tr><th>대분류</th><th>중분류</th><th>개발 방향</th><th>중점 관리 내용</th><th>프롬프트 반영</th><th>순서·삭제</th></tr></thead>
                     <tbody>
                       {draft.domains.map((d, i) => (
                         <tr key={d.key} className={d.promptYn === 'N' ? styles.off : ''}>
@@ -365,7 +400,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
                           </td>
                           <td><textarea rows={3} maxLength={100} className={styles.cell} aria-label={`${i + 1}행 중분류`} value={d.midNm} onChange={(e) => setDomain(i, { midNm: e.target.value.replace(/\n/g, ' ') })} /></td>
                           <td><textarea rows={3} maxLength={500} className={styles.cell} aria-label={`${i + 1}행 개발 방향`} value={d.directionCn} onChange={(e) => setDomain(i, { directionCn: e.target.value })} /></td>
-                          <td><textarea rows={3} maxLength={500} className={styles.cell} aria-label={`${i + 1}행 중점 관리 내용`} value={d.focusCn} onChange={(e) => setDomain(i, { focusCn: e.target.value })} placeholder="시험 기준, OS 분리, 보안" /></td>
+                          <td><textarea rows={3} maxLength={500} className={styles.cell} aria-label={`${i + 1}행 중점 관리 내용`} value={d.focusCn} onChange={(e) => setDomain(i, { focusCn: e.target.value })} placeholder="UT 게이트, OS 분리, 보안" /></td>
                           <td className={styles.center}>
                             <input type="checkbox" role="switch" className={styles.switch} aria-label={`${i + 1}행 프롬프트 반영`} checked={d.promptYn === 'Y'} onChange={(e) => setDomain(i, { promptYn: e.target.checked ? 'Y' : 'N' })} />
                           </td>
@@ -393,7 +428,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
 
           {step === 1 && (
             <>
-              <Card className={styles.card}>
+              <Card id="wiz-channel" className={styles.card}>
                 <h2 className={ui.h2}>개발 채널</h2>
                 <div className={styles.choices}>
                   {check('웹 (web)', prj.webYn === 'Y', (e) => setPrj({ webYn: e.target.checked ? 'Y' : 'N' }))}
@@ -412,7 +447,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
                   </div>
                 )}
               </Card>
-              <Card className={styles.card}>
+              <Card id="wiz-auth" className={styles.card}>
                 <h2 className={ui.h2}>인증</h2>
                 <div className={styles.grid}>
                   <div className={styles.field}>
@@ -430,7 +465,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
           )}
 
           {step === 2 && (
-            <Card className={styles.card}>
+            <Card id="wiz-check" className={styles.card}>
               <h2 className={ui.h2}>승인 요청 전 확인</h2>
               <ul className={styles.checks}>
                 <li className={missing.length ? styles.bad : styles.good}>
@@ -455,7 +490,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
 
         {/* 시험 결과는 승인 상태와 관계없이 기록 — fieldset 밖 */}
         {step === 1 && (
-          <Card className={[styles.card, styles.gates].join(' ')}>
+          <Card id="wiz-gates" className={[styles.card, styles.gates].join(' ')}>
             <h2 className={ui.h2}>개발 순서와 시험(UT) 통과</h2>
             <p className={ui.caption}>앞 순위가 통과해야 다음 순위를 통과로 표시할 수 있습니다. 통과 기준을 바꾸면 그 순위부터 다시 대기가 됩니다.</p>
             <div className={ui.tableWrap}>
@@ -488,7 +523,7 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
         )}
 
         <aside className={styles.right}>
-          <Card className={styles.card}>
+          <Card id="wiz-prompt" className={styles.card}>
             <div className={ui.bar}>
               <h2 className={ui.h2} style={{ marginRight: 'auto' }}>생성 프롬프트</h2>
               <Button size="sm" variant="secondary" onClick={() => copy(view.promptCn)} disabled={!view || findings.length > 0 || !!viewErr || busy}>
@@ -499,11 +534,12 @@ export default function W_Dawon_PRJ_AIP_WIZ_010100() {
               <IconShieldLock size={16} aria-hidden="true" />
               {findings.length
                 ? `비밀값으로 보이는 내용을 가렸습니다: ${findings.map((x) => x.label).join(', ')}`
-                : '비밀값과 .env 값 자동 제외 · 문구는 TB_MESSAGE_MASTER 기준'}
+                : '시크릿·.env 원문 자동 제외 / TB_MESSAGE_MASTER 기준'}
             </p>
             {viewErr && <p className={ui.error} role="alert">{viewErr}</p>}
             <pre className={step === 2 ? styles.promptTall : styles.prompt} tabIndex={0} aria-label="생성 프롬프트 미리보기">{view?.promptCn}</pre>
-            <p className={ui.caption}>Claude Code 같은 AI 개발 도구에 붙여 넣는 글입니다.{sts !== 'LOCKED' || dirty || changed ? ' 아직 승인되지 않은 내용입니다.' : ''}</p>
+            {step === 2 && <div className={styles.promptActions}>{actions}</div>}
+            <p className={ui.caption}>Claude Code, Antigravity AI 같은 개발 도구에 붙여 넣는 글입니다.{sts !== 'LOCKED' || dirty || changed ? ' 아직 승인되지 않은 내용입니다.' : ''}</p>
           </Card>
           <Card className={styles.card}>
             <h2 className={ui.h2}>버전</h2>

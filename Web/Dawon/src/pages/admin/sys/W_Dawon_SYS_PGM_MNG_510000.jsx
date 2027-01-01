@@ -18,7 +18,7 @@ const USER_TYPES = [
   { cd: 'PLATFORM_PARTNER', nm: '플랫폼 거래처' },
 ];
 const AREA_NM = { USER: '일반 사용자', ADMIN: '관리자', STAFF: '직원 전용' };
-const LRG = ['HOM', 'AUT', 'SYS', 'CHT', 'TSK', 'DLV', 'MBR'];
+const LRG = ['PRJ', 'HOM', 'AUT', 'SYS', 'CHT', 'TSK', 'MBR'];
 const EMPTY_FILTER = { channelCd: '', areaCd: '', lrgCd: '', keyword: '', unassignedYn: '' };
 const POLL_MS = 60000;
 

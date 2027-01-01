@@ -1,5 +1,7 @@
 # W_Dawon_CHT_ROM_LST_010000 (대화방 목록)
 
+> **배송 분리 (2027-01-01, D-53)** — 이 문서의 배송·배송업체·거래처 내용(거래처 방·업체 공지방·배송 탭·약속어·소속 수락 포함)은 더 이상 쓰지 않습니다. 기록으로만 남깁니다.
+
 > WEB 일반 사용자 화면 · 대응 APP `A_Dawon_CHT_ROM_LST_010000` · 대응 관리자 `W_Dawon_CHT_ROM_LST_510000`
 
 ## 1. 화면 개요
@@ -133,3 +135,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_CHT_ROM_LST_010000` → `W_MeerKat_CHT_ROM_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_CHT_ROM_LST_010000` → `W_Dawon_CHT_ROM_LST_010000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-25 | 수정 | F-16(D-32) 반영·FE·BE 개발 완료: 탭 `STAFF`(상담), 1:1 상대 표시 이름(대화명), 전체 안 읽은 수, 직원 레이아웃 공유, Query `_000001`·`_000002` 구현 | Claude Code |
+| 2027-01-01 | 수정 | 배송 기능 분리(D-53): "거래처·업체" 탭(`tabCd=WORK`)과 해당 배지 삭제. 탭은 전체·상담·친구·그룹 | Claude Code |

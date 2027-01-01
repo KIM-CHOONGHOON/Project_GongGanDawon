@@ -1,5 +1,7 @@
 # 07. 파일 관리 · 15일 보관 정책
 
+> **기록용 (2027-01-01, D-53)**: 배송 기능은 다른 프로젝트로 분리했습니다. 이 문서의 배송 내용은 이 저장소에 더 이상 구현되어 있지 않습니다(마지막 코드: git 태그 `delivery-split-base`).
+
 > 설계서 v1.0 · 2026-12-20 · 목차: [README.md](README.md) · 요구사항 R-4.2 · 결정 D-03, D-07
 >
 > **2026-12-27 변경(D-47)**: `TB_DLV_FILE`(배송 사진)은 R2 대신 **로컬 저장소** `C:\GongGanDaWon_Storage\shipping\{COMPANY_ID}\{배송일자 YYYYMMDD}\{임의 이름}.jpg`에 둡니다. 아래 표의 R2 키·Presigned URL·수명 주기 내용은 `TB_COMM_FILE`에만 해당합니다. 올릴 때 서버가 1,600px JPEG로 바꾸고 촬영 정보를 지우며(HEIC 불가), 볼 때도 서버가 권한과 보관 기간을 확인한 뒤 전달합니다. 만료 처리는 `batch/fileExpireBatch.js`(매시)가 하고, 파일 백업은 운영자가 준비합니다.

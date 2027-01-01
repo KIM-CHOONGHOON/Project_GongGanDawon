@@ -6,7 +6,7 @@
 
 /**
  * 내 대화방 목록 — 최근 메시지·안 읽은 수·지연/미완료 업무 수·1:1 상대
- * params: userId, tabCd ×4, keyword(NULL 가능), likeKw ×3, isStaffYn, likeKw
+ * params: userId, tabCd ×3, keyword(NULL 가능), likeKw ×3, isStaffYn, likeKw
  */
 export const Query_W_Dawon_CHT_ROM_LST_010000_000001 = `
   SELECT R.ROOM_ID         AS roomId,
@@ -53,7 +53,6 @@ export const Query_W_Dawon_CHT_ROM_LST_010000_000001 = `
               AND F.FRIEND_STS_CD = 'BLOCKED'
               AND F.DEL_YN = 'N'))
      AND (? = 'ALL'
-       OR (? = 'WORK' AND R.ROOM_TYPE_CD IN ('PARTNER', 'COMPANY'))
        OR (? = 'PERSONAL' AND R.ROOM_TYPE_CD IN ('DIRECT', 'GROUP'))
        OR (? = 'STAFF' AND R.ROOM_TYPE_CD = 'STAFF'))
      AND (? IS NULL
@@ -70,7 +69,7 @@ export const Query_W_Dawon_CHT_ROM_LST_010000_000001 = `
    LIMIT 200`;
 
 /**
- * 탭별 안 읽은 방 수·메시지 수 — 방 종류별로 묶어 Service 가 탭(ALL·WORK·PERSONAL·STAFF)으로 합칩니다
+ * 탭별 안 읽은 방 수·메시지 수 — 방 종류별로 묶어 Service 가 탭(ALL·PERSONAL·STAFF)으로 합칩니다
  * params: userId
  */
 export const Query_W_Dawon_CHT_ROM_LST_010000_000002 = `

@@ -1,6 +1,6 @@
 // W_Dawon_MBR_INV_LST_020100 — 받은 초대·소속 수락 (WEB 일반 사용자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md
-// 그룹 가입·업체 구성원·거래처 직원 요청을 본인이 수락·거절합니다. 헤더·로고·푸터는 WebUserLayout 이 그립니다.
+// 그룹 가입 요청을 본인이 수락·거절합니다. 헤더·로고·푸터는 WebUserLayout 이 그립니다.
 // 소켓(notice:new) 대신 화면이 보일 때 60초마다 목록을 다시 받습니다(소켓 서버 구현 전).
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -13,11 +13,9 @@ import { INVITE_INBOX_PATH, LOGIN_PATH } from '../../../router/paths.js';
 import { decideInvite, getInvites, getPendingCount } from '../../../api/W_Dawon_MBR_INV_LST_020100.api.js';
 import styles from './W_Dawon_MBR_INV_LST_020100.module.css';
 
-const TYPE_NM = { GROUP: '그룹', COMPANY: '업체', PARTNER: '거래처' };
+const TYPE_NM = { GROUP: '그룹' };
 const ROLE_NM = {
   GROUP: { OWNER: '그룹장', ADMIN: '그룹 관리자', MEMBER: '그룹 회원' },
-  COMPANY: { OWNER: '사장', MANAGER: '관리자', DRIVER: '기사' },
-  PARTNER: { OWNER: '대표', STAFF: '직원' },
 };
 const STS_NM = { ACCEPTED: '수락함', REJECTED: '거절함' };
 const POLL_MS = 60000;
@@ -66,8 +64,7 @@ export default function W_Dawon_MBR_INV_LST_020100() {
       const res = await decideInvite({ refTypeCd: item.refTypeCd, refId: item.refId, actionCd });
       const roleNm = ROLE_NM[item.refTypeCd]?.[item.roleCd] ?? item.roleCd;
       if (actionCd === 'ACCEPT') {
-        const roomText = res.roomId ? ` ${item.refTypeCd === 'COMPANY' ? '업체 공지방' : '거래처 방'}에 들어갔어요.` : '';
-        setToast({ text: `${item.refNm} ${roleNm}(으)로 등록되었어요.${roomText}`, ok: true });
+        setToast({ text: `${item.refNm} ${roleNm}(으)로 등록되었어요.`, ok: true });
       } else {
         setToast({ text: `${item.refNm} ${roleNm} 요청을 거절했어요.`, ok: false });
       }
@@ -96,7 +93,7 @@ export default function W_Dawon_MBR_INV_LST_020100() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>받은 초대·소속 수락</h1>
-      <p className={styles.caption}>그룹·업체·거래처에서 보낸 소속 요청입니다. 수락해야 소속이 되고, 업체·거래처는 업무 대화방에 자동으로 들어갑니다.</p>
+      <p className={styles.caption}>그룹에서 보낸 가입 요청입니다. 수락해야 그룹 회원이 됩니다.</p>
 
       <div className={styles.tabs} role="tablist">
         {[['PENDING', `수락 대기${pendingCnt ? ` ${pendingCnt}` : ''}`], ['DONE', '처리 완료 (최근 30일)']].map(([id, nm]) => (
@@ -123,25 +120,22 @@ export default function W_Dawon_MBR_INV_LST_020100() {
       <ul className={styles.list}>
         {(list ?? []).map((item) => {
           const key = `${item.refTypeCd}:${item.refId}`;
-          const suspended = item.companyStsCd === 'SUSPENDED';
           return (
             <li key={key}>
               <Card className={styles.card}>
                 <div className={styles.head}>
                   <span className={styles.typeBadge}>{TYPE_NM[item.refTypeCd]}</span>
                   <span className={styles.name}>{item.refNm}</span>
-                  {item.companyNm && <span className={styles.sub}>· {item.companyNm}</span>}
                 </div>
                 <p className={styles.meta}>
                   역할 <b>{ROLE_NM[item.refTypeCd]?.[item.roleCd] ?? item.roleCd}</b>
                   {' · '}요청한 사람 {item.reqUserNm ?? '-'}
                   {' · '}{tab === 'PENDING' ? `요청 ${dt(item.reqDt)}` : `${STS_NM[item.joinStsCd] ?? item.joinStsCd} ${dt(item.acceptDt || item.reqDt)}`}
                 </p>
-                {suspended && tab === 'PENDING' && <p className={styles.error}>정지된 업체라 지금은 수락할 수 없습니다.</p>}
                 {tab === 'PENDING' ? (
                   <div className={styles.actions}>
                     <Button variant="secondary" size="sm" disabled={busyKey === key} onClick={() => decide(item, 'REJECT')}>거절</Button>
-                    <Button size="sm" disabled={busyKey === key || suspended} onClick={() => decide(item, 'ACCEPT')}>수락</Button>
+                    <Button size="sm" disabled={busyKey === key} onClick={() => decide(item, 'ACCEPT')}>수락</Button>
                   </div>
                 ) : (
                   <span className={[styles.result, item.joinStsCd === 'ACCEPTED' ? styles.resultOk : ''].join(' ')}>

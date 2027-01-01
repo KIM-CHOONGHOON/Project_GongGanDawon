@@ -1,7 +1,6 @@
 // W_Dawon_MBR_PRF_UPD_540000 — 사업자 정보 확인 (WEB 관리자, 2026-12-25, D-34)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md
 // 회원상세구분(판매점·구매점·배송사) 회원의 사업자 정보와 사업자등록증을 보고 확인·반려합니다(사유 10~500자, 대상 회원 알림).
-// 확인된 회원만 대화방에서 같은 사업자등록번호의 거래처·배송업체로 배송 주문·취소를 할 수 있습니다.
 // 이메일은 마스킹, 회원번호는 표시하지 않습니다. 사이드바·로고는 WebAdminLayout, 60초마다 목록을 다시 받습니다.
 import { useCallback, useEffect, useState } from 'react';
 import { IconRefresh, IconSearch } from '@tabler/icons-react';
@@ -86,7 +85,7 @@ export default function W_Dawon_MBR_PRF_UPD_540000() {
 
   return (
     <div className={ui.page}>
-      <p className={ui.caption}>판매점·구매점·배송사로 저장한 회원의 사업자 정보를 확인합니다. 확인된 회원만 대화방에서 배송 주문·취소를 할 수 있습니다.</p>
+      <p className={ui.caption}>판매점·구매점·배송사로 저장한 회원의 사업자 정보를 확인합니다.</p>
       <Card as="form" className={ui.search} onSubmit={search}>
         <label className={ui.field}>
           <span className={ui.fieldLabel}>확인 상태</span>

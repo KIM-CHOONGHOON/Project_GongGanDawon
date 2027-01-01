@@ -12,7 +12,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 rd=lambda p: open(p,encoding="utf-8").read()
 pl=rd("docs/Program/PROGRAM_LIST.md"); sql=rd("docs/Table/CREATE_TABLES.sql")
 tables=set(re.findall(r"CREATE TABLE IF NOT EXISTS (TB_[A-Z_]+)",sql))
-DAWON={"HOM","AUT","SYS","CHT","TSK","DLV","MBR"}  # D-29: 제품은 공간다원 하나
+DAWON={"PRJ","HOM","AUT","SYS","CHT","TSK","DLV","MBR"}  # D-29: 제품은 공간다원 하나
 IDRE=r"(?:A|W)_Dawon_[A-Z]{3}_[A-Z]{3}_[A-Z]{3}_\d{6}"
 OLDRE=r"(?<![A-Za-z0-9])(?:APP|WEB)_[A-Z]{3}_[A-Z]{3}_[A-Z]{3}_\d{6}"
 def svc_ok(i):
@@ -23,7 +23,7 @@ for l in pl.split("\n"):
     if m: assert m.group(1) not in plq, m.group(1); plq[m.group(1)]=m.group(2)
 pl_ids=set(re.findall(r"`("+IDRE+r")`",pl))
 pgm=re.findall(r"\('("+IDRE+r")', '(FE|BE)',[^\n]*'(docs/[^']+)', '(\w+)'",sql)
-COL={"#D99B52","#3D2B1F","#FF5A5F","#10B981","#FFF8EE","#FFFFFF","#F0E4D4"}
+COL={"#D99B52","#3D2B1F","#FF5A5F","#10B981","#FFF8EE","#FFFFFF","#F0E4D4","#2563EB","#1E293B","#F8FAFC","#E2E8F0"}  # 뒤 4개는 직원 화면 색(D-51)
 HEADS=["## 1.","## 2.","## 3.","## 4.","## 5.","## 6."]
 err=[];E=err.append;mdq=0;files=0
 for p in sorted(glob.glob("docs/App/*/*.md")+glob.glob("docs/Web/*/*.md")):

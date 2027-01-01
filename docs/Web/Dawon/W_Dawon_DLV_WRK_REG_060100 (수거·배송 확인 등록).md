@@ -1,5 +1,7 @@
 # W_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록)
 
+> **삭제된 화면 (2027-01-01, D-53)** — 배송 기능은 다른 프로젝트에서 개발합니다. 아래 내용은 기록용이고, 마지막 코드는 git 태그 `delivery-split-base`에 있습니다.
+
 > WEB 일반 사용자 화면 · 대응 APP `A_Dawon_DLV_WRK_REG_060100` · 대응 관리자 `W_Dawon_DLV_WRK_REG_560100`
 
 ## 1. 화면 개요
@@ -188,3 +190,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_WRK_REG_060100` → `W_Dawon_DLV_WRK_REG_060100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-42 확정·FE·BE 개발 완료: 수거·배송 완료 확인, 5분 되돌리기. 증빙 사진(`/presign`, `_000001`·`_000005`)은 R2 연결 뒤로 보류, Query `_000014`~`_000016` 신규 | Claude Code |
 | 2026-12-27 | 수정 | D-46·D-47 확정·FE·BE 개발 완료: 증빙 사진(로컬 저장소, 최대 5장)·배송 담당인 사장·관리자 확인. `/presign` 폐지, Query `_000001`·`_000005` 구현, `_000017` 신규 | Claude Code |
+| 2027-01-01 | 삭제 | 배송 기능 분리(D-53): Frontend·Backend 코드 삭제. 보관본은 git 태그 `delivery-split-base`. ID·Query 번호는 다시 쓰지 않음 | Claude Code |

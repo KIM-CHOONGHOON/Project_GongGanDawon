@@ -4,14 +4,13 @@
 import { query } from '../../../../../common/db.js';
 import * as Q from '../../../../../queries/web/user/dawon/cht/Query_W_Dawon_CHT_ROM_LST_010000.js';
 
-const TAB_OF = { PARTNER: 'WORK', COMPANY: 'WORK', DIRECT: 'PERSONAL', GROUP: 'PERSONAL', STAFF: 'STAFF' };
+const TAB_OF = { DIRECT: 'PERSONAL', GROUP: 'PERSONAL', STAFF: 'STAFF' };
 
-/** 최근 메시지 미리보기 — 파일·업무·배송은 글자 대신 표시 */
+/** 최근 메시지 미리보기 — 파일·업무는 글자 대신 표시 */
 function previewOf(typeCd, cn) {
   if (!typeCd) return '';
   if (typeCd === 'FILE') return '[파일]';
   if (typeCd === 'TASK') return '[업무]';
-  if (typeCd === 'DLV') return '[배송]';
   const text = String(cn ?? '').replace(/\s+/g, ' ').trim();
   return text.length > 50 ? `${text.slice(0, 50)}…` : text;
 }
@@ -30,7 +29,7 @@ export async function getList({ auth, tabCd, keyword }) {
   const [rows, unreadRows] = await Promise.all([
     query(Q.Query_W_Dawon_CHT_ROM_LST_010000_000001, [
       auth.userId,
-      tabCd, tabCd, tabCd, tabCd,
+      tabCd, tabCd, tabCd,
       kw, kw, kw, kw, isStaffYn, kw,
     ]),
     query(Q.Query_W_Dawon_CHT_ROM_LST_010000_000002, [auth.userId, auth.userId]),
@@ -50,7 +49,7 @@ export async function getList({ auth, tabCd, keyword }) {
     notiLevelCd: r.notiLevelCd,
   }));
 
-  const tabUnread = { ALL: 0, WORK: 0, PERSONAL: 0, STAFF: 0 };
+  const tabUnread = { ALL: 0, PERSONAL: 0, STAFF: 0 };
   let totalUnreadMsgCnt = 0;
   for (const u of unreadRows) {
     const cnt = Number(u.roomCnt);

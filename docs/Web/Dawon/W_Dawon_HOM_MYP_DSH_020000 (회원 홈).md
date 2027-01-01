@@ -1,5 +1,7 @@
 # W_Dawon_HOM_MYP_DSH_020000 (회원 홈)
 
+> **배송 분리 (2027-01-01, D-53)** — 이 문서의 배송·배송업체·거래처 내용(거래처 방·업체 공지방·배송 탭·약속어·소속 수락 포함)은 더 이상 쓰지 않습니다. 기록으로만 남깁니다.
+
 > WEB 일반 사용자 화면 · 대응 APP `A_Dawon_HOM_MYP_DSH_020000` · 대응 관리자 `W_Dawon_HOM_MYP_DSH_520000`
 
 ## 1. 화면 개요
@@ -87,3 +89,4 @@
 |---|---|---|---|
 | 2026-12-21 | 신규 | WEB 일반 사용자 화면 최초 작성 (공간다원 홈페이지, 결정 D-25) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_HOM_MYP_DSH_020000` → `W_Dawon_HOM_MYP_DSH_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
+| 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |

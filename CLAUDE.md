@@ -36,7 +36,7 @@
 **필요 시에만 읽는 문서** (해당 거래를 작업할 때 반드시 먼저 읽음 — 분량이 커서 자동으로 읽지 않음, 2026-12-23)
 - 거래별 명세: `docs/App/Dawon/*.md`, `docs/Web/Dawon/*.md`
 - DDL 원본: `docs/Table/CREATE_TABLES.sql`
-- 확장 설계서 각 장 `docs/Design/01~14_*.md`(프로젝트 관리 `PRJ`·배송 `DLV`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): 목차 `docs/Design/README.md` → 해당 장. **배송·팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
+- 확장 설계서 각 장 `docs/Design/01~14_*.md`(프로젝트 관리 `PRJ`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): 목차 `docs/Design/README.md` → 해당 장. **팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
 
 ---
 
@@ -45,7 +45,7 @@
 | 항목 | 규칙 |
 |---|---|
 | 작업 방식 | **선(先) 분석 → 사용자 승인 → 실행**. 승인 문구 전에는 파일 생성·수정·삭제 금지 |
-| FE/BE ID | `{W\|A}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, App `A_Dawon_…` (일련번호 = Root2 + Child2 + 분기Seq2). **제품은 공간다원(`Dawon`) 하나**(D-29): 대분류 `PRJ`·`HOM`·`AUT`·`SYS`(프로젝트·홈페이지·인증·시스템)과 공간톡 기능 `CHT`·`TSK`·`DLV`·`MBR`. 옛 `APP_`·`WEB_`(D-26)·`_MeerKat_`(D-29) 대응표 `PROGRAM_LIST.md` §9·§10 |
+| FE/BE ID | `{W\|A}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, App `A_Dawon_…` (일련번호 = Root2 + Child2 + 분기Seq2). **제품은 공간다원(`Dawon`) 하나**(D-29): 대분류 `PRJ`·`HOM`·`AUT`·`SYS`(프로젝트·홈페이지·인증·시스템)과 공간톡 기능 `CHT`·`TSK`·`MBR`(배송 `DLV`는 D-53으로 삭제). 옛 `APP_`·`WEB_`(D-26)·`_MeerKat_`(D-29) 대응표 `PROGRAM_LIST.md` §9·§10 |
 | WEB 영역 | **모든 APP 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유.** 일반 사용자 Root `01~50`(APP과 같은 번호), 관리자 Root `51~99`(일반 사용자 Root + 50). 관리자 API `/api/web/admin/dawon/...` + `requireAdmin`. **관리자·직원 전용 화면은 공간다원 직원(`STAFF`)만** — 영역 `PGM_AREA_CD` `ADMIN`(관리자)·`STAFF`(일반 영역의 직원 전용), 목록 `PROGRAM_LIST.md` §4.14 |
 | Route / Service / Query | `Route_{BE_ID}` / `Service_{BE_ID}` / `Query_{BE_ID}_{000001~}` |
 | 격리 원칙 | 다른 ID 영역의 코드를 공유하거나 임의로 수정하지 않음 |
@@ -54,14 +54,13 @@
 | 삭제 | 연관 ID 전수 조사 + 영향도 분석 보고 → 승인 → 삭제 → 목록·MD 갱신 |
 | 스택 | **React Web·React App**(FE, 앱 2개 `Web/Dawon`·`App/Dawon`) / **Node.js 서버 1개**(Express: Router → Service → Query, REST API + Socket.IO) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
 | 폴더 | 화면 `Web/Dawon`·`App/Dawon`(FE만), 서버 `backend/`(`routes·services·queries/{app\|web/user\|web/admin}/dawon/{대}/`), 거래별 MD `docs/{App\|Web}/Dawon/`. URL `/api/{app\|web\|web/admin}/dawon/{대}/{중}/{소}/{일련번호}`. 저장소 밖 자료 `C:\GongGanDaWon_Storage` (`PROJECT_GUIDE.md` §8.6) |
-| 중심 방향 (2027-01-01, D-50~D-52) | 공간다원 플랫폼의 중심은 **프로젝트 관리**(대분류 `PRJ`, 직원 전용): 플랫폼 등록 → AI 프롬프트 마법사 → 승인. 공간톡·배송·홈페이지는 유지. 화면 `W_Dawon_PRJ_INF_LST_010000`·`INF_REG_010150`·`AIP_WIZ_010100`·`AIP_APR_510100`. 승인본은 변경 금지(새 버전), 요청 본인 승인 불가, 프롬프트·입력의 비밀값은 `common/prj/secretGuard.js`로 차단. 새 BE 문구는 `common/message.js`(`TB_MESSAGE_MASTER`), 새 기능은 `backend/test`에 시험 작성. 설계 `docs/Design/14` |
+| 중심 방향 (2027-01-01, D-50~D-54) | 공간다원 플랫폼의 중심은 **프로젝트 관리**(대분류 `PRJ`, 직원 전용): 플랫폼 등록 → AI 프롬프트 마법사 → 승인. 공간톡·홈페이지는 유지, 배송은 분리(D-53). 화면 `W_Dawon_PRJ_INF_LST_010000`·`INF_REG_010150`·`AIP_WIZ_010100`·`AIP_APR_510100`. 승인본은 변경 금지(새 버전), 요청 본인 승인 불가, 프롬프트·입력의 비밀값은 `common/prj/secretGuard.js`로 차단. 새 BE 문구는 `common/message.js`(`TB_MESSAGE_MASTER`), 새 기능은 `backend/test`에 시험 작성. 설계 `docs/Design/14`, 요청서 원문 `docs/PROMPT_TEMPLATES.md` §4.5 |
 | DB | 54종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제, `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2026-12-27 추가), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
 | 관리자 원칙 | 메시지 본문 비노출, 개인정보 마스킹, 변경 사유 필수, 관리자 화면은 소켓 대신 폴링 |
-| 배송(`DLV`) | 배송업체 사장·관리자·기사 화면은 **APP + WEB 일반 사용자 영역** + `requireCompanyRole`. WEB 관리자 영역은 서비스 운영자 전용. 모든 배송 Query에 `COMPANY_ID` 조건. 업체 개설은 직원 확인을 마친 배송사 회원만(D-35) |
-| 배송 종류·분배·전달 (2026-12-27) | 배송 / **매입**(구매점이 요청, 판매점 확인 `WAIT_SELLER` 뒤 접수) / 반품 / 조회(D-45). 배송관리자 = 사장 또는 사장이 지정한 관리자, 사장·관리자도 배송 담당 가능, 직원별 담당 권역(D-46). 분배는 **최종으로 받는 곳 주소의 좌표** 기준 → 배송사가 조정(D-48). 배차·변경은 푸시, 못 받으면 문자(D-49) |
-| 파일 | 대화·업무 파일 `TB_COMM_FILE`(15일 보관), 배송 사진 `TB_DLV_FILE`(업체 설정, 로컬 저장소 `shipping\{COMPANY_ID}\{배송일자}`, D-47). `TB_TASK_FILE`은 삭제됨(2026-12-20) — 사용 금지 |
+| 배송 분리 (2027-01-01, D-53) | 배송(`DLV`) 기능은 **다른 프로젝트에서 개발**. 이 저장소의 배송 화면·서버·대화방 배송·공통 기능은 모두 삭제했고, 마지막 코드는 git 태그 `delivery-split-base`. `TB_DLV_*` 16종과 데이터는 남기되 코드에서 쓰지 않음. `DLV` ID 36개는 다시 쓰지 않음 |
+| 파일 | 대화·업무 파일 `TB_COMM_FILE`(15일 보관). `TB_TASK_FILE`은 삭제됨(2026-12-20) — 사용 금지 |
 | 회원·개인정보 | 이메일 = ID, 휴대전화 SMS 인증(알리고, `common/sms/smsSender.js`), 이메일·휴대전화 AES-256-GCM + 검색 해시(`common/crypto.js`), 비밀번호 Argon2id + 변경 이력, 1인 최대 4대. **개인 대화방은 서로 친구(`TB_USER_FRIEND` ACCEPTED)일 때만**, 업무 방은 본인이 수락한 소속(`JOIN_STS_CD='ACCEPTED'`) 근거, 직원 상담방(`STAFF`)은 공간다원 직원이 열고 친구 조건 면제(D-32). 대화명 = 방 대화명 → `NICK_NM` → 실명(실명은 직원에게만). 소켓 `backend/src/socket/socketServer.js`(`/api/socket.io`). 설계 `docs/Design/10·11` |
-| 사업자 회원·배송 (D-34) | 회원상세구분 `TB_USER.USER_BIZ_TYPE_CD`(없음/판매점=도매점/구매점=소매점/배송사) + 사업자 정보(없음 외 필수, 화면 `*_MBR_PRF_UPD_040000`). 공간다원 직원 확인(`*_MBR_PRF_UPD_540000`) 후에만 같은 사업자등록번호의 거래처·배송업체로 대화방 배송 등록·취소. 대화방 배송은 **당일만·시간 없음**, 취소는 당일 이후 요청만(반품 조회 3개월), 같은 구간 중복은 경고 후 같은 건 확인/추가 요청. **대화방 참여자 모두 사업자등록증·직원 확인**이어야 배송 등록, 출발·도착은 참여자 대화방 별명으로 쓰고 저장은 회원ID(`TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`). 사업자등록증 AI 추출은 `common/ai/bizDocParser.js`(동의 시만) |
+| 사업자 회원 (D-34) | 회원상세구분 `TB_USER.USER_BIZ_TYPE_CD`(없음/판매점/구매점/배송사) + 사업자 정보(없음 외 필수, 화면 `*_MBR_PRF_UPD_040000`), 공간다원 직원 확인(`*_MBR_PRF_UPD_540000`). 사업자등록증 AI 추출은 `common/ai/bizDocParser.js`(동의 시만) |
 | 회원 구분·권한 | `TB_USER.USER_TYPE_CD`(GENERAL 일반 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처). 화면 권한 `TB_PGM_AUTH` + `TB_USER_PGM_AUTH`, 모든 Route `requirePgmAuth`(DENY 우선, 없으면 차단). 관리자 화면 = `ADMIN` + `STAFF`. 설계 `docs/Design/13` |
 | 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력. 서버 실행용 비밀값은 저장 금지(`.env`) |
 | 회사·홈페이지 | 공간다원 플랫폼 5종(하늘꽃송이·쓸고딱고·버스탐스·온암공간갤러리·공간톡). 홈페이지 대분류 `HOM`(12개, 거래별 MD 작성 완료, 앱 링크 문자는 `HOM_SMS_ENABLED`로 기본 중지), 도메인은 `gonggandawon.kr`(홈페이지)·`app.gonggandawon.kr`(로그인 후 화면)·`api.gonggandawon.kr`(API)만 사용(`meerkat.kr` 미사용, D-29). 설계 `docs/Design/12` |

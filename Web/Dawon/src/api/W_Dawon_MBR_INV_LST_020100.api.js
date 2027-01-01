@@ -14,7 +14,7 @@ export function getPendingCount(options = {}) {
   return http.get(`${BASE}/count`, options);
 }
 
-/** 3.3 수락·거절 — { refTypeCd, refId, actionCd: ACCEPT|REJECT } → { joinStsCd, roomId, refNm, roleCd } */
+/** 3.3 수락·거절 — { refTypeCd, refId, actionCd: ACCEPT|REJECT } → { joinStsCd, refNm, roleCd } */
 export function decideInvite(body) {
   return http.put(BASE, body);
 }
