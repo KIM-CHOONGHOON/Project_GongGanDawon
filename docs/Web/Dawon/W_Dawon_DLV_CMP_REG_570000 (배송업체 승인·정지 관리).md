@@ -147,3 +147,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_CMP_REG_570000` → `W_MeerKat_DLV_CMP_REG_570000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_CMP_REG_570000` → `W_Dawon_DLV_CMP_REG_570000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-36 확정·FE·BE 개발 완료: 보완 요청 추가(`actionCd`), 사유·일시·처리자 저장, 승인·재개 시 사장 사업자 확인, 본인 소속 업체 처리 차단, 진행 중 배송 경고. Query `_000001`~`_000007` 구현·`_000008` 신규 | Claude Code |
+| 2026-12-27 | 수정 | D-45: 진행 중 배송 건수에 판매점 확인 대기 포함 (Query `_000008` 조건) | Claude Code |

@@ -32,3 +32,16 @@ router.get('/', requireCompanyRole(['DRIVER', 'OWNER', 'MANAGER']), async (req, 
   res.set('Cache-Control', 'no-store');
   return ok(res, await service.getList({ auth: req.auth, company: req.company, dlvDt: dateOf(req.query.dlvDt), driverUserId: driverUserId || null }));
 });
+
+/** 3.4 GET /push — 이 기기의 배송 알림 상태 (D-49) */
+router.get('/push', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return ok(res, await service.getPush({ auth: req.auth }));
+});
+
+/** 3.5 PUT /push — 배송 알림 받기·끄기 (D-49) */
+router.put('/push', async (req, res) => {
+  const { subscription } = req.body ?? {};
+  if (subscription !== null && (typeof subscription !== 'object' || typeof subscription?.endpoint !== 'string')) throw new AppError(CODE.BAD_REQUEST, '구독 값이 올바르지 않습니다.');
+  return ok(res, await service.savePush({ auth: req.auth, subscription }));
+});

@@ -1,7 +1,7 @@
 // Query_W_Dawon_DLV_REQ_DTL_030200 — 배송 요청 상세·취소 (WEB 일반 사용자, 2026-12-26, D-43)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_DLV_REQ_DTL_030200 (배송 요청 상세·취소).md §2
 // 모든 Query 는 COMPANY_ID 로 조건을 겁니다. 업체 안에서의 권한(사장·관리자, 거래처, 배정 기사)은 Service 가 확인합니다.
-// _000002·_000013 은 _000001 에 합쳤고, _000014 는 폐지. _000004(증빙 사진)는 R2 연결 뒤, _000010(현황 집계)은 소켓 현황을 만들 때 씁니다.
+// _000002·_000013 은 _000001 에 합쳤고, _000014 는 폐지. _000004·_000023 은 증빙 사진(D-47), _000010(현황 집계)은 소켓 현황을 만들 때 씁니다.
 
 /** 요청 상세 (DLV_REQ_ID, COMPANY_ID) */
 export const Query_W_Dawon_DLV_REQ_DTL_030200_000001 = `
@@ -119,6 +119,7 @@ export const Query_W_Dawon_DLV_REQ_DTL_030200_000009 = `
 /** 이 업체에서 내 역할과 업체 상태 (USER_ID, COMPANY_ID) */
 export const Query_W_Dawon_DLV_REQ_DTL_030200_000015 = `
   SELECT C.COMPANY_STS_CD  AS companyStsCd,
+         C.AUTO_ACCEPT_YN  AS autoAcceptYn,
          M.COMPANY_ROLE_CD AS companyRoleCd
     FROM TB_DLV_COMPANY C
     LEFT JOIN TB_DLV_COMPANY_MBR M
@@ -193,3 +194,45 @@ export const Query_W_Dawon_DLV_REQ_DTL_030200_000020 = `
       ON M.USER_ID = U.USER_ID
      AND M.ROOM_ID = ?
    WHERE U.USER_ID = ?`;
+
+/** 매입 요청 판매점 확인 — 요청 또는 자동 접수로 (상태, 상태, 수정자, DLV_REQ_ID, COMPANY_ID) — D-45 */
+export const Query_W_Dawon_DLV_REQ_DTL_030200_000021 = `
+  UPDATE TB_DLV_REQ
+     SET DLV_STS_CD = ?,
+         ACCEPT_DT = IF(? = 'ACCEPTED', NOW(), ACCEPT_DT),
+         VERSION_NO = VERSION_NO + 1,
+         MOD_USER_ID = ?
+   WHERE DLV_REQ_ID = ?
+     AND COMPANY_ID = ?
+     AND DLV_STS_CD = 'WAIT_SELLER'`;
+
+/** 상태 이력 등록 — 판매점 확인 (이력ID, COMPANY_ID, DLV_REQ_ID, 바뀐 상태, 메모, 등록자, 수정자) */
+export const Query_W_Dawon_DLV_REQ_DTL_030200_000022 = `
+  INSERT INTO TB_DLV_STATUS_LOG (DLV_STS_LOG_ID, COMPANY_ID, DLV_REQ_ID, BEFORE_STS_CD, AFTER_STS_CD, STS_MEMO, REG_USER_ID, MOD_USER_ID)
+  VALUES (?, ?, ?, 'WAIT_SELLER', ?, ?, ?, ?)`;
+
+/** 증빙 사진 목록 — 만료된 것도 자리 표시용으로 (DLV_REQ_ID, COMPANY_ID) — D-47 */
+export const Query_W_Dawon_DLV_REQ_DTL_030200_000004 = `
+  SELECT DLV_FILE_ID      AS dlvFileId,
+         DLV_FILE_TYPE_CD AS dlvFileTypeCd,
+         IF(FILE_STS_CD = 'ACTIVE' AND EXPIRE_DT > NOW(), 'ACTIVE', 'EXPIRED') AS fileStsCd,
+         EXPIRE_DT        AS expireDt,
+         REG_DT           AS regDt
+    FROM TB_DLV_FILE
+   WHERE DLV_REQ_ID = ?
+     AND COMPANY_ID = ?
+     AND FILE_STS_CD <> 'DELETED'
+     AND DEL_YN = 'N'
+   ORDER BY DLV_FILE_ID`;
+
+/** 증빙 사진 한 장 (DLV_FILE_ID, DLV_REQ_ID, COMPANY_ID) — D-47 */
+export const Query_W_Dawon_DLV_REQ_DTL_030200_000023 = `
+  SELECT SAVE_PATH    AS savePath,
+         SAVE_FILE_NM AS saveFileNm,
+         IF(FILE_STS_CD = 'ACTIVE' AND EXPIRE_DT > NOW(), 'Y', 'N') AS usableYn
+    FROM TB_DLV_FILE
+   WHERE DLV_FILE_ID = ?
+     AND DLV_REQ_ID = ?
+     AND COMPANY_ID = ?
+     AND FILE_STS_CD <> 'DELETED'
+     AND DEL_YN = 'N'`;

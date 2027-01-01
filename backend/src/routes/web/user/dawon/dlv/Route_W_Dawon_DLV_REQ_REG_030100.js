@@ -45,6 +45,23 @@ router.get('/recent', async (req, res) => {
   return ok(res, await service.getRecent({ auth: req.auth, companyId: companyIdOf(req) }));
 });
 
+/** 3.9 GET /waiting — 판매점이 확인할 매입 요청 (D-45) */
+router.get('/waiting', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return ok(res, await service.getWaiting({ auth: req.auth, companyId: companyIdOf(req) }));
+});
+
+/** 3.8 GET /inquiry — 그날 등록한 배송·매입·반품 (D-45) */
+router.get('/inquiry', async (req, res) => {
+  const day = idOf(req.query.inquiryDt, /^\d{4}-\d{2}-\d{2}$/, '조회 날짜');
+  const at = day ? Date.parse(`${day}T00:00:00Z`) : 0;
+  if (day && (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== day)) throw bad('조회 날짜 값이 올바르지 않습니다.');
+  res.set('Cache-Control', 'no-store');
+  return ok(res, await service.getInquiry({
+    auth: req.auth, companyId: companyIdOf(req), inquiryDt: day, dlvTypeCd: idOf(req.query.dlvTypeCd, /^(DELIVERY|PURCHASE|RETURN)$/, '유형'),
+  }));
+});
+
 /** 3.2 POST /parse — 약속어 분석 */
 router.post('/parse', async (req, res) => {
   const b = req.body ?? {};

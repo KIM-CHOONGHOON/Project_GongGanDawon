@@ -89,6 +89,8 @@ router.put('/setting', canWrite, async (req, res) => {
   if (b.groupRadiusM !== undefined) input.groupRadiusM = intOf(b.groupRadiusM, '자동 묶음 반경', 100, 20000);
   if (b.groupMaxBag !== undefined) input.groupMaxBag = intOf(b.groupMaxBag, '묶음 최대 봉투 수', 1, 999);
   if (b.fileRetentionDays !== undefined) input.fileRetentionDays = intOf(b.fileRetentionDays, '배송 파일 보관 일수', 1, 90);
+  if (b.smsNotiYn !== undefined) input.smsNotiYn = ynOf(b.smsNotiYn, '배송 문자');
+  if (b.smsDayLimit !== undefined) input.smsDayLimit = intOf(b.smsDayLimit, '하루 문자 한도', 1, 1000);
   if (!Object.keys(input).length) throw bad('바꿀 항목이 없습니다.');
   return ok(res, await service.updateSetting({ auth: req.auth, company: req.company, input }), '저장했습니다.');
 });

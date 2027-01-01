@@ -171,3 +171,8 @@
 .bizMissingTitle { margin: 0; font: var(--font-body-strong); color: var(--color-alert); }
 .bizMissingList { margin: 0; padding: 0; list-style: none; font: var(--font-caption); color: var(--color-text); }
 .memberLine { margin: 0; font: var(--font-caption); color: var(--color-text-60); }
+
+/* 매입·조회 (2026-12-27, D-45) */
+.stsWait { background: var(--color-card); border: 1px dashed var(--color-text); color: var(--color-text); }
+.slipLink { font: var(--font-body-strong); color: var(--color-primary); }
+.inqList { max-height: 280px; overflow-y: auto; }

@@ -10,7 +10,13 @@ export const Query_W_Dawon_DLV_DRV_LST_020000_000001 = `
   SELECT M.USER_ID     AS userId,
          U.USER_NM     AS userNm,
          U.MOBILE_ENC  AS mobileEnc,
+         M.COMPANY_ROLE_CD AS companyRoleCd,
          M.VEHICLE_NO  AS vehicleNo,
+         IF(M.COMPANY_ROLE_CD = 'DRIVER', 'Y', M.DRIVE_YN) AS driveYn,
+         (SELECT GROUP_CONCAT(Z.ZONE_NM ORDER BY Z.SORT_ORD, Z.ZONE_NM SEPARATOR ', ')
+            FROM TB_DLV_ZONE_MBR X
+            JOIN TB_DLV_ZONE Z ON Z.ZONE_ID = X.ZONE_ID AND Z.USE_YN = 'Y'
+           WHERE X.COMPANY_ID = M.COMPANY_ID AND X.USER_ID = M.USER_ID) AS zoneNms,
          M.ACTIVE_YN   AS activeYn,
          M.JOIN_STS_CD AS joinStsCd,
          COALESCE(M.ACCEPT_DT, M.JOIN_DT) AS joinDt
@@ -19,7 +25,7 @@ export const Query_W_Dawon_DLV_DRV_LST_020000_000001 = `
       ON U.USER_ID = M.USER_ID
      AND U.DEL_YN = 'N'
    WHERE M.COMPANY_ID = ?
-     AND M.COMPANY_ROLE_CD = 'DRIVER'
+     AND (M.COMPANY_ROLE_CD = 'DRIVER' OR (M.JOIN_STS_CD = 'ACCEPTED' AND M.ACTIVE_YN = 'Y')) -- 사장·관리자는 활동 중일 때만 (D-46)
      AND M.JOIN_STS_CD <> 'CANCELED'
      AND (? IS NULL
           OR (? = 'Y' AND ((M.JOIN_STS_CD = 'ACCEPTED' AND M.ACTIVE_YN = 'Y') OR M.JOIN_STS_CD = 'REQUESTED'))
@@ -28,6 +34,7 @@ export const Query_W_Dawon_DLV_DRV_LST_020000_000001 = `
    ORDER BY CASE WHEN M.JOIN_STS_CD = 'ACCEPTED' AND M.ACTIVE_YN = 'Y' THEN 1
                  WHEN M.JOIN_STS_CD = 'REQUESTED' THEN 2
                  ELSE 3 END,
+            FIELD(M.COMPANY_ROLE_CD, 'DRIVER', 'OWNER', 'MANAGER'),
             U.USER_NM, M.USER_ID`;
 
 /** 기사별 배정·수거·완료 건수 (일자) — companyId, dlvDt. 취소 제외, 배정 = 맡은 전체, 수거 = 수거를 마친 건(완료 포함) */

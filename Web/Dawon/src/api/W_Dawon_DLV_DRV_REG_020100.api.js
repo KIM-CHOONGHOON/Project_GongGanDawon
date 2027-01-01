@@ -20,7 +20,12 @@ export function postDriver(companyId, body) {
   return http.post(BASE, body, forCompany(companyId));
 }
 
-/** 3.4 차량번호 수정({ userId, vehicleNo }) · 해제·초대 취소({ userId, activeYn: 'N' }) → { resultCd } */
+/** 3.4 차량번호·배송 담당·담당 권역({ userId, vehicleNo, driveYn, zoneIds }) · 해제·초대 취소({ userId, activeYn: 'N' }) → { resultCd } */
 export function putDriver(companyId, body) {
   return http.put(BASE, body, forCompany(companyId));
+}
+
+/** 3.6 기사를 관리자로 지정 — 사장만 (2026-12-27, D-46) */
+export function putPromote(companyId, userId) {
+  return http.put(`${BASE}/promote`, { userId }, forCompany(companyId));
 }

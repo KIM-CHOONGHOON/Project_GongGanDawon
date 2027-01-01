@@ -18,3 +18,7 @@
 .offBox { padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
 .dangerText { min-height: var(--touch-min); padding: 0; border: 0; background: transparent; font: var(--font-body); color: var(--color-alert); cursor: pointer; }
 .dangerText:disabled { opacity: 0.4; cursor: not-allowed; }
+.check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); font: var(--font-body); color: var(--color-text); cursor: pointer; }
+.check input { flex: none; width: 18px; height: 18px; accent-color: var(--color-primary); }
+.zones { margin: 0; padding: 0; border: 0; }
+.zones legend { padding: 0; font: var(--font-caption); color: var(--color-text); }

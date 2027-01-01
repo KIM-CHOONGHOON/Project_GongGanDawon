@@ -41,6 +41,11 @@
 -- 2026-12-25 대화방 배송 회원 기준(D-34 보완): TB_DLV_REQ.FROM_USER_ID·TO_USER_ID(출발·도착 회원, FK_DLV_REQ_10~11, IX_DLV_REQ_10~11)
 --                  (이미 만든 DB: ALTER TABLE TB_DLV_REQ ADD COLUMN … AFTER REQ_USER_ID — 컬럼 순서는 이 파일과 같음)
 -- 2026-12-25 직원 상담방·대화명(D-32): TB_CHAT_ROOM_MBR.ROOM_NICK_NM(대화방별 대화명), 대화방 유형 ROOM_TYPE에 STAFF(직원 상담방, CD00000207)
+-- 2026-12-27 매입·조회(D-45): 코드 DLV_TYPE.PURCHASE(CD00000218)·DLV_STS.WAIT_SELLER(CD00000219), 키워드 W000000035~037
+-- 2026-12-27 배송 담당·담당 권역(D-46): TB_DLV_COMPANY_MBR.DRIVE_YN, TB_DLV_ZONE_MBR 신규(48번)
+-- 2026-12-27 증빙 사진(D-47): TB_DLV_FILE의 R2_OBJECT_KEY 삭제 → SAVE_PATH·SAVE_FILE_NM (로컬 저장소)
+-- 2026-12-27 좌표(D-48): TB_DLV_PARTNER·TB_DLV_ZONE.GEO_TRY_DT
+-- 2026-12-27 배송 알림(D-49): TB_DLV_COMPANY.SMS_NOTI_YN·SMS_DAY_LIMIT, TB_USER_SESSION.PUSH_TOKEN 1000자, TB_DLV_NOTI_LOG 신규(49번) → 48종
 -- 원본 문서입니다. 변경 시 docs/Table/TABLE_LIST.md 와 영향 거래별 MD를 함께 갱신하세요.
 -- =====================================================================
 
@@ -476,6 +481,8 @@ CREATE TABLE IF NOT EXISTS TB_DLV_COMPANY (
     GROUP_MAX_BAG       INT           NOT NULL DEFAULT 60 COMMENT '묶음 최대 봉투 수',
     FILE_RETENTION_DAYS INT           NOT NULL DEFAULT 15 COMMENT '배송 파일 보관 일수 (1~90)',
     PARSE_LLM_YN        CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT 'AI 문구 분석 사용 여부',
+    SMS_NOTI_YN         CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '푸시를 못 받는 직원에게 배송 문자 발송 여부 (요금 발생, D-49)',
+    SMS_DAY_LIMIT       INT           NOT NULL DEFAULT 100 COMMENT '하루 배송 문자 한도 (1~1000)',
     ROOM_ID             CHAR(10)      NULL     COMMENT '업체 공지 대화방ID (업체 개설 시 자동 생성)',
     DEL_YN              CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
     REG_USER_ID         VARCHAR(20)   NOT NULL COMMENT '등록자ID (개설 사장)',
@@ -496,6 +503,7 @@ CREATE TABLE IF NOT EXISTS TB_DLV_COMPANY_MBR (
     USER_ID           CHAR(15)      NOT NULL COMMENT '사용자ID',
     COMPANY_ROLE_CD   VARCHAR(30)   NOT NULL COMMENT '업체역할 (COMPANY_ROLE: OWNER/MANAGER/DRIVER)',
     VEHICLE_NO        VARCHAR(20)   NULL     COMMENT '차량번호 (기사)',
+    DRIVE_YN          CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '사장·관리자도 배송을 맡는지 (기사는 항상 맡음, D-46)',
     ACTIVE_YN         CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '활동여부',
     JOIN_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '합류일시 (초대 등록일시)',
     JOIN_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACCEPTED' COMMENT '소속 수락 상태 (JOIN_STS, F-10). REQUESTED 동안 ACTIVE_YN=N',
@@ -522,6 +530,7 @@ CREATE TABLE IF NOT EXISTS TB_DLV_ZONE (
     CENTER_ADDR       VARCHAR(300)  NULL     COMMENT '중심 주소 (좌표 변환 원본, D-35)',
     CENTER_LAT        DECIMAL(10,7) NULL     COMMENT '중심 위도',
     CENTER_LNG        DECIMAL(10,7) NULL     COMMENT '중심 경도',
+    GEO_TRY_DT        DATETIME      NULL     COMMENT '좌표 변환을 마지막으로 시도한 일시 (D-48)',
     RADIUS_M          INT           NULL     COMMENT '반경(m)',
     SORT_ORD          INT           NOT NULL DEFAULT 0 COMMENT '정렬순서',
     USE_YN            CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
@@ -548,6 +557,7 @@ CREATE TABLE IF NOT EXISTS TB_DLV_PARTNER (
     ADDR_DTL          VARCHAR(200)  NULL     COMMENT '상세 주소 (상가·호수)',
     LAT               DECIMAL(10,7) NULL     COMMENT '위도 (지오코딩, 실패 시 NULL)',
     LNG               DECIMAL(10,7) NULL     COMMENT '경도',
+    GEO_TRY_DT        DATETIME      NULL     COMMENT '좌표 변환을 마지막으로 시도한 일시 (주소를 바꾸면 NULL, D-48)',
     ZONE_ID           CHAR(10)      NULL     COMMENT '기본 권역ID',
     ROOM_ID           CHAR(10)      NULL     COMMENT '거래 대화방ID',
     PARTNER_MEMO      VARCHAR(500)  NULL     COMMENT '메모 (출입 방법 등)',
@@ -681,9 +691,9 @@ CREATE TABLE IF NOT EXISTS TB_DLV_REQ (
     DLV_REQ_ID            CHAR(12)      NOT NULL COMMENT '배송요청ID (D + 11자리)',
     COMPANY_ID            CHAR(10)      NOT NULL COMMENT '배송업체ID',
     SLIP_NO               CHAR(4)       NOT NULL COMMENT '전표번호 (업체·배송일자별 0001~9999, 표시 MMDD-0000)',
-    DLV_TYPE_CD           VARCHAR(30)   NOT NULL COMMENT '유형 (DLV_TYPE: DELIVERY/RETURN)',
+    DLV_TYPE_CD           VARCHAR(30)   NOT NULL COMMENT '유형 (DLV_TYPE: DELIVERY 배송 / PURCHASE 매입 / RETURN 반품, D-45)',
     DLV_MODE_CD           VARCHAR(30)   NOT NULL COMMENT '방식 (DLV_MODE: IMMEDIATE/RESERVED)',
-    DLV_STS_CD            VARCHAR(30)   NOT NULL DEFAULT 'REQUESTED' COMMENT '상태 (DLV_STS)',
+    DLV_STS_CD            VARCHAR(30)   NOT NULL DEFAULT 'REQUESTED' COMMENT '상태 (DLV_STS, WAIT_SELLER 는 매입의 판매점 확인 대기 D-45)',
     FROM_PARTNER_ID       CHAR(10)      NOT NULL COMMENT '출발지 거래처ID',
     TO_PARTNER_ID         CHAR(10)      NOT NULL COMMENT '도착지 거래처ID',
     GROUP_BASE_PARTNER_ID CHAR(10)      NOT NULL COMMENT '묶음 기준 거래처ID (소매점)',
@@ -799,19 +809,20 @@ CREATE TABLE IF NOT EXISTS TB_DLV_FILE (
     FILE_TYPE_CD      VARCHAR(30)   NOT NULL DEFAULT 'IMAGE' COMMENT '파일유형 (FILE_TYPE)',
     ORG_FILE_NM       VARCHAR(255)  NOT NULL COMMENT '원본파일명',
     FILE_EXT          VARCHAR(10)   NOT NULL COMMENT '확장자',
-    R2_OBJECT_KEY     VARCHAR(300)  NOT NULL COMMENT 'R2 객체키 (dlv/{COMPANY_ID}/{YYYYMMDD}/{DLV_FILE_ID}.{ext})',
+    SAVE_PATH         VARCHAR(300)  NOT NULL COMMENT '저장 폴더 (STORAGE_ROOT\\shipping\\{COMPANY_ID}\\{배송일자 YYYYMMDD}, D-47)',
+    SAVE_FILE_NM      VARCHAR(100)  NOT NULL COMMENT '저장 파일명 (임의 이름.jpg, 한 번에 확인한 요청들은 같은 파일을 함께 가리킴)',
     MIME_TYPE         VARCHAR(100)  NOT NULL COMMENT 'MIME 타입',
     FILE_SIZE         BIGINT        NOT NULL COMMENT '파일크기(byte)',
     EXPIRE_DT         DATETIME      NOT NULL COMMENT '만료일시 (등록일시 + 업체 FILE_RETENTION_DAYS)',
     FILE_STS_CD       VARCHAR(30)   NOT NULL DEFAULT 'ACTIVE' COMMENT '파일상태 (FILE_STS)',
-    PURGE_DT          DATETIME      NULL     COMMENT 'R2 객체 삭제 확인일시',
+    PURGE_DT          DATETIME      NULL     COMMENT '저장 파일을 지운 일시',
     DEL_YN            CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '삭제여부',
     REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
     REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
     MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
     MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
     PRIMARY KEY (DLV_FILE_ID),
-    UNIQUE KEY UK_DLV_FILE_01 (R2_OBJECT_KEY),
+    KEY IX_DLV_FILE_04 (SAVE_FILE_NM),
     KEY IX_DLV_FILE_01 (DLV_REQ_ID, DEL_YN),
     KEY IX_DLV_FILE_02 (FILE_STS_CD, EXPIRE_DT),
     KEY IX_DLV_FILE_03 (COMPANY_ID, REG_DT),
@@ -902,7 +913,7 @@ CREATE TABLE IF NOT EXISTS TB_USER_SESSION (
     REFRESH_HASH      CHAR(64)      NOT NULL COMMENT '현재 Refresh 토큰 해시',
     PREV_REFRESH_HASH CHAR(64)      NULL     COMMENT '직전 Refresh 토큰 해시 (재사용 감지)',
     REFRESH_EXPIRE_DT DATETIME      NOT NULL COMMENT 'Refresh 만료일시 (사용 시 90일 연장)',
-    PUSH_TOKEN        VARCHAR(512)  NULL     COMMENT '푸시 토큰 (FCM·APNs)',
+    PUSH_TOKEN        VARCHAR(1000) NULL     COMMENT '푸시 토큰 (APP FCM·APNs / WEB 웹 푸시 구독 JSON, D-49)',
     LOGIN_DT          DATETIME      NOT NULL COMMENT '로그인일시',
     LAST_USE_DT       DATETIME      NOT NULL COMMENT '최근 사용일시',
     LAST_IP_ENC       VARCHAR(256)  NULL     COMMENT '최근 접속 IP 암호문',
@@ -1310,6 +1321,47 @@ CREATE TABLE IF NOT EXISTS TB_SYMBOL (
     CONSTRAINT CK_SYMBOL_02 CHECK (SYMBOL_CD REGEXP '^[A-Z][A-Z0-9_]{1,29}$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='공간톡 심볼 (상황별 이미지, 2026-12-25)';
 
+-- ---------------------------------------------------------------------
+-- 48. TB_DLV_ZONE_MBR : 배송 권역 담당 직원 (D-46)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_ZONE_MBR (
+    ZONE_ID           CHAR(10)      NOT NULL COMMENT '권역ID',
+    USER_ID           CHAR(15)      NOT NULL COMMENT '담당 직원ID (업체 구성원)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (ZONE_ID, USER_ID),
+    KEY IX_DLV_ZONE_MBR_01 (COMPANY_ID, USER_ID),
+    CONSTRAINT FK_DLV_ZONE_MBR_01 FOREIGN KEY (ZONE_ID) REFERENCES TB_DLV_ZONE (ZONE_ID),
+    CONSTRAINT FK_DLV_ZONE_MBR_02 FOREIGN KEY (COMPANY_ID, USER_ID) REFERENCES TB_DLV_COMPANY_MBR (COMPANY_ID, USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 권역 담당 직원';
+
+-- ---------------------------------------------------------------------
+-- 49. TB_DLV_NOTI_LOG : 배송 알림 전달 이력 — 푸시·문자 (D-49)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_DLV_NOTI_LOG (
+    NOTI_LOG_ID       CHAR(14)      NOT NULL COMMENT '전달이력ID (NL + 12자리)',
+    COMPANY_ID        CHAR(10)      NOT NULL COMMENT '배송업체ID',
+    RCV_USER_ID       CHAR(15)      NOT NULL COMMENT '받는 직원ID',
+    DLV_GROUP_ID      CHAR(12)      NULL     COMMENT '묶음ID',
+    CHANNEL_CD        VARCHAR(30)   NOT NULL COMMENT '전달 수단 (PUSH 푸시 / SMS 문자 / NONE 보낼 수단 없음)',
+    SEND_STS_CD       VARCHAR(30)   NOT NULL COMMENT '결과 (SENT 발송 / FAILED 실패)',
+    FAIL_REASON_CD    VARCHAR(30)   NULL     COMMENT '실패 사유 (NO_CHANNEL/SMS_OFF/DAY_LIMIT/NO_MOBILE/NOT_CONFIGURED/PROVIDER)',
+    NOTI_TITLE        VARCHAR(200)  NOT NULL COMMENT '제목 (주소·전화번호를 넣지 않음)',
+    NOTI_CN           VARCHAR(500)  NOT NULL COMMENT '내용 (전표·건수만)',
+    REG_USER_ID       VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID       VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (NOTI_LOG_ID),
+    KEY IX_DLV_NOTI_LOG_01 (COMPANY_ID, CHANNEL_CD, REG_DT),
+    KEY IX_DLV_NOTI_LOG_02 (DLV_GROUP_ID, NOTI_LOG_ID),
+    CONSTRAINT FK_DLV_NOTI_LOG_01 FOREIGN KEY (COMPANY_ID) REFERENCES TB_DLV_COMPANY (COMPANY_ID),
+    CONSTRAINT FK_DLV_NOTI_LOG_02 FOREIGN KEY (RCV_USER_ID) REFERENCES TB_USER (USER_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='배송 알림 전달 이력 (번호 미저장)';
+
 -- =====================================================================
 -- 초기 데이터 (공통 코드)
 -- =====================================================================
@@ -1625,7 +1677,10 @@ INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD
 ('CD00000214', 'CG000061', 'REJECTED', '반려', 3, NULL, 'SYSTEM', 'SYSTEM'),
 ('CD00000215', 'CG000062', 'RETAIL', '소매점', 1, NULL, 'SYSTEM', 'SYSTEM'),
 ('CD00000216', 'CG000062', 'WHOLESALE', '도매점', 2, NULL, 'SYSTEM', 'SYSTEM'),
-('CD00000217', 'CG000062', 'COMPANY', '배송업체', 3, NULL, 'SYSTEM', 'SYSTEM');
+('CD00000217', 'CG000062', 'COMPANY', '배송업체', 3, NULL, 'SYSTEM', 'SYSTEM'),
+-- 2026-12-27 매입·판매점 확인 (D-45)
+('CD00000218', 'CG000021', 'PURCHASE', '매입', 3, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000219', 'CG000023', 'WAIT_SELLER', '판매점 확인 대기', 0, '#3D2B1F', 'SYSTEM', 'SYSTEM');
 
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
@@ -1703,7 +1758,10 @@ INSERT INTO TB_DLV_KEYWORD (KEYWORD_ID, COMPANY_ID, KEYWORD_TYPE_CD, KEYWORD, MA
 ('W000000031', NULL, 'PRODUCT', '아동복', 'KIDS', 'SYSTEM', 'SYSTEM'),
 ('W000000032', NULL, 'PRODUCT', '아동', 'KIDS', 'SYSTEM', 'SYSTEM'),
 ('W000000033', NULL, 'PRODUCT', '키즈', 'KIDS', 'SYSTEM', 'SYSTEM'),
-('W000000034', NULL, 'ACTION', '배송', 'DELIVERY', 'SYSTEM', 'SYSTEM');
+('W000000034', NULL, 'ACTION', '배송', 'DELIVERY', 'SYSTEM', 'SYSTEM'),
+('W000000035', NULL, 'ACTION', '매입', 'PURCHASE', 'SYSTEM', 'SYSTEM'),
+('W000000036', NULL, 'ACTION', '사입', 'PURCHASE', 'SYSTEM', 'SYSTEM'),
+('W000000037', NULL, 'ACTION', '조회', 'INQUIRY', 'SYSTEM', 'SYSTEM');
 
 -- =====================================================================
 -- 초기 데이터 (프로그램 등록부) — docs/Program/PROGRAM_LIST.md 와 동일하게 유지

@@ -649,6 +649,7 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000055 = `
   SELECT R.DLV_REQ_ID      AS dlvReqId,
          R.SLIP_NO         AS slipNo,
          R.DLV_DT          AS dlvDt,
+         R.DLV_TYPE_CD     AS dlvTypeCd,
          R.DLV_STS_CD      AS dlvStsCd,
          R.REQ_SIDE_CD     AS reqSideCd,
          R.CONFIRM_SIDE_DT AS confirmSideDt,
@@ -663,7 +664,7 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000055 = `
      AND R.DLV_DT = ?
      AND R.FROM_PARTNER_ID = ?
      AND R.TO_PARTNER_ID = ?
-     AND R.DLV_TYPE_CD = ?
+     AND (R.DLV_TYPE_CD = 'RETURN') = (? = 'RETURN') -- 배송과 매입은 같은 물건일 수 있어 함께 봅니다 (D-45)
      AND R.DLV_STS_CD <> 'CANCELED'
      AND R.DEL_YN = 'N'
    ORDER BY R.SLIP_NO
@@ -710,3 +711,43 @@ export const Query_W_Dawon_CHT_ROM_DTL_020000_000058 = `
    WHERE M.ROOM_ID = ?
      AND M.LEAVE_YN = 'N'
    ORDER BY (M.ROOM_ROLE_CD = 'OWNER') DESC, M.JOIN_DT, M.USER_ID`;
+
+/** 매입 요청 판매점 확인 — 요청 또는 자동 접수로 (상태, 상태, 수정자, DLV_REQ_ID, COMPANY_ID) — D-45 */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000059 = `
+  UPDATE TB_DLV_REQ
+     SET DLV_STS_CD = ?,
+         ACCEPT_DT = IF(? = 'ACCEPTED', NOW(), ACCEPT_DT),
+         VERSION_NO = VERSION_NO + 1,
+         MOD_USER_ID = ?
+   WHERE DLV_REQ_ID = ?
+     AND COMPANY_ID = ?
+     AND DLV_STS_CD = 'WAIT_SELLER'`;
+
+/** 조회 — 그날 등록한 요청 (COMPANY_ID, 등록일, 등록일, 유형|null, 유형, 내 거래처 목록|null, 목록, 목록) — D-45 */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000060 = `
+  SELECT R.DLV_REQ_ID  AS dlvReqId,
+         R.SLIP_NO     AS slipNo,
+         R.DLV_DT      AS dlvDt,
+         R.DLV_TYPE_CD AS dlvTypeCd,
+         R.DLV_STS_CD  AS dlvStsCd,
+         R.REG_DT      AS regDt,
+         F.PARTNER_NM  AS fromPartnerNm,
+         T.PARTNER_NM  AS toPartnerNm,
+         (SELECT GROUP_CONCAT(CONCAT(I.BAG_SIZE_CD, ':', I.BAG_QTY) ORDER BY I.ITEM_SEQ SEPARATOR ',')
+            FROM TB_DLV_REQ_ITEM I WHERE I.DLV_REQ_ID = R.DLV_REQ_ID) AS itemsTxt
+    FROM TB_DLV_REQ R
+    JOIN TB_DLV_PARTNER F ON F.PARTNER_ID = R.FROM_PARTNER_ID
+    JOIN TB_DLV_PARTNER T ON T.PARTNER_ID = R.TO_PARTNER_ID
+   WHERE R.COMPANY_ID = ?
+     AND R.REG_DT >= ?
+     AND R.REG_DT < ? + INTERVAL 1 DAY
+     AND (? IS NULL OR R.DLV_TYPE_CD = ?)
+     AND (? IS NULL OR FIND_IN_SET(R.FROM_PARTNER_ID, ?) OR FIND_IN_SET(R.TO_PARTNER_ID, ?))
+     AND R.DEL_YN = 'N'
+   ORDER BY R.SLIP_NO DESC
+   LIMIT 100`;
+
+/** 매입 확인 요청 알림 — 판매점 참여자에게, 요청 상세로 이동 (D-45) */
+export const Query_W_Dawon_CHT_ROM_DTL_020000_000061 = `
+  INSERT INTO TB_NOTICE_MSG (NOTICE_ID, RCV_USER_ID, NOTICE_TYPE_CD, NOTICE_TITLE, NOTICE_CN, LINK_PGM_ID, REF_ID, REG_USER_ID, MOD_USER_ID)
+  VALUES (?, ?, 'DLV', ?, ?, 'W_Dawon_DLV_REQ_DTL_030200', ?, ?, ?)`;

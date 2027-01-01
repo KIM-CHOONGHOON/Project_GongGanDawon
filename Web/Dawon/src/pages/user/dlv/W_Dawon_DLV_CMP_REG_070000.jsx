@@ -31,6 +31,7 @@ const NUMBERS = [
   { key: 'groupRadiusM', nm: '자동 묶음 반경', unit: 'm', min: 100, max: 20000 },
   { key: 'groupMaxBag', nm: '묶음 최대 봉투 수', unit: '개', min: 1, max: 999 },
   { key: 'fileRetentionDays', nm: '배송 파일 보관 일수', unit: '일', min: 1, max: 90 },
+  { key: 'smsDayLimit', nm: '하루 문자 한도', unit: '건', min: 1, max: 1000 },
 ];
 const fmtBizNo = (v) => String(v ?? '').replace(/\D/g, '').replace(/^(\d{3})(\d{2})(\d{5})$/, '$1-$2-$3');
 
@@ -322,6 +323,7 @@ function SettingTab({ company, canEdit, onSaved }) {
     cutoffTm: company.cutoffTm,
     autoAcceptYn: company.autoAcceptYn,
     parseLlmYn: company.parseLlmYn,
+    smsNotiYn: company.smsNotiYn,
     ...Object.fromEntries(NUMBERS.map((n) => [n.key, String(company[n.key])])),
   });
   const { busy, msg, save } = useSave(company, onSaved);
@@ -361,7 +363,7 @@ function SettingTab({ company, canEdit, onSaved }) {
       <Card className={styles.section}>
         <h3 className={styles.h3}>배송 묶음</h3>
         <div className={styles.grid}>
-          {numberField('groupRadiusM', '이 거리 안의 거래처를 한 묶음으로 모읍니다.')}
+          {numberField('groupRadiusM', '권역에 반경이 없거나 권역 밖일 때, 이 거리 안의 배송지를 가깝다고 봅니다.')}
           {numberField('groupMaxBag', '이보다 많으면 묶음을 둘로 나눕니다.')}
         </div>
       </Card>
@@ -369,6 +371,12 @@ function SettingTab({ company, canEdit, onSaved }) {
         <h3 className={styles.h3}>문구 분석·파일</h3>
         <Switch label="AI 문구 분석" hint="약속어로 읽지 못한 문장을 AI가 도와 읽습니다." checked={form.parseLlmYn === 'Y'} disabled={!canEdit} onChange={(v) => set('parseLlmYn', v ? 'Y' : 'N')} />
         <div className={styles.short}>{numberField('fileRetentionDays', '바꾼 값은 이후 올리는 파일부터 적용됩니다.')}</div>
+      </Card>
+      <Card className={styles.section}>
+        <h3 className={styles.h3}>직원 배송 알림</h3>
+        <p className={styles.hint}>배차·변경·취소는 직원의 푸시로 먼저 보냅니다. 직원이 배차 목록에서 &quot;배송 알림 받기&quot;를 켜야 합니다.</p>
+        <Switch label="푸시를 못 받으면 문자 보내기" hint="문자는 건마다 요금이 듭니다. 배송 건수와 확인 링크만 보내고 주소·전화번호는 넣지 않습니다." checked={form.smsNotiYn === 'Y'} disabled={!canEdit} onChange={(v) => set('smsNotiYn', v ? 'Y' : 'N')} />
+        {form.smsNotiYn === 'Y' && <div className={styles.short}>{numberField('smsDayLimit', '한도를 넘으면 그날은 문자를 보내지 않습니다.')}</div>}
       </Card>
       <Message msg={msg} />
       {canEdit && (

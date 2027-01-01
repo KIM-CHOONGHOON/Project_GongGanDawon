@@ -10,6 +10,7 @@ import { AppError, CODE } from '../../../../../common/response.js';
 import { maskEncrypted, maskName, mobileHash, normalizeMobile } from '../../../../../common/crypto.js';
 import { normalizeName } from '../../../../../common/dlv/promiseParser.js';
 import { emitToRoom, emitToUser, removeUserFromRoom } from '../../../../../socket/socketServer.js';
+import { kickGeoFill } from '../../../../../batch/geoFillBatch.js';
 import * as Q from '../../../../../queries/web/user/dawon/dlv/Query_W_Dawon_DLV_PRT_REG_010100.js';
 
 const ROLE_NM = { OWNER: '대표', STAFF: '직원' };
@@ -157,6 +158,7 @@ export async function create({ auth, company, input: v }) {
     return { partnerId, room };
   });
   emitRoomCreated(saved.room);
+  kickGeoFill();
   return { partnerId: saved.partnerId, roomId: saved.room.roomId, geoYn: 'N', overlaps: await findOverlaps(companyId, saved.partnerId, me) };
 }
 
@@ -195,6 +197,7 @@ export async function update({ auth, company, partnerId, input, useYn }) {
       }
     }
   });
+  if (input) kickGeoFill();
   return { partnerId, overlaps: input ? await findOverlaps(companyId, partnerId, me) : [] };
 }
 

@@ -36,14 +36,19 @@
 - 배송(`DLV`) API는 `requireAuth` + `requireCompanyRole(roles)`(또는 `requirePartnerMember`)를 적용하고, 헤더 `X-Company-Id`를 검증한 값으로만 `COMPANY_ID` 조건을 겁니다. 모든 배송 Query에 `COMPANY_ID = ?` 필수.
 - 배송업체 개설(D-35): 직원 확인(`VERIFIED`)된 배송사(`CARRIER`) 회원만, 사업자등록번호는 회원 정보 값만 사용. `requireCompanyRole(roles, { allowSts })` 기본 `ACTIVE`. 구성원 활동 해제 시 업체 공지방에서도 퇴장
 - 배송업체 승인·정지(D-36): 사유는 `TB_DLV_COMPANY.STS_REASON_CN`에 저장해 사장 화면에 표시, 승인·재개는 확인 완료된 배송사 회원이 사장일 때만, 본인 소속 업체는 처리 불가
-- 기사(D-37): 초대 → 본인 수락 후 활동, 해제하면 공지방 퇴장·재초대 필요, 배차·수거 상태 배송이 남으면 해제 불가, 사장·관리자 겸직 불가. 배차 BE는 배정 전에 기사 활동 여부를 잠금 조회로 확인
+- 기사(D-37): 초대 → 본인 수락 후 활동, 해제하면 공지방 퇴장·재초대 필요, 배차·수거 상태 배송이 남으면 해제 불가, 사장·관리자는 배송 담당으로 겸함(D-46). 배차 BE는 배정 전에 기사 활동 여부를 잠금 조회로 확인
 - 거래처(D-38): 등록 시 거래처 방 자동 개설, 직원은 본인 수락 후 참여, 해제한 직원·업체 관리자는 거래처 방에서도 퇴장. 중복은 같은 유형 안에서만, 별칭 비교는 `promiseParser.normalizeName`. 진행 중 배송이 있으면 사용 중지·유형 변경 불가. 거래처 방 약속어 배송 등록은 D-34 조건 때문에 안 됨
 - 배송 요청 등록(D-39): `W_Dawon_DLV_REQ_REG_030100`은 수락한 거래처 직원·업체 사장·관리자·같은 번호로 확인된 판매점·구매점 회원이 등록(대화방의 참여자 전원 사업자 조건은 미적용). 당일만·중복 확인은 D-34와 같고, 출발·도착 거래처 방 두 곳에 알림. 거래처 직원에게는 다른 거래처의 이름·유형만 내려 줌
 - 배송 요청 접수(D-40): `W_Dawon_DLV_REQ_LST_030000`에서 사장·관리자가 `REQUESTED`만 접수(100건까지, 건별 결과, 버전 비교). 알림은 요청자마다 1개로 묶음. 목록은 30초 폴링, 업체 소켓 채널은 아직 없음(D-44)
-- 묶음·배차(D-41): 자동 묶음은 권역 + 봉투 상한(좌표 없음). 배차된 묶음에 넣으면 바로 그 기사에게 배정, 빼면 해제. 이동·기사 변경은 수거 전만. 모두 배송 완료면 묶음 마감(`CLOSED`)
-- 기사 확인(D-42): 본인 배정 건만, 5분 안에 본인이 되돌리기. 증빙 사진은 R2 연결 뒤
+- 묶음·배차(D-41): 자동 묶음은 권역 + 봉투 상한(분배 기준은 D-48). 배차된 묶음에 넣으면 바로 그 기사에게 배정, 빼면 해제. 이동·기사 변경은 수거 전만. 모두 배송 완료면 묶음 마감(`CLOSED`)
+- 기사 확인(D-42): 본인 배정 건만, 5분 안에 본인이 되돌리기. 증빙 사진은 D-47
 - 배송 상세·취소(D-43): `W_Dawon_DLV_REQ_DTL_030200` — 거래처는 수거 전까지, 사장·관리자는 배송 완료 전까지(수거 뒤 회수 메모), 오늘 이후 요청만. 주소·전화는 업체 사람에게만
 - 배송 화면 실시간 갱신은 30초 폴링(D-44). 업체 채널 `company:*`·`dlv:stats`는 아직 없음
+- 매입·조회(D-45): 요청 종류 배송(`DELIVERY`)·매입(`PURCHASE`, 구매점이 요청)·반품(`RETURN`)·조회. 매입은 판매점 확인(`WAIT_SELLER` → `REQUESTED`) 뒤에만 접수. 유형은 `promiseParser.typeBySide`로 요청한 쪽에 맞춤. 약속어 1 배송·2 취소·3 반품·4 매입·5 조회. 상태·유형 조건을 새로 쓸 때 두 값을 빠뜨리지 않음
+- 배송 담당·담당 권역(D-46): 배송관리자 = 사장 또는 사장이 지정한 관리자. 배차 대상은 기사 + `DRIVE_YN='Y'`인 사장·관리자, 담당 권역 `TB_DLV_ZONE_MBR`로 추천. 맡은 배송이 남으면 해제 불가
+- 증빙 사진(D-47): 공통 `common/dlv/photo.js`로만 가공·저장(`shipping\{COMPANY_ID}\{배송일자}`), 조회는 요청을 볼 수 있는 사람만 서버를 거쳐서. 만료는 `batch/fileExpireBatch.js`
+- 분배(D-48): 최종으로 받는 도착 거래처 기준. 좌표는 `batch/geoFillBatch.js`가 채우고 화면 BE는 `kickGeoFill()`만 부름. 주소를 바꾸면 좌표와 `GEO_TRY_DT`를 비움
+- 배송 알림(D-49): 커밋 뒤 공통 `common/dlv/dlvNotifier.js`의 `notifyDelivery`만 사용(푸시 → 문자 → `TB_DLV_NOTI_LOG`). 제목·내용에 주소·전화·거래처 이름을 넣지 않음
 - 동시 변경이 잦은 트랜잭션은 공통 `withTransactionRetry`(교착 1213·1020만 재시도, 소켓 발신은 커밋 뒤)
 - 배송 요청·묶음 변경은 `VERSION_NO` 비교(낙관적 잠금), 불일치 시 `4090`.
 - Claude API·지오코딩은 공통 어댑터(`common/ai`, `common/geo`)로만 호출하고 FE에서 직접 호출하지 않습니다. AI에는 전화번호·상세 주소를 보내지 않습니다.
@@ -93,6 +98,8 @@
 
 ## 5. Cloudflare R2 업로드
 
+> 배송 사진(`TB_DLV_FILE`)은 2026-12-27(D-47)부터 R2가 아니라 로컬 저장소에 둡니다. 아래 표의 배송 관련 R2 내용은 쓰지 않습니다.
+
 | 항목 | 규칙 |
 |---|---|
 | 방식 | BE가 **Presigned PUT URL**(유효 10분)을 발급 → FE가 R2에 직접 업로드 → FE가 완료 결과를 BE에 전달 → BE가 `TB_COMM_FILE`(대화·업무) / `TB_DLV_FILE`(배송) 등록 |
@@ -103,7 +110,7 @@
 | 크기 제한 | 파일당 20MB, 1회 최대 10개 |
 | 조회 | 비공개 버킷 + Presigned GET URL(유효 10분) |
 | 삭제 | `DEL_YN = 'Y'` 처리. R2 객체 삭제는 만료 배치(매시) + R2 수명 주기 규칙으로 처리 |
-| 비밀 값 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `GEO_API_KEY`, `ANTHROPIC_API_KEY`, `USER_DATA_ENC_KEY`, `USER_DATA_HASH_KEY`, `PWD_PEPPER`, `SITE_SECRET_ENC_KEY`, `TURNSTILE_SECRET_KEY`, `SMS_API_KEY`, `SMS_USER_ID` — `.env`에만 저장하고 커밋 금지 |
+| 비밀 값 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `GEO_API_KEY`, `VAPID_PRIVATE_KEY`, `ANTHROPIC_API_KEY`, `USER_DATA_ENC_KEY`, `USER_DATA_HASH_KEY`, `PWD_PEPPER`, `SITE_SECRET_ENC_KEY`, `TURNSTILE_SECRET_KEY`, `SMS_API_KEY`, `SMS_USER_ID` — `.env`에만 저장하고 커밋 금지 |
 
 ## 6. 공간다원 홈페이지 (`HOM`, 2026-12-21)
 

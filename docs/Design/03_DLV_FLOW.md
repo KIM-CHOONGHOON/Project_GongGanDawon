@@ -7,6 +7,7 @@
 | 구분 | 코드 | 출발지 (`FROM_PARTNER_ID`) | 도착지 (`TO_PARTNER_ID`) | 묶음 기준 거래처 (`GROUP_BASE_PARTNER_ID`) |
 |---|---|---|---|---|
 | 배송 | `DLV_TYPE = DELIVERY` | 도매점 | 소매점 | 도착지(소매점) |
+| 매입 (2026-12-27, D-45) | `DLV_TYPE = PURCHASE` | 도매점 | 소매점 | 도착지(소매점) — 구매점이 요청, 판매점 확인 뒤 접수 |
 | 반품 | `DLV_TYPE = RETURN` | 소매점 | 도매점 | 출발지(소매점) |
 
 | 요청 방식 | 코드 | 배송 일자 (`DLV_DT`) | 희망 일시 (`HOPE_DT`) |
@@ -15,6 +16,7 @@
 | 예약 | `DLV_MODE = RESERVED` | 희망 일시의 날짜 | 필수, 현재 이후 |
 
 - 묶음 기준 거래처는 항상 **소매점**입니다(요구사항 R-1.1 "소매점 주소 기준"). 매장 간 이동처럼 둘 다 소매점인 요청이 생기면 도착지를 기준으로 합니다. 이 경우는 확장 유형 `TRANSFER`로 추가할 수 있습니다.
+- **2026-12-27 변경(D-48)**: 배차 화면의 분배 기준은 물건을 최종으로 받는 **도착 거래처**입니다(반품은 판매점). `GROUP_BASE_PARTNER_ID`(소매점)는 소매점별 집계에만 씁니다.
 - 요청 1건에 품목(`TB_DLV_REQ_ITEM`)이 여러 줄 들어갈 수 있습니다. 예: 대 2 + 중 1, 신발.
 
 ## 2. 상태 흐름
@@ -22,6 +24,9 @@
 ```mermaid
 stateDiagram-v2
     [*] --> REQUESTED : 요청 등록 (거래처/관리자 대리)
+    [*] --> WAIT_SELLER : 구매점의 매입 요청 (D-45)
+    WAIT_SELLER --> REQUESTED : 판매점 확인
+    WAIT_SELLER --> CANCELED : 판매점 거절·요청자 취소
     REQUESTED --> ACCEPTED : 관리자 접수
     REQUESTED --> ASSIGNED : 관리자 바로 배차
     ACCEPTED --> ASSIGNED : 묶음 배차 / 개별 배차
@@ -38,6 +43,7 @@ stateDiagram-v2
 
 | 상태 | 코드 | 색상 | 의미 |
 |---|---|---|---|
+| 판매점 확인 대기 | `WAIT_SELLER` | `#3D2B1F` (점선 테두리) | 매입만. 판매점이 확인하기 전 (D-45) |
 | 요청 | `REQUESTED` | `#3D2B1F` | 등록됨, 관리자 확인 전 |
 | 접수 | `ACCEPTED` | `#3D2B1F` (테두리) | 관리자가 접수, 배차 대기 |
 | 배차 | `ASSIGNED` | `#D99B52` (테두리) | 기사 배정됨 |

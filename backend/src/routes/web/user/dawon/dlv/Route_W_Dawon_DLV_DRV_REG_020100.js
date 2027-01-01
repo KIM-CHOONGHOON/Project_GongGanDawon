@@ -43,7 +43,7 @@ router.post('/lookup', lookupLimit, async (req, res) => {
 /** 3.2 GET / — 기사 상세 */
 router.get('/', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  return ok(res, await service.getDetail({ company: req.company, userId: userIdOf(req.query.userId) }));
+  return ok(res, await service.getDetail({ auth: req.auth, company: req.company, userId: userIdOf(req.query.userId) }));
 });
 
 /** 3.3 POST / — 기사 초대·다시 초대 */
@@ -60,14 +60,30 @@ router.post('/', inviteLimit, async (req, res) => {
   return ok(res, data, data.joinedYn === 'Y' ? '초대했습니다. 상대방이 받은 초대에서 수락하면 기사가 됩니다.' : '아직 가입하지 않은 번호입니다.');
 });
 
-/** 3.4 PUT / — 차량번호 수정 또는 해제·초대 취소 */
+/** 담당 권역 목록 — 50개까지, 중복 없음 */
+function zoneIdsOf(v) {
+  if (!Array.isArray(v) || v.length > 50 || v.some((z) => typeof z !== 'string' || !/^Z\d{9}$/.test(z)) || new Set(v).size !== v.length) throw bad('담당 권역 값이 올바르지 않습니다.');
+  return v;
+}
+
+/** 3.6 PUT /promote — 기사를 관리자로 지정 (사장만, D-46) */
+router.put('/promote', async (req, res) =>
+  ok(res, await service.promote({ auth: req.auth, company: req.company, userId: userIdOf(req.body?.userId) }), '관리자로 지정했습니다.'));
+
+/** 3.4·3.5 PUT / — 차량번호·배송 담당·담당 권역 저장, 또는 해제·초대 취소 */
 router.put('/', async (req, res) => {
   const b = req.body || {};
   const off = b.activeYn !== undefined;
   if (off && b.activeYn !== 'N') throw bad('해제한 기사는 다시 초대해 주세요.');
-  if (off === (b.vehicleNo !== undefined)) throw bad('차량번호 수정과 해제 중 하나만 할 수 있습니다.');
-  const data = await service.update({
-    auth: req.auth, company: req.company, userId: userIdOf(b.userId), vehicleNo: off ? undefined : vehicleOf(b.vehicleNo), off,
+  const edit = b.vehicleNo !== undefined || b.driveYn !== undefined || b.zoneIds !== undefined;
+  if (off === edit) throw bad('정보 수정과 해제 중 하나만 할 수 있습니다.');
+  if (b.driveYn !== undefined && !['Y', 'N'].includes(b.driveYn)) throw bad('배송 담당 값이 올바르지 않습니다.');
+  const who = { auth: req.auth, company: req.company, userId: userIdOf(b.userId) };
+  const data = off ? await service.deactivate(who) : await service.saveWork({
+    ...who,
+    vehicleNo: b.vehicleNo === undefined ? undefined : vehicleOf(b.vehicleNo),
+    driveYn: b.driveYn,
+    zoneIds: b.zoneIds === undefined ? undefined : zoneIdsOf(b.zoneIds),
   });
   return ok(res, data, '변경했습니다.');
 });

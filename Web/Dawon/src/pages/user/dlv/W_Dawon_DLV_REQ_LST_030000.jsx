@@ -18,10 +18,11 @@ import styles from './W_Dawon_DLV_REQ_LST_030000.module.css';
 const REFRESH_MS = 30000;
 const BAG_NM = { L: '대', M: '중', S: '소' };
 const PRODUCT_NM = { CLOTHES: '의류', WOMEN: '여성의류', MEN: '남성의류', KIDS: '아동복', SHOES: '신발', BAG: '가방', ACC: '잡화', ETC: '기타' };
-const TYPE_NM = { DELIVERY: '배송', RETURN: '반품' };
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
 const SIDE_NM = { RETAIL: '소매점', WHOLESALE: '도매점', COMPANY: '업체' };
 const VIEWS = [['DATE', '전체'], ['RETAIL', '소매점별'], ['WHOLESALE', '도매점별']];
 const STS = {
+  WAIT_SELLER: ['판매점 확인 대기', 'stsWait'],
   REQUESTED: ['요청', 'stsRequested'], ACCEPTED: ['접수', 'stsAccepted'], ASSIGNED: ['배차', 'stsAssigned'],
   PICKED_UP: ['수거', 'stsPicked'], DELIVERED: ['배송 완료', 'stsDelivered'], CANCELED: ['취소', 'stsCanceled'],
 };

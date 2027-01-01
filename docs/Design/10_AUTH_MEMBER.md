@@ -174,7 +174,7 @@ sequenceDiagram
 | 재사용 감지 | 이미 교체된 Refresh가 다시 오면 탈취로 보고 그 세션을 `REVOKED` |
 | `requireAuth` | JWT 검증 + 세션 `ACTIVE` 확인(1분 캐시) + 회원 `ACTIVE` 확인 |
 | 소켓 | 연결 시 JWT 검증, 소켓을 `session:{SESSION_ID}` 방에도 넣어 강제 로그아웃 시 `auth:logout` 발신 |
-| 푸시 | 세션마다 `PUSH_TOKEN`(FCM·APNs). 로그아웃하면 지움 |
+| 푸시 | 세션마다 `PUSH_TOKEN`(APP은 FCM·APNs, WEB은 웹 푸시 구독 정보 — 배송 알림 D-49). 로그아웃하면 지움 |
 | 세션 상태 (`SESSION_STS`) | `ACTIVE` / `LOGOUT`(본인) / `REVOKED`(강제·한도 초과·비밀번호 변경) / `EXPIRED` |
 
 ## 8. 회원 초대 (`TB_USER_INVITE`)

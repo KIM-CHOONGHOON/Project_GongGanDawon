@@ -180,3 +180,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_REQ_LST_030000` → `W_Dawon_DLV_REQ_LST_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-40 확정·FE·BE 개발 완료: 30초 조회, 요청자별 알림 묶음, 지난 날짜 미접수 안내, 상세 패널. `GET /companies`·`GET /detail` 신규. Query 9개 구현·`_000012`~`_000015` 신규, `_000003`·`_000011` 폐지 | Claude Code |
 | 2026-12-26 | 수정 | D-41·D-43·D-44: 묶음·배차·배송 현황 이동 버튼, 상세 패널에서 상세·취소 화면으로 연결 (FE만) | Claude Code |
+| 2026-12-27 | 수정 | D-45: 유형에 매입, 상태에 판매점 확인 대기(`WAIT_SELLER`) 추가. 확인 전 매입은 접수할 수 없음(`INVALID_STATUS`) | Claude Code |

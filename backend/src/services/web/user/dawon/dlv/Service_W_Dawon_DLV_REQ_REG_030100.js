@@ -8,7 +8,7 @@
 import { query, withTransaction, withTransactionRetry } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { AppError, CODE } from '../../../../../common/response.js';
-import { PARSER_VER, buildDictionary, normalizeName, parsePromise } from '../../../../../common/dlv/promiseParser.js';
+import { PARSER_VER, buildDictionary, normalizeName, parsePromise, typeBySide } from '../../../../../common/dlv/promiseParser.js';
 import { emitToRoom, emitToUser } from '../../../../../socket/socketServer.js';
 import * as Q from '../../../../../queries/web/user/dawon/dlv/Query_W_Dawon_DLV_REQ_REG_030100.js';
 
@@ -17,6 +17,13 @@ const PRODUCT_NM = { CLOTHES: '의류', WOMEN: '여성의류', MEN: '남성의�
 const SIDE_NM = { RETAIL: '소매점', WHOLESALE: '도매점', COMPANY: '배송업체' };
 const MEMO_MAX = 200;
 const RETURN_MONTHS = 3; // 배송 완료 뒤 반품할 수 있는 기간 (D-34)
+const INQUIRY_MONTHS = 3; // 조회할 수 있는 기간 (D-45)
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
+function monthsAgo(n) {
+  const d = new Date(`${todayKst()}T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() - n);
+  return d.toISOString().slice(0, 10);
+}
 
 const nowKst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
 const todayKst = () => nowKst().slice(0, 10);
@@ -58,6 +65,42 @@ function sideOf(ctx, retailId, wholesaleId) {
   if (isMine(ctx, retailId)) return 'RETAIL';
   if (isMine(ctx, wholesaleId)) return 'WHOLESALE';
   return 'COMPANY';
+}
+
+/** 요청한 쪽에 맞는 유형 (D-45) — 구매점이 올린 배송은 매입, 판매점이 올린 매입은 배송. 업체 관리자는 고른 그대로 */
+function typeFor(ctx, dlvTypeCd, retailId, wholesaleId) {
+  if (ctx.managerYn === 'Y') return dlvTypeCd;
+  return typeBySide(dlvTypeCd, { retailMine: isMine(ctx, retailId), wholesaleMine: isMine(ctx, wholesaleId) });
+}
+const mineList = (ctx) => (ctx.managerYn === 'Y' ? null : ctx.myPartners.map((p) => p.partnerId).join(','));
+const toRow = ({ itemsTxt, slipNo, ...r }) => ({ ...r, slipDispNo: slipDispNo(r.dlvDt, slipNo), items: itemsOf(itemsTxt) });
+
+/** 조회 (D-45) — 그날 등록한 내 거래처의 배송·매입·반품. 업체 사장·관리자는 업체 전체 */
+async function inquire(ctx, companyId, { inquiryDt, dlvTypeCd }) {
+  const base = { inquiryDt, dlvTypeCd: dlvTypeCd ?? null, list: [], sums: [] };
+  if (inquiryDt > todayKst() || inquiryDt < monthsAgo(INQUIRY_MONTHS)) return { ...base, rangeErrorYn: 'Y' };
+  const mine = mineList(ctx);
+  const list = (await query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000032, [companyId, inquiryDt, inquiryDt, dlvTypeCd ?? null, dlvTypeCd ?? null, mine, mine, mine])).map(toRow);
+  const sums = Object.keys(TYPE_NM).map((cd) => {
+    const rows = list.filter((r) => r.dlvTypeCd === cd && r.dlvStsCd !== 'CANCELED');
+    return { dlvTypeCd: cd, reqCnt: rows.length, bagQty: rows.reduce((n, r) => n + r.items.reduce((m, i) => m + i.qty, 0), 0) };
+  });
+  return { ...base, list, sums };
+}
+
+/** 3.8 GET /inquiry — 날짜로 조회 */
+export async function getInquiry({ auth, companyId, inquiryDt, dlvTypeCd }) {
+  const ctx = await companyContext(query, auth, companyId);
+  const d = await inquire(ctx, companyId, { inquiryDt: inquiryDt ?? todayKst(), dlvTypeCd });
+  if (d.rangeErrorYn) throw bad(`조회는 오늘부터 ${INQUIRY_MONTHS}개월 전까지 할 수 있습니다.`, 'RANGE');
+  return d;
+}
+
+/** 3.9 GET /waiting — 판매점이 확인할 오늘 매입 요청 (사장·관리자는 업체 전체) */
+export async function getWaiting({ auth, companyId }) {
+  const ctx = await companyContext(query, auth, companyId);
+  const mine = mineList(ctx);
+  return { list: (await query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000031, [companyId, todayKst(), mine, mine])).map(toRow) };
 }
 
 async function loadPartners(run, companyId) {
@@ -138,6 +181,10 @@ export async function parse({ auth, companyId, rawText, senderPartnerId }) {
 
   const cards = [];
   for (const r of parsed.requests) {
+    if (r.action === 'INQUIRY') {
+      cards.push({ actionCd: 'INQUIRY', rawLine: r.rawLine, ...(await inquire(ctx, companyId, r)) });
+      continue;
+    }
     if (r.action === 'CANCEL') {
       // 취소는 이 화면에서 하지 않고 상세 화면(030200)으로 안내합니다 (분석 이력도 남기지 않음)
       const { dlvDt, slipNo } = r.cancelTarget;
@@ -154,10 +201,11 @@ export async function parse({ auth, companyId, rawText, senderPartnerId }) {
     const fromPartner = sideCard(r.fromPartner);
     const toPartner = sideCard(r.toPartner);
     const [retail, wholesale] = r.dlvTypeCd === 'RETURN' ? [fromPartner, toPartner] : [toPartner, fromPartner];
+    const dlvTypeCd = typeFor(ctx, r.dlvTypeCd, retail?.partnerId, wholesale?.partnerId);
     cards.push({
-      actionCd: r.dlvTypeCd,
+      actionCd: dlvTypeCd,
       rawLine: r.rawLine,
-      dlvTypeCd: r.dlvTypeCd,
+      dlvTypeCd,
       fromPartner,
       toPartner,
       items: r.items,
@@ -184,7 +232,7 @@ export async function parse({ auth, companyId, rawText, senderPartnerId }) {
     };
     if (!parsed.requests.length) await log(rawText, null, null, 'FAILED');
     for (const c of cards) {
-      if (c.actionCd === 'CANCEL') continue;
+      if (['CANCEL', 'INQUIRY'].includes(c.actionCd)) continue;
       const { parseLogId, ...result } = c; // 다시 실행돼도 이전 번호를 결과에 넣지 않습니다
       c.parseLogId = await log(c.rawLine, result, c.confidence, 'PARSED');
     }
@@ -194,15 +242,16 @@ export async function parse({ auth, companyId, rawText, senderPartnerId }) {
 
 /** 확정 값 검사 — 거래처는 잠근 행으로 확인합니다 */
 function validate(final, ctx, byId) {
-  if (!['DELIVERY', 'RETURN'].includes(final.dlvTypeCd)) throw bad('배송·반품 유형을 골라 주세요.', 'TYPE');
+  if (!Object.hasOwn(TYPE_NM, final.dlvTypeCd ?? '')) throw bad('배송·매입·반품 가운데 골라 주세요.', 'TYPE');
+  const isReturn = final.dlvTypeCd === 'RETURN';
   if ((final.dlvModeCd && final.dlvModeCd !== 'IMMEDIATE') || final.hopeDt) throw bad('배송은 당일만 요청할 수 있고 시간은 입력하지 않습니다.', 'TODAY_ONLY');
   const from = byId.get(final.fromPartnerId);
   const to = byId.get(final.toPartnerId);
   if (!from) throw bad('출발 거래처를 골라 주세요.', 'FROM_PARTNER');
   if (!to) throw bad('도착 거래처를 골라 주세요.', 'TO_PARTNER');
-  const [fromType, toType] = final.dlvTypeCd === 'DELIVERY' ? ['WHOLESALE', 'RETAIL'] : ['RETAIL', 'WHOLESALE'];
+  const [fromType, toType] = isReturn ? ['RETAIL', 'WHOLESALE'] : ['WHOLESALE', 'RETAIL'];
   if (from.partnerTypeCd !== fromType || to.partnerTypeCd !== toType) {
-    throw bad(final.dlvTypeCd === 'DELIVERY' ? '배송은 도매점에서 소매점으로 보냅니다.' : '반품은 소매점에서 도매점으로 보냅니다.', 'DIRECTION');
+    throw bad(isReturn ? '반품은 구매점(소매점)에서 판매점(도매점)으로 보냅니다.' : '배송·매입은 판매점(도매점)에서 구매점(소매점)으로 보냅니다.', 'DIRECTION');
   }
   if (ctx.managerYn !== 'Y' && !isMine(ctx, from.partnerId) && !isMine(ctx, to.partnerId)) {
     throw new AppError(CODE.FORBIDDEN, '내 거래처가 출발 또는 도착이어야 합니다.', { detailCd: 'NOT_OWN_PARTNER' });
@@ -218,7 +267,8 @@ function validate(final, ctx, byId) {
   if (products.length > 5 || products.some((p) => !Object.hasOwn(PRODUCT_NM, p))) throw bad('제품 종류가 올바르지 않습니다.', 'PRODUCTS');
   const memo = typeof final.memo === 'string' ? final.memo.trim() : '';
   if ([...memo].length > MEMO_MAX) throw bad(`메모는 ${MEMO_MAX}자까지 입력할 수 있습니다.`, 'MEMO');
-  return { dlvTypeCd: final.dlvTypeCd, from, to, items, products, memo: memo || null };
+  const [retail, wholesale] = isReturn ? [from, to] : [to, from];
+  return { dlvTypeCd: typeFor(ctx, final.dlvTypeCd, retail.partnerId, wholesale.partnerId), retail, wholesale, from, to, items, products, memo: memo || null };
 }
 
 async function lockCard(tx, { auth, companyId, parseLogId }) {
@@ -259,7 +309,7 @@ async function learnAliases(tx, { auth, companyId, card, v }) {
 /** 반품할 원 배송 확인 — 같은 업체의 배송 완료 건, 3개월 이내, 도착 → 출발 방향 (D-34) */
 async function assertReturnOf(tx, companyId, orgDlvReqId, v) {
   const [org] = await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000027, [orgDlvReqId, companyId]);
-  if (!org || org.dlvTypeCd !== 'DELIVERY' || org.dlvStsCd !== 'DELIVERED') throw bad('배송 완료된 배송 요청만 반품할 수 있습니다.', 'ORG_NOT_DELIVERED');
+  if (!org || org.dlvTypeCd === 'RETURN' || org.dlvStsCd !== 'DELIVERED') throw bad('배송 완료된 배송 요청만 반품할 수 있습니다.', 'ORG_NOT_DELIVERED');
   const limit = new Date(`${todayKst()}T00:00:00Z`);
   limit.setUTCMonth(limit.getUTCMonth() - RETURN_MONTHS);
   if (org.dlvDt < limit.toISOString().slice(0, 10)) throw bad(`${RETURN_MONTHS}개월이 지난 배송은 반품할 수 없습니다.`, 'ORG_TOO_OLD');
@@ -274,7 +324,7 @@ export async function register({ auth, companyId, parseLogId, final, orgDlvReqId
     const rows = await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000013, [companyId, final.fromPartnerId ?? '', final.toPartnerId ?? '']);
     const v = validate(final, ctx, new Map(rows.map((p) => [p.partnerId, p])));
     if (orgDlvReqId) await assertReturnOf(tx, companyId, orgDlvReqId, v);
-    const [retail, wholesale] = v.dlvTypeCd === 'DELIVERY' ? [v.to, v.from] : [v.from, v.to];
+    const { retail, wholesale } = v;
     const reqSideCd = sideOf(ctx, retail.partnerId, wholesale.partnerId);
     const dlvDt = todayKst();
     const lateYn = isLate(ctx.company);
@@ -289,6 +339,14 @@ export async function register({ auth, companyId, parseLogId, final, orgDlvReqId
       const target = dups.find((d) => d.dlvReqId === dupDlvReqId);
       if (!target) throw conflict('고른 요청이 바뀌었습니다. 다시 확인해 주세요.');
       let confirmedYn = 'N';
+      // 구매점이 올린 매입을 판매점·업체가 같은 건으로 고르면 판매점 확인을 마친 것으로 봅니다 (D-45)
+      if (target.dlvStsCd === 'WAIT_SELLER' && (reqSideCd === 'WHOLESALE' || ctx.managerYn === 'Y')) {
+        const stsCd = ctx.company.autoAcceptYn === 'Y' ? 'ACCEPTED' : 'REQUESTED';
+        await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000028, [stsCd, stsCd, auth.userId, target.dlvReqId, companyId]);
+        const logId = await nextId(tx, 'TB_DLV_STATUS_LOG');
+        await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000009, [logId, companyId, target.dlvReqId, 'WAIT_SELLER', stsCd, '판매점 확인 (같은 건으로 확인)', auth.userId, auth.userId]);
+        target.dlvStsCd = stsCd;
+      }
       if (target.reqSideCd !== reqSideCd && !target.confirmSideDt) {
         const r = await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000022, [auth.userId, target.dlvReqId, companyId]);
         if (r.affectedRows) {
@@ -300,7 +358,7 @@ export async function register({ auth, companyId, parseLogId, final, orgDlvReqId
       if (log) await closeCard(tx, { auth, companyId, parseLogId, stsCd: 'CONFIRMED', finalJson: { sameAsDlvReqId: target.dlvReqId, slipNo: target.slipNo, dlvDt } });
       const text = `[같은 건 확인] ${target.slipDispNo} ${v.from.partnerNm} → ${v.to.partnerNm} · ${itemsLabel(target.items)} · ${SIDE_NM[reqSideCd]}에서 같은 요청으로 확인 (새로 등록하지 않음)`;
       const posted = await postToRooms(tx, auth, [v.from, v.to], text);
-      return { posted, text, reasonCd: 'CONFIRMED_SAME', result: { sameYn: 'Y', confirmedYn, dlvReqId: target.dlvReqId, slipDispNo: target.slipDispNo, dlvDt, dlvStsCd: target.dlvStsCd, lateYn: 'N', reqSideCd } };
+      return { posted, text, reasonCd: 'CONFIRMED_SAME', result: { sameYn: 'Y', confirmedYn, dlvReqId: target.dlvReqId, slipDispNo: target.slipDispNo, dlvDt, dlvTypeCd: target.dlvTypeCd, dlvStsCd: target.dlvStsCd, lateYn: 'N', reqSideCd } };
     }
 
     let addMemo = null;
@@ -311,7 +369,9 @@ export async function register({ auth, companyId, parseLogId, final, orgDlvReqId
     const nextSlip = Number(maxSlipNo ?? 0) + 1;
     if (nextSlip > 9999) throw new AppError(CODE.CONFLICT, '오늘의 전표번호를 모두 썼습니다.', { detailCd: 'SLIP_FULL' });
     const slipNo = String(nextSlip).padStart(4, '0');
-    const dlvStsCd = ctx.company.autoAcceptYn === 'Y' ? 'ACCEPTED' : 'REQUESTED';
+    // 매입은 판매점이 확인해야 배송사가 접수합니다. 업체가 대신 올렸거나 판매점도 내 거래처면 확인을 건너뜁니다 (D-45)
+    const waitYn = v.dlvTypeCd === 'PURCHASE' && ctx.managerYn !== 'Y' && !isMine(ctx, wholesale.partnerId) ? 'Y' : 'N';
+    const dlvStsCd = waitYn === 'Y' ? 'WAIT_SELLER' : ctx.company.autoAcceptYn === 'Y' ? 'ACCEPTED' : 'REQUESTED';
     const dlvReqId = await nextId(tx, 'TB_DLV_REQ');
     await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000007, [
       dlvReqId, companyId, slipNo, v.dlvTypeCd, dlvStsCd, v.from.partnerId, v.to.partnerId, retail.partnerId, dlvDt, auth.userId,
@@ -321,7 +381,7 @@ export async function register({ auth, companyId, parseLogId, final, orgDlvReqId
     for (const [n, i] of v.items.entries()) await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000008, [dlvReqId, n + 1, i.bagSizeCd, i.qty, auth.userId, auth.userId]);
     for (const [n, p] of v.products.entries()) await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000017, [dlvReqId, p, companyId, n + 1, auth.userId, auth.userId]);
     const logId = await nextId(tx, 'TB_DLV_STATUS_LOG');
-    const stsMemo = ['배송 요청 화면 등록', `${SIDE_NM[reqSideCd]} 요청`, lateYn === 'Y' ? '마감 후 요청' : null, addMemo].filter(Boolean).join(' · ');
+    const stsMemo = ['배송 요청 화면 등록', `${SIDE_NM[reqSideCd]} 요청`, lateYn === 'Y' ? '마감 후 요청' : null, v.dlvTypeCd === 'PURCHASE' && waitYn === 'N' ? '판매점 확인 생략' : null, addMemo].filter(Boolean).join(' · ');
     await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000009, [logId, companyId, dlvReqId, null, dlvStsCd, stsMemo.slice(0, 500), auth.userId, auth.userId]);
 
     if (log) {
@@ -333,13 +393,24 @@ export async function register({ auth, companyId, parseLogId, final, orgDlvReqId
     }
 
     const disp = slipDispNo(dlvDt, slipNo);
-    const text = `[${v.dlvTypeCd === 'RETURN' ? '반품' : '배송'} 요청] ${disp} ${v.from.partnerNm} → ${v.to.partnerNm} · ${itemsLabel(v.items)} · ${v.products.map((p) => PRODUCT_NM[p]).join('·')} · ${lateYn === 'Y' ? '당일 · 마감 후 요청' : '당일'} · ${SIDE_NM[reqSideCd]} 요청${addMemo ? ' · 추가 요청' : ''}`;
+    const text = `[${TYPE_NM[v.dlvTypeCd]} 요청] ${disp} ${v.from.partnerNm} → ${v.to.partnerNm} · ${itemsLabel(v.items)} · ${v.products.map((p) => PRODUCT_NM[p]).join('·')} · ${lateYn === 'Y' ? '당일 · 마감 후 요청' : '당일'} · ${SIDE_NM[reqSideCd]} 요청${addMemo ? ' · 추가 요청' : ''}${waitYn === 'Y' ? ' · 판매점 확인 대기' : ''}`;
     const posted = await postToRooms(tx, auth, [v.from, v.to], text);
-    return { posted, text, reasonCd: 'REQUESTED', result: { sameYn: 'N', confirmedYn: 'N', dlvReqId, slipDispNo: disp, dlvDt, dlvStsCd, lateYn, reqSideCd } };
+    const notices = [];
+    if (waitYn === 'Y') {
+      for (const { userId } of await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000029, [wholesale.partnerId, wholesale.partnerId])) {
+        if (userId === auth.userId) continue;
+        const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
+        const noticeTitle = `매입 요청 ${disp} 확인이 필요합니다`;
+        await tx.query(Q.Query_W_Dawon_DLV_REQ_REG_030100_000030, [noticeId, userId, noticeTitle, `${v.to.partnerNm} · ${itemsLabel(v.items)}`, dlvReqId, auth.userId, auth.userId]);
+        notices.push({ userId, noticeId, noticeTitle });
+      }
+    }
+    return { posted, notices, text, reasonCd: 'REQUESTED', result: { sameYn: 'N', confirmedYn: 'N', dlvReqId, slipDispNo: disp, dlvDt, dlvTypeCd: v.dlvTypeCd, dlvStsCd, lateYn, reqSideCd } };
   });
 
   // 저장은 끝났으므로 알림 발신이 실패해도 등록 결과는 그대로 돌려줍니다
   try {
+    for (const n of saved.notices ?? []) emitToUser(n.userId, 'notice:new', { noticeId: n.noticeId, noticeTitle: n.noticeTitle });
     for (const m of saved.posted) await announce(auth, m, saved);
   } catch (err) {
     console.error('[DLV_REQ_REG_030100] 거래처 방 알림 발신 실패', err?.message);

@@ -1,7 +1,7 @@
 // Service_W_Dawon_DLV_DRV_REG_020100 — 기사 등록 (WEB 일반 사용자, 2026-12-26, D-37)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_DLV_DRV_REG_020100 (기사 등록).md §3
 // 자기 Query 파일만 호출합니다. 변경은 트랜잭션, 소켓 발신은 커밋 뒤에 합니다.
-// - 기사는 초대(REQUESTED)로 등록하고 본인이 받은 초대에서 수락해야 활동합니다. 사장·관리자는 기사를 겸할 수 없습니다.
+// - 기사는 초대(REQUESTED)로 등록하고 본인이 받은 초대에서 수락해야 활동합니다. 사장·관리자는 초대 없이 '배송 담당'을 켜서 배송을 맡습니다(D-46).
 // - 해제하면 업체 공지방에서도 나가고, 다시 함께하려면 재초대와 본인 수락이 필요합니다(D-35 와 같은 규칙).
 // - 배차·수거 상태의 배송이 남은 기사는 해제할 수 없습니다.
 import { query, withTransactionRetry } from '../../../../../common/db.js';
@@ -32,11 +32,14 @@ export async function lookup({ auth, company, mobileNo }) {
 }
 
 /** 3.2 GET / — 기사 상세 */
-export async function getDetail({ company, userId }) {
+export async function getDetail({ auth, company, userId }) {
   const [row] = await query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000006, [company.companyId, userId]);
-  if (!row || row.companyRoleCd !== 'DRIVER' || row.joinStsCd === 'CANCELED') throw new AppError(CODE.NOT_FOUND, '이 업체의 기사가 아닙니다.');
-  const { mobileEnc, companyRoleCd, ...driver } = row;
-  return { ...driver, mobileNoMasked: maskEncrypted(mobileEnc, 'MOBILE') || null, openAssignCnt: await openCount(query, company.companyId, userId) };
+  if (!row || row.joinStsCd === 'CANCELED' || (row.companyRoleCd !== 'DRIVER' && !isActive(row))) throw new AppError(CODE.NOT_FOUND, '이 업체의 기사가 아닙니다.');
+  const { mobileEnc, ...driver } = row;
+  const zones = await query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000013, [userId, company.companyId]);
+  // 기사를 관리자로 지정하는 것은 대표(사장)만 합니다
+  const canPromoteYn = company.companyRoleCd === 'OWNER' && row.companyRoleCd === 'DRIVER' && isActive(row) ? 'Y' : 'N';
+  return { ...driver, meYn: userId === auth.userId ? 'Y' : 'N', canPromoteYn, zones, mobileNoMasked: maskEncrypted(mobileEnc, 'MOBILE') || null, openAssignCnt: await openCount(query, company.companyId, userId) };
 }
 
 /** 업체·처리자·대상 행 잠금 — 그사이 권한을 잃은 처리자는 막습니다 */
@@ -46,7 +49,7 @@ async function lockRows(tx, { companyId, me, userId }) {
   if (!isActive(actor) || !['OWNER', 'MANAGER'].includes(actor.companyRoleCd)) {
     throw new AppError(CODE.FORBIDDEN, '이 배송업체에서 할 수 없는 작업입니다.', { detailCd: 'COMPANY_FORBIDDEN' });
   }
-  return { companyNm: actor.companyNm, roomId: actor.roomId, cur: rows.find((r) => r.userId === userId) };
+  return { actor, companyNm: actor.companyNm, roomId: actor.roomId, cur: rows.find((r) => r.userId === userId) };
 }
 
 /** 알림 등록 (트랜잭션 안) → 커밋 뒤 보낼 소켓 정보 */
@@ -85,8 +88,47 @@ export async function invite({ auth, company, mobileNo, userId: driverId, vehicl
   return { joinedYn: 'Y' };
 }
 
-/** 3.4 PUT / — 차량번호 수정, 또는 activeYn='N' 으로 해제(활동 기사)·초대 취소(수락 대기) */
-export async function update({ auth, company, userId, vehicleNo, off }) {
+/** 3.5 PUT / (차량번호·배송 담당·담당 권역) — 활동 중인 기사·사장·관리자. 보내지 않은 항목은 그대로 둡니다 (D-46) */
+export async function saveWork({ auth, company, userId, vehicleNo, driveYn, zoneIds }) {
+  const me = auth.userId;
+  const { companyId } = company;
+  await withTransactionRetry(async (tx) => {
+    const { cur } = await lockRows(tx, { companyId, me, userId });
+    const isDriver = cur?.companyRoleCd === 'DRIVER';
+    if (!cur || (!isActive(cur) && !(isDriver && cur.joinStsCd === 'REQUESTED'))) throw new AppError(CODE.CONFLICT, '활동 중인 직원이 아닙니다.', { detailCd: 'NOT_ACTIVE' });
+    const drive = isDriver ? cur.driveYn : driveYn ?? cur.driveYn;
+    if (!isDriver && drive === 'N' && cur.driveYn === 'Y') {
+      const openAssignCnt = await openCount(tx.query, companyId, userId);
+      if (openAssignCnt > 0) throw new AppError(CODE.CONFLICT, `남은 배송이 ${openAssignCnt}건 있어 배송 담당을 끌 수 없습니다. 배정을 먼저 바꿔 주세요.`, { detailCd: 'OPEN_ASSIGN', data: { openAssignCnt } });
+    }
+    await tx.query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000011, [vehicleNo === undefined ? cur.vehicleNo : vehicleNo, drive, me, companyId, userId]);
+    const off = !isDriver && drive === 'N';
+    if (zoneIds || off) {
+      const usable = new Set((await tx.query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000013, [userId, companyId])).map((z) => z.zoneId));
+      if (zoneIds?.some((z) => !usable.has(z))) throw new AppError(CODE.BAD_REQUEST, '사용 중인 권역을 골라 주세요.');
+      await tx.query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000014, [companyId, userId]);
+      if (!off) for (const zoneId of zoneIds) await tx.query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000015, [zoneId, userId, companyId, me, me]);
+    }
+  });
+  return { resultCd: 'SAVED' };
+}
+
+/** 3.6 PUT /promote — 대표(사장)가 기사를 관리자로 지정 (D-46). 이미 수락한 구성원이라 다시 초대하지 않습니다 */
+export async function promote({ auth, company, userId }) {
+  const me = auth.userId;
+  const notice = await withTransactionRetry(async (tx) => {
+    const { actor, companyNm, cur } = await lockRows(tx, { companyId: company.companyId, me, userId });
+    if (actor.companyRoleCd !== 'OWNER') throw new AppError(CODE.FORBIDDEN, '관리자 지정은 대표(사장)만 할 수 있습니다.', { detailCd: 'OWNER_ONLY' });
+    if (cur?.companyRoleCd !== 'DRIVER' || !isActive(cur)) throw new AppError(CODE.CONFLICT, '활동 중인 기사만 관리자로 지정할 수 있습니다.', { detailCd: 'NOT_ACTIVE' });
+    await tx.query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000012, [me, company.companyId, userId]);
+    return addNotice(tx, { userId, title: '배송업체 관리자 지정', cn: `"${companyNm}"의 배송 관리자로 지정되었습니다. 맡은 배송은 그대로입니다.`, linkPgmId: 'W_Dawon_DLV_GRP_MNG_040000', refId: company.companyId, by: me });
+  });
+  emitNotice(notice);
+  return { resultCd: 'PROMOTED' };
+}
+
+/** 3.4 PUT / (activeYn='N') — 해제(활동 기사)·초대 취소(수락 대기) */
+export async function deactivate({ auth, company, userId }) {
   const me = auth.userId;
   const saved = await withTransactionRetry(async (tx) => {
     const { companyNm, roomId, cur } = await lockRows(tx, { companyId: company.companyId, me, userId });
@@ -95,10 +137,6 @@ export async function update({ auth, company, userId, vehicleNo, off }) {
     if (!waiting && !isActive(cur)) throw new AppError(CODE.CONFLICT, '활동 중인 기사가 아닙니다. 다시 초대해 주세요.', { detailCd: 'NOT_ACTIVE' });
     const write = (car, active, sts) => tx.query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000004, [car, active, sts, me, company.companyId, userId]);
 
-    if (!off) {
-      await write(vehicleNo, cur.activeYn, cur.joinStsCd);
-      return { resultCd: 'SAVED' };
-    }
     if (waiting) {
       await write(cur.vehicleNo, 'N', 'CANCELED');
       return { resultCd: 'CANCELED' };
@@ -108,6 +146,7 @@ export async function update({ auth, company, userId, vehicleNo, off }) {
       throw new AppError(CODE.CONFLICT, `남은 배송이 ${openAssignCnt}건 있어 해제할 수 없습니다. 배정을 먼저 바꿔 주세요.`, { detailCd: 'OPEN_ASSIGN', data: { openAssignCnt } });
     }
     await write(cur.vehicleNo, 'N', 'ACCEPTED');
+    await tx.query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000014, [company.companyId, userId]); // 담당 권역도 비움
     let room = null;
     if (roomId) {
       const left = await tx.query(Q.Query_W_Dawon_DLV_DRV_REG_020100_000008, [me, roomId, userId]);

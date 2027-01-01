@@ -3,20 +3,53 @@
 // 자기 Query 파일만 호출합니다. 변경은 업체 행부터 잠근 한 트랜잭션이고, 하나라도 어긋나면 전부 되돌립니다. 소켓 발신은 커밋 뒤.
 // - 묶음 상태: 편성 중(DRAFT) → 배차 확정(DISPATCHED) → 안의 요청이 모두 끝나면 마감(CLOSED). 요청이 모두 빠지면 다시 편성 중
 // - 요청을 배차된 묶음에 넣으면 그 기사에게 바로 배정되고, 빼거나 편성 중 묶음으로 옮기면 배차가 풀립니다(수거 전만)
-// - 자동 묶음은 묶음에 없는 요청만 권역별로 넣습니다. 좌표 변환(common/geo)이 없어 거리 계산은 하지 않습니다
+// - 자동 묶음은 묶음에 없는 요청을 최종으로 받는 곳(도착 거래처) 기준으로 나눕니다: 거래처에 정해 둔 권역 → 좌표로 가장 가까운 권역 → 권역 밖은 서로 가까운 곳끼리(D-48)
+// - 배차·추가·해제가 저장되면 맡은 직원에게 푸시(못 받으면 문자)로 알립니다(D-49)
 import { query, withTransactionRetry } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import { emitToRoom, emitToUser } from '../../../../../socket/socketServer.js';
+import { distanceM } from '../../../../../common/geo/geocoder.js';
+import { notifyDelivery } from '../../../../../common/dlv/dlvNotifier.js';
 import * as Q from '../../../../../queries/web/user/dawon/dlv/Query_W_Dawon_DLV_GRP_MNG_040000.js';
 
 const MOVABLE = new Set(['REQUESTED', 'ACCEPTED', 'ASSIGNED']);
-const NO_ZONE_NM = '권역 미지정';
+const NO_ZONE_NM = '권역 미지정'; // 권역도 좌표도 없는 거래처
+const OUT_ZONE_NM = '권역 밖'; // 좌표는 있지만 가까운 권역이 없는 거래처
 
 const todayKst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const slipDispNo = (dlvDt, slipNo) => `${String(dlvDt).slice(5, 7)}${String(dlvDt).slice(8, 10)}-${slipNo}`;
 const conflict = (msg, detailCd) => new AppError(CODE.CONFLICT, msg, { detailCd });
 const changed = () => conflict('다른 관리자가 먼저 바꿨습니다. 새로 불러온 내용을 확인해 주세요.', 'VERSION');
+
+const geoOf = (x) => (x.lat != null && x.lng != null ? { lat: Number(x.lat), lng: Number(x.lng) } : null);
+const bagSum = (rows) => rows.reduce((n, r) => n + r.totalBagQty, 0);
+
+/** 요청마다 배송지 권역 정하기 — 정해 둔 권역(SET) → 반경 안에서 가장 가까운 권역(NEAR) → 없음 */
+function withZone(rows, zones, groupRadiusM) {
+  const centers = zones.map((z) => ({ ...z, geo: geoOf(z) })).filter((z) => z.geo);
+  return rows.map((r) => {
+    const geo = geoOf(r);
+    if (r.zoneId || !geo) return { ...r, geo, zoneByCd: r.zoneId ? 'SET' : null };
+    const near = centers.map((z) => ({ z, m: distanceM(geo, z.geo) })).filter((x) => x.m <= (x.z.radiusM ?? groupRadiusM)).sort((a, b) => a.m - b.m)[0]?.z;
+    return near ? { ...r, geo, zoneId: near.zoneId, zoneNm: near.zoneNm, zoneSortOrd: near.sortOrd, zoneByCd: 'NEAR' } : { ...r, geo, zoneByCd: null };
+  });
+}
+
+/** 가까운 곳부터 이어지게 줄 세우기 — 시작점에서 가장 가까운 곳, 그다음 가까운 곳… 좌표가 없는 곳은 뒤로 */
+function nearestOrder(list, start) {
+  const rest = list.filter((c) => c.geo);
+  const out = [];
+  let at = start ?? rest[0]?.geo;
+  while (rest.length) {
+    let best = 0;
+    for (let i = 1; i < rest.length; i += 1) if (distanceM(at, rest[i].geo) < distanceM(at, rest[best].geo)) best = i;
+    const [c] = rest.splice(best, 1);
+    out.push(c);
+    at = c.geo;
+  }
+  return [...out, ...list.filter((c) => !c.geo)];
+}
 
 /** GET /companies — 내가 사장·관리자인 업체 */
 export async function getCompanies({ auth }) {
@@ -26,21 +59,27 @@ export async function getCompanies({ auth }) {
 /** 3.1 GET / — 묶음 보드. 요청은 한 목록으로 주고 화면이 dlvGroupId 로 나눕니다(null = 미배정) */
 export async function getBoard({ company, dlvDt }) {
   const day = dlvDt ?? todayKst();
-  const [groups, rows, drivers, [conf], zones] = await Promise.all([
+  const [groups, raw, driverRows, [conf], zones, notis] = await Promise.all([
     query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000001, [company.companyId, day]),
     query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000002, [company.companyId, day]),
     query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000004, [day, company.companyId]),
     query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000024, [company.companyId]),
     query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000025, [company.companyId]),
+    query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000026, [company.companyId, day]),
   ]);
+  const rows = withZone(raw, zones, conf.groupRadiusM);
+  const drivers = driverRows.map(({ zoneIdsTxt, ...d }) => ({ ...d, assignedCnt: Number(d.assignedCnt), zoneIds: String(zoneIdsTxt ?? '').split(',').filter(Boolean) }));
+  // 추천 직원 — 이 권역을 맡은 직원 가운데 오늘 배정이 가장 적은 사람 (D-46)
+  const recommendOf = (zoneId) => (zoneId ? drivers.filter((d) => d.zoneIds.includes(zoneId)).sort((a, b) => a.assignedCnt - b.assignedCnt)[0]?.userId ?? null : null);
   return {
     dlvDt: day,
     today: todayKst(),
     groupMaxBag: conf.groupMaxBag,
-    groups,
-    zones,
-    requests: rows.map(({ itemsTxt, productsTxt, slipNo, zoneSortOrd, ...r }) => ({
+    groups: groups.map((g) => ({ ...g, recommendDriverUserId: recommendOf(g.zoneId), noti: g.driverUserId ? notis.find((n) => n.dlvGroupId === g.dlvGroupId) ?? null : null })),
+    zones: zones.map(({ zoneId, zoneNm }) => ({ zoneId, zoneNm })),
+    requests: rows.map(({ itemsTxt, productsTxt, slipNo, zoneSortOrd, lat, lng, geo, ...r }) => ({
       ...r,
+      geoYn: geo ? 'Y' : 'N',
       slipDispNo: slipDispNo(r.dlvDt, slipNo),
       items: String(itemsTxt ?? '').split(',').filter(Boolean).map((s) => ({ bagSizeCd: s.split(':')[0], qty: Number(s.split(':')[1]) })),
       products: String(productsTxt ?? '').split(',').filter(Boolean),
@@ -48,7 +87,7 @@ export async function getBoard({ company, dlvDt }) {
       recommendGroupId: r.dlvGroupId || !r.zoneId ? null
         : (groups.find((g) => g.zoneId === r.zoneId && g.groupStsCd === 'DISPATCHED') ?? groups.find((g) => g.zoneId === r.zoneId))?.dlvGroupId ?? null,
     })),
-    drivers: drivers.map((d) => ({ ...d, assignedCnt: Number(d.assignedCnt) })),
+    drivers,
   };
 }
 
@@ -85,16 +124,19 @@ async function settleGroup(tx, { me, companyId, group }) {
 }
 
 /** 기사 알림 — 기사마다 하나 */
-async function notify(tx, { me, userId, title, rows, refId }) {
+async function notify(tx, { me, companyId, userId, title, rows, refId }) {
   if (userId === me) return null;
   const slips = rows.map((r) => slipDispNo(r.dlvDt, r.slipNo));
   const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
   const cn = `전표: ${slips.slice(0, 20).join(', ')}${slips.length > 20 ? ` 외 ${slips.length - 20}건` : ''}`;
   await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000018, [noticeId, userId, title, cn, refId, me, me]);
-  return { userId, noticeId, noticeTitle: title };
+  return { userId, noticeId, noticeTitle: title, companyId, dlvGroupId: refId, body: cn, by: me };
 }
 function afterCommit({ notices, rows }) {
-  for (const n of notices.filter(Boolean)) emitToUser(n.userId, 'notice:new', { noticeId: n.noticeId, noticeTitle: n.noticeTitle });
+  for (const n of notices.filter(Boolean)) {
+    emitToUser(n.userId, 'notice:new', { noticeId: n.noticeId, noticeTitle: n.noticeTitle });
+    notifyDelivery({ companyId: n.companyId, userId: n.userId, dlvGroupId: n.dlvGroupId, title: n.noticeTitle, body: n.body, by: n.by }); // 기다리지 않음
+  }
   // 대화방에서 올린 요청은 그 방의 배송 탭도 새로 고치게 합니다
   for (const r of rows) if (r.roomId) emitToRoom(r.roomId, 'dlv:changed', { roomId: r.roomId, reasonCd: 'ASSIGNED', dlvReqId: r.dlvReqId, slipDispNo: slipDispNo(r.dlvDt, r.slipNo) });
 }
@@ -106,25 +148,26 @@ async function insertGroup(tx, { me, companyId, dlvDt, groupNm, zoneId, sortOrd 
 }
 
 /**
- * 3.2 POST /auto — 자동 묶음: 묶음에 없는 요청을 권역별 편성 중 묶음에 넣습니다.
- * 같은 거래처 요청은 나누지 않고, 봉투 상한을 넘으면 "권역 2"처럼 새 묶음을 만듭니다. 직접 옮긴 요청과 배차된 묶음은 건드리지 않습니다.
+ * 3.2 POST /auto — 자동 묶음: 묶음에 없는 요청을 최종 배송지 권역별 편성 중 묶음에 넣습니다. 권역 안에서는 가까운 곳부터 이어서 담습니다.
+ * 같은 배송지 요청은 나누지 않고, 봉투 상한을 넘으면 "권역 2"처럼 새 묶음을 만듭니다. 직접 옮긴 요청과 배차된 묶음은 건드리지 않습니다.
  */
 export async function autoGroup({ auth, company, dlvDt }) {
   const me = auth.userId;
   const { companyId } = company;
   return withTransactionRetry(async (tx) => {
-    const [{ groupMaxBag }] = await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000005, [companyId]);
-    const groups = (await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000001, [companyId, dlvDt])).map((g) => ({ ...g, bag: 0, partners: new Set(), touched: false }));
-    const all = await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000002, [companyId, dlvDt]);
+    const [{ groupMaxBag, groupRadiusM }] = await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000005, [companyId]);
+    const groups = (await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000001, [companyId, dlvDt])).map((g) => ({ ...g, bag: 0, partners: new Set(), geos: [], touched: false }));
+    const zones = await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000025, [companyId]);
+    const all = withZone(await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000002, [companyId, dlvDt]), zones, groupRadiusM);
     for (const r of all) {
       const g = groups.find((x) => x.dlvGroupId === r.dlvGroupId);
-      if (g) { g.bag += r.totalBagQty; g.partners.add(r.basePartnerId); }
+      if (g) { g.bag += r.totalBagQty; g.partners.add(r.basePartnerId); if (r.geo) g.geos.push(r.geo); }
     }
 
-    const chunks = new Map(); // 소매점마다 한 덩어리
+    const chunks = new Map(); // 배송지(최종으로 받는 곳)마다 한 덩어리
     for (const r of all) {
       if (r.dlvGroupId || !['REQUESTED', 'ACCEPTED'].includes(r.dlvStsCd)) continue;
-      const c = chunks.get(r.basePartnerId) ?? { partnerId: r.basePartnerId, zoneId: r.zoneId, zoneNm: r.zoneNm, ord: r.zoneId ? r.zoneSortOrd : Infinity, bag: 0, rows: [] };
+      const c = chunks.get(r.basePartnerId) ?? { partnerId: r.basePartnerId, zoneId: r.zoneId, zoneNm: r.zoneNm, geo: r.geo, ord: r.zoneId ? r.zoneSortOrd : Infinity, bag: 0, rows: [] };
       c.bag += r.totalBagQty;
       c.rows.push(r);
       chunks.set(r.basePartnerId, c);
@@ -133,23 +176,28 @@ export async function autoGroup({ auth, company, dlvDt }) {
     let createdCnt = 0;
     let assignedReqCnt = 0;
     const names = new Set(groups.map((g) => g.groupNm));
-    // 권역 순서대로, 권역 안에서는 이미 조회한 거래처 이름순 (정렬은 순서를 유지합니다)
-    for (const c of [...chunks.values()].sort((a, b) => (a.ord === b.ord ? 0 : a.ord - b.ord))) {
-      const base = c.zoneNm ?? NO_ZONE_NM;
-      const open = groups.filter((g) => g.groupStsCd === 'DRAFT' && (c.zoneId ? g.zoneId === c.zoneId : !g.zoneId && g.groupNm.startsWith(NO_ZONE_NM)));
+    // 권역 순서대로, 권역 안에서는 중심에서 가까운 곳부터 이어지게. 권역이 없는 곳은 맨 뒤
+    const byZone = new Map();
+    for (const c of [...chunks.values()].sort((a, b) => (a.ord === b.ord ? 0 : a.ord - b.ord))) byZone.set(c.zoneId, [...(byZone.get(c.zoneId) ?? []), c]);
+    const ordered = [...byZone].flatMap(([zoneId, list]) => nearestOrder(list, geoOf(zones.find((z) => z.zoneId === zoneId) ?? {})));
+    for (const c of ordered) {
+      const base = c.zoneNm ?? (c.geo ? OUT_ZONE_NM : NO_ZONE_NM);
+      const open = groups.filter((g) => g.groupStsCd === 'DRAFT' && (c.zoneId ? g.zoneId === c.zoneId
+        : !g.zoneId && g.groupNm.startsWith(base) && (!c.geo || !g.geos.length || g.geos.every((x) => distanceM(x, c.geo) <= groupRadiusM * 2))));
       const fits = open.filter((g) => !g.bag || g.bag + c.bag <= groupMaxBag);
       let g = fits.find((x) => x.partners.has(c.partnerId)) ?? fits[0];
       if (!g) {
         let groupNm = base;
         for (let n = 2; names.has(groupNm); n += 1) groupNm = `${base} ${n}`;
         const id = await insertGroup(tx, { me, companyId, dlvDt, groupNm, zoneId: c.zoneId, sortOrd: groups.length + 1 });
-        g = { dlvGroupId: id, groupNm, zoneId: c.zoneId, groupStsCd: 'DRAFT', driverUserId: null, bag: 0, partners: new Set(), touched: false };
+        g = { dlvGroupId: id, groupNm, zoneId: c.zoneId, groupStsCd: 'DRAFT', driverUserId: null, bag: 0, partners: new Set(), geos: [], touched: false };
         groups.push(g);
         names.add(groupNm);
         createdCnt += 1;
       } else g.touched = true;
       g.bag += c.bag;
       g.partners.add(c.partnerId);
+      if (c.geo) g.geos.push(c.geo);
       for (const row of c.rows) {
         const [r] = await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000011, [row.dlvReqId, companyId]);
         if (!r || r.versionNo !== row.versionNo) throw changed();
@@ -233,10 +281,10 @@ export async function moveRequests({ auth, company, items, toGroupId, toGroupVer
     if (to) await settleGroup(tx, { me, companyId, group: to });
 
     const notices = [];
-    if (driverUserId) notices.push(await notify(tx, { me, userId: driverUserId, title: `${to.groupNm}에 배송 ${rows.length}건이 추가되었습니다`, rows, refId: toGroupId }));
+    if (driverUserId) notices.push(await notify(tx, { me, companyId, userId: driverUserId, title: `${to.groupNm} 배송 ${rows.length}건 추가 · 봉투 ${bagSum(rows)}개`, rows, refId: toGroupId }));
     for (const id of new Set(rows.map((r) => r.driverUserId).filter((d) => d && d !== driverUserId))) {
       const out = rows.filter((r) => r.driverUserId === id);
-      notices.push(await notify(tx, { me, userId: id, title: `배송 ${out.length}건의 배차가 해제되었습니다`, rows: out, refId: null }));
+      notices.push(await notify(tx, { me, companyId, userId: id, title: `배송 ${out.length}건 배차 해제`, rows: out, refId: null }));
     }
     return { rows, notices };
   });
@@ -258,10 +306,22 @@ export async function dispatch({ auth, company, dlvGroupId, versionNo, driverUse
     if (rows.some((r) => !MOVABLE.has(r.dlvStsCd))) throw conflict('이미 수거를 시작한 묶음은 기사를 바꿀 수 없습니다. 남은 요청을 다른 묶음으로 옮겨 주세요.', 'PICKED_UP');
     for (const r of rows) await placeRequest(tx, { me, companyId, r, groupId: dlvGroupId, driverUserId, memo: `묶음 배차: ${g.groupNm}` });
     await tx.query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000013, ['DISPATCHED', driverUserId, 'Y', 'DISPATCHED', me, dlvGroupId, companyId]);
-    const notices = [await notify(tx, { me, userId: driverUserId, title: `${g.groupNm} 배송 ${rows.length}건이 배정되었습니다`, rows, refId: dlvGroupId })];
-    if (g.driverUserId) notices.push(await notify(tx, { me, userId: g.driverUserId, title: `${g.groupNm} 배송 ${rows.length}건의 배차가 해제되었습니다`, rows, refId: null }));
+    const notices = [await notify(tx, { me, companyId, userId: driverUserId, title: `${g.groupNm} 배송 ${rows.length}건 · 봉투 ${bagSum(rows)}개`, rows, refId: dlvGroupId })];
+    if (g.driverUserId) notices.push(await notify(tx, { me, companyId, userId: g.driverUserId, title: `${g.groupNm} 배송 ${rows.length}건 배차 해제`, rows, refId: null }));
     return { rows, notices, driverUserNm: driver.userNm };
   });
   afterCommit(saved);
   return { assignedCnt: saved.rows.length, driverUserNm: saved.driverUserNm };
+}
+
+/** 3.8 POST /noti — 맡은 직원에게 배송 정보 다시 보내기 (푸시, 못 받으면 문자) — D-49 */
+export async function resendNoti({ auth, company, dlvGroupId }) {
+  const [g] = await query(Q.Query_W_Dawon_DLV_GRP_MNG_040000_000027, [dlvGroupId, company.companyId]);
+  if (!g?.driverUserId || g.groupStsCd !== 'DISPATCHED' || !Number(g.reqCnt)) throw conflict('배차되어 진행 중인 묶음만 다시 알릴 수 있습니다.', 'NOT_DISPATCHED');
+  const noti = await notifyDelivery({
+    companyId: company.companyId, userId: g.driverUserId, dlvGroupId, by: auth.userId,
+    title: `${g.groupNm} 배송 ${g.reqCnt}건 · 봉투 ${g.bagQty}개`, body: '맡은 배송을 확인해 주세요.',
+  });
+  if (!noti) throw new AppError(CODE.SERVER_ERROR, '알림을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+  return { noti };
 }

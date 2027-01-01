@@ -98,3 +98,18 @@ export function sniffDocExt(buffer) {
   if (buffer.toString('ascii', 0, 5) === '%PDF-') return 'pdf';
   return null;
 }
+
+const MIN_FREE_BYTES = 1024 ** 3; // 1GB
+
+/** 저장 디스크의 남은 공간이 충분한지 — 확인할 수 없으면 막지 않습니다 (2026-12-27, D-47) */
+export async function hasDiskSpace() {
+  if (!env.storageRoot) return false;
+  try {
+    const s = await fs.statfs(path.resolve(env.storageRoot));
+    const ok = s.bavail * s.bsize >= MIN_FREE_BYTES;
+    if (!ok) console.error('[STORAGE] 저장 디스크의 남은 공간이 1GB 미만입니다. 정리하거나 용량을 늘려 주세요.');
+    return ok;
+  } catch {
+    return true;
+  }
+}

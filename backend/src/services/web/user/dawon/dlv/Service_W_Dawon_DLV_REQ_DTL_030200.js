@@ -6,9 +6,12 @@
 import { query, withTransactionRetry } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { AppError, CODE } from '../../../../../common/response.js';
+import { notifyDelivery } from '../../../../../common/dlv/dlvNotifier.js';
+import { resolveStoredFile } from '../../../../../common/storage.js';
 import { emitToRoom, emitToUser } from '../../../../../socket/socketServer.js';
 import * as Q from '../../../../../queries/web/user/dawon/dlv/Query_W_Dawon_DLV_REQ_DTL_030200.js';
 
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
 const RETURN_MONTHS = 3; // 배송 완료 뒤 반품할 수 있는 기간 (D-34)
 const nowKst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
 const todayKst = () => nowKst().slice(0, 10);
@@ -65,7 +68,7 @@ async function viewerOf(run, auth, companyId, r) {
   const mine = c && r ? await run(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000005, [auth.userId, auth.userId, companyId, r.fromPartnerId, r.toPartnerId]) : [];
   const roleCd = ['OWNER', 'MANAGER'].includes(c?.companyRoleCd) ? 'MANAGER' : mine.length ? 'PARTNER' : c?.companyRoleCd === 'DRIVER' && r?.driverUserId === auth.userId ? 'DRIVER' : null;
   if (!r || !roleCd) throw new AppError(CODE.NOT_FOUND, '배송 요청을 찾을 수 없습니다.');
-  return { roleCd, companyStsCd: c.companyStsCd };
+  return { roleCd, companyStsCd: c.companyStsCd, autoAcceptYn: c.autoAcceptYn, sellerYn: mine.some((p) => p.partnerId === r.fromPartnerId) ? 'Y' : 'N' };
 }
 
 /** 취소할 수 없는 이유 — 없으면 null */
@@ -79,11 +82,15 @@ function cancelBlock(r, { roleCd, companyStsCd }) {
   return null;
 }
 
+/** 판매점 확인을 할 수 있는지 (D-45) — 매입의 출발 거래처(판매점) 또는 업체 사장·관리자(대신 확인), 배송일자 오늘 이후만 */
+const canConfirm = (r, v) => r.dlvStsCd === 'WAIT_SELLER' && v.companyStsCd === 'ACTIVE' && r.dlvDt >= todayKst() && (v.roleCd === 'MANAGER' || v.sellerYn === 'Y');
+
 /** 3.1 GET / — 요청 상세 */
 export async function getDetail({ auth, companyId, dlvReqId }) {
   const [r] = await query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000001, [dlvReqId, companyId]);
   const viewer = await viewerOf(query, auth, companyId, r);
   const logs = await query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000003, [dlvReqId, companyId]);
+  const files = await query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000004, [dlvReqId, companyId]);
   const inCompany = viewer.roleCd !== 'PARTNER';
   const partner = (k) => ({
     partnerId: r[`${k}PartnerId`], partnerNm: r[`${k}PartnerNm`],
@@ -102,11 +109,14 @@ export async function getDetail({ auth, companyId, dlvReqId }) {
       products: String(r.productsTxt ?? '').split(',').filter(Boolean),
     },
     logs,
+    files,
     roleCd: viewer.roleCd,
     canCancelYn: block ? 'N' : 'Y',
+    canConfirmYn: canConfirm(r, viewer) ? 'Y' : 'N',
+    sellerYn: viewer.sellerYn,
     cancelBlockCd: block?.[0] ?? null,
     cancelBlockNm: block?.[1] ?? null,
-    canReturnYn: viewer.roleCd !== 'DRIVER' && viewer.companyStsCd === 'ACTIVE' && r.dlvTypeCd === 'DELIVERY' && r.dlvStsCd === 'DELIVERED' && r.dlvDt >= monthsAgo(RETURN_MONTHS) ? 'Y' : 'N',
+    canReturnYn: viewer.roleCd !== 'DRIVER' && viewer.companyStsCd === 'ACTIVE' && r.dlvTypeCd !== 'RETURN' && r.dlvStsCd === 'DELIVERED' && r.dlvDt >= monthsAgo(RETURN_MONTHS) ? 'Y' : 'N',
   };
 }
 
@@ -126,7 +136,7 @@ export async function cancel({ auth, companyId, dlvReqId, versionNo, cancelReaso
     await tx.query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000008, [logId, companyId, dlvReqId, r.dlvStsCd, r.dlvGroupId, r.driverUserId, recoverMemo ? `회수 메모: ${recoverMemo}` : null, me, me]);
     if (r.dlvGroupId) await settleGroup(tx, { me, companyId, dlvGroupId: r.dlvGroupId });
 
-    const typeNm = r.dlvTypeCd === 'RETURN' ? '반품' : '배송';
+    const typeNm = TYPE_NM[r.dlvTypeCd];
     const notices = [];
     for (const userId of new Set([r.driverUserId, r.reqUserId].filter((id) => id && id !== me))) {
       const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
@@ -139,5 +149,47 @@ export async function cancel({ auth, companyId, dlvReqId, versionNo, cancelReaso
     return { rows: [r], notices, posted, reasonCd: 'CANCELED' };
   });
   await announce(me, saved);
-  return { dlvReqId, slipDispNo: slipOf(saved.rows[0]), dlvStsCd: 'CANCELED' };
+  const [r] = saved.rows;
+  // 배차 뒤 취소는 맡은 직원에게 바로 알립니다 (D-49, 기다리지 않음)
+  if (r.driverUserId && r.driverUserId !== me) notifyDelivery({ companyId, userId: r.driverUserId, dlvGroupId: null, title: `배송 ${slipOf(r)} 취소`, body: '맡은 배송 한 건이 취소되었습니다.', by: me });
+  return { dlvReqId, slipDispNo: slipOf(r), dlvStsCd: 'CANCELED' };
+}
+
+/** 3.5 PUT /confirm — 매입 요청 판매점 확인 (D-45). 거절은 취소(/cancel)로 합니다 */
+export async function confirmPurchase({ auth, companyId, dlvReqId, versionNo }) {
+  const me = auth.userId;
+  const saved = await withTransactionRetry(async (tx) => {
+    const [r] = await tx.query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000006, [dlvReqId, companyId]);
+    const viewer = await viewerOf(tx.query, auth, companyId, r);
+    if (r.dlvStsCd !== 'WAIT_SELLER') throw new AppError(CODE.CONFLICT, '이미 확인했거나 취소된 요청입니다.', { detailCd: 'DONE' });
+    if (!canConfirm(r, viewer)) throw new AppError(CODE.FORBIDDEN, '판매점이나 배송업체 사장·관리자만 오늘 이후의 매입 요청을 확인할 수 있습니다.', { detailCd: 'NOT_SELLER' });
+    if (r.versionNo !== versionNo) throw new AppError(CODE.CONFLICT, '그사이 요청이 바뀌었습니다. 최신 내용을 확인해 주세요.', { detailCd: 'VERSION' });
+    const stsCd = viewer.autoAcceptYn === 'Y' ? 'ACCEPTED' : 'REQUESTED';
+    await tx.query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000021, [stsCd, stsCd, me, dlvReqId, companyId]);
+    const logId = await nextId(tx, 'TB_DLV_STATUS_LOG');
+    await tx.query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000022, [logId, companyId, dlvReqId, stsCd, viewer.sellerYn === 'Y' ? '판매점 확인' : '판매점 확인 (배송업체가 대신)', me, me]);
+    const notices = [];
+    if (r.reqUserId && r.reqUserId !== me) {
+      const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
+      const noticeTitle = `매입 요청 ${slipOf(r)} 판매점 확인 완료`;
+      await tx.query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000009, [noticeId, r.reqUserId, noticeTitle, `${r.fromPartnerNm} → ${r.toPartnerNm}`, dlvReqId, me, me]);
+      notices.push({ userId: r.reqUserId, noticeId, noticeTitle });
+    }
+    const text = `[매입 확인] ${slipOf(r)} ${r.fromPartnerNm} → ${r.toPartnerNm} · 판매점 확인 완료`;
+    const posted = await postToRooms(tx, me, [...new Set([r.fromRoomId, r.toRoomId].filter(Boolean))].sort().map((roomId) => ({ roomId, text })));
+    return { rows: [r], notices, posted, reasonCd: stsCd };
+  });
+  await announce(me, saved);
+  return { dlvReqId, slipDispNo: slipOf(saved.rows[0]), dlvStsCd: saved.reasonCd };
+}
+
+/** 3.6 GET /file — 증빙 사진 한 장 (요청을 볼 수 있는 사람만, 보관 기간 안에만) — D-47 */
+export async function getFile({ auth, companyId, dlvReqId, dlvFileId }) {
+  const [r] = await query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000001, [dlvReqId, companyId]);
+  await viewerOf(query, auth, companyId, r);
+  const [file] = await query(Q.Query_W_Dawon_DLV_REQ_DTL_030200_000023, [dlvFileId, dlvReqId, companyId]);
+  if (file?.usableYn === 'N') throw new AppError(CODE.NOT_FOUND, '보관 기간이 지난 사진입니다.', { detailCd: 'FILE_EXPIRED' });
+  const stored = file ? await resolveStoredFile(file.savePath, file.saveFileNm) : null;
+  if (!stored) throw new AppError(CODE.NOT_FOUND, '사진을 찾을 수 없습니다.');
+  return stored;
 }

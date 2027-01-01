@@ -1,9 +1,10 @@
 // W_Dawon_DLV_WRK_REG_060100 — 수거·배송 확인 등록 (WEB 일반 사용자, 2026-12-26, D-42)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_DLV_WRK_REG_060100 (수거·배송 확인 등록).md
 // 기사 배차 목록(W_Dawon_DLV_WRK_LST_060000) 위에 라우터가 띄우는 모달입니다. 고른 요청은 라우터 state 로 받습니다.
-// 5분 안에 되돌리기도 여기서 합니다. 증빙 사진은 Cloudflare R2 연결 뒤에 추가합니다.
-import { useState } from 'react';
+// 5분 안에 되돌리기도 여기서 합니다. 증빙 사진(선택, 5장까지)은 배송일자 폴더에 저장됩니다(D-47).
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useOutletContext } from 'react-router-dom';
+import { IconCamera, IconX } from '@tabler/icons-react';
 import Button from '../../../components/common/Button.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { DLV_WORK_PATH } from '../../../router/paths.js';
@@ -14,6 +15,8 @@ const BAG_NM = { L: '대', M: '중', S: '소' };
 const ACTION = { PICKUP: '수거 확인', DELIVER: '배송 완료 확인' };
 const DONE = { PICKUP: '수거했습니다', DELIVER: '배송 완료했습니다' };
 const MEMO_MAX = 200;
+const PHOTO_MAX = 5;
+const PHOTO_BYTES = 10 * 1024 * 1024;
 
 export default function W_Dawon_DLV_WRK_REG_060100() {
   const ctx = useOutletContext();
@@ -23,15 +26,51 @@ export default function W_Dawon_DLV_WRK_REG_060100() {
   return <Navigate to={`${DLV_WORK_PATH}?companyId=${ctx.companyId}`} replace />;
 }
 
+/** 증빙 사진 고르기 — 휴대폰에서는 카메라로 바로 찍을 수 있습니다. photos: [{ file, url }] */
+function PhotoPicker({ photos, setPhotos, disabled }) {
+  const [msg, setMsg] = useState('');
+  const input = useRef(null);
+  const add = (list) => {
+    const files = [...list];
+    const okFiles = files.filter((f) => ['image/jpeg', 'image/png', 'image/webp'].includes(f.type) && f.size <= PHOTO_BYTES);
+    const room = PHOTO_MAX - photos.length;
+    setMsg(okFiles.length < files.length ? 'JPG·PNG·WEBP 사진만, 한 장에 10MB까지 올릴 수 있습니다.' : okFiles.length > room ? `사진은 ${PHOTO_MAX}장까지 올릴 수 있습니다.` : '');
+    setPhotos([...photos, ...okFiles.slice(0, room).map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+  };
+  const drop = (p) => { URL.revokeObjectURL(p.url); setPhotos(photos.filter((x) => x !== p)); };
+  return (
+    <div className={styles.field}>
+      <span>증빙 사진 (선택, {photos.length}/{PHOTO_MAX})</span>
+      <div className={styles.photos}>
+        {photos.map((p, i) => (
+          <span key={p.url} className={styles.photo}>
+            <img src={p.url} alt={`고른 사진 ${i + 1}`} />
+            <button type="button" aria-label={`사진 ${i + 1} 빼기`} disabled={disabled} onClick={() => drop(p)}><IconX size={16} aria-hidden="true" /></button>
+          </span>
+        ))}
+        {photos.length < PHOTO_MAX && (
+          <button type="button" className={styles.addPhoto} disabled={disabled} onClick={() => input.current?.click()}><IconCamera size={20} aria-hidden="true" /> 사진 추가</button>
+        )}
+      </div>
+      <input ref={input} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="증빙 사진 파일" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+      {msg && <span className={styles.error} role="alert">{msg}</span>}
+    </div>
+  );
+}
+
 function ConfirmModal({ companyId, actionCd, items, onClose, onDone }) {
   const [memo, setMemo] = useState('');
+  const [photos, setPhotos] = useState([]);
+  const urls = useRef([]);
+  urls.current = photos.map((p) => p.url);
+  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const submit = async () => {
     setBusy(true);
     setError('');
     try {
-      const d = await postConfirm(companyId, { actionCd, items: items.map(({ dlvReqId, versionNo }) => ({ dlvReqId, versionNo })), memo: memo.trim() || null });
+      const d = await postConfirm(companyId, { actionCd, items: items.map(({ dlvReqId, versionNo }) => ({ dlvReqId, versionNo })), memo: memo.trim() || null }, photos.map((p) => p.file));
       const skipped = d.results.length - d.okCnt;
       onDone([
         d.okCnt ? `${d.okCnt}건을 ${DONE[actionCd]}. 5분 안에는 되돌릴 수 있습니다.` : '',
@@ -59,7 +98,8 @@ function ConfirmModal({ companyId, actionCd, items, onClose, onDone }) {
           <span>메모 (선택)</span>
           <input className={styles.input} value={memo} maxLength={MEMO_MAX} disabled={busy} placeholder="예: 경비실에 맡김" onChange={(e) => setMemo(e.target.value)} />
         </label>
-        <p className={styles.caption}>확인하면 요청한 사람과 출발·도착 거래처 방에 알립니다.</p>
+        <PhotoPicker photos={photos} setPhotos={setPhotos} disabled={busy} />
+        <p className={styles.caption}>확인하면 요청한 사람과 출발·도착 거래처 방에 알립니다.{photos.length > 0 && items.length > 1 ? ` 사진은 ${items.length}건 모두에 붙습니다.` : ''}</p>
         {error && <p className={styles.error} role="alert">{error}</p>}
       </div>
     </Modal>

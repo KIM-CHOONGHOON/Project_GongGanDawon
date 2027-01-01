@@ -34,6 +34,8 @@ export const Query_W_Dawon_DLV_CMP_REG_070000_000002 = `
          GROUP_MAX_BAG       AS groupMaxBag,
          FILE_RETENTION_DAYS AS fileRetentionDays,
          PARSE_LLM_YN        AS parseLlmYn,
+         SMS_NOTI_YN         AS smsNotiYn,
+         SMS_DAY_LIMIT       AS smsDayLimit,
          ROOM_ID             AS roomId
     FROM TB_DLV_COMPANY
    WHERE COMPANY_ID = ?
@@ -73,6 +75,8 @@ export const Query_W_Dawon_DLV_CMP_REG_070000_000006 = `
          GROUP_MAX_BAG       = COALESCE(?, GROUP_MAX_BAG),
          FILE_RETENTION_DAYS = COALESCE(?, FILE_RETENTION_DAYS),
          PARSE_LLM_YN        = COALESCE(?, PARSE_LLM_YN),
+         SMS_NOTI_YN         = COALESCE(?, SMS_NOTI_YN),
+         SMS_DAY_LIMIT       = COALESCE(?, SMS_DAY_LIMIT),
          MOD_USER_ID         = ?,
          MOD_DT              = CURRENT_TIMESTAMP
    WHERE COMPANY_ID = ?
@@ -159,6 +163,7 @@ export const Query_W_Dawon_DLV_CMP_REG_070000_000013 = `
   UPDATE TB_DLV_ZONE
      SET CENTER_LAT  = IF(CENTER_ADDR <=> ?, CENTER_LAT, NULL),
          CENTER_LNG  = IF(CENTER_ADDR <=> ?, CENTER_LNG, NULL),
+         GEO_TRY_DT  = IF(CENTER_LAT IS NULL, NULL, GEO_TRY_DT), -- 저장하면 좌표를 다시 찾습니다 (D-48)
          ZONE_NM     = ?,
          CENTER_ADDR = ?,
          RADIUS_M    = ?,
@@ -278,3 +283,26 @@ export const Query_W_Dawon_DLV_CMP_REG_070000_000025 = `
    WHERE P.COMPANY_ID = ?
      AND M.USER_ID IS NULL
    ORDER BY P.ROOM_ID`;
+
+/** 구성원이 맡은 남은 배송 건수 (companyId, userId) — D-46 */
+export const Query_W_Dawon_DLV_CMP_REG_070000_000026 = `
+  SELECT COUNT(*) AS openAssignCnt
+    FROM TB_DLV_REQ
+   WHERE COMPANY_ID = ?
+     AND DRIVER_USER_ID = ?
+     AND DLV_STS_CD IN ('ASSIGNED', 'PICKED_UP')
+     AND DEL_YN = 'N'`;
+
+/** 해제한 구성원의 담당 권역 비우기 (companyId, userId) — D-46 */
+export const Query_W_Dawon_DLV_CMP_REG_070000_000027 = `
+  DELETE FROM TB_DLV_ZONE_MBR
+   WHERE COMPANY_ID = ?
+     AND USER_ID = ?`;
+
+/** 해제한 구성원의 배송 담당 끄기 (modUserId, companyId, userId) — D-46 */
+export const Query_W_Dawon_DLV_CMP_REG_070000_000028 = `
+  UPDATE TB_DLV_COMPANY_MBR
+     SET DRIVE_YN    = 'N',
+         MOD_USER_ID = ?
+   WHERE COMPANY_ID = ?
+     AND USER_ID = ?`;

@@ -14,3 +14,13 @@ export function getDetail(companyId, dlvReqId) {
 export function putCancel(companyId, body) {
   return http.put(`${BASE}/cancel`, body, forCompany(companyId));
 }
+
+/** 3.5 매입 요청 판매점 확인 (2026-12-27, D-45) — { dlvReqId, versionNo } */
+export function putConfirm(companyId, body) {
+  return http.put(`${BASE}/confirm`, body, forCompany(companyId));
+}
+
+/** 3.6 증빙 사진 → Blob (2026-12-27, D-47) */
+export function getPhoto(companyId, dlvReqId, dlvFileId) {
+  return http.blob(`${BASE}/file`, { query: { dlvReqId, dlvFileId }, ...forCompany(companyId) });
+}

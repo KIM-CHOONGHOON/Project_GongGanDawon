@@ -50,6 +50,11 @@
 | Query | `Query_W_Dawon_DLV_DRV_REG_020100_000008` | 공지방 퇴장 (해제된 기사) |
 | Query | `Query_W_Dawon_DLV_DRV_REG_020100_000009` | 공지방 퇴장 시스템 메시지 등록 |
 | Query | `Query_W_Dawon_DLV_DRV_REG_020100_000010` | 대화방 최근 메시지 갱신 |
+| Query | `Query_W_Dawon_DLV_DRV_REG_020100_000011` | 차량번호·배송 담당 저장 (사장·관리자 포함) |
+| Query | `Query_W_Dawon_DLV_DRV_REG_020100_000012` | 기사를 관리자로 지정 (배송 담당 유지) |
+| Query | `Query_W_Dawon_DLV_DRV_REG_020100_000013` | 사용 중인 권역과 이 직원의 담당 여부 |
+| Query | `Query_W_Dawon_DLV_DRV_REG_020100_000014` | 담당 권역 모두 비우기 |
+| Query | `Query_W_Dawon_DLV_DRV_REG_020100_000015` | 담당 권역 등록 |
 
 ## 3. 입출력 스펙
 
@@ -134,6 +139,20 @@
 - 미가입 번호는 안내만 표시. "초대" 버튼은 `W_Dawon_MBR_INV_REG_020000` 개발 때 연결
 - 화면은 `W_Dawon_DLV_DRV_LST_020000` 위의 슬라이드 패널이고, 고른 기사는 라우터 state로 넘김(주소에 회원번호 없음). 새 탭에서 주소로 바로 열면 새 기사 등록
 
+### 3.8 개발 확정 사항 (D-46, 2026-12-27)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+| API | 내용 |
+|---|---|
+| `PUT /` | `vehicleNo`·`driveYn`·`zoneIds[]`(최대 50개) 저장. 보내지 않은 값은 그대로. `activeYn = N`(해제)과 함께 보낼 수 없음 |
+| `PUT /promote` | 신규. 대표(사장)가 활동 중인 기사를 관리자로 지정(`OWNER_ONLY`·`NOT_ACTIVE`). 다시 초대하지 않고, 맡은 배송은 그대로 |
+| `GET /` | `companyRoleCd`·`driveYn`·`zones[]`·`canPromoteYn`·`meYn` 추가 |
+
+- **배송관리자** = 배송사로 등록한 대표, 또는 대표가 지정한 직원(관리자). D-37의 "사장·관리자는 기사를 겸할 수 없음"은 **배송 담당**(`DRIVE_YN`)으로 바뀜 — 사장·관리자도 켜면 배차를 받음
+- 배송 담당을 끄려면 맡은 배송이 없어야 함(`OPEN_ASSIGN`). 끄거나 해제하면 담당 권역도 비움
+- 관리자를 다시 기사로 바꾸려면 업체 설정에서 활동을 해제한 뒤 기사로 다시 초대
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -144,6 +163,7 @@
 | `TB_NOTICE_MSG` | INSERT | `NOTICE_TYPE_CD='DLV'` |
 | `TB_DLV_COMPANY` | SELECT | 업체명·공지방ID (잠금) |
 | `TB_CHAT_ROOM_MBR`·`TB_CHAT_MSG`·`TB_CHAT_ROOM` | UPDATE, INSERT | 해제한 기사 공지방 퇴장 |
+| `TB_DLV_ZONE_MBR`·`TB_DLV_ZONE` | SELECT, INSERT, DELETE | 담당 권역 (D-46) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -169,3 +189,4 @@
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_DRV_REG_020100` → `W_Dawon_DLV_DRV_REG_020100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-37 확정·FE·BE 개발 완료: 회원번호 미응답, 다시 초대·초대 취소, 해제 시 공지방 퇴장. Query `_000001`~`_000007` 구현·`_000008`~`_000010` 신규 | Claude Code |
 | 2026-12-26 | 수정 | D-38: 공통 `withTransactionRetry` 사용(동시 변경으로 되돌려진 트랜잭션만 다시 실행, 동작 변화 없음) | Claude Code |
+| 2026-12-27 | 수정 | D-46 확정·FE·BE 개발 완료: 배송 담당·담당 권역 저장, 관리자 지정(`PUT /promote`). Query `_000011`~`_000015` 신규 | Claude Code |

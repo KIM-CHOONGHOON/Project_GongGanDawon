@@ -7,7 +7,7 @@ import { useLocation, useOutletContext } from 'react-router-dom';
 import Button from '../../../components/common/Button.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import SlidePanel from '../../../components/common/SlidePanel.jsx';
-import { getDriver, postDriver, postLookup, putDriver } from '../../../api/W_Dawon_DLV_DRV_REG_020100.api.js';
+import { getDriver, postDriver, postLookup, putDriver, putPromote } from '../../../api/W_Dawon_DLV_DRV_REG_020100.api.js';
 import styles from './W_Dawon_DLV_DRV_REG_020100.module.css';
 
 const ROLE_NM = { OWNER: '사장', MANAGER: '관리자', DRIVER: '기사' };
@@ -97,24 +97,26 @@ function InvitePanel({ companyId, onClose, onDone }) {
             </label>
           </>
         )}
-        <p className={styles.infoBox}>상대방이 받은 초대에서 수락해야 기사로 활동할 수 있고, 업체 공지방에도 들어갑니다. 사장·관리자는 기사를 겸할 수 없습니다.</p>
+        <p className={styles.infoBox}>상대방이 받은 초대에서 수락해야 기사로 활동할 수 있고, 업체 공지방에도 들어갑니다. 사장·관리자는 초대하지 않고 목록에서 &quot;배송 담당&quot;을 켜면 됩니다.</p>
       </div>
     </SlidePanel>
   );
 }
 
-/** 기사 수정 — 차량번호, 해제·초대 취소·다시 초대 */
+/** 직원 수정 — 차량번호·담당 권역·배송 담당(사장·관리자), 관리자 지정(사장만), 해제·초대 취소·다시 초대 */
 function EditPanel({ companyId, userId, onClose, onDone }) {
   const [d, setD] = useState(null);
   const [vehicleNo, setVehicleNo] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState(null); // 'OFF' 해제·취소 | 'PROMOTE' 관리자 지정
+  const [driveYn, setDriveYn] = useState('Y');
+  const [zoneIds, setZoneIds] = useState([]);
 
   useEffect(() => {
     let alive = true;
     getDriver(companyId, userId)
-      .then((r) => { if (alive) { setD(r); setVehicleNo(r.vehicleNo ?? ''); } })
+      .then((r) => { if (alive) { setD(r); setVehicleNo(r.vehicleNo ?? ''); setDriveYn(r.driveYn); setZoneIds(r.zones.filter((z) => z.mineYn === 'Y').map((z) => z.zoneId)); } })
       .catch((e) => { if (alive) setError(e.message || '기사 정보를 불러오지 못했습니다.'); });
     return () => { alive = false; };
   }, [companyId, userId]);
@@ -127,7 +129,7 @@ function EditPanel({ companyId, userId, onClose, onDone }) {
       onDone(text);
     } catch (e) {
       setError(e.message || '처리하지 못했습니다.');
-      setConfirm(false);
+      setConfirm(null);
       setBusy(false);
     }
   };
@@ -136,19 +138,24 @@ function EditPanel({ companyId, userId, onClose, onDone }) {
   const gone = d && !waiting && !active;
   const blocked = active && d.openAssignCnt > 0;
   const stateNm = waiting ? '수락 대기' : active ? '활동' : d?.joinStsCd === 'REJECTED' ? '초대 거절' : '해제';
-  const save = () => run(() => putDriver(companyId, { userId, vehicleNo }), '저장했습니다.');
+  const isDriver = d?.companyRoleCd === 'DRIVER';
+  const savedZones = d?.zones.filter((z) => z.mineYn === 'Y').map((z) => z.zoneId) ?? [];
+  const zoneChanged = zoneIds.length !== savedZones.length || zoneIds.some((z) => !savedZones.includes(z));
+  const dirty = d && (vehicleNo.trim() !== (d.vehicleNo ?? '') || driveYn !== d.driveYn || zoneChanged);
+  const save = () => run(() => putDriver(companyId, { userId, vehicleNo, ...(isDriver ? {} : { driveYn }), ...(driveYn === 'Y' ? { zoneIds } : {}) }), '저장했습니다.');
+  const promote = () => run(() => putPromote(companyId, userId), `${d.userNm}님을 관리자로 지정했습니다.`);
   const reinvite = () => run(() => postDriver(companyId, { userId, vehicleNo }), '다시 초대했습니다. 상대방이 수락하면 기사로 활동합니다.');
   const turnOff = () => run(() => putDriver(companyId, { userId, activeYn: 'N' }), waiting ? '초대를 취소했습니다.' : '기사를 해제했습니다.');
 
   return (
     <>
-      <SlidePanel open title="기사 정보" onClose={() => { if (!busy && !confirm) onClose(); }}
+      <SlidePanel open title={!d || isDriver ? '기사 정보' : `${ROLE_NM[d.companyRoleCd]} 정보`} onClose={() => { if (!busy && !confirm) onClose(); }}
         footer={d && (
           <>
             <Button variant="secondary" onClick={onClose} disabled={busy}>닫기</Button>
             {gone
               ? <Button onClick={reinvite} disabled={busy}>다시 초대</Button>
-              : <Button onClick={save} disabled={busy || vehicleNo.trim() === (d.vehicleNo ?? '')}>저장</Button>}
+              : <Button onClick={save} disabled={busy || !dirty}>저장</Button>}
           </>
         )}
       >
@@ -157,34 +164,63 @@ function EditPanel({ companyId, userId, onClose, onDone }) {
           {d && (
             <>
               <dl className={styles.info}>
-                <dt>이름</dt><dd>{d.userNm}</dd>
+                <dt>이름</dt><dd>{d.userNm}{d.meYn === 'Y' ? ' (나)' : ''}</dd>
+                <dt>역할</dt><dd>{ROLE_NM[d.companyRoleCd]}</dd>
                 <dt>휴대전화</dt><dd>{d.mobileNoMasked || '-'}</dd>
                 <dt>상태</dt><dd>{stateNm}</dd>
                 {d.joinStsCd === 'ACCEPTED' && <><dt>합류일</dt><dd>{String(d.joinDt).slice(0, 10)}</dd></>}
                 {active && <><dt>남은 배송</dt><dd>{d.openAssignCnt}건</dd></>}
               </dl>
+              {!isDriver && (
+                <label className={styles.check}>
+                  <input type="checkbox" checked={driveYn === 'Y'} disabled={busy || (d.driveYn === 'Y' && d.openAssignCnt > 0)} onChange={(e) => setDriveYn(e.target.checked ? 'Y' : 'N')} />
+                  <span>배송 담당 — 배차를 받아 직접 배송합니다{d.driveYn === 'Y' && d.openAssignCnt > 0 ? ` (남은 배송 ${d.openAssignCnt}건이 끝나야 끌 수 있습니다)` : ''}</span>
+                </label>
+              )}
               <label className={styles.field}>
                 <span>차량번호</span>
                 <input value={vehicleNo} onChange={(e) => setVehicleNo(e.target.value)} disabled={busy} maxLength={20} placeholder="예: 12가 3456" />
               </label>
+              {!gone && driveYn === 'Y' && (
+                <fieldset className={styles.zones} disabled={busy}>
+                  <legend>담당 권역</legend>
+                  {d.zones.map((z) => (
+                    <label key={z.zoneId} className={styles.check}>
+                      <input type="checkbox" checked={zoneIds.includes(z.zoneId)} onChange={(e) => setZoneIds((p) => (e.target.checked ? [...p, z.zoneId] : p.filter((x) => x !== z.zoneId)))} />
+                      <span>{z.zoneNm}</span>
+                    </label>
+                  ))}
+                  <p className={styles.caption}>{d.zones.length ? '이 권역으로 가는 묶음에 이 직원을 먼저 추천합니다.' : '배송업체 설정에서 권역을 먼저 만들어 주세요.'}</p>
+                </fieldset>
+              )}
+              {d.canPromoteYn === 'Y' && (
+                <div className={styles.offBox}>
+                  <p className={styles.caption}>관리자로 지정하면 요청 접수·묶음·배차를 할 수 있습니다. 맡은 배송은 그대로 이어집니다.</p>
+                  <Button size="sm" variant="secondary" onClick={() => setConfirm('PROMOTE')} disabled={busy}>관리자로 지정</Button>
+                </div>
+              )}
               {gone && <p className={styles.infoBox}>다시 함께하려면 초대하고 본인이 수락해야 합니다.</p>}
-              {!gone && (
+              {!gone && isDriver && (
                 <div className={styles.offBox}>
                   <p className={styles.caption}>
                     {waiting && '아직 수락하지 않은 초대입니다.'}
                     {active && (blocked ? `남은 배송 ${d.openAssignCnt}건이 있어 해제할 수 없습니다. 배정을 먼저 바꿔 주세요.` : '해제하면 배송을 맡을 수 없고 업체 공지방에서도 나갑니다.')}
                   </p>
-                  <button type="button" className={styles.dangerText} onClick={() => setConfirm(true)} disabled={busy || blocked}>{waiting ? '초대 취소' : '기사 해제'}</button>
+                  <button type="button" className={styles.dangerText} onClick={() => setConfirm('OFF')} disabled={busy || blocked}>{waiting ? '초대 취소' : '기사 해제'}</button>
                 </div>
               )}
             </>
           )}
         </div>
       </SlidePanel>
-      <Modal open={confirm} title={waiting ? '초대 취소' : '기사 해제'} onClose={() => { if (!busy) setConfirm(false); }}
+      <Modal open={confirm === 'PROMOTE'} title="관리자로 지정" onClose={() => { if (!busy) setConfirm(null); }}
+        footer={<><Button variant="secondary" onClick={() => setConfirm(null)} disabled={busy}>닫기</Button><Button onClick={promote} disabled={busy}>관리자로 지정</Button></>}>
+        <p className={styles.body}>{d?.userNm}님을 배송 관리자로 지정합니다. 거래처·기사·배차를 관리할 수 있게 됩니다. 되돌리려면 배송업체 설정에서 관리자를 해제한 뒤 기사로 다시 초대해야 합니다.</p>
+      </Modal>
+      <Modal open={confirm === 'OFF'} title={waiting ? '초대 취소' : '기사 해제'} onClose={() => { if (!busy) setConfirm(null); }}
         footer={(
           <>
-            <Button variant="secondary" onClick={() => setConfirm(false)} disabled={busy}>닫기</Button>
+            <Button variant="secondary" onClick={() => setConfirm(null)} disabled={busy}>닫기</Button>
             <Button variant="danger" onClick={turnOff} disabled={busy}>{waiting ? '초대 취소' : '기사 해제'}</Button>
           </>
         )}

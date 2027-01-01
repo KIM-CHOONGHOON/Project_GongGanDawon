@@ -39,3 +39,12 @@
 .input, .textarea { box-sizing: border-box; width: 100%; min-height: var(--touch-min); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button); background: var(--color-card); font: var(--font-body); color: var(--color-text); }
 .textarea { padding: var(--space-2) var(--space-3); resize: vertical; }
 .input:focus, .textarea:focus { outline: none; border-color: var(--color-primary); }
+
+/* 판매점 확인·증빙 사진 (2026-12-27, D-45·D-47) */
+.stsWait { background: var(--color-card); border: 1px dashed var(--color-text); color: var(--color-text); }
+.waitCard { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); border-color: var(--color-primary); }
+.photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-3); }
+.photo { display: flex; flex-direction: column; gap: var(--space-1); text-decoration: none; }
+.photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--color-border); border-radius: var(--radius-button); }
+.photoGone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); aspect-ratio: 4 / 3; padding: var(--space-2); border-radius: var(--radius-button); background: var(--color-text-10); color: var(--color-text-40); text-align: center; }
+.expireSoon { color: var(--color-primary); }

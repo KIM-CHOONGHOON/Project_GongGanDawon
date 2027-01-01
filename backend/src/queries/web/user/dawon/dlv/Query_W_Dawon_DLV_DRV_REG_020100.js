@@ -20,6 +20,7 @@ export const Query_W_Dawon_DLV_DRV_REG_020100_000002 = `
          U.USER_STS_CD     AS userStsCd,
          M.COMPANY_ROLE_CD AS companyRoleCd,
          M.VEHICLE_NO      AS vehicleNo,
+         M.DRIVE_YN        AS driveYn,
          M.ACTIVE_YN       AS activeYn,
          M.JOIN_STS_CD     AS joinStsCd
     FROM TB_DLV_COMPANY C
@@ -70,6 +71,7 @@ export const Query_W_Dawon_DLV_DRV_REG_020100_000006 = `
          U.MOBILE_ENC      AS mobileEnc,
          M.COMPANY_ROLE_CD AS companyRoleCd,
          M.VEHICLE_NO      AS vehicleNo,
+         IF(M.COMPANY_ROLE_CD = 'DRIVER', 'Y', M.DRIVE_YN) AS driveYn,
          M.ACTIVE_YN       AS activeYn,
          M.JOIN_STS_CD     AS joinStsCd,
          COALESCE(M.ACCEPT_DT, M.JOIN_DT) AS joinDt
@@ -112,3 +114,48 @@ export const Query_W_Dawon_DLV_DRV_REG_020100_000010 = `
          LAST_MSG_DT = NOW(),
          MOD_USER_ID = ?
    WHERE ROOM_ID = ?`;
+
+/** 차량번호·배송 담당 저장 — 사장·관리자 포함 (vehicleNo, driveYn, modUserId, companyId, userId) — D-46 */
+export const Query_W_Dawon_DLV_DRV_REG_020100_000011 = `
+  UPDATE TB_DLV_COMPANY_MBR
+     SET VEHICLE_NO  = ?,
+         DRIVE_YN    = ?,
+         MOD_USER_ID = ?,
+         MOD_DT      = CURRENT_TIMESTAMP
+   WHERE COMPANY_ID = ?
+     AND USER_ID = ?`;
+
+/** 기사를 관리자로 지정 — 배송은 계속 맡음 (modUserId, companyId, userId) — D-46 */
+export const Query_W_Dawon_DLV_DRV_REG_020100_000012 = `
+  UPDATE TB_DLV_COMPANY_MBR
+     SET COMPANY_ROLE_CD = 'MANAGER',
+         DRIVE_YN        = 'Y',
+         MOD_USER_ID     = ?,
+         MOD_DT          = CURRENT_TIMESTAMP
+   WHERE COMPANY_ID = ?
+     AND USER_ID = ?
+     AND COMPANY_ROLE_CD = 'DRIVER'`;
+
+/** 사용 중인 권역과 이 직원의 담당 여부 (userId, companyId) */
+export const Query_W_Dawon_DLV_DRV_REG_020100_000013 = `
+  SELECT Z.ZONE_ID AS zoneId,
+         Z.ZONE_NM AS zoneNm,
+         IF(X.USER_ID IS NULL, 'N', 'Y') AS mineYn
+    FROM TB_DLV_ZONE Z
+    LEFT JOIN TB_DLV_ZONE_MBR X
+      ON X.ZONE_ID = Z.ZONE_ID
+     AND X.USER_ID = ?
+   WHERE Z.COMPANY_ID = ?
+     AND Z.USE_YN = 'Y'
+   ORDER BY Z.SORT_ORD, Z.ZONE_NM, Z.ZONE_ID`;
+
+/** 담당 권역 모두 비우기 (companyId, userId) */
+export const Query_W_Dawon_DLV_DRV_REG_020100_000014 = `
+  DELETE FROM TB_DLV_ZONE_MBR
+   WHERE COMPANY_ID = ?
+     AND USER_ID = ?`;
+
+/** 담당 권역 등록 (zoneId, userId, companyId, regUserId, modUserId) */
+export const Query_W_Dawon_DLV_DRV_REG_020100_000015 = `
+  INSERT INTO TB_DLV_ZONE_MBR (ZONE_ID, USER_ID, COMPANY_ID, REG_USER_ID, MOD_USER_ID)
+  VALUES (?, ?, ?, ?, ?)`;

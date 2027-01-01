@@ -41,7 +41,7 @@
 | Route | `Route_W_Dawon_DLV_STS_DSH_050000` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_STS_DSH_050000.js` |
 | Service | `Service_W_Dawon_DLV_STS_DSH_050000` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_STS_DSH_050000.js` |
 | Query 파일 | `Query_W_Dawon_DLV_STS_DSH_050000` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_STS_DSH_050000.js` |
-| Query | `Query_W_Dawon_DLV_STS_DSH_050000_000001` | 요청 건수 집계 (유형·취소·미배차) |
+| Query | `Query_W_Dawon_DLV_STS_DSH_050000_000001` | 요청 건수 집계 (배송·매입·반품·취소·판매점 확인 대기·미배차) |
 | Query | `Query_W_Dawon_DLV_STS_DSH_050000_000002` | 크기별 요청·수거·배송 완료 봉투 합계 |
 | Query | `Query_W_Dawon_DLV_STS_DSH_050000_000003` | 기사별 진행 집계 |
 | Query | `Query_W_Dawon_DLV_STS_DSH_050000_000004` | 미배차 목록 (오래된 순 20건) |
@@ -81,6 +81,12 @@
 - **시간대별 추이**: 요청·배송 완료를 한 축의 묶은 막대로. 올리면 건수가 보이고 화면 낭독기에는 표로 제공. 배송 완료는 그날 안에 끝난 건만 셈
 - 미배차 배지·표에서 묶음·배차와 상세로 이동
 
+### 3.3 개발 확정 사항 (D-45, 2026-12-27)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+- `requestCnt`에 `purchase`(매입)·`waitSeller`(판매점 확인 대기) 추가. 확인 대기 건은 배송사가 아직 접수할 수 없으므로 요청 합계와 미배차에 넣지 않고 따로 보여 줌
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -113,3 +119,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_STS_DSH_050000` → `W_MeerKat_DLV_STS_DSH_050000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_STS_DSH_050000` → `W_Dawon_DLV_STS_DSH_050000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-44 확정·FE·BE 개발 완료: KPI·시간대별 추이·기사별 진행·미배차 목록, 30초 폴링(업체 소켓 채널은 만들지 않음), `GET /companies`·Query `_000006` 신규 | Claude Code |
+| 2026-12-27 | 수정 | D-45 확정·FE·BE 개발 완료: 매입·판매점 확인 대기 건수 표시. Query `_000001` 변경 | Claude Code |

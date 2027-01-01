@@ -4,22 +4,23 @@
 // 주소: ?companyId=&dlvReqId= — 볼 수 있는지는 서버가 확인합니다.
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { IconArrowBackUp, IconArrowRight } from '@tabler/icons-react';
+import { IconArrowBackUp, IconArrowRight, IconPhotoOff } from '@tabler/icons-react';
 import Card from '../../../components/common/Card.jsx';
 import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { useAuth } from '../../../router/useAuth.js';
 import { DLV_REQUEST_PATH, DLV_REQUEST_REG_PATH, DLV_WORK_PATH, LOGIN_PATH } from '../../../router/paths.js';
-import { getDetail, putCancel } from '../../../api/W_Dawon_DLV_REQ_DTL_030200.api.js';
+import { getDetail, getPhoto, putCancel, putConfirm } from '../../../api/W_Dawon_DLV_REQ_DTL_030200.api.js';
 import styles from './W_Dawon_DLV_REQ_DTL_030200.module.css';
 
 const BAG_NM = { L: '대', M: '중', S: '소' };
 const PRODUCT_NM = { CLOTHES: '의류', WOMEN: '여성의류', MEN: '남성의류', KIDS: '아동복', SHOES: '신발', BAG: '가방', ACC: '잡화', ETC: '기타' };
-const TYPE_NM = { DELIVERY: '배송', RETURN: '반품' };
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
+const FILE_NM = { PICKUP_PROOF: '수거 사진', DELIVERY_PROOF: '배송 사진', RETURN_PHOTO: '반품 사진', ETC: '사진' };
 const SIDE_NM = { RETAIL: '소매점', WHOLESALE: '도매점', COMPANY: '배송업체' };
 const STS = {
-  REQUESTED: ['요청', 'stsRequested'], ACCEPTED: ['접수', 'stsAccepted'], ASSIGNED: ['배차', 'stsAssigned'],
+  WAIT_SELLER: ['판매점 확인 대기', 'stsWait'], REQUESTED: ['요청', 'stsRequested'], ACCEPTED: ['접수', 'stsAccepted'], ASSIGNED: ['배차', 'stsAssigned'],
   PICKED_UP: ['수거', 'stsPicked'], DELIVERED: ['배송 완료', 'stsDelivered'], CANCELED: ['취소', 'stsCanceled'],
 };
 const BACK_PATH = { MANAGER: DLV_REQUEST_PATH, PARTNER: DLV_REQUEST_REG_PATH, DRIVER: DLV_WORK_PATH };
@@ -41,6 +42,8 @@ export default function W_Dawon_DLV_REQ_DTL_030200() {
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
   const [canceling, setCanceling] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmErr, setConfirmErr] = useState('');
 
   const load = useCallback(async () => {
     setError('');
@@ -70,6 +73,22 @@ export default function W_Dawon_DLV_REQ_DTL_030200() {
   const makeReturn = () => navigate(`${DLV_REQUEST_REG_PATH}?companyId=${companyId}`, {
     state: { returnOf: { dlvReqId: r.dlvReqId, slipDispNo: r.slipDispNo, fromPartnerId: r.to.partnerId, toPartnerId: r.from.partnerId, items: r.items, products: r.products } },
   });
+  const confirmPurchase = async () => {
+    setConfirming(true);
+    setConfirmErr('');
+    setDone('');
+    try {
+      await putConfirm(companyId, { dlvReqId: r.dlvReqId, versionNo: r.versionNo });
+      setDone(`${r.slipDispNo} 매입 요청을 확인했습니다. 배송사가 접수합니다.`);
+      await load();
+    } catch (e) {
+      setConfirmErr(e.message || '확인하지 못했습니다.');
+      if (['VERSION', 'DONE'].includes(e.detailCd)) await load();
+    } finally {
+      setConfirming(false);
+    }
+  };
+  const refusing = r.dlvStsCd === 'WAIT_SELLER' && d.canConfirmYn === 'Y'; // 확인 전 취소는 판매점 거절
   const place = (nm, p) => (
     <section className={styles.place} aria-label={nm}>
       <span className={styles.caption}>{nm}</span>
@@ -90,6 +109,21 @@ export default function W_Dawon_DLV_REQ_DTL_030200() {
         <Button size="sm" variant="secondary" onClick={back}>돌아가기</Button>
       </div>
       {done && <p className={styles.done} role="status">{done}</p>}
+      {r.dlvStsCd === 'WAIT_SELLER' && (
+        <Card className={styles.waitCard}>
+          <div>
+            <h2 className={styles.h2}>{refusing ? '이 매입 요청을 확인해 주세요' : '판매점 확인을 기다리고 있습니다'}</h2>
+            <p className={styles.caption}>{refusing ? `${r.to.partnerNm}이(가) 요청했습니다. 확인하면 배송사가 접수하고, 보낼 수 없으면 거절해 주세요.${d.sellerYn === 'Y' ? '' : ' (배송업체가 대신 확인)'}` : `${r.from.partnerNm}이(가) 확인하면 배송사가 접수합니다.`}</p>
+            {confirmErr && <p className={styles.error} role="alert">{confirmErr}</p>}
+          </div>
+          {refusing && (
+            <div className={styles.inline}>
+              <Button onClick={confirmPurchase} disabled={confirming}>{confirming ? '확인 중…' : '확인'}</Button>
+              <Button variant="secondary" onClick={() => { setDone(''); setCanceling(true); }} disabled={confirming}>거절</Button>
+            </div>
+          )}
+        </Card>
+      )}
 
       <Card className={styles.block}>
         <div className={styles.places}>{place('출발', r.from)}<IconArrowRight size={24} aria-hidden="true" />{place('도착', r.to)}</div>
@@ -106,6 +140,13 @@ export default function W_Dawon_DLV_REQ_DTL_030200() {
         </dl>
       </Card>
 
+      {d.files.length > 0 && (
+        <Card className={styles.block}>
+          <h2 className={styles.h2}>증빙 사진</h2>
+          <ul className={styles.photos}>{d.files.map((f) => <li key={f.dlvFileId}><Photo companyId={companyId} dlvReqId={r.dlvReqId} f={f} /></li>)}</ul>
+        </Card>
+      )}
+
       <Card className={styles.block}>
         <h2 className={styles.h2}>상태 이력</h2>
         <ol className={styles.logs}>
@@ -121,18 +162,50 @@ export default function W_Dawon_DLV_REQ_DTL_030200() {
       <div className={styles.actions}>
         {d.canCancelYn !== 'Y' && r.dlvStsCd !== 'CANCELED' && <span className={styles.caption}>{d.cancelBlockNm}</span>}
         {d.canReturnYn === 'Y' && <Button onClick={makeReturn}>반품 요청</Button>}
-        {d.canCancelYn === 'Y' && <Button variant="danger" onClick={() => { setDone(''); setCanceling(true); }}>{TYPE_NM[r.dlvTypeCd]} 취소</Button>}
+        {d.canCancelYn === 'Y' && !refusing && <Button variant="danger" onClick={() => { setDone(''); setCanceling(true); }}>{TYPE_NM[r.dlvTypeCd]} 취소</Button>}
       </div>
 
       {canceling && (
-        <CancelModal companyId={companyId} r={r} onClose={() => setCanceling(false)} onReload={load}
-          onDone={async () => { setCanceling(false); setDone(`${r.slipDispNo} 요청을 취소했습니다.`); await load(); }} />
+        <CancelModal companyId={companyId} r={r} refusing={refusing} onClose={() => setCanceling(false)} onReload={load}
+          onDone={async () => { setCanceling(false); setDone(`${r.slipDispNo} 요청을 ${refusing ? '거절' : '취소'}했습니다.`); await load(); }} />
       )}
     </div>
   );
 }
 
-function CancelModal({ companyId, r, onClose, onReload, onDone }) {
+/** 증빙 사진 한 장 (D-47) — 로그인한 사람만 볼 수 있어 Blob 으로 받아 보여 줍니다. 만료되면 자리 표시만 */
+function Photo({ companyId, dlvReqId, f }) {
+  const [url, setUrl] = useState('');
+  const [failed, setFailed] = useState(false);
+  const usable = f.fileStsCd === 'ACTIVE';
+  useEffect(() => {
+    if (!usable) return undefined;
+    let dead = false;
+    let made = '';
+    getPhoto(companyId, dlvReqId, f.dlvFileId)
+      .then((b) => { if (dead) return; made = URL.createObjectURL(b); setUrl(made); })
+      .catch(() => { if (!dead) setFailed(true); });
+    return () => { dead = true; if (made) URL.revokeObjectURL(made); };
+  }, [companyId, dlvReqId, f.dlvFileId, usable]);
+  const nm = FILE_NM[f.dlvFileTypeCd] ?? '사진';
+  const daysLeft = Math.ceil((new Date(f.expireDt.replace(' ', 'T')) - Date.now()) / 86400000);
+  if (!usable || failed) {
+    return (
+      <div className={styles.photoGone}>
+        <IconPhotoOff size={24} aria-hidden="true" />
+        <span className={styles.caption}>{failed ? '사진을 불러오지 못했습니다' : '보관 기간이 지나 볼 수 없습니다'}</span>
+      </div>
+    );
+  }
+  return (
+    <a className={styles.photo} href={url || undefined} target="_blank" rel="noreferrer" aria-label={`${nm} 크게 보기`}>
+      {url && <img src={url} alt={nm} />}
+      <span className={styles.caption}>{nm} · {f.regDt.slice(5, 16)}{daysLeft <= 2 && <span className={styles.expireSoon}> · {daysLeft}일 후 만료</span>}</span>
+    </a>
+  );
+}
+
+function CancelModal({ companyId, r, refusing, onClose, onReload, onDone }) {
   const [reason, setReason] = useState('');
   const [recover, setRecover] = useState('');
   const [busy, setBusy] = useState(false);
@@ -143,7 +216,7 @@ function CancelModal({ companyId, r, onClose, onReload, onDone }) {
     setBusy(true);
     setError('');
     try {
-      await putCancel(companyId, { dlvReqId: r.dlvReqId, versionNo: r.versionNo, cancelReason: reason.trim(), recoverMemo: picked ? recover.trim() : null });
+      await putCancel(companyId, { dlvReqId: r.dlvReqId, versionNo: r.versionNo, cancelReason: `${refusing ? '판매점 거절: ' : ''}${reason.trim()}`.slice(0, 500), recoverMemo: picked ? recover.trim() : null });
       await onDone();
     } catch (e) {
       setError(e.message || '취소하지 못했습니다.');
@@ -152,12 +225,12 @@ function CancelModal({ companyId, r, onClose, onReload, onDone }) {
     }
   };
   return (
-    <Modal open title={`${TYPE_NM[r.dlvTypeCd]} 취소`} onClose={onClose} closeOnDim={false}
-      footer={<><Button variant="secondary" onClick={onClose} disabled={busy}>닫기</Button><Button variant="danger" onClick={submit} disabled={busy || !okToSend}>{busy ? '취소 중…' : '요청 취소'}</Button></>}>
+    <Modal open title={refusing ? '매입 요청 거절' : `${TYPE_NM[r.dlvTypeCd]} 취소`} onClose={onClose} closeOnDim={false}
+      footer={<><Button variant="secondary" onClick={onClose} disabled={busy}>닫기</Button><Button variant="danger" onClick={submit} disabled={busy || !okToSend}>{busy ? '처리 중…' : refusing ? '거절' : '요청 취소'}</Button></>}>
       <div className={styles.form}>
         <p className={styles.text}><b>{r.slipDispNo}</b> {r.from.partnerNm} → {r.to.partnerNm}</p>
         <label className={styles.field}>
-          <span className={styles.between}>취소 사유 (10자 이상) <span>{len(reason)}/500</span></span>
+          <span className={styles.between}>{refusing ? '거절' : '취소'} 사유 (10자 이상) <span>{len(reason)}/500</span></span>
           <textarea className={styles.textarea} rows={3} value={reason} maxLength={500} disabled={busy} onChange={(e) => setReason(e.target.value)} />
         </label>
         {picked && (
@@ -166,7 +239,7 @@ function CancelModal({ companyId, r, onClose, onReload, onDone }) {
             <input className={styles.input} value={recover} maxLength={200} disabled={busy} placeholder="예: 기사가 저녁에 출발지로 반납" onChange={(e) => setRecover(e.target.value)} />
           </label>
         )}
-        <p className={styles.caption}>취소하면 되돌릴 수 없습니다. 기사와 요청한 사람, 거래처 방에 사유를 알립니다.</p>
+        <p className={styles.caption}>{refusing ? '거절' : '취소'}하면 되돌릴 수 없습니다. 기사와 요청한 사람, 거래처 방에 사유를 알립니다.</p>
         {error && <p className={styles.error} role="alert">{error}</p>}
       </div>
     </Modal>

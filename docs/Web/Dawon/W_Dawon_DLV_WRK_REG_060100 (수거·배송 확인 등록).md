@@ -44,11 +44,11 @@
 | Route | `Route_W_Dawon_DLV_WRK_REG_060100` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_WRK_REG_060100.js` |
 | Service | `Service_W_Dawon_DLV_WRK_REG_060100` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_WRK_REG_060100.js` |
 | Query 파일 | `Query_W_Dawon_DLV_WRK_REG_060100` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_WRK_REG_060100.js` |
-| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000001` | (보류 2026-12-26, R2 연결 뒤) 업체 설정 조회 (배송 파일 보관 일수) |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000001` | 업체 설정 조회 (배송 사진 보관 일수) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000002` | 요청 잠금 조회 (본인 배정, 거래처 방, FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000003` | 요청 상태 갱신 (수거·배송 완료, 버전 증가) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000004` | 상태 이력 등록 (메모) |
-| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000005` | (보류 2026-12-26, R2 연결 뒤) 배송 증빙 파일 등록 |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000005` | 배송 증빙 사진 등록 (저장 폴더·파일명·만료일시) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000006` | 되돌리기 대상 이력 조회 (본인, 5분 이내) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000007` | 요청 상태 되돌리기 |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000008` | 묶음 안 요청 상태 (취소 제외, FOR UPDATE) |
@@ -60,6 +60,7 @@
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000014` | 묶음 잠금 조회 (FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000015` | 거래처 방 참여자별 안 읽은 수 (room:updated 발신용) |
 | Query | `Query_W_Dawon_DLV_WRK_REG_060100_000016` | 거래처 방에서 보일 내 이름 |
+| Query | `Query_W_Dawon_DLV_WRK_REG_060100_000017` | 되돌린 확인의 사진 삭제 표시 |
 
 ## 3. 입출력 스펙
 
@@ -126,6 +127,18 @@
 - 묶음이 모두 배송 완료되면 마감, 되돌리면 다시 배차 상태
 - 한 번 확인할 때 요청자 알림은 사람마다 하나, 출발·도착 **거래처 방 메시지도 방마다 하나**로 묶음
 
+### 3.6 개발 확정 사항 (D-46·D-47, 2026-12-27)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+- **증빙 사진**: `POST /confirm`에 사진을 함께 보냄(`multipart/form-data` — `photos` 최대 5장·장당 10MB, 나머지 값은 `data` JSON). 사진은 선택 항목. ~~`POST /presign`~~은 폐지
+- **저장 위치**: `C:\GongGanDaWon_Storage\shipping\{COMPANY_ID}\{배송일자 YYYYMMDD}\`. 배송 사진은 Cloudflare R2를 쓰지 않음
+- **가공**: 방향을 바로잡아 긴 변 1,600px JPEG로 저장하고 촬영 위치 등 사진 정보(EXIF)는 지움. JPG·PNG·WEBP만, HEIC는 안내 후 거절(`HEIC`)
+- 여러 건을 함께 확인하면 사진 파일은 한 번만 저장하고 요청마다 행을 남김. 저장에 실패하면 파일도 지움
+- 5분 안에 되돌리면 그 확인의 사진도 삭제 표시. 보관 기간(업체 설정, 기본 15일)이 지나면 매시 배치가 만료 처리하고 파일을 지움
+- 저장 디스크의 남은 공간이 1GB 미만이면 사진을 받지 않음(`DISK_FULL`)
+- **확인할 수 있는 사람**: 기사와 "배송 담당"을 켠 사장·관리자 — 본인이 맡은 요청만(D-46). 남의 요청은 `NOT_FOUND`
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -153,6 +166,8 @@
 
 ### 5.2 R2
 
+> 2026-12-27(D-47) 배송 사진은 R2 대신 로컬 저장소에 둡니다 — §3.6. 아래 표는 이전 설계 기록입니다.
+
 | 항목 | 규칙 |
 |---|---|
 | 객체 키 | `dlv/{COMPANY_ID}/{YYYYMMDD}/{DLV_FILE_ID}.{ext}` |
@@ -172,3 +187,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_WRK_REG_060100` → `W_MeerKat_DLV_WRK_REG_060100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_WRK_REG_060100` → `W_Dawon_DLV_WRK_REG_060100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-42 확정·FE·BE 개발 완료: 수거·배송 완료 확인, 5분 되돌리기. 증빙 사진(`/presign`, `_000001`·`_000005`)은 R2 연결 뒤로 보류, Query `_000014`~`_000016` 신규 | Claude Code |
+| 2026-12-27 | 수정 | D-46·D-47 확정·FE·BE 개발 완료: 증빙 사진(로컬 저장소, 최대 5장)·배송 담당인 사장·관리자 확인. `/presign` 폐지, Query `_000001`·`_000005` 구현, `_000017` 신규 | Claude Code |

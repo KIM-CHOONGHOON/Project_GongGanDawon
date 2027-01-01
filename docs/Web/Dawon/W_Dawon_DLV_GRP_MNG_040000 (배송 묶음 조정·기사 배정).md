@@ -47,10 +47,10 @@
 | Service | `Service_W_Dawon_DLV_GRP_MNG_040000` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_GRP_MNG_040000.js` |
 | Query 파일 | `Query_W_Dawon_DLV_GRP_MNG_040000` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_GRP_MNG_040000.js` |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000001` | 묶음 목록 (일자, 기사·상태, 순서) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000002` | 그날의 요청 (취소 제외, 미배정 포함, 권역·품목·종류) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000002` | 그날의 요청 (취소·판매점 확인 전 제외, 도착 거래처 기준 권역·좌표, 품목·종류) |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000003` | (폐지 2026-12-26, `_000002`에 합침) 미배정 요청 목록 |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000004` | 활동 기사 목록 (당일 배정 수, 활동·수락 기사만) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000005` | 업체 설정 잠금 조회 (봉투 상한, 묶음 변경을 한 줄로 세움, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000004` | 배송 담당 직원 목록 (기사, 배송 담당인 사장·관리자 — 당일 배정 수·담당 권역) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000005` | 업체 설정 잠금 조회 (봉투 상한·묶음 반경, 묶음 변경을 한 줄로 세움, FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000006` | 권역 확인 (같은 업체, 사용 중) |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000007` | 묶음 등록 |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000008` | 묶음 잠금 조회 (FOR UPDATE) |
@@ -67,10 +67,12 @@
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000019` | (보류 2026-12-26, 소켓 현황을 만들 때) 당일 현황 집계 |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000020` | (폐지 2026-12-26, `_000002`에 합침) 요청 단위 종류 목록 |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000021` | 묶음 안 요청 잠금 조회 (취소 제외, FOR UPDATE) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000022` | 기사 활동 여부 잠금 확인 (배차 직전, FOR UPDATE) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000022` | 배송 담당 직원 활동 여부 잠금 확인 (배차 직전, FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000023` | 내 업체 목록 (사장·관리자, 업체 선택용) |
 | Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000024` | 업체 봉투 상한 조회 (화면 표시용) |
-| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000025` | 사용 중인 권역 목록 (새 묶음용) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000025` | 사용 중인 권역 목록 (중심 좌표·반경·순서) |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000026` | 묶음별 마지막 알림 전달 결과 |
+| Query | `Query_W_Dawon_DLV_GRP_MNG_040000_000027` | 알림을 다시 보낼 묶음 (건수·봉투 수) |
 
 ## 3. 입출력 스펙
 
@@ -209,6 +211,26 @@
 - **알림**: 기사마다 하나로 묶음(배정·추가·배차 해제). 소켓은 `notice:new`와 대화방 요청의 `dlv:changed`만 발신
 - **화면**: 끌어 놓기와 "선택 → 옮기기"를 함께 제공(키보드로도 가능), 30초마다 다시 조회(끌거나 저장하는 중에는 쉼)
 
+### 3.12 개발 확정 사항 (D-46·D-48·D-49, 2026-12-27)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+**분배 기준은 물건을 최종으로 받는 곳(도착 거래처)입니다.** 배송·매입은 구매점, 반품은 판매점 주소로 나눕니다. D-41의 "소매점 권역 기준"과 "거리 기준 제외"는 이 절로 바뀝니다.
+
+| 순서 | 자동 묶음 규칙 |
+|---|---|
+| ① | 거래처에 정해 둔 권역(`zoneByCd = SET`) |
+| ② | 권역이 없으면 좌표로 반경 안에서 가장 가까운 권역(`NEAR`) |
+| ③ | 어느 권역에도 들지 않으면 "권역 밖" 묶음 — 서로 묶음 반경의 2배 안에 있는 곳끼리 |
+| ④ | 좌표도 권역도 없으면 "권역 미지정", 카드에 "위치 확인 필요" 표시 |
+
+- 권역 안에서는 중심에서 가까운 곳부터 이어서 담고, 봉투 상한을 넘으면 새 묶음. 직접 옮긴 요청과 배차된 묶음은 그대로
+- **추천 직원**: 그 권역을 맡은 직원 가운데 오늘 배정이 가장 적은 사람. "추천대로 배차"로 편성 중 묶음을 한꺼번에 배차할 수 있고, 최종 조정은 배송사가 함
+- **배차받을 사람**: 기사 + "배송 담당"을 켠 사장·관리자(D-46)
+- **전달**: 배차·추가·해제가 저장되면 직원마다 하나로 묶어 푸시, 못 받으면 문자(D-49). 결과를 묶음 카드에 표시
+- `POST /noti`(신규): `dlvGroupId`. 배차되어 진행 중인 묶음만(`NOT_DISPATCHED`), 10분에 20회까지. 다시 보낸 결과를 돌려줌
+- 판매점 확인 전 매입(`WAIT_SELLER`)은 보드에 나오지 않음
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -225,6 +247,7 @@
 | `TB_NOTICE_MSG` | INSERT |  |
 | `TB_DLV_REQ_PRODUCT` | SELECT | 요청 단위 종류 (F-13) |
 | `TB_DLV_COMPANY_MBR`·`TB_USER` | SELECT | 업체 선택, 기사 활동 확인 (D-41) |
+| `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` | SELECT, INSERT | 담당 권역(D-46), 알림 전달 이력 — 공통 `dlvNotifier.js`가 등록 (D-49) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -255,3 +278,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_GRP_MNG_040000` → `W_MeerKat_DLV_GRP_MNG_040000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_GRP_MNG_040000` → `W_Dawon_DLV_GRP_MNG_040000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-41 확정·FE·BE 개발 완료: 권역·봉투 상한 기준 자동 묶음, 이동·배차·기사 변경, `/release` 폐지(`/move`로 합침), `GET /companies` 신규, Query `_000021`~`_000025` 신규 | Claude Code |
+| 2026-12-27 | 수정 | D-46·D-48·D-49 확정·FE·BE 개발 완료: 최종 배송지(도착 거래처) 기준 분배, 좌표로 권역 찾기, 담당 직원 추천·추천대로 배차, 푸시·문자 전달과 다시 알리기(`POST /noti`). Query `_000026`·`_000027` 신규 | Claude Code |

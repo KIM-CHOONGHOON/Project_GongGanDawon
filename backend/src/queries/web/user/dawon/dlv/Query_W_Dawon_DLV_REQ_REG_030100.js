@@ -210,6 +210,7 @@ export const Query_W_Dawon_DLV_REQ_REG_030100_000021 = `
   SELECT R.DLV_REQ_ID      AS dlvReqId,
          R.SLIP_NO         AS slipNo,
          R.DLV_DT          AS dlvDt,
+         R.DLV_TYPE_CD     AS dlvTypeCd,
          R.DLV_STS_CD      AS dlvStsCd,
          R.REQ_SIDE_CD     AS reqSideCd,
          R.CONFIRM_SIDE_DT AS confirmSideDt,
@@ -223,7 +224,7 @@ export const Query_W_Dawon_DLV_REQ_REG_030100_000021 = `
      AND R.DLV_DT = ?
      AND R.FROM_PARTNER_ID = ?
      AND R.TO_PARTNER_ID = ?
-     AND R.DLV_TYPE_CD = ?
+     AND (R.DLV_TYPE_CD = 'RETURN') = (? = 'RETURN') -- 판매점의 배송과 구매점의 매입은 같은 물건일 수 있어 함께 봅니다 (D-45)
      AND R.DLV_STS_CD <> 'CANCELED'
      AND R.DEL_YN = 'N'
    ORDER BY R.SLIP_NO`;
@@ -311,3 +312,86 @@ export const Query_W_Dawon_DLV_REQ_REG_030100_000027 = `
      AND COMPANY_ID = ?
      AND DEL_YN = 'N'
      FOR UPDATE`;
+
+/** 매입 요청 판매점 확인 — 요청 또는 자동 접수로 (상태, 상태, 수정자, DLV_REQ_ID, COMPANY_ID) — D-45 */
+export const Query_W_Dawon_DLV_REQ_REG_030100_000028 = `
+  UPDATE TB_DLV_REQ
+     SET DLV_STS_CD = ?,
+         ACCEPT_DT = IF(? = 'ACCEPTED', NOW(), ACCEPT_DT),
+         VERSION_NO = VERSION_NO + 1,
+         MOD_USER_ID = ?
+   WHERE DLV_REQ_ID = ?
+     AND COMPANY_ID = ?
+     AND DLV_STS_CD = 'WAIT_SELLER'`;
+
+/** 판매점에서 확인할 사람 — 수락·활동 직원과 확인된 사업자 회원 (PARTNER_ID, PARTNER_ID) */
+export const Query_W_Dawon_DLV_REQ_REG_030100_000029 = `
+  SELECT M.USER_ID AS userId
+    FROM TB_DLV_PARTNER_MBR M
+   WHERE M.PARTNER_ID = ?
+     AND M.JOIN_STS_CD = 'ACCEPTED'
+     AND M.ACTIVE_YN = 'Y'
+   UNION
+  SELECT U.USER_ID
+    FROM TB_DLV_PARTNER P
+    JOIN TB_USER U
+      ON U.BIZ_REG_NO = REPLACE(P.BIZ_REG_NO, '-', '')
+     AND U.USER_BIZ_TYPE_CD = 'SELLER'
+     AND U.BIZ_VERIFY_STS_CD = 'VERIFIED'
+     AND U.DEL_YN = 'N'
+   WHERE P.PARTNER_ID = ?`;
+
+/** 확인할 매입 알림 등록 */
+export const Query_W_Dawon_DLV_REQ_REG_030100_000030 = `
+  INSERT INTO TB_NOTICE_MSG (NOTICE_ID, RCV_USER_ID, NOTICE_TYPE_CD, NOTICE_TITLE, NOTICE_CN, LINK_PGM_ID, REF_ID, REG_USER_ID, MOD_USER_ID)
+  VALUES (?, ?, 'DLV', ?, ?, 'W_Dawon_DLV_REQ_DTL_030200', ?, ?, ?)`;
+
+/** 판매점이 확인할 오늘 매입 요청 (COMPANY_ID, DLV_DT, 내 거래처 목록|null, 내 거래처 목록) */
+export const Query_W_Dawon_DLV_REQ_REG_030100_000031 = `
+  SELECT R.DLV_REQ_ID  AS dlvReqId,
+         R.SLIP_NO     AS slipNo,
+         R.DLV_DT      AS dlvDt,
+         R.DLV_TYPE_CD AS dlvTypeCd,
+         R.DLV_STS_CD  AS dlvStsCd,
+         R.REG_DT      AS regDt,
+         F.PARTNER_NM  AS fromPartnerNm,
+         T.PARTNER_NM  AS toPartnerNm,
+         COALESCE(NULLIF(U.NICK_NM, ''), U.USER_NM) AS reqUserDispNm,
+         (SELECT GROUP_CONCAT(CONCAT(I.BAG_SIZE_CD, ':', I.BAG_QTY) ORDER BY I.ITEM_SEQ SEPARATOR ',')
+            FROM TB_DLV_REQ_ITEM I WHERE I.DLV_REQ_ID = R.DLV_REQ_ID) AS itemsTxt
+    FROM TB_DLV_REQ R
+    JOIN TB_DLV_PARTNER F ON F.PARTNER_ID = R.FROM_PARTNER_ID
+    JOIN TB_DLV_PARTNER T ON T.PARTNER_ID = R.TO_PARTNER_ID
+    LEFT JOIN TB_USER U ON U.USER_ID = R.REQ_USER_ID
+   WHERE R.COMPANY_ID = ?
+     AND R.DLV_DT = ?
+     AND R.DLV_STS_CD = 'WAIT_SELLER'
+     AND (? IS NULL OR FIND_IN_SET(R.FROM_PARTNER_ID, ?))
+     AND R.DEL_YN = 'N'
+   ORDER BY R.SLIP_NO`;
+
+/** 조회 — 그날 등록한 요청 (COMPANY_ID, 등록일, 등록일, 유형|null, 유형, 내 거래처 목록|null, 목록, 목록) */
+export const Query_W_Dawon_DLV_REQ_REG_030100_000032 = `
+  SELECT R.DLV_REQ_ID  AS dlvReqId,
+         R.SLIP_NO     AS slipNo,
+         R.DLV_DT      AS dlvDt,
+         R.DLV_TYPE_CD AS dlvTypeCd,
+         R.DLV_STS_CD  AS dlvStsCd,
+         R.REG_DT      AS regDt,
+         F.PARTNER_NM  AS fromPartnerNm,
+         T.PARTNER_NM  AS toPartnerNm,
+         COALESCE(NULLIF(U.NICK_NM, ''), U.USER_NM) AS reqUserDispNm,
+         (SELECT GROUP_CONCAT(CONCAT(I.BAG_SIZE_CD, ':', I.BAG_QTY) ORDER BY I.ITEM_SEQ SEPARATOR ',')
+            FROM TB_DLV_REQ_ITEM I WHERE I.DLV_REQ_ID = R.DLV_REQ_ID) AS itemsTxt
+    FROM TB_DLV_REQ R
+    JOIN TB_DLV_PARTNER F ON F.PARTNER_ID = R.FROM_PARTNER_ID
+    JOIN TB_DLV_PARTNER T ON T.PARTNER_ID = R.TO_PARTNER_ID
+    LEFT JOIN TB_USER U ON U.USER_ID = R.REQ_USER_ID
+   WHERE R.COMPANY_ID = ?
+     AND R.REG_DT >= ?
+     AND R.REG_DT < ? + INTERVAL 1 DAY
+     AND (? IS NULL OR R.DLV_TYPE_CD = ?)
+     AND (? IS NULL OR FIND_IN_SET(R.FROM_PARTNER_ID, ?) OR FIND_IN_SET(R.TO_PARTNER_ID, ?))
+     AND R.DEL_YN = 'N'
+   ORDER BY R.SLIP_NO DESC
+   LIMIT 200`;

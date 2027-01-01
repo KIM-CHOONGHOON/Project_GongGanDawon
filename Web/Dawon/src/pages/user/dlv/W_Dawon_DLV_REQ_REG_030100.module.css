@@ -83,3 +83,12 @@
 .stsCanceled { background: var(--color-alert-10); color: var(--color-alert); }
 
 @media (max-width: 1080px) { .desk { grid-template-columns: 360px minmax(0, 1fr); } }
+
+/* 조회·확인할 매입 (2026-12-27, D-45) */
+.stsWait { background: var(--color-card); border: 1px dashed var(--color-text); color: var(--color-text); }
+.inqForm { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; gap: var(--space-2); align-items: end; }
+.inqForm button { min-height: var(--touch-min); }
+.reqRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.reqMain { flex: 1 1 240px; min-width: 0; }
+.rowAction { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-3); border: 1px solid var(--color-primary); border-radius: var(--radius-button); font: var(--font-body-strong); color: var(--color-primary); text-decoration: none; }
+.sums { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font: var(--font-body); color: var(--color-text); }

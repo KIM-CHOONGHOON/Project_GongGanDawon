@@ -30,7 +30,7 @@ export async function getStatus({ company, dlvDt }) {
     dlvDt: day,
     today,
     refreshedDt: nowKst(),
-    requestCnt: { total: c.total, delivery: c.delivery, return: c.returnCnt, canceled: c.canceled, bag: bagOf('requested') },
+    requestCnt: { total: c.total, delivery: c.delivery, purchase: c.purchase, return: c.returnCnt, waitSeller: c.waitSeller, canceled: c.canceled, bag: bagOf('requested') },
     unassignedCnt: c.unassigned,
     pickup: { reqCnt: c.pickedUp, bag: bagOf('pickedUp') },
     delivered: { reqCnt: c.delivered, bag: bagOf('delivered') },

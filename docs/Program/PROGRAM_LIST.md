@@ -2,7 +2,7 @@
 
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-26 (묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2026-12-27 (매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -558,7 +558,8 @@
 | `W_Dawon_DLV_DRV_REG_020100` | POST | `/api/web/dawon/dlv/drv/reg/020100/lookup` | 회원 찾기 (휴대전화) | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
 |  | GET | `/api/web/dawon/dlv/drv/reg/020100?userId=` | 기사 상세 |  |
 |  | POST | `/api/web/dawon/dlv/drv/reg/020100` | 기사 초대·다시 초대 (D-37) |  |
-|  | PUT | `/api/web/dawon/dlv/drv/reg/020100` | 차량번호 수정·기사 해제·초대 취소 (D-37) |  |
+|  | PUT | `/api/web/dawon/dlv/drv/reg/020100` | 차량번호·배송 담당·담당 권역 저장(D-46), 기사 해제·초대 취소 (D-37) |  |
+|  | PUT | `/api/web/dawon/dlv/drv/reg/020100/promote` | 기사를 관리자로 지정 — 사장만 (2026-12-27, D-46) |  |
 | `W_Dawon_DLV_REQ_LST_030000` | GET | `/api/web/dawon/dlv/req/lst/030000?dlvDt=&viewCd=&partnerId=&dlvStsCd=&dlvTypeCd=&slipNo=&page=&size=` | 요청 목록 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
 |  | GET | `/api/web/dawon/dlv/req/lst/030000/summary?dlvDt=&viewCd=` | 현황 요약·거래처별 집계·지난 날짜 미접수 (D-40) |  |
 |  | PUT | `/api/web/dawon/dlv/req/lst/030000/accept` | 선택 접수 |  |
@@ -567,11 +568,15 @@
 | `W_Dawon_DLV_REQ_REG_030100` | GET | `/api/web/dawon/dlv/req/reg/030100/init` | 초기 정보 | (`requirePartnerMember` **또는** `requireCompanyRole(OWNER, MANAGER)`) |
 |  | GET | `/api/web/dawon/dlv/req/reg/030100/companies` | 요청할 수 있는 업체 목록 (2026-12-26, D-39) | `requireAuth` |
 |  | GET | `/api/web/dawon/dlv/req/reg/030100/recent` | 내가 최근 등록한 5건 (2026-12-26, D-39) |  |
+|  | GET | `/api/web/dawon/dlv/req/reg/030100/inquiry?inquiryDt=&dlvTypeCd=` | 그날 등록한 배송·매입·반품 조회 (2026-12-27, D-45) |  |
+|  | GET | `/api/web/dawon/dlv/req/reg/030100/waiting` | 판매점이 확인할 매입 요청 (2026-12-27, D-45) |  |
 |  | POST | `/api/web/dawon/dlv/req/reg/030100/parse` | 문구 분석 |  |
 |  | POST | `/api/web/dawon/dlv/req/reg/030100` | 요청 1건 등록 (당일만, 중복 확인, D-39) |  |
 |  | PUT | `/api/web/dawon/dlv/req/reg/030100/parse/reject` | 분석 결과 버리기 |  |
 | `W_Dawon_DLV_REQ_DTL_030200` | GET | `/api/web/dawon/dlv/req/dtl/030200?dlvReqId=` | 요청 상세 | (요청 거래처 소속 **또는** `requireCompanyRole(OWNER, MANAGER, DRIVER)`, 기사는 본인 배정 건만) |
 |  | PUT | `/api/web/dawon/dlv/req/dtl/030200/cancel` | 요청 취소 / 반품 취소 |  |
+|  | PUT | `/api/web/dawon/dlv/req/dtl/030200/confirm` | 매입 요청 판매점 확인 (2026-12-27, D-45) |  |
+|  | GET | `/api/web/dawon/dlv/req/dtl/030200/file?dlvReqId=&dlvFileId=` | 증빙 사진 보기 (2026-12-27, D-47) |  |
 | `W_Dawon_DLV_GRP_MNG_040000` | GET | `/api/web/dawon/dlv/grp/mng/040000?dlvDt=` | 묶음 보드 조회 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
 |  | POST | `/api/web/dawon/dlv/grp/mng/040000/auto` | 자동 묶음 |  |
 |  | POST | `/api/web/dawon/dlv/grp/mng/040000/group` | 새 묶음 |  |
@@ -581,12 +586,14 @@
 |  | PUT | `/api/web/dawon/dlv/grp/mng/040000/dispatch` | 배차 확정 |  |
 |  | PUT | `/api/web/dawon/dlv/grp/mng/040000/release` | (폐지 2026-12-26, D-41 — `/move`로 합침) 배차 해제 |  |
 |  | GET | `/api/web/dawon/dlv/grp/mng/040000/companies` | 내 업체 목록 — 업체 선택용 (2026-12-26, D-41) | `requireAuth` |
+|  | POST | `/api/web/dawon/dlv/grp/mng/040000/noti` | 맡은 직원에게 배송 정보 다시 보내기 (2026-12-27, D-49) |  |
 | `W_Dawon_DLV_STS_DSH_050000` | GET | `/api/web/dawon/dlv/sts/dsh/050000?dlvDt=` | 현황 조회 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
 |  | GET | `/api/web/dawon/dlv/sts/dsh/050000/companies` | 내 업체 목록 — 업체 선택용 (2026-12-26, D-44) | `requireAuth` |
 | `W_Dawon_DLV_WRK_LST_060000` | GET | `/api/web/dawon/dlv/wrk/lst/060000?dlvDt=&driverUserId=` | 배차 목록 (D-42) | `requireCompanyRole(DRIVER)` (사장·관리자는 `driverUserId` 지정 조회) |
 |  | GET | `/api/web/dawon/dlv/wrk/lst/060000/companies` | 내가 속한 업체 목록 (2026-12-26, D-42) | `requireAuth` |
-| `W_Dawon_DLV_WRK_REG_060100` | POST | `/api/web/dawon/dlv/wrk/reg/060100/presign` | (보류 2026-12-26, R2 연결 뒤) 사진 업로드 URL 발급 | `requireCompanyRole(DRIVER)` (본인 배정 건만) |
-|  | POST | `/api/web/dawon/dlv/wrk/reg/060100/confirm` | 수거·배송 확인 (D-42) |  |
+|  | GET·PUT | `/api/web/dawon/dlv/wrk/lst/060000/push` | 이 기기의 배송 알림 상태·받기·끄기 (2026-12-27, D-49) |  |
+| `W_Dawon_DLV_WRK_REG_060100` | POST | `/api/web/dawon/dlv/wrk/reg/060100/presign` | (폐지 2026-12-27, D-47 — `/confirm`에서 사진을 함께 받음) 사진 업로드 URL 발급 | `requireCompanyRole(DRIVER)` (본인 배정 건만) |
+|  | POST | `/api/web/dawon/dlv/wrk/reg/060100/confirm` | 수거·배송 확인 (D-42), 증빙 사진 최대 5장 multipart (D-47) |  |
 |  | PUT | `/api/web/dawon/dlv/wrk/reg/060100/undo` | 확인 되돌리기 (5분 이내) |  |
 | `W_Dawon_DLV_CMP_REG_070000` | GET | `/api/web/dawon/dlv/cmp/reg/070000?companyId=` | 내 업체 목록·상세 | 개설·내 업체 조회: `requireAuth` / 설정·구성원·권역: `requireCompanyRole(OWNER)` (관리자는 조회만) |
 |  | POST | `/api/web/dawon/dlv/cmp/reg/070000/check` | (폐지 2026-12-26, D-35) 사업자번호 중복 확인 |  |
@@ -910,7 +917,7 @@
 |  | `Query_A_Dawon_TSK_STS_DSH_020000_000006` | 팀 목록 (필터용) | TB_CHAT_ROOM_TEAM | SELECT |
 |  | `Query_A_Dawon_TSK_STS_DSH_020000_000007` | 참석 확인 현황 (미확인·불참이 있는 일정) | TB_TASK_MBR, TB_TASK_ITEM, TB_USER | SELECT |
 
-### 6.2 WEB 일반 사용자 (104개)
+### 6.2 WEB 일반 사용자 (107개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -992,6 +999,9 @@
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000056` | 상대 쪽 같은 건 확인 (CONFIRM_SIDE_DT, 버전 +1, D-34) | TB_DLV_REQ | UPDATE |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000057` | 방 이름 변경 (D-34) | TB_CHAT_ROOM | UPDATE |
 |  | `Query_W_Dawon_CHT_ROM_DTL_020000_000058` | 대화방 참여자 사업자 정보 (회원상세구분·사업자등록번호·확인 상태·등록증 있음 여부, D-34 보완) | TB_CHAT_ROOM_MBR, TB_USER | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000059` | 매입 요청 판매점 확인 (요청 또는 자동 접수로, 버전 증가) | TB_DLV_REQ | UPDATE |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000060` | 조회 — 그날 등록한 요청 (유형·내 거래처) | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_REQ_ITEM | SELECT |
+|  | `Query_W_Dawon_CHT_ROM_DTL_020000_000061` | 매입 확인 요청 알림 등록 (판매점 참여자) | TB_NOTICE_MSG | INSERT |
 | `W_Dawon_TSK_SHR_REG_010000` | `Query_W_Dawon_TSK_SHR_REG_010000_000001` | 참여자 여부 확인 (등록자·참석자·담당자 전원) | TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_W_Dawon_TSK_SHR_REG_010000_000002` | 업무 등록 (팀·종일 여부·대표 담당자) | TB_TASK_ITEM | INSERT |
 |  | `Query_W_Dawon_TSK_SHR_REG_010000_000003` | 업무 카드 메시지 등록 | TB_CHAT_MSG | INSERT |
@@ -1254,7 +1264,7 @@
 |  | `Query_A_Dawon_TSK_CAL_LST_040000_000005` | 내 참석 응답 갱신 | TB_TASK_MBR | UPDATE |
 |  | `Query_A_Dawon_TSK_CAL_LST_040000_000006` | 참석 응답 대상 조회 (본인 행, FOR UPDATE) | TB_TASK_MBR, TB_TASK_ITEM | SELECT |
 
-### 6.6 WEB 일반 사용자 확장 (199개)
+### 6.6 WEB 일반 사용자 확장 (221개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
@@ -1284,7 +1294,7 @@
 |  | `Query_W_Dawon_DLV_PRT_REG_010100_000020` | 거래처 방 퇴장 (해제한 소속 사용자) | TB_CHAT_ROOM_MBR | UPDATE |
 |  | `Query_W_Dawon_DLV_PRT_REG_010100_000021` | 진행 중 배송 건수 (요청~수거, 출발 또는 도착) | TB_DLV_REQ | SELECT |
 |  | `Query_W_Dawon_DLV_PRT_REG_010100_000022` | 다른 거래처의 이름·별칭 (겹침 경고용) | TB_DLV_PARTNER, TB_DLV_PARTNER_ALIAS | SELECT |
-| `W_Dawon_DLV_DRV_LST_020000` | `Query_W_Dawon_DLV_DRV_LST_020000_000001` | 기사 목록 (활동 여부·키워드, 차량번호, 소속 수락 상태·MOBILE_ENC) | TB_DLV_COMPANY_MBR, TB_USER | SELECT |
+| `W_Dawon_DLV_DRV_LST_020000` | `Query_W_Dawon_DLV_DRV_LST_020000_000001` | 직원 목록 (기사·사장·관리자, 활동 여부·키워드, 배송 담당·담당 권역·차량번호, 소속 수락 상태·MOBILE_ENC) | TB_DLV_COMPANY_MBR, TB_USER, TB_DLV_ZONE_MBR, TB_DLV_ZONE | SELECT |
 |  | `Query_W_Dawon_DLV_DRV_LST_020000_000002` | 기사별 배정·수거·완료 건수 (일자) | TB_DLV_REQ | SELECT |
 |  | `Query_W_Dawon_DLV_DRV_LST_020000_000003` | 내 업체 목록 (사장·관리자, 업체 선택용) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
 | `W_Dawon_DLV_DRV_REG_020100` | `Query_W_Dawon_DLV_DRV_REG_020100_000001` | 회원 조회 (MOBILE_HASH 일치, ACTIVE) | TB_USER | SELECT |
@@ -1297,6 +1307,11 @@
 |  | `Query_W_Dawon_DLV_DRV_REG_020100_000008` | 공지방 퇴장 (해제된 기사) | TB_CHAT_ROOM_MBR | UPDATE |
 |  | `Query_W_Dawon_DLV_DRV_REG_020100_000009` | 공지방 퇴장 시스템 메시지 등록 | TB_CHAT_MSG | INSERT |
 |  | `Query_W_Dawon_DLV_DRV_REG_020100_000010` | 대화방 최근 메시지 갱신 | TB_CHAT_ROOM | UPDATE |
+|  | `Query_W_Dawon_DLV_DRV_REG_020100_000011` | 차량번호·배송 담당 저장 (사장·관리자 포함) | TB_DLV_COMPANY_MBR | UPDATE |
+|  | `Query_W_Dawon_DLV_DRV_REG_020100_000012` | 기사를 관리자로 지정 (배송 담당 유지) | TB_DLV_COMPANY_MBR | UPDATE |
+|  | `Query_W_Dawon_DLV_DRV_REG_020100_000013` | 사용 중인 권역과 이 직원의 담당 여부 | TB_DLV_ZONE, TB_DLV_ZONE_MBR | SELECT |
+|  | `Query_W_Dawon_DLV_DRV_REG_020100_000014` | 담당 권역 모두 비우기 | TB_DLV_ZONE_MBR | DELETE |
+|  | `Query_W_Dawon_DLV_DRV_REG_020100_000015` | 담당 권역 등록 | TB_DLV_ZONE_MBR | INSERT |
 | `W_Dawon_DLV_REQ_LST_030000` | `Query_W_Dawon_DLV_REQ_LST_030000_000001` | 요청 목록 (일자·보기 기준·거래처·상태·유형·전표번호, 품목·종류·마감 후 여부, 페이징) | TB_DLV_REQ, TB_DLV_PARTNER, TB_USER, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT, TB_DLV_STATUS_LOG | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_LST_030000_000002` | 요청 건수 (전표번호 조건 포함) | TB_DLV_REQ | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_LST_030000_000003` | (폐지 2026-12-26, `_000001`에 합침) 품목 목록 (요청ID 목록) | TB_DLV_REQ_ITEM | SELECT |
@@ -1339,10 +1354,15 @@
 |  | `Query_W_Dawon_DLV_REQ_REG_030100_000025` | 거래처 방 참여자별 안 읽은 수 (room:updated 발신용) | TB_CHAT_ROOM_MBR, TB_CHAT_MSG | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_REG_030100_000026` | 거래처 방에서 보일 내 이름 | TB_USER, TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_REG_030100_000027` | 반품할 원 배송 잠금 조회 (FOR UPDATE) | TB_DLV_REQ | SELECT |
+|  | `Query_W_Dawon_DLV_REQ_REG_030100_000028` | 매입 요청 판매점 확인 (요청 또는 자동 접수로, 버전 증가) | TB_DLV_REQ | UPDATE |
+|  | `Query_W_Dawon_DLV_REQ_REG_030100_000029` | 판매점에서 확인할 사람 (수락·활동 직원, 확인된 사업자 회원) | TB_DLV_PARTNER, TB_DLV_PARTNER_MBR, TB_USER | SELECT |
+|  | `Query_W_Dawon_DLV_REQ_REG_030100_000030` | 확인할 매입 알림 등록 | TB_NOTICE_MSG | INSERT |
+|  | `Query_W_Dawon_DLV_REQ_REG_030100_000031` | 판매점이 확인할 오늘 매입 요청 | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_REQ_ITEM | SELECT |
+|  | `Query_W_Dawon_DLV_REQ_REG_030100_000032` | 조회 — 그날 등록한 요청 (유형·내 거래처) | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_REQ_ITEM | SELECT |
 | `W_Dawon_DLV_REQ_DTL_030200` | `Query_W_Dawon_DLV_REQ_DTL_030200_000001` | 요청 상세 (거래처·묶음·기사, 품목·종류, 원 배송 전표) | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_GROUP, TB_DLV_COMPANY_MBR, TB_USER, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_DTL_030200_000002` | (폐지 2026-12-26, `_000001`에 합침) 품목 목록 | TB_DLV_REQ_ITEM | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_DTL_030200_000003` | 상태 이력 목록 | TB_DLV_STATUS_LOG, TB_USER | SELECT |
-|  | `Query_W_Dawon_DLV_REQ_DTL_030200_000004` | (보류 2026-12-26, R2 연결 뒤) 증빙 파일 목록 (만료 상태 포함) | TB_DLV_FILE | SELECT |
+|  | `Query_W_Dawon_DLV_REQ_DTL_030200_000004` | 증빙 사진 목록 (만료 표시 포함) | TB_DLV_FILE | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_DTL_030200_000005` | 내 거래처 확인 (수락·활동 소속 또는 직원 확인된 사업자 회원) | TB_DLV_PARTNER, TB_DLV_PARTNER_MBR, TB_USER | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_DTL_030200_000006` | 요청 잠금 조회 (거래처 방 포함, FOR UPDATE) | TB_DLV_REQ, TB_DLV_PARTNER, TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_DTL_030200_000007` | 요청 취소 (CANCELED, 버전 증가) | TB_DLV_REQ | UPDATE |
@@ -1359,11 +1379,14 @@
 |  | `Query_W_Dawon_DLV_REQ_DTL_030200_000018` | 묶음 상태 갱신 (취소 뒤 마감·편성 중) | TB_DLV_GROUP | UPDATE |
 |  | `Query_W_Dawon_DLV_REQ_DTL_030200_000019` | 거래처 방 참여자별 안 읽은 수 (room:updated 발신용) | TB_CHAT_ROOM_MBR, TB_CHAT_MSG | SELECT |
 |  | `Query_W_Dawon_DLV_REQ_DTL_030200_000020` | 거래처 방에서 보일 내 이름 | TB_USER, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_DLV_REQ_DTL_030200_000021` | 매입 요청 판매점 확인 (요청 또는 자동 접수로, 버전 증가) | TB_DLV_REQ | UPDATE |
+|  | `Query_W_Dawon_DLV_REQ_DTL_030200_000022` | 상태 이력 등록 (판매점 확인) | TB_DLV_STATUS_LOG | INSERT |
+|  | `Query_W_Dawon_DLV_REQ_DTL_030200_000023` | 증빙 사진 한 장 (보관 기간 확인) | TB_DLV_FILE | SELECT |
 | `W_Dawon_DLV_GRP_MNG_040000` | `Query_W_Dawon_DLV_GRP_MNG_040000_000001` | 묶음 목록 (일자, 기사·상태, 순서) | TB_DLV_GROUP, TB_USER | SELECT |
-|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000002` | 그날의 요청 (취소 제외, 미배정 포함, 권역·품목·종류) | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_ZONE, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT | SELECT |
+|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000002` | 그날의 요청 (취소·판매점 확인 전 제외, 도착 거래처 기준 권역·좌표, 품목·종류) | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_ZONE, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT | SELECT |
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000003` | (폐지 2026-12-26, `_000002`에 합침) 미배정 요청 목록 | TB_DLV_REQ, TB_DLV_PARTNER | SELECT |
-|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000004` | 활동 기사 목록 (당일 배정 수, 활동·수락 기사만) | TB_DLV_COMPANY_MBR, TB_USER, TB_DLV_REQ | SELECT |
-|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000005` | 업체 설정 잠금 조회 (봉투 상한, 묶음 변경을 한 줄로 세움, FOR UPDATE) | TB_DLV_COMPANY | SELECT |
+|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000004` | 배송 담당 직원 목록 (기사, 배송 담당인 사장·관리자 — 당일 배정 수·담당 권역) | TB_DLV_COMPANY_MBR, TB_USER, TB_DLV_REQ, TB_DLV_ZONE_MBR | SELECT |
+|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000005` | 업체 설정 잠금 조회 (봉투 상한·묶음 반경, 묶음 변경을 한 줄로 세움, FOR UPDATE) | TB_DLV_COMPANY | SELECT |
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000006` | 권역 확인 (같은 업체, 사용 중) | TB_DLV_ZONE | SELECT |
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000007` | 묶음 등록 | TB_DLV_GROUP | INSERT |
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000008` | 묶음 잠금 조회 (FOR UPDATE) | TB_DLV_GROUP | SELECT |
@@ -1380,29 +1403,34 @@
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000019` | (보류 2026-12-26, 소켓 현황을 만들 때) 당일 현황 집계 | TB_DLV_REQ, TB_DLV_REQ_ITEM | SELECT |
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000020` | (폐지 2026-12-26, `_000002`에 합침) 요청 단위 종류 목록 | TB_DLV_REQ_PRODUCT | SELECT |
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000021` | 묶음 안 요청 잠금 조회 (취소 제외, FOR UPDATE) | TB_DLV_REQ | SELECT |
-|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000022` | 기사 활동 여부 잠금 확인 (배차 직전, FOR UPDATE) | TB_DLV_COMPANY_MBR, TB_USER | SELECT |
+|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000022` | 배송 담당 직원 활동 여부 잠금 확인 (배차 직전, FOR UPDATE) | TB_DLV_COMPANY_MBR, TB_USER | SELECT |
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000023` | 내 업체 목록 (사장·관리자, 업체 선택용) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
 |  | `Query_W_Dawon_DLV_GRP_MNG_040000_000024` | 업체 봉투 상한 조회 (화면 표시용) | TB_DLV_COMPANY | SELECT |
-|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000025` | 사용 중인 권역 목록 (새 묶음용) | TB_DLV_ZONE | SELECT |
-| `W_Dawon_DLV_STS_DSH_050000` | `Query_W_Dawon_DLV_STS_DSH_050000_000001` | 요청 건수 집계 (유형·취소·미배차) | TB_DLV_REQ | SELECT |
+|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000025` | 사용 중인 권역 목록 (중심 좌표·반경·순서) | TB_DLV_ZONE | SELECT |
+|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000026` | 묶음별 마지막 알림 전달 결과 | TB_DLV_NOTI_LOG, TB_DLV_GROUP | SELECT |
+|  | `Query_W_Dawon_DLV_GRP_MNG_040000_000027` | 알림을 다시 보낼 묶음 (건수·봉투 수) | TB_DLV_GROUP, TB_DLV_REQ | SELECT |
+| `W_Dawon_DLV_STS_DSH_050000` | `Query_W_Dawon_DLV_STS_DSH_050000_000001` | 요청 건수 집계 (배송·매입·반품·취소·판매점 확인 대기·미배차) | TB_DLV_REQ | SELECT |
 |  | `Query_W_Dawon_DLV_STS_DSH_050000_000002` | 크기별 요청·수거·배송 완료 봉투 합계 | TB_DLV_REQ, TB_DLV_REQ_ITEM | SELECT |
 |  | `Query_W_Dawon_DLV_STS_DSH_050000_000003` | 기사별 진행 집계 | TB_DLV_REQ, TB_USER | SELECT |
 |  | `Query_W_Dawon_DLV_STS_DSH_050000_000004` | 미배차 목록 (오래된 순 20건) | TB_DLV_REQ, TB_DLV_PARTNER | SELECT |
 |  | `Query_W_Dawon_DLV_STS_DSH_050000_000005` | 시간대별 요청·완료 추이 (1시간 단위) | TB_DLV_REQ | SELECT |
 |  | `Query_W_Dawon_DLV_STS_DSH_050000_000006` | 내 업체 목록 (사장·관리자, 업체 선택용) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
 | `W_Dawon_DLV_WRK_LST_060000` | `Query_W_Dawon_DLV_WRK_LST_060000_000001` | (폐지 2026-12-26, `_000002`에 합침) 내 배차 묶음 목록 | TB_DLV_GROUP | SELECT |
-|  | `Query_W_Dawon_DLV_WRK_LST_060000_000002` | 기사가 그날 맡은 요청 (묶음, 출발·도착 주소·전화·메모, 품목·종류, 되돌릴 이력) | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_GROUP, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT, TB_DLV_STATUS_LOG | SELECT |
+|  | `Query_W_Dawon_DLV_WRK_LST_060000_000002` | 기사가 그날 맡은 요청 (묶음, 출발·도착 주소·전화·메모, 품목·종류, 사진 수, 되돌릴 이력) | TB_DLV_REQ, TB_DLV_PARTNER, TB_DLV_GROUP, TB_DLV_REQ_ITEM, TB_DLV_REQ_PRODUCT, TB_DLV_STATUS_LOG, TB_DLV_FILE | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_LST_060000_000003` | (폐지 2026-12-26, `_000002`에 합침) 품목 목록 | TB_DLV_REQ_ITEM | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_LST_060000_000004` | (폐지 2026-12-26, `_000002`에 합침) 묶음 없는 개별 배정 요청 | TB_DLV_REQ, TB_DLV_PARTNER | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_LST_060000_000005` | (폐지 2026-12-26, `_000002`에 합침) 요청 단위 종류 목록 | TB_DLV_REQ_PRODUCT | SELECT |
-|  | `Query_W_Dawon_DLV_WRK_LST_060000_000006` | 활동 기사 목록 (사장·관리자의 기사 선택용) | TB_DLV_COMPANY_MBR, TB_USER | SELECT |
+|  | `Query_W_Dawon_DLV_WRK_LST_060000_000006` | 배송 담당 직원 목록 (사장·관리자의 직원 선택용) | TB_DLV_COMPANY_MBR, TB_USER | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_LST_060000_000007` | 내가 속한 업체 (사장·관리자·기사) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_LST_060000_000008` | 끝나지 않은 지난 날짜 (날짜별 건수, 최근 5일치) | TB_DLV_REQ | SELECT |
-| `W_Dawon_DLV_WRK_REG_060100` | `Query_W_Dawon_DLV_WRK_REG_060100_000001` | (보류 2026-12-26, R2 연결 뒤) 업체 설정 조회 (배송 파일 보관 일수) | TB_DLV_COMPANY | SELECT |
+|  | `Query_W_Dawon_DLV_WRK_LST_060000_000009` | 이 기기의 배송 알림(푸시) 구독 여부 | TB_USER_SESSION | SELECT |
+|  | `Query_W_Dawon_DLV_WRK_LST_060000_000010` | 이 기기의 푸시 구독 저장·해제 | TB_USER_SESSION | UPDATE |
+|  | `Query_W_Dawon_DLV_WRK_LST_060000_000011` | 같은 브라우저를 쓰던 다른 로그인의 구독 해제 | TB_USER_SESSION | UPDATE |
+| `W_Dawon_DLV_WRK_REG_060100` | `Query_W_Dawon_DLV_WRK_REG_060100_000001` | 업체 설정 조회 (배송 사진 보관 일수) | TB_DLV_COMPANY | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000002` | 요청 잠금 조회 (본인 배정, 거래처 방, FOR UPDATE) | TB_DLV_REQ, TB_DLV_PARTNER, TB_CHAT_ROOM | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000003` | 요청 상태 갱신 (수거·배송 완료, 버전 증가) | TB_DLV_REQ | UPDATE |
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000004` | 상태 이력 등록 (메모) | TB_DLV_STATUS_LOG | INSERT |
-|  | `Query_W_Dawon_DLV_WRK_REG_060100_000005` | (보류 2026-12-26, R2 연결 뒤) 배송 증빙 파일 등록 | TB_DLV_FILE | INSERT |
+|  | `Query_W_Dawon_DLV_WRK_REG_060100_000005` | 배송 증빙 사진 등록 (저장 폴더·파일명·만료일시) | TB_DLV_FILE | INSERT |
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000006` | 되돌리기 대상 이력 조회 (본인, 5분 이내) | TB_DLV_STATUS_LOG | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000007` | 요청 상태 되돌리기 | TB_DLV_REQ | UPDATE |
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000008` | 묶음 안 요청 상태 (취소 제외, FOR UPDATE) | TB_DLV_REQ | SELECT |
@@ -1414,6 +1442,7 @@
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000014` | 묶음 잠금 조회 (FOR UPDATE) | TB_DLV_GROUP | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000015` | 거래처 방 참여자별 안 읽은 수 (room:updated 발신용) | TB_CHAT_ROOM_MBR, TB_CHAT_MSG | SELECT |
 |  | `Query_W_Dawon_DLV_WRK_REG_060100_000016` | 거래처 방에서 보일 내 이름 | TB_USER, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_W_Dawon_DLV_WRK_REG_060100_000017` | 되돌린 확인의 사진 삭제 표시 | TB_DLV_FILE | UPDATE |
 | `W_Dawon_DLV_CMP_REG_070000` | `Query_W_Dawon_DLV_CMP_REG_070000_000001` | 내 업체 목록 (역할·상태) | TB_DLV_COMPANY_MBR, TB_DLV_COMPANY | SELECT |
 |  | `Query_W_Dawon_DLV_CMP_REG_070000_000002` | 업체 상세·설정 | TB_DLV_COMPANY | SELECT |
 |  | `Query_W_Dawon_DLV_CMP_REG_070000_000003` | 사업자등록번호 중복 확인 | TB_DLV_COMPANY | SELECT |
@@ -1439,6 +1468,9 @@
 |  | `Query_W_Dawon_DLV_CMP_REG_070000_000023` | 구성원 잠금 조회 (역할·활동·수락 상태, FOR UPDATE) | TB_DLV_COMPANY_MBR, TB_USER | SELECT |
 |  | `Query_W_Dawon_DLV_CMP_REG_070000_000024` | 공지방 퇴장 (활동 해제된 구성원) | TB_CHAT_ROOM_MBR | UPDATE |
 |  | `Query_W_Dawon_DLV_CMP_REG_070000_000025` | 해제한 구성원이 나가야 할 거래처 방 목록 | TB_DLV_PARTNER, TB_CHAT_ROOM_MBR, TB_DLV_PARTNER_MBR | SELECT |
+|  | `Query_W_Dawon_DLV_CMP_REG_070000_000026` | 구성원이 맡은 남은 배송 건수 | TB_DLV_REQ | SELECT |
+|  | `Query_W_Dawon_DLV_CMP_REG_070000_000027` | 해제한 구성원의 담당 권역 비우기 | TB_DLV_ZONE_MBR | DELETE |
+|  | `Query_W_Dawon_DLV_CMP_REG_070000_000028` | 해제한 구성원의 배송 담당 끄기 | TB_DLV_COMPANY_MBR | UPDATE |
 | `W_Dawon_TSK_TEM_REG_030000` | `Query_W_Dawon_TSK_TEM_REG_030000_000001` | 방장 여부 확인 | TB_CHAT_ROOM_MBR | SELECT |
 |  | `Query_W_Dawon_TSK_TEM_REG_030000_000002` | 대화방 참여자 목록 | TB_CHAT_ROOM_MBR, TB_USER | SELECT |
 |  | `Query_W_Dawon_TSK_TEM_REG_030000_000003` | 팀 목록 (팀원 수·팀장) | TB_CHAT_ROOM_TEAM, TB_CHAT_ROOM_TEAM_MBR, TB_USER | SELECT |
@@ -1979,10 +2011,10 @@
 | 구분 | 화면(FE) | BE | Query |
 |---|---|---|---|
 | APP | 8 | 8 | 73 |
-| WEB 일반 사용자 | 8 | 8 | 104 |
+| WEB 일반 사용자 | 8 | 8 | 107 |
 | WEB 관리자 | 8 | 8 | 64 |
 | APP 확장 (`DLV` 12 · `TSK` 2) | 14 | 14 | 154 |
-| WEB 일반 사용자 확장 | 14 | 14 | 199 |
+| WEB 일반 사용자 확장 | 14 | 14 | 221 |
 | WEB 관리자 확장 | 14 | 14 | 79 |
 | APP 회원·인증·친구 (`AUT` 4 · `MBR` 4) | 8 | 8 | 102 |
 | WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 103 |
@@ -1992,7 +2024,7 @@
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 24 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
 | 회원 정보·사업자 정보 (`MBR_PRF` APP 1 · WEB 1 · 관리자 1, D-34) | 3 | 3 | 20 |
-| **합계** | **109** | **109** | **1059** |
+| **합계** | **109** | **109** | **1084** |
 
 ## 8. 변경 이력
 
@@ -2033,6 +2065,7 @@
 | 2026-12-26 | `W_Dawon_DLV_REQ_REG_030100`(배송·반품 요청 등록) FE·BE 개발 완료(D-39) — API 6개(`/companies`·`/recent` 신규), Query 16개 구현·8개 신규(`_000019`~`_000026`), `_000012` 보류·`_000015` 폐지. 헤더와 `W_Dawon_DLV_CMP_REG_070000`에 배송 요청 메뉴. 신규 화면 채번 없음, 합계 Query 1036개 | Claude Code |
 | 2026-12-26 | `W_Dawon_DLV_REQ_LST_030000`(배송 요청 통합 목록) FE·BE 개발 완료(D-40) — API 5개(`/companies`·`/detail` 신규), Query 9개 구현·4개 신규(`_000012`~`_000015`), `_000003`·`_000011` 폐지. 신규 화면 채번 없음, 합계 Query 1040개 | Claude Code |
 | 2026-12-26 | 배송 화면 5개 FE·BE 개발 완료: `W_Dawon_DLV_GRP_MNG_040000`(묶음·배차, D-41)·`W_Dawon_DLV_WRK_LST_060000`·`W_Dawon_DLV_WRK_REG_060100`(기사 배차·수거·배송 확인, D-42)·`W_Dawon_DLV_REQ_DTL_030200`(상세·취소, D-43)·`W_Dawon_DLV_STS_DSH_050000`(당일 현황, D-44). Query 19개 신규(040000 5 · 060000 3 · 060100 3 · 030200 6 · 050000 1 · 030100 1), `/release` 폐지·`/presign` 보류. 신규 화면 채번 없음, 합계 Query 1059개 | Claude Code |
+| 2026-12-27 | 매입·조회(D-45), 배송 담당·담당 권역·관리자 지정(D-46), 증빙 사진(D-47), 최종 배송지 기준 좌표 분배(D-48), 푸시·문자 전달(D-49) FE·BE 개발 완료 — API 8개 신규(`/inquiry`·`/waiting`·`/confirm`·`/file`·`/noti`·`/push` 2·`/promote`), `/presign` 폐지, Query 25개 신규(대화방 3 · 030100 5 · 030200 3 · 040000 2 · 060000 3 · 060100 1 · 070000 3 · 020100 5). 신규 화면 채번 없음, 합계 Query 1084개 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

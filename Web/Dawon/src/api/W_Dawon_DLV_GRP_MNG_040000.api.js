@@ -44,3 +44,8 @@ export function putMove(companyId, body) {
 export function putDispatch(companyId, body) {
   return http.put(`${BASE}/dispatch`, body, forCompany(companyId));
 }
+
+/** 3.8 맡은 직원에게 배송 정보 다시 보내기 (2026-12-27, D-49) → { noti: { channelCd, sendStsCd, failReasonCd } } */
+export function postNoti(companyId, dlvGroupId) {
+  return http.post(`${BASE}/noti`, { dlvGroupId }, forCompany(companyId));
+}

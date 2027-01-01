@@ -19,6 +19,8 @@ export const Query_W_Dawon_DLV_WRK_LST_060000_000002 = `
             FROM TB_DLV_REQ_ITEM I WHERE I.DLV_REQ_ID = R.DLV_REQ_ID) AS itemsTxt,
          (SELECT GROUP_CONCAT(X.PRODUCT_TYPE_CD ORDER BY X.SORT_ORD SEPARATOR ',')
             FROM TB_DLV_REQ_PRODUCT X WHERE X.DLV_REQ_ID = R.DLV_REQ_ID) AS productsTxt,
+         (SELECT COUNT(*) FROM TB_DLV_FILE E
+           WHERE E.DLV_REQ_ID = R.DLV_REQ_ID AND E.FILE_STS_CD = 'ACTIVE' AND E.EXPIRE_DT > NOW()) AS photoCnt,
          (SELECT L.DLV_STS_LOG_ID
             FROM TB_DLV_STATUS_LOG L
            WHERE L.DLV_STS_LOG_ID = (SELECT MAX(M.DLV_STS_LOG_ID) FROM TB_DLV_STATUS_LOG M WHERE M.DLV_REQ_ID = R.DLV_REQ_ID)
@@ -44,7 +46,7 @@ export const Query_W_Dawon_DLV_WRK_LST_060000_000006 = `
     FROM TB_DLV_COMPANY_MBR M
     JOIN TB_USER U ON U.USER_ID = M.USER_ID AND U.DEL_YN = 'N'
    WHERE M.COMPANY_ID = ?
-     AND M.COMPANY_ROLE_CD = 'DRIVER'
+     AND (M.COMPANY_ROLE_CD = 'DRIVER' OR M.DRIVE_YN = 'Y') -- 배송 담당인 사장·관리자 포함 (D-46)
      AND M.ACTIVE_YN = 'Y'
      AND M.JOIN_STS_CD = 'ACCEPTED'
    ORDER BY U.USER_NM, M.USER_ID`;
@@ -77,3 +79,26 @@ export const Query_W_Dawon_DLV_WRK_LST_060000_000008 = `
    GROUP BY DLV_DT
    ORDER BY DLV_DT DESC
    LIMIT 5`;
+
+/** 이 기기의 배송 알림(푸시) 구독 여부 (SESSION_ID, USER_ID) — D-49 */
+export const Query_W_Dawon_DLV_WRK_LST_060000_000009 = `
+  SELECT IF(PUSH_TOKEN LIKE '{%', 'Y', 'N') AS pushYn
+    FROM TB_USER_SESSION
+   WHERE SESSION_ID = ?
+     AND USER_ID = ?`;
+
+/** 이 기기의 푸시 구독 저장·해제 (구독 JSON|null, 수정자, SESSION_ID, USER_ID) — D-49 */
+export const Query_W_Dawon_DLV_WRK_LST_060000_000010 = `
+  UPDATE TB_USER_SESSION
+     SET PUSH_TOKEN  = ?,
+         MOD_USER_ID = ?
+   WHERE SESSION_ID = ?
+     AND USER_ID = ?
+     AND SESSION_STS_CD = 'ACTIVE'`;
+
+/** 같은 브라우저를 쓰던 다른 로그인의 구독 해제 — 남의 배송 알림이 오지 않게 (구독 JSON, SESSION_ID) — D-49 */
+export const Query_W_Dawon_DLV_WRK_LST_060000_000011 = `
+  UPDATE TB_USER_SESSION
+     SET PUSH_TOKEN = NULL
+   WHERE PUSH_TOKEN = ?
+     AND SESSION_ID <> ?`;

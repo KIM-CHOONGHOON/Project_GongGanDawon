@@ -12,7 +12,7 @@ import { getCompanies, getStatus } from '../../../api/W_Dawon_DLV_STS_DSH_050000
 import styles from './W_Dawon_DLV_STS_DSH_050000.module.css';
 
 const REFRESH_MS = 30000;
-const TYPE_NM = { DELIVERY: '배송', RETURN: '반품' };
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
 const STS_NM = { REQUESTED: '요청', ACCEPTED: '접수' };
 const NOT_ACTIVE = { PENDING: '승인 대기 중인 업체입니다. 승인되면 배송 현황을 볼 수 있습니다.', SUSPENDED: '정지된 업체입니다. 배송 현황을 볼 수 없습니다.' };
 const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
@@ -126,7 +126,7 @@ function Dashboard({ companyId }) {
       {error && <p className={styles.error} role="alert">{error}</p>}
 
       <div className={styles.kpis}>
-        <Kpi cls="kpiRequest" nm="요청" cnt={rq.total} sub={`배송 ${rq.delivery} · 반품 ${rq.return}`} bag={rq.bag}
+        <Kpi cls="kpiRequest" nm="요청" cnt={rq.total} sub={`배송 ${rq.delivery} · 매입 ${rq.purchase} · 반품 ${rq.return}${rq.waitSeller ? ` (판매점 확인 대기 ${rq.waitSeller})` : ''}`} bag={rq.bag}
           extra={rq.canceled > 0 && <span className={styles.canceled}>취소 {rq.canceled}</span>}
           badge={d.unassignedCnt > 0 && <Link className={styles.badge} to={groupUrl}>미배차 {d.unassignedCnt}</Link>} />
         <Kpi cls="kpiPickup" nm="수거" cnt={d.pickup.reqCnt} sub={`요청의 ${pct(d.pickup.reqCnt, rq.total)}%`} bag={d.pickup.bag} />

@@ -14,3 +14,13 @@ export function getCompanies() {
 export function getWorks(companyId, query) {
   return http.get(BASE, { query, ...forCompany(companyId) });
 }
+
+/** 3.4 이 기기의 배송 알림 상태 (2026-12-27, D-49) → { publicKey, pushYn } */
+export function getPush() {
+  return http.get(`${BASE}/push`);
+}
+
+/** 3.5 배송 알림 받기(구독 정보)·끄기(null) → { pushYn } */
+export function putPush(subscription) {
+  return http.put(`${BASE}/push`, { subscription });
+}

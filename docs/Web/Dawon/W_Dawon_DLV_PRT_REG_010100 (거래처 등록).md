@@ -256,3 +256,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_PRT_REG_010100` → `W_MeerKat_DLV_PRT_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_PRT_REG_010100` → `W_Dawon_DLV_PRT_REG_010100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-38 확정·FE·BE 개발 완료: `/check` 폐지, 유형별 중복 기준, 별칭 겹침 경고, 직원 다시 초대·해제 시 방 퇴장, 거래처 방 참여, 진행 중 배송 확인. Query `_000001`~`_000017` 구현·`_000018`~`_000022` 신규 | Claude Code |
+| 2026-12-27 | 수정 | D-45·D-48: 주소를 저장하면 공통 배치가 좌표를 채움(주소를 바꾸면 다시 찾음, 못 찾으면 "위치 확인 필요"), 진행 중 배송 건수에 판매점 확인 대기 포함 | Claude Code |

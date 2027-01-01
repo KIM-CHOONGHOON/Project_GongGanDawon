@@ -1,7 +1,7 @@
 # TABLE_LIST — 공간다원(GongganDawon) 테이블 목록
 
 > DDL 원본: `docs/Table/CREATE_TABLES.sql` / DBMS: MySQL 8.0, MariaDB 10.6+ / InnoDB, utf8mb4_unicode_ci
-> 최초 작성: 2026-12-20 · 테이블 **46종** (2026-12-25 공간톡 심볼 `TB_SYMBOL` 1종 추가, 기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
+> 최초 작성: 2026-12-20 · 테이블 **48종** (2026-12-27 배송 `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2종 추가, 2026-12-25 공간톡 심볼 `TB_SYMBOL` 1종 추가, 기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
 
 ## 1. 테이블 목록
 
@@ -80,6 +80,13 @@
 |---|---|---|---|---|---|---|
 | 47 | `TB_SYMBOL` | 공간톡 심볼 (대표·상황 심볼, 코드 유니크, 원본·웹용 저장 파일 정보·이미지 버전) | `SYMBOL_ID` | `SY` + 8자리 (`SY00000001`) | – | `DESIGN_SYSTEM.md` §5.2 |
 
+### 1.7 2026-12-27 배송 담당 권역·알림 전달 (설계서 `docs/Design/04_DLV_GROUP_DISPATCH.md`, 결정 D-46·D-49)
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
+|---|---|---|---|---|---|---|
+| 48 | `TB_DLV_ZONE_MBR` | 배송 권역 담당 직원 | `ZONE_ID` + `USER_ID` | – | DLV_ZONE, DLV_COMPANY_MBR | 04 |
+| 49 | `TB_DLV_NOTI_LOG` | 배송 알림 전달 이력 (푸시·문자, 번호 미저장) | `NOTI_LOG_ID` | `NL` + 12자리 (`NL000000000001`) | DLV_COMPANY, USER | 04 |
+
 ### 1.2 기존 테이블 변경 (2026-12-20)
 
 | 테이블 | 변경 |
@@ -103,6 +110,12 @@
 | `TB_CHAT_ROOM` (D-33, 2026-12-25) | `DLV_COMPANY_ID`(직원 상담방의 배송 처리 업체, FK → `TB_DLV_COMPANY`, `IX_CHAT_ROOM_02`). 거래처 방은 `TB_DLV_PARTNER.ROOM_ID`로 업체를 찾음 |
 | `TB_DLV_ZONE` (D-35, 2026-12-26) | `CENTER_ADDR`(중심 주소 — 좌표 변환 원본, 수정 화면에 다시 표시). 개발 DB는 행 0건에서 `ALTER … AFTER ZONE_NM` |
 | `TB_DLV_COMPANY` (D-36, 2026-12-26) | `STS_REASON_CN`(상태 변경·보완 요청 사유)·`STS_CHG_DT`·`STS_CHG_USER_ID`(처리 관리자) — 최근 1건. 개발 DB는 `ALTER … AFTER COMPANY_STS_CD` |
+| `TB_DLV_COMPANY` (D-49, 2026-12-27) | `SMS_NOTI_YN`(푸시를 못 받는 직원에게 문자, 기본 `N`)·`SMS_DAY_LIMIT`(하루 한도, 기본 100) |
+| `TB_DLV_COMPANY_MBR` (D-46, 2026-12-27) | `DRIVE_YN`(사장·관리자도 배송을 맡는지, 기본 `N`. 기사는 항상 맡음) |
+| `TB_DLV_PARTNER`·`TB_DLV_ZONE` (D-48, 2026-12-27) | `GEO_TRY_DT`(좌표 변환을 마지막으로 시도한 일시 — 못 찾은 주소는 하루 뒤 다시 시도) |
+| `TB_DLV_FILE` (D-47, 2026-12-27) | `R2_OBJECT_KEY`와 유니크 키 삭제 → `SAVE_PATH`(저장 폴더)·`SAVE_FILE_NM`(저장 파일명)·`IX_DLV_FILE_04`. 개발 DB는 행 0건에서 변경 |
+| `TB_USER_SESSION` (D-49, 2026-12-27) | `PUSH_TOKEN` 512자 → 1,000자(WEB 푸시 구독 정보 JSON) |
+| `TB_DLV_REQ` (D-45, 2026-12-27) | 컬럼 변경 없음. `DLV_TYPE_CD`에 `PURCHASE`(매입), `DLV_STS_CD`에 `WAIT_SELLER`(판매점 확인 대기) |
 | `TB_USER` (D-34, 2026-12-25) | 회원상세구분·사업자 정보 12개: `USER_BIZ_TYPE_CD`(기본 `NONE`, `USER_BIZ_TYPE`: NONE 없음 / SELLER 판매점=도매점 / BUYER 구매점=소매점 / CARRIER 배송사)·`BIZ_REG_NO`(숫자 10자리)·`CEO_NM`·`BIZ_ADDR`·`BIZ_ADDR_DTL`·`BIZ_COND_NM`(업태)·`BIZ_ITEM_NM`(업종)·`BIZ_VERIFY_STS_CD`(`BIZ_VERIFY_STS`: WAIT/VERIFIED/REJECTED)·`BIZ_VERIFY_DT`·`BIZ_FILE_SAVE_PATH`·`BIZ_FILE_ORG_NM`·`BIZ_FILE_EXT`(사업자등록증, 저장소 밖 `Member\Biz\{USER_ID}`), `IX_USER_07`·`IX_USER_08`, `CK_USER_02`~`04`. 개발 DB는 백업 → DROP → CREATE → 원복(참조 FK 23개 유지) |
 | `TB_DLV_REQ` (D-34 보완, 2026-12-25) | `FROM_USER_ID`·`TO_USER_ID`(출발·도착 회원 — 대화방 참여자 중 그 거래처의 사업자 회원, FK → `TB_USER` `FK_DLV_REQ_10`·`11`, `IX_DLV_REQ_10`·`11`). 대화방 약속어는 참여자 별명으로 쓰고 저장은 회원ID. 개발 DB는 행 0건에서 `ALTER … AFTER REQ_USER_ID`(컬럼 순서 DDL과 같음) |
 | `TB_DLV_REQ` (D-34, 2026-12-25) | `REQ_SIDE_CD`(요청한 쪽 `DLV_REQ_SIDE`: RETAIL/WHOLESALE/COMPANY)·`CONFIRM_SIDE_DT`(상대 쪽 같은 건 확인 일시), `IX_DLV_REQ_09`(업체·일자·출발·도착 — 중복 요청 확인). 같은 방식으로 재생성 |
@@ -199,9 +212,9 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000018 | `COMPANY_STS` | PENDING(승인 대기), ACTIVE(운영), SUSPENDED(정지) |
 | CG000019 | `PARTNER_TYPE` | RETAIL(소매점), WHOLESALE(도매점) |
 | CG000020 | `PARTNER_ROLE` | OWNER(대표), STAFF(직원) |
-| CG000021 | `DLV_TYPE` | DELIVERY(배송), RETURN(반품) |
+| CG000021 | `DLV_TYPE` | DELIVERY(배송), PURCHASE(매입, 2026-12-27 D-45), RETURN(반품) |
 | CG000022 | `DLV_MODE` | IMMEDIATE(실시간), RESERVED(예약) |
-| CG000023 | `DLV_STS` | REQUESTED `#3D2B1F`, ACCEPTED `#3D2B1F`, ASSIGNED `#D99B52`, PICKED_UP `#D99B52`, DELIVERED `#10B981`, CANCELED `#FF5A5F` |
+| CG000023 | `DLV_STS` | WAIT_SELLER(판매점 확인 대기, 매입만, 2026-12-27 D-45) `#3D2B1F`, REQUESTED `#3D2B1F`, ACCEPTED `#3D2B1F`, ASSIGNED `#D99B52`, PICKED_UP `#D99B52`, DELIVERED `#10B981`, CANCELED `#FF5A5F` |
 | CG000024 | `BAG_SIZE` | L(대), M(중), S(소) |
 | CG000025 | `PRODUCT_TYPE` | CLOTHES(의류), SHOES(신발), BAG(가방), ACC(잡화), ETC(기타) |
 | CG000026 | `DLV_GROUP_STS` | DRAFT(편성 중), DISPATCHED(배차 완료), CLOSED(마감) |
@@ -252,6 +265,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 공간다원 단일 제품(2026-12-21, D-29): `PGM_AREA`에 `STAFF` 1건(`CD00000204`), 상세 코드는 `CD00000204`까지 사용. `SVC.MEERKAT`(`CD00000203`) 사용 중지.
 - 직원 상담방(2026-12-25, D-32): `ROOM_TYPE`에 `STAFF` 1건(`CD00000207`). `SYMBOL_TONE`(`CD00000205`~`206`)에 이어 상세 코드는 `CD00000207`까지 사용.
 - 회원상세구분·당일 배송(2026-12-25, D-34): `USER_BIZ_TYPE`·`BIZ_VERIFY_STS`·`DLV_REQ_SIDE` 3그룹·10건(`CD00000208`~`217`), 상세 코드는 `CD00000217`까지 사용. 프로그램 `MBR_PRF` 6행·화면 권한 7행.
+- 매입·판매점 확인(2026-12-27, D-45): `DLV_TYPE.PURCHASE`(`CD00000218`)·`DLV_STS.WAIT_SELLER`(`CD00000219`) 2건, 상세 코드는 `CD00000219`까지 사용. 시스템 기본 키워드 매입·사입·조회 3건(`W000000035`~`037`).
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -272,7 +286,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 거래처 레코드 | 업체별 레코드. 같은 매장이 여러 업체와 거래하면 행이 여러 개이고 `BIZ_REG_NO`로 식별 |
 | 동시 편집 | `TB_DLV_REQ.VERSION_NO`, `TB_DLV_GROUP.VERSION_NO`로 낙관적 잠금 |
 | `TB_DLV_REQ.TOTAL_BAG_QTY` | 품목 수량 합계 비정규화 (묶음 합계·현황 집계 성능용). 품목 변경 시 같은 트랜잭션에서 갱신 |
-| 파일 보관 | `TB_COMM_FILE` 15일, `TB_DLV_FILE` 업체 설정(기본 15일). `EXPIRE_DT`는 서버 계산, 만료 배치 + R2 수명 주기 규칙 병행 |
+| 파일 보관 | `TB_COMM_FILE` 15일, `TB_DLV_FILE` 업체 설정(기본 15일). `EXPIRE_DT`는 서버 계산, 배송 사진은 로컬 저장소(`shipping\{COMPANY_ID}\{배송일자}`, D-47), 대화·업무 파일은 R2. 만료 배치가 처리 |
 | 공통 파일 전환 | `TB_TASK_FILE` → `TB_COMM_FILE` 전환 완료(F-05). 개발 DB 생성 전이라 이관 없이 삭제 (2026-12-20). 업무 증빙 `REF_TYPE_CD='TASK'`(+`STS_LOG_ID`), 대화 첨부 `CHAT` |
 | 분석 이력 | `TB_DLV_PARSE_LOG` 원문 1년 보관 후 마스킹 배치. AI에는 전화번호·상세 주소를 보내지 않음 |
 | 회원번호 | `TB_USER.USER_ID`만 접두사 없는 숫자 15자리(`000000000000001`~). 다른 PK는 접두사 + 제로패딩 유지. 감사 컬럼은 `VARCHAR(20)`(`SYSTEM`) 유지 |
@@ -318,3 +332,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-25 | 대화방 배송 회원 기준(D-34 보완): `TB_DLV_REQ.FROM_USER_ID`·`TO_USER_ID`·FK 2·인덱스 2 (46종 유지) | Claude Code |
 | 2026-12-26 | 배송업체 개설·설정(D-35): `TB_DLV_ZONE.CENTER_ADDR` 추가 (46종 유지) | Claude Code |
 | 2026-12-26 | 배송업체 승인·정지(D-36): `TB_DLV_COMPANY` 상태 사유 컬럼 3개 추가 (46종 유지) | Claude Code |
+| 2026-12-27 | 매입·담당 권역·증빙 사진·좌표·알림 전달(D-45~D-49): `TB_DLV_ZONE_MBR`(48)·`TB_DLV_NOTI_LOG`(49) 신규 → 48종, `TB_DLV_FILE` 저장 방식 변경, 컬럼 6개 추가, 공통 코드 2건·키워드 3건 | Claude Code |

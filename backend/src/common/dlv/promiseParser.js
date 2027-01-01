@@ -1,9 +1,10 @@
 // 배송 약속어 규칙 분석기 — 공통 인프라 (docs/Design/05_DLV_PARSER.md §2·§3·§6, 결정 D-17·D-33)
 // DB 를 쓰지 않는 순수 함수입니다. 화면 BE 가 자기 Query 로 사전(키워드·거래처·별칭)을 읽어 넘기고, 결과를 받아 확인 카드를 만듭니다.
-// 문법 v1.1: [번호.] 출발>도착>수량>종류 [@일시] [#메모]   (1 배송 · 2 취소 · 3 반품, 구분 기호 > / -)
+// 문법 v1.2: [번호.] 출발>도착>수량>종류 [@일시] [#메모]   (1 배송 · 2 취소 · 3 반품 · 4 매입 · 5 조회, 구분 기호 > / -)
+// 매입(D-45)은 구매점이 판매점에 요청하는 배송 — 물건은 배송과 같이 판매점 → 구매점으로 갑니다. 거래처 순서를 바꿔 써도 유형으로 바로잡습니다.
 // 자동 등록하지 않습니다(D-06) — 이 함수는 분석 결과만 돌려줍니다. 원문·결과를 로그에 남기지 않습니다.
 
-export const PARSER_VER = 'rule-1.1';
+export const PARSER_VER = 'rule-1.2';
 const MAX_LINES = 10;
 const MAX_QTY = 999;
 
@@ -14,6 +15,13 @@ export function normalizeName(s) {
 
 function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** 요청한 쪽에 맞는 유형 — 구매점(RETAIL)이 올린 배송은 매입, 판매점(WHOLESALE)이 올린 매입은 배송. 양쪽 모두 내 거래처거나 업체가 올리면 그대로 (D-45) */
+export function typeBySide(dlvTypeCd, { retailMine, wholesaleMine }) {
+  if (dlvTypeCd === 'DELIVERY' && retailMine && !wholesaleMine) return 'PURCHASE';
+  if (dlvTypeCd === 'PURCHASE' && wholesaleMine && !retailMine) return 'DELIVERY';
+  return dlvTypeCd;
 }
 
 /** 편집 거리 (짧은 이름 비교용) */
@@ -150,6 +158,28 @@ function parseSlip(text, today) {
   return { dlvDt, slipNo: m[3].padStart(4, '0') };
 }
 
+/** 조회 날짜·유형 해석 — '', '오늘', '어제', '12/26', '1226', '12월 26일' + 유형 낱말. 모르는 글자가 있으면 null (미래 날짜는 작년) */
+function parseInquiry(dict, text, today) {
+  let s = text.trim().toLowerCase();
+  let dlvTypeCd = null;
+  let inquiryDt = today;
+  for (const tok of s.split(/\s+/)) {
+    const act = dict.maps.ACTION.get(tok);
+    if (['DELIVERY', 'PURCHASE', 'RETURN'].includes(act)) { dlvTypeCd = act; s = s.replace(tok, ' ').trim(); }
+  }
+  if (s === '어제') inquiryDt = addDays(today, -1);
+  else if (s && s !== '오늘') {
+    const m = s.match(/^(\d{1,2})\s*(?:[/.-]|월)\s*(\d{1,2})\s*일?$/) ?? s.match(/^(\d{2})(\d{2})$/);
+    if (!m) return null;
+    let day = `${today.slice(0, 4)}-${pad2(Number(m[1]))}-${pad2(Number(m[2]))}`;
+    if (day > today) day = `${Number(today.slice(0, 4)) - 1}${day.slice(4)}`;
+    const at = Date.parse(`${day}T00:00:00Z`);
+    if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== day) return null;
+    inquiryDt = day;
+  }
+  return { inquiryDt, dlvTypeCd };
+}
+
 /**
  * 한 줄 분석 — 배송 문구가 아니면 null
  * ctx: { today:'YYYY-MM-DD', nowDt:'YYYY-MM-DD HH:mm:ss', senderPartnerId }
@@ -158,7 +188,7 @@ function parseLine(dict, line, ctx) {
   let s = line.normalize('NFKC').replace(/\s+/g, ' ').trim();
   if (!s) return null;
   let actionNo = null;
-  const num = s.match(/^([123])\s*[.)](?!\d{2}:)\s*|^([123])\s+(?=\S)/);
+  const num = s.match(/^([1-5])\s*[.)](?!\d{2}:)\s*|^([1-5])\s+(?=\S)/);
   // '1 ' 처럼 점 없는 번호는 구분 기호(> /)가 있을 때만 번호로 봄 — '1 시간 뒤' 같은 대화를 잘못 잡지 않게
   if (num && (num[1] || /[>/]/.test(s))) {
     actionNo = Number(num[1] ?? num[2]);
@@ -182,7 +212,11 @@ function parseLine(dict, line, ctx) {
     if (!slip) return null;
     return { action: 'CANCEL', cancelTarget: slip, missingFields: [] };
   }
-  const dlvTypeCd = actionNo === 3 || actionKw === 'RETURN' ? 'RETURN' : 'DELIVERY';
+  if (actionNo === 5 || actionKw === 'INQUIRY') {
+    const inquiry = parseInquiry(dict, s, ctx.today);
+    return inquiry ? { action: 'INQUIRY', ...inquiry, missingFields: [] } : null;
+  }
+  const dlvTypeCd = actionNo === 3 || actionKw === 'RETURN' ? 'RETURN' : actionNo === 4 || actionKw === 'PURCHASE' ? 'PURCHASE' : 'DELIVERY';
 
   // 칸 나누기: > / 그리고 앞뒤에 글자가 있는 - (전표·날짜는 이미 뺐음)
   const hasSep = /[>/]|\S\s*-\s*\S/.test(s);
@@ -214,12 +248,17 @@ function parseLine(dict, line, ctx) {
 
   // 출발·도착 — 두 곳이면 순서대로, 한 곳이면 보낸 사람 거래처와 거래처 유형으로 판단
   const typeOf = (id) => dict.byId.get(id)?.partnerTypeCd;
-  const wholesaleSide = dlvTypeCd === 'DELIVERY' ? 'from' : 'to';
+  const wholesaleSide = dlvTypeCd === 'RETURN' ? 'to' : 'from';
+  const [fromType, toType] = dlvTypeCd === 'RETURN' ? ['RETAIL', 'WHOLESALE'] : ['WHOLESALE', 'RETAIL'];
+  const warnings = [];
   let from = { text: null, partnerId: null, candidates: [] };
   let to = { text: null, partnerId: null, candidates: [] };
   const sender = ctx.senderPartnerId ? { text: dict.byId.get(ctx.senderPartnerId)?.partnerNm ?? null, partnerId: ctx.senderPartnerId, candidates: [ctx.senderPartnerId] } : null;
   if (matched.length >= 2) {
     [from, to] = matched;
+    // 순서를 바꿔 쓴 경우 — 찾은 거래처의 유형이 반대쪽이면 자리를 바꿉니다
+    const [ft, tt] = [typeOf(from.partnerId), typeOf(to.partnerId)];
+    if ((ft === toType || !ft) && (tt === fromType || !tt) && (ft || tt)) { [from, to] = [to, from]; warnings.push('SWAPPED'); }
   } else if (matched.length === 1) {
     const only = matched[0];
     if (sender) {
@@ -252,17 +291,15 @@ function parseLine(dict, line, ctx) {
   if (!items.length) missingFields.push('items');
   if (items.some((i) => i.qty < 1 || i.qty > MAX_QTY)) missingFields.push('items');
 
-  // 방향 확인 — 배송: 도매→소매, 반품: 소매→도매
-  const warnings = [];
+  // 방향 확인 — 배송·매입: 도매→소매, 반품: 소매→도매
   if (from.partnerId && to.partnerId) {
     if (from.partnerId === to.partnerId) warnings.push('SAME_PARTNER');
     const ft = typeOf(from.partnerId);
     const tt = typeOf(to.partnerId);
-    if (dlvTypeCd === 'DELIVERY' && (ft !== 'WHOLESALE' || tt !== 'RETAIL')) warnings.push('DIRECTION');
-    if (dlvTypeCd === 'RETURN' && (ft !== 'RETAIL' || tt !== 'WHOLESALE')) warnings.push('DIRECTION');
+    if (ft !== fromType || tt !== toType) warnings.push('DIRECTION');
   }
   const ambiguous = [from, to].filter((p) => !p.partnerId && p.candidates.length > 1).length;
-  const confidence = Math.max(0, Math.round((1 - 0.2 * new Set(missingFields).size - 0.1 * ambiguous - 0.1 * warnings.length) * 1000) / 1000);
+  const confidence = Math.max(0, Math.round((1 - 0.2 * new Set(missingFields).size - 0.1 * ambiguous - 0.1 * warnings.filter((w) => w !== 'SWAPPED').length) * 1000) / 1000);
   return {
     action: 'CREATE',
     dlvTypeCd,

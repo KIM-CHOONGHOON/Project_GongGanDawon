@@ -5,6 +5,18 @@ import { env } from './common/env.js';
 import { pingDb } from './common/db.js';
 import { createApp } from './app.js';
 import { initSocketServer } from './socket/socketServer.js';
+import { runFileExpire } from './batch/fileExpireBatch.js';
+import { kickGeoFill } from './batch/geoFillBatch.js';
+
+/** 매시 배치 (2026-12-27) — 배송 사진 만료 정리(D-47)·좌표 채우기(D-48). 시작하고 1분 뒤 처음 실행 */
+function startBatches() {
+  const run = () => {
+    runFileExpire().catch((err) => console.error('[BATCH] 배송 사진 정리 실패', err?.code ?? err?.message));
+    kickGeoFill();
+  };
+  setTimeout(run, 60 * 1000).unref();
+  setInterval(run, 60 * 60 * 1000).unref();
+}
 
 async function main() {
   await pingDb();
@@ -14,6 +26,7 @@ async function main() {
   initSocketServer(server);
   server.listen(env.port, () => {
     console.log(`[SERVER] http://localhost:${env.port}`);
+    startBatches();
   });
 }
 

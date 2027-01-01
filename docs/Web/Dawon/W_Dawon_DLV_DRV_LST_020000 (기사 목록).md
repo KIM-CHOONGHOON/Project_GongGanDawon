@@ -39,7 +39,7 @@
 | Route | `Route_W_Dawon_DLV_DRV_LST_020000` | `backend/src/routes/web/user/dawon/dlv/Route_W_Dawon_DLV_DRV_LST_020000.js` |
 | Service | `Service_W_Dawon_DLV_DRV_LST_020000` | `backend/src/services/web/user/dawon/dlv/Service_W_Dawon_DLV_DRV_LST_020000.js` |
 | Query 파일 | `Query_W_Dawon_DLV_DRV_LST_020000` | `backend/src/queries/web/user/dawon/dlv/Query_W_Dawon_DLV_DRV_LST_020000.js` |
-| Query | `Query_W_Dawon_DLV_DRV_LST_020000_000001` | 기사 목록 (활동 여부·키워드, 차량번호, 소속 수락 상태·MOBILE_ENC) |
+| Query | `Query_W_Dawon_DLV_DRV_LST_020000_000001` | 직원 목록 (기사·사장·관리자, 활동 여부·키워드, 배송 담당·담당 권역·차량번호, 소속 수락 상태·MOBILE_ENC) |
 | Query | `Query_W_Dawon_DLV_DRV_LST_020000_000002` | 기사별 배정·수거·완료 건수 (일자) |
 | Query | `Query_W_Dawon_DLV_DRV_LST_020000_000003` | 내 업체 목록 (사장·관리자, 업체 선택용) |
 
@@ -79,6 +79,13 @@
 - 기사 이름을 누르면 `W_Dawon_DLV_DRV_REG_020100`가 이 화면 위에 슬라이드 패널로 열림(라우터 중첩, 코드는 import하지 않음). "배차 보기"는 `W_Dawon_DLV_WRK_LST_060000` 개발 때 연결
 - 진입: `W_Dawon_DLV_CMP_REG_070000`의 "기사 관리" 버튼(운영 업체)
 
+### 3.4 개발 확정 사항 (D-46, 2026-12-27)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+- 기사와 함께 **사장·관리자도** 목록에 보임. `companyRoleCd`·`driveYn`(배송 담당)·`zoneNms`(담당 권역) 추가. 배송을 맡지 않는 사장·관리자는 "배송 안 함"으로 표시
+- 이름을 누르면 차량번호·배송 담당·담당 권역을 바꾸는 패널(`W_Dawon_DLV_DRV_REG_020100`)이 열림
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -87,6 +94,7 @@
 | `TB_USER` | SELECT | 휴대전화 마스킹 |
 | `TB_DLV_REQ` | SELECT |  |
 | `TB_DLV_COMPANY` | SELECT | 업체 선택 목록 |
+| `TB_DLV_ZONE_MBR`·`TB_DLV_ZONE` | SELECT | 담당 권역 (D-46) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -107,3 +115,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_DRV_LST_020000` → `W_MeerKat_DLV_DRV_LST_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_DRV_LST_020000` → `W_Dawon_DLV_DRV_LST_020000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-37 확정·FE·BE 개발 완료: 업체 선택 `GET /companies`, 활동 여부 조건·건수 기준 확정. Query `_000001`·`_000002` 구현·`_000003` 신규 | Claude Code |
+| 2026-12-27 | 수정 | D-46 확정·FE·BE 개발 완료: 사장·관리자, 배송 담당, 담당 권역 표시. Query `_000001` 변경 | Claude Code |

@@ -12,7 +12,7 @@ export const router = Router();
 router.use(requireAuth, requirePgmAuth(PGM_ID));
 const manager = requireCompanyRole(['OWNER', 'MANAGER']);
 
-const STS = ['REQUESTED', 'ACCEPTED', 'ASSIGNED', 'PICKED_UP', 'DELIVERED', 'CANCELED'];
+const STS = ['WAIT_SELLER', 'REQUESTED', 'ACCEPTED', 'ASSIGNED', 'PICKED_UP', 'DELIVERED', 'CANCELED'];
 const REQ_RE = /^D\d{11}$/;
 const bad = (msg) => new AppError(CODE.BAD_REQUEST, msg);
 
@@ -56,7 +56,7 @@ router.get('/', manager, async (req, res) => {
     viewCd: viewOf(q.viewCd),
     partnerId: pick(q.partnerId, (s) => /^P\d{9}$/.test(s), '거래처'),
     dlvStsCd: pick(q.dlvStsCd, (s) => s.split(',').every((x) => STS.includes(x)), '상태'),
-    dlvTypeCd: pick(q.dlvTypeCd, (s) => ['DELIVERY', 'RETURN'].includes(s), '유형'),
+    dlvTypeCd: pick(q.dlvTypeCd, (s) => ['DELIVERY', 'PURCHASE', 'RETURN'].includes(s), '유형'),
     slipNo: pick(q.slipNo, (s) => /^\d{1,4}$/.test(s), '전표번호')?.padStart(4, '0') ?? null,
     page: Math.min(10000, Math.max(1, Number.parseInt(q.page, 10) || 1)),
     size: [20, 50, 100].includes(Number(q.size)) ? Number(q.size) : 50,

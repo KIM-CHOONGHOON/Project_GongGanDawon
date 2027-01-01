@@ -151,7 +151,7 @@ const USER_ID_RE = /^\d{15}$/;
 const KEYWORD_ID_RE = /^W\d{9}$/;
 const ALIAS_ID_RE = /^A\d{11}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const DLV_STS = ['REQUESTED', 'ACCEPTED', 'ASSIGNED', 'PICKED_UP', 'DELIVERED', 'CANCELED'];
+const DLV_STS = ['WAIT_SELLER', 'REQUESTED', 'ACCEPTED', 'ASSIGNED', 'PICKED_UP', 'DELIVERED', 'CANCELED'];
 
 function idOf(v, re, name, { optional = false } = {}) {
   if (optional && (v === undefined || v === null || v === '')) return null;

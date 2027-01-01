@@ -6,7 +6,9 @@
 export const Query_W_Dawon_DLV_STS_DSH_050000_000001 = `
   SELECT COALESCE(SUM(R.DLV_STS_CD <> 'CANCELED'), 0) AS total,
          COALESCE(SUM(R.DLV_STS_CD <> 'CANCELED' AND R.DLV_TYPE_CD = 'DELIVERY'), 0) AS delivery,
+         COALESCE(SUM(R.DLV_STS_CD <> 'CANCELED' AND R.DLV_TYPE_CD = 'PURCHASE'), 0) AS purchase,
          COALESCE(SUM(R.DLV_STS_CD <> 'CANCELED' AND R.DLV_TYPE_CD = 'RETURN'), 0) AS returnCnt,
+         COALESCE(SUM(R.DLV_STS_CD = 'WAIT_SELLER'), 0) AS waitSeller,
          COALESCE(SUM(R.DLV_STS_CD = 'CANCELED'), 0) AS canceled,
          COALESCE(SUM(R.DLV_STS_CD IN ('REQUESTED', 'ACCEPTED')), 0) AS unassigned,
          COALESCE(SUM(R.DLV_STS_CD IN ('PICKED_UP', 'DELIVERED')), 0) AS pickedUp,

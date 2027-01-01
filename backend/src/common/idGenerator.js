@@ -16,6 +16,8 @@ const ID_RULES = {
   TB_DLV_PARSE_LOG: { column: 'PARSE_LOG_ID', prefix: 'X', digits: 11 },
   TB_DLV_REQ: { column: 'DLV_REQ_ID', prefix: 'D', digits: 11 },
   TB_DLV_GROUP: { column: 'DLV_GROUP_ID', prefix: 'K', digits: 11 }, // 배송 묶음 (2026-12-26, D-41)
+  TB_DLV_FILE: { column: 'DLV_FILE_ID', prefix: 'E', digits: 11 }, // 배송 증빙 사진 (2026-12-27, D-47)
+  TB_DLV_NOTI_LOG: { column: 'NOTI_LOG_ID', prefix: 'NL', digits: 12 }, // 배송 알림 전달 이력 (2026-12-27, D-49)
   TB_DLV_STATUS_LOG: { column: 'DLV_STS_LOG_ID', prefix: 'L', digits: 11 },
   TB_DLV_KEYWORD: { column: 'KEYWORD_ID', prefix: 'W', digits: 9 },
   TB_DLV_COMPANY: { column: 'COMPANY_ID', prefix: 'B', digits: 9 }, // 배송업체 (2026-12-26, D-35)

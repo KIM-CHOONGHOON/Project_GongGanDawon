@@ -264,7 +264,7 @@ export function ZoneTab({ companyId, canEdit }) {
             <label className={styles.field}>
               <span>중심 주소</span>
               <input value={form.centerAddr} onChange={set('centerAddr')} maxLength={300} placeholder="도로명 주소" />
-              <span className={styles.hint}>주소로 위치를 찾는 기능은 준비 중이라 주소만 저장합니다.</span>
+              <span className={styles.hint}>저장하면 주소로 위치를 찾습니다. 잠시 뒤에도 "위치 확인 필요"면 주소를 고쳐 주세요.</span>
             </label>
             <label className={[styles.field, radiusErr ? styles.need : ''].join(' ')}>
               <span>반경 (m)</span>

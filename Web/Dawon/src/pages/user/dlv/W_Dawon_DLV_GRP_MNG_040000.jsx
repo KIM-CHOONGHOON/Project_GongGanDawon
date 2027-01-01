@@ -1,6 +1,7 @@
 // W_Dawon_DLV_GRP_MNG_040000 — 배송 묶음 조정·기사 배정 (WEB 일반 사용자, 2026-12-26, D-41)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_DLV_GRP_MNG_040000 (배송 묶음 조정·기사 배정).md
 // 왼쪽 미배정 칸과 묶음 칸 사이로 요청을 옮기고(끌어 놓기 또는 선택 후 옮기기), 묶음마다 기사를 정해 배차합니다.
+// 최종으로 받는 곳(도착 거래처)의 권역으로 나누고 그 권역 담당 직원을 추천합니다(D-46·D-48). 배차하면 직원에게 푸시·문자로 알립니다(D-49).
 // 화면이 보이는 동안 30초마다 다시 조회합니다. 끌거나 저장하는 중에는 쉽니다.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -10,18 +11,25 @@ import EmptyState from '../../../components/common/EmptyState.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { useAuth } from '../../../router/useAuth.js';
 import { DLV_GROUP_PATH, DLV_REQUEST_DTL_PATH, DLV_REQUEST_PATH, DLV_REQUEST_REG_PATH, DLV_STATUS_PATH, LOGIN_PATH } from '../../../router/paths.js';
-import { getBoard, getCompanies, postAuto, postGroup, putDispatch, putGroup, putGroupDelete, putMove } from '../../../api/W_Dawon_DLV_GRP_MNG_040000.api.js';
+import { getBoard, getCompanies, postAuto, postGroup, postNoti, putDispatch, putGroup, putGroupDelete, putMove } from '../../../api/W_Dawon_DLV_GRP_MNG_040000.api.js';
 import styles from './W_Dawon_DLV_GRP_MNG_040000.module.css';
 
 const REFRESH_MS = 30000;
 const UNASSIGNED = 'NONE'; // 미배정 칸
 const BAG_NM = { L: '대', M: '중', S: '소' };
-const TYPE_NM = { DELIVERY: '배송', RETURN: '반품' };
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
 const STS = {
   REQUESTED: ['요청', 'stsRequested'], ACCEPTED: ['접수', 'stsAccepted'], ASSIGNED: ['배차', 'stsAssigned'],
   PICKED_UP: ['수거', 'stsPicked'], DELIVERED: ['배송 완료', 'stsDelivered'],
 };
 const GROUP_STS = { DRAFT: ['편성 중', 'stsRequested'], DISPATCHED: ['배차 확정', 'stsAssigned'], CLOSED: ['마감', 'stsDelivered'] };
+const NOTI_NM = { PUSH: '푸시로 알림', SMS: '문자로 알림' };
+const NOTI_FAIL = {
+  SMS_OFF: '알림 못 보냄 — 직원이 푸시를 켜지 않았고 업체 문자가 꺼져 있습니다', DAY_LIMIT: '알림 못 보냄 — 오늘 문자 한도를 다 썼습니다',
+  NO_MOBILE: '알림 못 보냄 — 직원의 휴대전화가 없습니다',
+};
+/** 전달 결과 한 줄 — [문구, 실패 여부] */
+const notiText = (n) => (n.sendStsCd === 'SENT' ? [NOTI_NM[n.channelCd], false] : [NOTI_FAIL[n.failReasonCd] ?? '알림을 보내지 못했습니다', true]);
 const NOT_ACTIVE = { PENDING: '승인 대기 중인 업체입니다. 승인되면 배차할 수 있습니다.', SUSPENDED: '정지된 업체입니다. 배차할 수 없습니다.' };
 const MOVABLE = ['REQUESTED', 'ACCEPTED', 'ASSIGNED'];
 const isMovable = (r) => MOVABLE.includes(r.dlvStsCd);
@@ -104,6 +112,7 @@ function Board({ companyId, initDt }) {
   const [target, setTarget] = useState('');
   const [applyZone, setApplyZone] = useState(false);
   const [over, setOver] = useState(null); // 끌어온 요청이 올라온 칸
+  const [asking, setAsking] = useState(false); // 추천대로 모두 배차 확인
   const [edit, setEdit] = useState(null); // { group } 이름 변경 | {} 새 묶음
   const seq = useRef(0);
   const hold = useRef(false); // 끌거나 저장하는 동안 자동 조회를 쉽니다
@@ -172,7 +181,7 @@ function Board({ companyId, initDt }) {
     run(() => putMove(companyId, {
       items: rows.map(({ dlvReqId, versionNo }) => ({ dlvReqId, versionNo })),
       toGroupId: to?.dlvGroupId ?? null, toGroupVersionNo: to?.versionNo, applyZoneYn: applyZone && to?.zoneId ? 'Y' : 'N',
-    }), (d) => `${d.movedCnt}건을 ${nameOf(toId)}${to ? ' 묶음' : ''}으로 옮겼습니다.${to?.driverUserNm ? ` ${to.driverUserNm} 기사에게 바로 배정했습니다.` : ''}`)
+    }), (d) => `${d.movedCnt}건을 ${nameOf(toId)}${to ? ' 묶음' : ''}으로 옮겼습니다.${to?.driverUserNm ? ` ${to.driverUserNm} 님에게 바로 배정했습니다.` : ''}`)
       .then((ok) => { if (ok) setPicked(new Set()); });
   };
   const dropProps = (id) => ({
@@ -197,6 +206,16 @@ function Board({ companyId, initDt }) {
     },
     onDragEnd: () => { if (dragging.current.length) { dragging.current = []; hold.current = false; } setOver(null); },
   });
+  // 추천 직원이 있는 편성 중 묶음을 차례로 배차 — 한 묶음이 막히면 거기서 멈추고 이유를 보여 줍니다
+  const recommended = groups.filter((g) => g.groupStsCd === 'DRAFT' && g.recommendDriverUserId && rowsOf(g.dlvGroupId).length);
+  const dispatchAll = () => run(async () => {
+    let n = 0;
+    for (const g of recommended) {
+      await putDispatch(companyId, { dlvGroupId: g.dlvGroupId, versionNo: g.versionNo, driverUserId: g.recommendDriverUserId });
+      n += 1;
+    }
+    return n;
+  }, (n) => `묶음 ${n}개를 담당 직원에게 배차했습니다.`);
   const changeDay = (v) => { setDone(''); setError(''); setPicked(new Set()); setData(null); setDlvDt(v); };
   const targetGroup = groups.find((g) => g.dlvGroupId === target);
 
@@ -209,12 +228,13 @@ function Board({ companyId, initDt }) {
         </label>
         {dlvDt && <Button size="sm" variant="secondary" disabled={busy} onClick={() => changeDay('')}>오늘</Button>}
         <span className={styles.spacer} />
-        <span className={styles.caption}>묶음당 봉투 {groupMaxBag}개까지 자동으로 묶습니다</span>
+        <span className={styles.caption}>최종 배송지 권역별로, 묶음당 봉투 {groupMaxBag}개까지</span>
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => setEdit({})}>+ 새 묶음</Button>
         <Button size="sm" disabled={busy || !waiting.length}
           onClick={() => run(() => postAuto(companyId, data.dlvDt), (d) => `${d.assignedReqCnt}건을 권역별로 묶었습니다.${d.createdCnt ? ` 새 묶음 ${d.createdCnt}개를 만들었습니다.` : ''}`)}>
           자동 묶음
         </Button>
+        {recommended.length > 0 && <Button size="sm" disabled={busy} onClick={() => setAsking(true)}>추천대로 배차 {recommended.length}</Button>}
       </div>
 
       {/* 고를 때 칸이 밀리지 않게 막대는 항상 둡니다 */}
@@ -280,7 +300,13 @@ function Board({ companyId, initDt }) {
                 </div>
                 <DriverForm key={`${g.driverUserId}-${g.versionNo}`} group={g} rows={rows} drivers={drivers} busy={busy}
                   onSubmit={(driverUserId) => run(() => putDispatch(companyId, { dlvGroupId: g.dlvGroupId, versionNo: g.versionNo, driverUserId }),
-                    (d) => `${g.groupNm} ${d.assignedCnt}건을 ${d.driverUserNm} 기사에게 배차했습니다.`)} />
+                    (d) => `${g.groupNm} ${d.assignedCnt}건을 ${d.driverUserNm} 님에게 배차했습니다.`)} />
+                {g.groupStsCd === 'DISPATCHED' && (
+                  <div className={styles.noti}>
+                    <span className={g.noti && notiText(g.noti)[1] ? styles.notiFail : styles.caption}>{g.noti ? `${notiText(g.noti)[0]} · ${g.noti.regDt.slice(11, 16)}` : '아직 보낸 알림이 없습니다'}</span>
+                    <button type="button" className={styles.linkButton} disabled={busy} onClick={() => run(() => postNoti(companyId, g.dlvGroupId), (d) => `${g.driverUserNm} 님: ${notiText(d.noti)[0]}`)}>다시 알리기</button>
+                  </div>
+                )}
               </header>
               <div className={styles.cards}>
                 {rows.map((r) => <RequestCard key={r.dlvReqId} {...cardProps(r)} />)}
@@ -292,6 +318,15 @@ function Board({ companyId, initDt }) {
         {!groups.length && <p className={styles.noGroup}>아직 묶음이 없습니다. &quot;자동 묶음&quot;을 누르면 권역별로 나누어 줍니다.</p>}
       </div>
 
+      {asking && (
+        <Modal open title="추천대로 배차" onClose={() => setAsking(false)}
+          footer={<><Button variant="secondary" onClick={() => setAsking(false)}>취소</Button><Button disabled={busy || !recommended.length} onClick={() => { setAsking(false); dispatchAll(); }}>모두 배차</Button></>}>
+          <ul className={styles.recList}>
+            {recommended.map((g) => <li key={g.dlvGroupId}><b>{g.groupNm}</b> {rowsOf(g.dlvGroupId).length}건 → {drivers.find((d) => d.userId === g.recommendDriverUserId)?.userNm}</li>)}
+          </ul>
+          <p className={styles.caption}>배차하면 직원에게 푸시나 문자로 바로 알립니다. 수거 전까지 바꿀 수 있습니다.</p>
+        </Modal>
+      )}
       {edit && (
         <GroupModal group={edit.group} zones={zones} busy={busy} onClose={() => setEdit(null)}
           onSave={async ({ groupNm, zoneId }) => {
@@ -327,7 +362,7 @@ function RequestCard({ r, companyId, busy, checked, onToggle, onDragStart, onDra
       </div>
       {onRecommend && (
         <div className={styles.between}>
-          <span className={styles.caption}>{r.zoneNm ?? '권역 미지정'}</span>
+          <span className={styles.caption}>{r.zoneNm ? `${r.zoneNm}${r.zoneByCd === 'NEAR' ? ' (가까운 권역)' : ''}` : r.geoYn === 'Y' ? '권역 밖' : '위치 확인 필요'}</span>
           {recommendNm && <button type="button" className={styles.linkButton} disabled={busy} onClick={onRecommend}>{recommendNm}에 넣기</button>}
         </div>
       )}
@@ -337,7 +372,7 @@ function RequestCard({ r, companyId, busy, checked, onToggle, onDragStart, onDra
 
 /** 묶음의 기사 — 편성 중이면 배차 확정, 배차된 묶음은 수거 전까지 기사 변경 */
 function DriverForm({ group, rows, drivers, busy, onSubmit }) {
-  const [driver, setDriver] = useState(group.driverUserId ?? '');
+  const [driver, setDriver] = useState(group.driverUserId ?? group.recommendDriverUserId ?? '');
   const started = rows.some((r) => !isMovable(r));
   if (group.groupStsCd === 'CLOSED' || started) {
     return <p className={styles.driver}><IconTruck size={18} aria-hidden="true" /> {group.driverUserNm ?? '-'}{group.groupStsCd !== 'CLOSED' && <span className={styles.caption}>수거 시작</span>}</p>;
@@ -345,9 +380,9 @@ function DriverForm({ group, rows, drivers, busy, onSubmit }) {
   const changedDriver = driver && driver !== group.driverUserId;
   return (
     <div className={styles.driverForm}>
-      <select className={styles.input} aria-label={`${group.groupNm} 기사`} value={driver} disabled={busy || !drivers.length} onChange={(e) => setDriver(e.target.value)}>
-        <option value="">{drivers.length ? '기사 선택' : '활동 중인 기사 없음'}</option>
-        {drivers.map((d) => <option key={d.userId} value={d.userId}>{d.userNm} ({d.assignedCnt}건)</option>)}
+      <select className={styles.input} aria-label={`${group.groupNm} 담당 직원`} value={driver} disabled={busy || !drivers.length} onChange={(e) => setDriver(e.target.value)}>
+        <option value="">{drivers.length ? '직원 선택' : '배송 맡을 직원 없음'}</option>
+        {drivers.map((d) => <option key={d.userId} value={d.userId}>{d.userNm} ({d.assignedCnt}건){d.userId === group.recommendDriverUserId ? ' · 추천' : ''}</option>)}
       </select>
       <Button size="sm" disabled={busy || !changedDriver || !rows.length} onClick={() => onSubmit(driver)}>{group.groupStsCd === 'DRAFT' ? '배차' : '변경'}</Button>
     </div>

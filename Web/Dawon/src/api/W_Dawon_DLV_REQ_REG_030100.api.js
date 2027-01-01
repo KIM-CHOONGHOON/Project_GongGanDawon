@@ -34,3 +34,13 @@ export function postRequest(companyId, body) {
 export function putReject(companyId, parseLogId) {
   return http.put(`${BASE}/parse/reject`, { parseLogId }, forCompany(companyId));
 }
+
+/** 3.8 날짜로 조회 (2026-12-27, D-45) → { inquiryDt, dlvTypeCd, list[], sums[] } */
+export function getInquiry(companyId, { inquiryDt, dlvTypeCd }) {
+  return http.get(`${BASE}/inquiry`, { query: { inquiryDt, dlvTypeCd: dlvTypeCd || undefined }, ...forCompany(companyId) });
+}
+
+/** 3.9 판매점이 확인할 오늘 매입 요청 (2026-12-27, D-45) → { list[] } */
+export function getWaiting(companyId) {
+  return http.get(`${BASE}/waiting`, forCompany(companyId));
+}

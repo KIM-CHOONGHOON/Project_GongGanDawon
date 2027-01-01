@@ -1,6 +1,7 @@
 // W_Dawon_DLV_REQ_REG_030100 — 배송·반품 요청 등록 (WEB 일반 사용자, 2026-12-26, D-39)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_DLV_REQ_REG_030100 (배송·반품 요청 등록).md
-// 거래처 직원이나 업체 사장·관리자(대신 등록)가 약속어 또는 직접 입력으로 오늘 배송·반품을 요청합니다.
+// 거래처 직원이나 업체 사장·관리자(대신 등록)가 약속어 또는 직접 입력으로 오늘 배송·매입·반품을 요청하고, 날짜로 조회합니다(D-45).
+// 구매점이 올린 매입은 판매점이 상세 화면에서 확인한 뒤 배송사가 접수합니다.
 // 왼쪽에 입력·최근 등록, 오른쪽에 확인 카드를 둡니다. 카드에서 확정해야 등록됩니다(자동 등록 없음, D-06).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -10,16 +11,17 @@ import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import { useAuth } from '../../../router/useAuth.js';
 import { DLV_REQUEST_DTL_PATH, DLV_REQUEST_PATH, DLV_REQUEST_REG_PATH, INVITE_INBOX_PATH, LOGIN_PATH } from '../../../router/paths.js';
-import { getCompanies, getInit, getRecent, postParse, postRequest, putReject } from '../../../api/W_Dawon_DLV_REQ_REG_030100.api.js';
+import { getCompanies, getInit, getInquiry, getRecent, getWaiting, postParse, postRequest, putReject } from '../../../api/W_Dawon_DLV_REQ_REG_030100.api.js';
 import styles from './W_Dawon_DLV_REQ_REG_030100.module.css';
 
 const SIZES = ['L', 'M', 'S'];
 const BAG_NM = { L: '대', M: '중', S: '소' };
 const PRODUCT_NM = { CLOTHES: '의류', WOMEN: '여성의류', MEN: '남성의류', KIDS: '아동복', SHOES: '신발', BAG: '가방', ACC: '잡화', ETC: '기타' };
-const TYPE_NM = { DELIVERY: '배송', RETURN: '반품' };
-const PARTNER_TYPE_NM = { RETAIL: '소매점', WHOLESALE: '도매점' };
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
+const PARTNER_TYPE_NM = { RETAIL: '구매점(소매점)', WHOLESALE: '판매점(도매점)' };
+const WAIT_POLL_MS = 30000;
 const STS = {
-  REQUESTED: ['요청', 'stsRequested'], ACCEPTED: ['접수', 'stsAccepted'], ASSIGNED: ['배차', 'stsAssigned'],
+  WAIT_SELLER: ['판매점 확인 대기', 'stsWait'], REQUESTED: ['요청', 'stsRequested'], ACCEPTED: ['접수', 'stsAccepted'], ASSIGNED: ['배차', 'stsAssigned'],
   PICKED_UP: ['수거', 'stsPicked'], DELIVERED: ['배송 완료', 'stsDelivered'], CANCELED: ['취소', 'stsCanceled'],
 };
 const NOT_ACTIVE = { PENDING: '승인 대기 중인 업체입니다. 승인되면 배송을 요청할 수 있습니다.', SUSPENDED: '정지된 업체입니다. 배송을 요청할 수 없습니다.' };
@@ -40,7 +42,14 @@ function TypeBadge({ cd }) {
 }
 
 /** 유형에 맞는 출발·도착 거래처 유형 */
-const sideTypes = (dlvTypeCd) => (dlvTypeCd === 'DELIVERY' ? { from: 'WHOLESALE', to: 'RETAIL' } : { from: 'RETAIL', to: 'WHOLESALE' });
+const sideTypes = (dlvTypeCd) => (dlvTypeCd === 'RETURN' ? { from: 'RETAIL', to: 'WHOLESALE' } : { from: 'WHOLESALE', to: 'RETAIL' });
+
+/** 고를 수 있는 유형 — 판매점은 배송, 구매점은 매입, 업체 관리자와 양쪽 거래처를 가진 사람은 모두 */
+function typesOf(info) {
+  const kinds = new Set(info.myPartners.map((p) => p.partnerTypeCd));
+  if (info.managerYn === 'Y' || kinds.size !== 1) return ['DELIVERY', 'PURCHASE', 'RETURN'];
+  return [kinds.has('RETAIL') ? 'PURCHASE' : 'DELIVERY', 'RETURN'];
+}
 
 /** 고를 수 있는 거래처 — 거래처 직원이 한쪽 유형만 가지면 그 유형 자리는 내 거래처만 */
 function optionsOf(info, typeCd) {
@@ -52,7 +61,8 @@ function optionsOf(info, typeCd) {
 let keySeq = 0;
 /** 확인 카드 1장의 화면 상태 — src: 분석 카드, 최근 등록, 또는 빈 값(직접 입력) */
 function makeCard(info, src = {}) {
-  const dlvTypeCd = src.dlvTypeCd ?? 'DELIVERY';
+  const usable = typesOf(info);
+  const dlvTypeCd = usable.includes(src.dlvTypeCd) ? src.dlvTypeCd : usable[0];
   const types = sideTypes(dlvTypeCd);
   const pick = (partnerId, typeCd) => {
     const opts = optionsOf(info, typeCd);
@@ -68,6 +78,7 @@ function makeCard(info, src = {}) {
     fromPartner: src.fromPartner ?? null,
     toPartner: src.toPartner ?? null,
     timeIgnored: (src.warnings ?? []).includes('TIME_IGNORED'),
+    swapped: (src.warnings ?? []).includes('SWAPPED'),
     v: {
       dlvTypeCd,
       fromPartnerId: pick(src.fromPartner?.partnerId ?? src.fromPartnerId, types.from),
@@ -168,6 +179,10 @@ function RequestDesk({ companyId }) {
   const [cancels, setCancels] = useState([]);
   const [done, setDone] = useState([]); // 등록 결과 문구
   const [allBusy, setAllBusy] = useState(false);
+  const [waiting, setWaiting] = useState([]); // 판매점이 확인할 매입
+  const [inquiry, setInquiry] = useState(null); // 조회 결과
+  const [inqForm, setInqForm] = useState(null); // { inquiryDt, dlvTypeCd }
+  const [inqErr, setInqErr] = useState('');
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
@@ -175,12 +190,21 @@ function RequestDesk({ companyId }) {
     // 최근 등록을 못 불러와도 요청은 할 수 있으므로 오류는 띄우지 않습니다
     try { const d = await getRecent(companyId); if (alive.current) setRecent(d.list); } catch { /* 무시 */ }
   }, [companyId]);
+  const loadWaiting = useCallback(async () => {
+    try { const d = await getWaiting(companyId); if (alive.current) setWaiting(d.list); } catch { /* 다음 확인 때 다시 */ }
+  }, [companyId]);
+  useEffect(() => {
+    loadWaiting();
+    const t = setInterval(() => { if (document.visibilityState === 'visible') loadWaiting(); }, WAIT_POLL_MS);
+    return () => clearInterval(t);
+  }, [loadWaiting]);
   const load = useCallback(async () => {
     setError('');
     try {
       const d = await getInit(companyId);
       if (!alive.current) return;
       setInfo(d);
+      setInqForm({ inquiryDt: d.today, dlvTypeCd: '' });
       if (d.managerYn !== 'Y' && d.myPartners.length === 1) setSender(d.myPartners[0].partnerId);
       loadRecent();
     } catch (e) {
@@ -209,6 +233,20 @@ function RequestDesk({ companyId }) {
     const moved = ['dlvTypeCd', 'fromPartnerId', 'toPartnerId'].some((k) => v[k] !== c.v[k]);
     patch(c.key, { v, err: '', ...(moved ? { dups: [], dupAction: '', dupTarget: '', dupReason: '' } : {}) });
   };
+  const showInquiry = (d) => {
+    setInqForm({ inquiryDt: d.inquiryDt, dlvTypeCd: d.dlvTypeCd ?? '' });
+    setInqErr(d.rangeErrorYn === 'Y' ? '조회는 오늘부터 3개월 전까지 할 수 있습니다.' : '');
+    setInquiry(d.rangeErrorYn === 'Y' ? null : d);
+  };
+  const search = async () => {
+    setInqErr('');
+    try {
+      const d = await getInquiry(companyId, inqForm);
+      if (alive.current) showInquiry(d);
+    } catch (e) {
+      if (alive.current) { setInquiry(null); setInqErr(e.message || '조회하지 못했습니다.'); }
+    }
+  };
   const addCard = (src) => { setDone([]); setCards((prev) => [...prev, makeCard(info, src)]); };
 
   const analyze = async () => {
@@ -226,8 +264,10 @@ function RequestDesk({ companyId }) {
       const lines = text.split(/\r?\n/).filter((l) => l.trim()).length;
       if (d.cards.length < lines) setParseMsg(`${lines}줄 가운데 ${d.cards.length}줄만 읽었습니다. 빠진 줄이 없는지 확인해 주세요.`);
       else setText('');
-      setCards((prev) => [...prev, ...d.cards.filter((c) => c.actionCd !== 'CANCEL').map((c) => makeCard(info, c))]);
+      setCards((prev) => [...prev, ...d.cards.filter((c) => !['CANCEL', 'INQUIRY'].includes(c.actionCd)).map((c) => makeCard(info, c))]);
       setCancels(d.cards.filter((c) => c.actionCd === 'CANCEL'));
+      const inq = d.cards.findLast((c) => c.actionCd === 'INQUIRY');
+      if (inq) showInquiry(inq);
     } catch (e) {
       if (alive.current) setParseMsg(e.message || '배송 내용을 읽지 못했습니다.');
     } finally {
@@ -252,7 +292,7 @@ function RequestDesk({ companyId }) {
       if (!alive.current) return true;
       const msg = d.sameYn === 'Y'
         ? `${d.slipDispNo} 요청과 같은 건으로 확인했습니다. 새로 등록하지 않았습니다.`
-        : `${d.slipDispNo} ${TYPE_NM[c.v.dlvTypeCd]} 요청을 등록했습니다.${d.lateYn === 'Y' ? ' (마감 후 요청)' : ''}`;
+        : `${d.slipDispNo} ${TYPE_NM[d.dlvTypeCd]} 요청을 등록했습니다.${d.lateYn === 'Y' ? ' (마감 후 요청)' : ''}${d.dlvStsCd === 'WAIT_SELLER' ? ' 판매점이 확인하면 배송사가 접수합니다.' : ''}`;
       setDone((prev) => [...prev, msg]);
       setCards((prev) => prev.filter((x) => x.key !== c.key));
       return true;
@@ -279,6 +319,7 @@ function RequestDesk({ companyId }) {
   const manager = info.managerYn === 'Y';
   const senderOptions = manager ? info.partners : info.myPartners;
   const readyCnt = cards.filter(isReady).length;
+  const buyer = typesOf(info)[0] === 'PURCHASE';
 
   return (
     <div className={styles.desk}>
@@ -289,11 +330,11 @@ function RequestDesk({ companyId }) {
               <span>요청 거래처{manager ? ' (선택)' : ''}</span>
               <select className={styles.input} value={sender} onChange={(e) => setSender(e.target.value)}>
                 <option value="">{manager ? '정하지 않음' : '고르세요'}</option>
-                {senderOptions.map((p) => <option key={p.partnerId} value={p.partnerId}>{p.partnerNm} ({PARTNER_TYPE_NM[p.partnerTypeCd]})</option>)}
+                {senderOptions.map((p) => <option key={p.partnerId} value={p.partnerId}>{p.partnerNm} · {PARTNER_TYPE_NM[p.partnerTypeCd]}</option>)}
               </select>
             </label>
           ) : (
-            <p className={styles.mine}><span className={styles.caption}>내 거래처</span> {info.myPartners[0]?.partnerNm} ({PARTNER_TYPE_NM[info.myPartners[0]?.partnerTypeCd]})</p>
+            <p className={styles.mine}><span className={styles.caption}>내 거래처</span> {info.myPartners[0]?.partnerNm} · {PARTNER_TYPE_NM[info.myPartners[0]?.partnerTypeCd]}</p>
           )}
           <label className={styles.field}>
             <span className={styles.between}>배송 내용 <span>{len(text)}/{TEXT_MAX}</span></span>
@@ -309,10 +350,27 @@ function RequestDesk({ companyId }) {
           <div className={styles.help}>
             <p className={styles.helpTitle}>이렇게 써 주세요</p>
             <p className={styles.helpLine}>출발 &gt; 도착 &gt; 봉투 수량 &gt; 종류 #메모</p>
-            <p className={styles.helpLine}><b>배송</b> 동대문A&gt;강남슈즈&gt;대2 중1&gt;신발</p>
+            {!buyer && <p className={styles.helpLine}><b>배송</b> 1.동대문A&gt;강남슈즈&gt;대2 중1&gt;신발</p>}
+            {(buyer || manager) && <p className={styles.helpLine}><b>매입</b> 4.동대문A&gt;강남슈즈&gt;대2&gt;신발 — 구매점이 판매점에 요청</p>}
             <p className={styles.helpLine}><b>반품</b> 3.강남슈즈&gt;동대문A&gt;소1&gt;신발 #불량</p>
+            <p className={styles.helpLine}><b>조회</b> 5. 또는 조회 12/26 · <b>취소</b> 2.0015</p>
             <p className={styles.helpLine}>한 줄에 한 건, 줄바꿈은 Shift+Enter. 오늘 배송만 됩니다.</p>
           </div>
+        </Card>
+
+        <Card className={styles.block}>
+          <h2 className={styles.h2}>등록 조회</h2>
+          <div className={styles.inqForm}>
+            <label className={styles.field}><span>등록한 날짜</span>
+              <input type="date" className={styles.input} value={inqForm?.inquiryDt ?? ''} max={info.today} onChange={(e) => setInqForm((p) => ({ ...p, inquiryDt: e.target.value }))} /></label>
+            <label className={styles.field}><span>유형</span>
+              <select className={styles.input} value={inqForm?.dlvTypeCd ?? ''} onChange={(e) => setInqForm((p) => ({ ...p, dlvTypeCd: e.target.value }))}>
+                <option value="">전체</option>
+                {Object.entries(TYPE_NM).map(([k, nm]) => <option key={k} value={k}>{nm}</option>)}
+              </select></label>
+            <Button size="sm" variant="secondary" onClick={search} disabled={!inqForm?.inquiryDt}>조회</Button>
+          </div>
+          {inqErr && <p className={styles.error} role="alert">{inqErr}</p>}
         </Card>
 
         <Card className={styles.block}>
@@ -332,6 +390,14 @@ function RequestDesk({ companyId }) {
       </div>
 
       <div className={styles.right}>
+        {waiting.length > 0 && (
+          <Card className={styles.block}>
+            <h2 className={styles.h2}>확인할 매입 요청 {waiting.length}건</h2>
+            <p className={styles.caption}>구매점이 요청했습니다. 판매점이 확인해야 배송사가 접수합니다.</p>
+            <RequestRows companyId={companyId} rows={waiting} action="확인하기" />
+          </Card>
+        )}
+        {inquiry && <InquiryCard companyId={companyId} d={inquiry} manager={manager} onClose={() => setInquiry(null)} />}
         {info.lateYn === 'Y' && <p className={styles.band} role="status">접수 마감 시각({info.company.cutoffTm})이 지났습니다. 오늘 요청으로 받고 &quot;마감 후 요청&quot;으로 표시합니다.</p>}
         {done.length > 0 && <div className={styles.done} role="status">{done.map((t) => <p key={t}>{t}</p>)}</div>}
         {cancels.map((c, i) => <CancelNote key={`${c.slipDispNo}-${i}`} companyId={companyId} card={c} onClose={() => setCancels((prev) => prev.filter((x) => x !== c))} />)}
@@ -339,7 +405,7 @@ function RequestDesk({ companyId }) {
           <RequestCard key={c.key} c={c} info={info} disabled={c.busy || allBusy} onPatch={(n) => patch(c.key, n)} onValue={(n) => patchV(c, n)}
             onRegister={() => registerOne(c)} onDrop={() => drop(c)} />
         ))}
-        {!cards.length && !cancels.length && !done.length && (
+        {!cards.length && !cancels.length && !done.length && !inquiry && !waiting.length && (
           <Card className={styles.empty}>
             <p className={styles.emptyTitle}>확인할 요청이 없습니다</p>
             <p className={styles.caption}>왼쪽에 배송 내용을 쓰거나 &quot;직접 입력&quot;을 누르면 여기서 확인하고 등록합니다.</p>
@@ -356,6 +422,46 @@ function RequestDesk({ companyId }) {
   );
 }
 
+/** 요청 줄 목록 — 확인할 매입, 조회 결과 */
+function RequestRows({ companyId, rows, action }) {
+  return (
+    <ul className={styles.recent}>
+      {rows.map((r) => {
+        const to = `${DLV_REQUEST_DTL_PATH}?companyId=${companyId}&dlvReqId=${r.dlvReqId}`;
+        return (
+          <li key={r.dlvReqId} className={styles.reqRow}>
+            <div className={styles.reqMain}>
+              <div className={styles.recentHead}>{action ? <b>{r.slipDispNo}</b> : <Link className={styles.link} to={to}>{r.slipDispNo}</Link>}<TypeBadge cd={r.dlvTypeCd} /><StsChip cd={r.dlvStsCd} /></div>
+              <p className={styles.body}>{r.fromPartnerNm} → {r.toPartnerNm}</p>
+              <p className={styles.caption}>{r.reqUserDispNm ?? '-'} · {r.regDt.slice(11, 16)} 등록</p>
+            </div>
+            <BagBadges items={r.items} />
+            {action && <Link className={styles.rowAction} to={to}>{action}</Link>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** 조회 결과 (D-45) — 유형별 합계(취소 제외)와 목록 */
+function InquiryCard({ companyId, d, manager, onClose }) {
+  return (
+    <section className={styles.card} aria-label="조회 결과">
+      <header className={styles.cardHead}>
+        <h2 className={styles.h2}>{d.inquiryDt.slice(5).replace('-', '월 ')}일 등록 내역</h2>
+        <span className={styles.caption}>{manager ? '업체 전체' : '내 거래처'}{d.dlvTypeCd ? ` · ${TYPE_NM[d.dlvTypeCd]}` : ''}</span>
+        <button type="button" className={styles.iconButton} aria-label="조회 결과 닫기" onClick={onClose}><IconX size={18} aria-hidden="true" /></button>
+      </header>
+      <div className={styles.sums}>
+        {d.sums.filter((s) => !d.dlvTypeCd || s.dlvTypeCd === d.dlvTypeCd).map((s) => <span key={s.dlvTypeCd}>{TYPE_NM[s.dlvTypeCd]} <b>{s.reqCnt}</b>건 · 봉투 <b>{s.bagQty}</b></span>)}
+      </div>
+      {d.list.length ? <RequestRows companyId={companyId} rows={d.list} /> : <p className={styles.caption}>이날 등록한 요청이 없습니다.</p>}
+      {d.list.length === 200 && <p className={styles.caption}>최근 200건까지만 보여 줍니다. 유형을 골라 좁혀 주세요.</p>}
+    </section>
+  );
+}
+
 function RequestCard({ c, info, disabled, onPatch, onValue, onRegister, onDrop }) {
   const { v } = c;
   const types = sideTypes(v.dlvTypeCd);
@@ -367,7 +473,7 @@ function RequestCard({ c, info, disabled, onPatch, onValue, onRegister, onDrop }
     return (
       <div className={styles.field}>
         <label className={styles.field}>
-          <span>{label} ({PARTNER_TYPE_NM[typeCd]})</span>
+          <span>{label} · {PARTNER_TYPE_NM[typeCd]}</span>
           <select className={`${styles.input} ${v[key] ? '' : styles.need}`} value={v[key]} disabled={disabled || !!c.org} onChange={(e) => onValue({ [key]: e.target.value })}>
             <option value="">고르세요</option>
             {opts.map((p) => <option key={p.partnerId} value={p.partnerId}>{p.partnerNm}</option>)}
@@ -392,11 +498,16 @@ function RequestCard({ c, info, disabled, onPatch, onValue, onRegister, onDrop }
       </header>
       {c.rawLine && <p className={styles.raw}>“{c.rawLine}”</p>}
       {c.org && <p className={styles.caption}>{c.org.slipDispNo} 배송의 반품입니다. 돌려보낼 봉투 수량을 확인해 주세요.</p>}
+      {c.swapped && <p className={styles.caption}>유형에 맞게 출발과 도착을 바꿔 두었습니다. 맞는지 확인해 주세요.</p>}
       {c.timeIgnored && <p className={styles.caption}>입력한 날짜·시간은 쓰지 않고 오늘 배송으로 등록합니다.</p>}
       <div className={styles.seg} role="group" aria-label="유형">
-        {['DELIVERY', 'RETURN'].map((t) => (
+        {typesOf(info).map((t) => (
           <button type="button" key={t} aria-pressed={v.dlvTypeCd === t} className={v.dlvTypeCd === t ? styles.segOn : ''} disabled={disabled || !!c.org}
-            onClick={() => { if (t !== v.dlvTypeCd) onValue({ dlvTypeCd: t, fromPartnerId: v.toPartnerId, toPartnerId: v.fromPartnerId }); }}>{TYPE_NM[t]}</button>
+            onClick={() => {
+              if (t === v.dlvTypeCd) return;
+              const flip = (t === 'RETURN') !== (v.dlvTypeCd === 'RETURN'); // 배송과 매입은 방향이 같습니다
+              onValue({ dlvTypeCd: t, ...(flip ? { fromPartnerId: v.toPartnerId, toPartnerId: v.fromPartnerId } : {}) });
+            }}>{TYPE_NM[t]}</button>
         ))}
       </div>
       <div className={styles.twoCol}>
@@ -443,7 +554,7 @@ function RequestCard({ c, info, disabled, onPatch, onValue, onRegister, onDrop }
             <label key={d.dlvReqId} className={styles.dupRow}>
               <input type="radio" name={`dup-${c.key}`} disabled={disabled} checked={c.dupAction === 'SAME' && c.dupTarget === d.dlvReqId}
                 onChange={() => onPatch({ dupAction: 'SAME', dupTarget: d.dlvReqId })} />
-              <span>같은 건 <b>{d.slipDispNo}</b></span><BagBadges items={d.items} /><StsChip cd={d.dlvStsCd} />
+              <span>같은 건 <b>{d.slipDispNo}</b></span><TypeBadge cd={d.dlvTypeCd} /><BagBadges items={d.items} /><StsChip cd={d.dlvStsCd} />
               <span className={styles.caption}>{d.reqSideNm ?? '-'} · {d.reqUserDispNm ?? '-'} · {d.regDt?.slice(11, 16)}</span>
             </label>
           ))}

@@ -1,6 +1,8 @@
 # 07. 파일 관리 · 15일 보관 정책
 
 > 설계서 v1.0 · 2026-12-20 · 목차: [README.md](README.md) · 요구사항 R-4.2 · 결정 D-03, D-07
+>
+> **2026-12-27 변경(D-47)**: `TB_DLV_FILE`(배송 사진)은 R2 대신 **로컬 저장소** `C:\GongGanDaWon_Storage\shipping\{COMPANY_ID}\{배송일자 YYYYMMDD}\{임의 이름}.jpg`에 둡니다. 아래 표의 R2 키·Presigned URL·수명 주기 내용은 `TB_COMM_FILE`에만 해당합니다. 올릴 때 서버가 1,600px JPEG로 바꾸고 촬영 정보를 지우며(HEIC 불가), 볼 때도 서버가 권한과 보관 기간을 확인한 뒤 전달합니다. 만료 처리는 `batch/fileExpireBatch.js`(매시)가 하고, 파일 백업은 운영자가 준비합니다.
 
 ## 1. 테이블 구성 (D-03)
 
@@ -31,7 +33,7 @@
 | 테이블 | 키 형식 | 예 |
 |---|---|---|
 | `TB_COMM_FILE` | `comm/{REF_TYPE}/{REF_ID}/{FILE_ID}.{ext}` | `comm/TASK/T000000012/C00000000031.jpg` |
-| `TB_DLV_FILE` | `dlv/{COMPANY_ID}/{YYYYMMDD}/{DLV_FILE_ID}.{ext}` | `dlv/B000000003/20261220/E00000000101.jpg` |
+| `TB_DLV_FILE` | (R2 미사용, D-47) `shipping\{COMPANY_ID}\{YYYYMMDD}\{임의 이름}.jpg` | `shipping\B000000003\20261227\…jpg` |
 
 - 기존 규칙(`task/{TASK_ID}/{FILE_ID}.{ext}`)은 `TB_TASK_FILE` 삭제와 함께 폐지했습니다(2026-12-20).
 - 접두사(`comm/`, `dlv/`)별로 R2 수명 주기 규칙을 걸 수 있게 나눕니다.
@@ -44,7 +46,7 @@
 | ② 만료 배치 | `EXPIRE_DT <= NOW()`인 `ACTIVE` 행을 `EXPIRED`로 변경하고 R2 객체 삭제 → `PURGE_DT` 기록 | 매시 정각 (`backend/src/batch/fileExpireBatch.js`, 공통 인프라) |
 | ③ R2 수명 주기 규칙 | `comm/` 접두사 객체를 **16일** 후 자동 삭제 (배치 실패 대비 안전망, 15일 + 1일 여유) | R2 설정 |
 
-- `dlv/` 접두사는 업체마다 보관 기간이 달라 R2 규칙은 **최대치 91일**로 두고, 실제 만료는 배치가 처리합니다.
+- (폐지, D-47) `dlv/` 접두사는 업체마다 보관 기간이 달라 R2 규칙은 **최대치 91일**로 두고, 실제 만료는 배치가 처리합니다.
 - 업로드 직후 Presigned GET은 유효 10분입니다. 만료 직전에 받은 URL도 10분 안에만 유효하므로 만료 후 노출 시간은 최대 10분입니다.
 
 ## 5. 화면 표시
@@ -75,4 +77,4 @@
 |---|---|---|
 | 허용 형식 | 이미지 `jpg·jpeg·png·webp·heic`, 문서 `pdf·xlsx·docx·pptx·hwp·txt` | 이미지만 `jpg·jpeg·png·webp·heic` |
 | 크기 | 파일당 20MB, 1회 10개 | 파일당 10MB, 1회 5개 (기사 앱에서 자동 압축) |
-| 발급 | Presigned PUT 10분 | Presigned PUT 10분 |
+| 발급 | Presigned PUT 10분 | 확인 요청과 함께 서버로 전송 (D-47) |

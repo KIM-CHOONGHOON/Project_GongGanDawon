@@ -5,9 +5,13 @@ import { http } from './http.js';
 const BASE = '/api/web/dawon/dlv/wrk/reg/060100';
 const forCompany = (companyId) => ({ headers: { 'X-Company-Id': companyId } });
 
-/** 3.2 수거·배송 확인 — { actionCd: PICKUP|DELIVER, items[{ dlvReqId, versionNo }], memo } → { results[], okCnt } */
-export function postConfirm(companyId, body) {
-  return http.post(`${BASE}/confirm`, body, forCompany(companyId));
+/** 3.2 수거·배송 확인 — { actionCd: PICKUP|DELIVER, items[{ dlvReqId, versionNo }], memo }, 사진이 있으면 multipart(D-47) → { results[], okCnt, photoCnt } */
+export function postConfirm(companyId, body, photos = []) {
+  if (!photos.length) return http.post(`${BASE}/confirm`, body, forCompany(companyId));
+  const form = new FormData();
+  form.append('data', JSON.stringify(body));
+  for (const p of photos) form.append('photos', p, p.name);
+  return http.post(`${BASE}/confirm`, form, forCompany(companyId));
 }
 
 /** 3.3 확인 되돌리기 (5분 이내) → { dlvReqId, slipDispNo, dlvStsCd } */

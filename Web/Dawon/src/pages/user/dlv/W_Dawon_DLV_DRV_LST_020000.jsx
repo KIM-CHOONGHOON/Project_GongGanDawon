@@ -17,11 +17,13 @@ const NOT_ACTIVE = {
   PENDING: '승인 대기 중인 업체입니다. 승인되면 기사를 등록할 수 있습니다.',
   SUSPENDED: '정지된 업체입니다. 기사 관리를 쓸 수 없습니다.',
 };
+const ROLE_NM = { OWNER: '사장', MANAGER: '관리자', DRIVER: '기사' };
 const FILTERS = [['Y', '활동'], ['N', '해제'], ['', '전체']];
 
 function stateOf(d) {
   if (d.joinStsCd === 'REQUESTED') return { nm: '수락 대기', cls: styles.wait, off: true };
   if (d.joinStsCd === 'REJECTED') return { nm: '거절', cls: styles.rejected, off: true };
+  if (d.driveYn !== 'Y') return { nm: '배송 안 함', cls: styles.wait, off: true }; // 배송을 맡지 않는 사장·관리자 (D-46)
   return d.activeYn === 'Y' ? { nm: '활동', cls: styles.active, off: false } : { nm: '해제', cls: styles.wait, off: true };
 }
 
@@ -158,7 +160,7 @@ export default function W_Dawon_DLV_DRV_LST_020000() {
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>이름</th><th>휴대전화</th><th>차량번호</th><th>상태</th>
+                    <th>이름</th><th>역할</th><th>담당 권역</th><th>휴대전화</th><th>차량번호</th><th>상태</th>
                     <th className={styles.num}>배정</th><th className={styles.num}>수거</th><th className={styles.num}>완료</th><th>진행률</th><th>합류일</th>
                   </tr>
                 </thead>
@@ -168,6 +170,8 @@ export default function W_Dawon_DLV_DRV_LST_020000() {
                     return (
                       <tr key={d.userId} className={st.off ? styles.rowOff : ''}>
                         <td><button type="button" className={styles.rowButton} onClick={() => openPanel(d.userId)}>{d.userNm}</button></td>
+                        <td>{ROLE_NM[d.companyRoleCd]}</td>
+                        <td>{d.zoneNms || '-'}</td>
                         <td className={styles.muted}>{d.mobileNoMasked || '-'}</td>
                         <td>{d.vehicleNo || '-'}</td>
                         <td><span className={`${styles.chip} ${st.cls}`}>{st.nm}</span></td>
@@ -183,7 +187,7 @@ export default function W_Dawon_DLV_DRV_LST_020000() {
               </table>
             </Card>
           )}
-          <p className={styles.caption}>배정은 그날 맡은 전체 건수, 수거는 수거를 마친 건수(배송 완료 포함)입니다. 취소된 배송은 빼고 셉니다.</p>
+          <p className={styles.caption}>사장·관리자도 이름을 눌러 &quot;배송 담당&quot;을 켜면 배차받을 수 있습니다. 배정은 그날 맡은 전체 건수, 수거는 수거를 마친 건수(배송 완료 포함)입니다. 취소된 배송은 빼고 셉니다.</p>
           <Outlet context={{ companyId, onClose: closePanel, onDone: (text) => { closePanel(); setDone(text); load(); } }} />
         </>
       )}

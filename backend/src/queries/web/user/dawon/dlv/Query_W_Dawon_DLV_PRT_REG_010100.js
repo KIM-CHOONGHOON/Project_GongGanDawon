@@ -82,6 +82,7 @@ export const Query_W_Dawon_DLV_PRT_REG_010100_000005 = `
   UPDATE TB_DLV_PARTNER
      SET LAT             = IF(ADDR = ?, LAT, NULL),
          LNG             = IF(ADDR = ?, LNG, NULL),
+         GEO_TRY_DT      = IF(LAT IS NULL, NULL, GEO_TRY_DT), -- 저장하면 좌표를 다시 찾습니다 (D-48)
          PARTNER_TYPE_CD = ?,
          PARTNER_NM      = ?,
          BIZ_REG_NO      = ?,
@@ -263,7 +264,7 @@ export const Query_W_Dawon_DLV_PRT_REG_010100_000021 = `
     FROM TB_DLV_REQ
    WHERE COMPANY_ID = ?
      AND (FROM_PARTNER_ID = ? OR TO_PARTNER_ID = ?)
-     AND DLV_STS_CD IN ('REQUESTED', 'ACCEPTED', 'ASSIGNED', 'PICKED_UP')
+     AND DLV_STS_CD IN ('WAIT_SELLER', 'REQUESTED', 'ACCEPTED', 'ASSIGNED', 'PICKED_UP')
      AND DEL_YN = 'N'`;
 
 /** 다른 거래처의 이름·별칭 (겹침 경고용, 사용 중) — companyId, partnerId(제외) */

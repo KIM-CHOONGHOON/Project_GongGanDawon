@@ -120,7 +120,7 @@ export const Query_W_Dawon_DLV_CMP_REG_570000_000007 = `
 export const Query_W_Dawon_DLV_CMP_REG_570000_000008 = `
   SELECT (SELECT COUNT(*) FROM TB_DLV_REQ R
            WHERE R.COMPANY_ID = C.COMPANY_ID AND R.DEL_YN = 'N'
-             AND R.DLV_STS_CD IN ('REQUESTED', 'ACCEPTED', 'ASSIGNED', 'PICKED_UP')) AS openReqCnt,
+             AND R.DLV_STS_CD IN ('WAIT_SELLER', 'REQUESTED', 'ACCEPTED', 'ASSIGNED', 'PICKED_UP')) AS openReqCnt,
          IF(EXISTS (SELECT 1 FROM TB_DLV_COMPANY_MBR M
                      WHERE M.COMPANY_ID = C.COMPANY_ID AND M.USER_ID = ?
                        AND M.JOIN_STS_CD IN ('ACCEPTED', 'REQUESTED')), 'Y', 'N') AS selfYn

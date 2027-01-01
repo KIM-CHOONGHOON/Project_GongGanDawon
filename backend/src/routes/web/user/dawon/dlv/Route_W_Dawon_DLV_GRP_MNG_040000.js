@@ -4,6 +4,7 @@
 import { Router } from 'express';
 import { AppError, CODE, ok } from '../../../../../common/response.js';
 import { requireAuth, requireCompanyRole, requirePgmAuth } from '../../../../../common/auth.js';
+import { rateLimit } from '../../../../../common/rateLimit.js';
 import * as service from '../../../../../services/web/user/dawon/dlv/Service_W_Dawon_DLV_GRP_MNG_040000.js';
 
 const PGM_ID = 'W_Dawon_DLV_GRP_MNG_040000';
@@ -96,4 +97,10 @@ router.put('/dispatch', manager, async (req, res) => {
     auth: req.auth, company: req.company, dlvGroupId: idOf(b.dlvGroupId, GROUP_RE, '묶음'), versionNo: versionOf(b.versionNo),
     driverUserId: idOf(b.driverUserId, /^\d{15}$/, '기사'),
   }));
+});
+
+/** 3.8 POST /noti — 배송 정보 다시 보내기 (D-49) */
+router.post('/noti', manager, rateLimit({ name: 'dlv-noti', limit: 20, windowMs: 10 * 60 * 1000, message: '알림을 너무 자주 보냈습니다. 10분 뒤 다시 시도해 주세요.' }), async (req, res) => {
+  const dlvGroupId = idOf(req.body?.dlvGroupId, GROUP_RE, '묶음');
+  return ok(res, await service.resendNoti({ auth: req.auth, company: req.company, dlvGroupId }));
 });

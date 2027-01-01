@@ -26,7 +26,7 @@ import EmptyState from '../../../components/common/EmptyState.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { emitWithAck, getSocket, useSocketStatus } from '../../../socket/socketClient.js';
 import { getDlvCards, getDlvInfo, getMessages, getRoom, putLeave, putNick, putRead, putRoomName } from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
-import { CancelModal, DlvCard, DlvTab, KeywordPanel } from './W_Dawon_CHT_ROM_DTL_020000.Dlv.jsx';
+import { CancelModal, DlvCard, InquiryCard, DlvTab, KeywordPanel } from './W_Dawon_CHT_ROM_DTL_020000.Dlv.jsx';
 import styles from './W_Dawon_CHT_ROM_DTL_020000.module.css';
 
 const LIST_PATH = '/web/dawon/cht/rom/lst/010000';
@@ -75,6 +75,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   const [dlvInfo, setDlvInfo] = useState(null);
   const [dlvVer, setDlvVer] = useState(0);
   const [cards, setCards] = useState([]);
+  const [inquiry, setInquiry] = useState(null); // 약속어 조회 결과 (D-45)
   const [kwOpen, setKwOpen] = useState(false);
   const [cancelPreset, setCancelPreset] = useState(null); // null 이면 닫힘
   const [inputMode, setInputMode] = useState('TALK'); // D-34: TALK 대화 / ORDER 주문
@@ -151,6 +152,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
   useEffect(() => {
     setDlvInfo(null);
     setCards([]);
+    setInquiry(null);
     setPanelTab('MEMBER');
     setCancelPreset(null);
     setKwOpen(false);
@@ -285,6 +287,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
       if (p.roomId !== roomId) return;
       showToast('주문으로 읽지 못했습니다. 출발>도착>대1>신발 형식으로 보내 주세요.');
     };
+    const onInquiry = (p) => { if (p.roomId === roomId) setInquiry(p); };
     const onDlvChanged = (p) => {
       if (p.roomId !== roomId) return;
       if (p.reasonCd === 'COMPANY') loadDlv();
@@ -296,6 +299,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
     s.on('dlv:changed', onDlvChanged);
     s.on('room:renamed', onRenamed);
     s.on('dlv:parse-failed', onParseFailed);
+    s.on('dlv:inquiry', onInquiry);
     s.on('message:read', onRead);
     s.on('member:updated', onMemberUpdated);
     s.on('room:member-left', onMemberLeft);
@@ -307,6 +311,7 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
       s.off('dlv:changed', onDlvChanged);
       s.off('room:renamed', onRenamed);
       s.off('dlv:parse-failed', onParseFailed);
+      s.off('dlv:inquiry', onInquiry);
       s.off('message:read', onRead);
       s.off('member:updated', onMemberUpdated);
       s.off('room:member-left', onMemberLeft);
@@ -531,8 +536,9 @@ export default function W_Dawon_CHT_ROM_DTL_020000() {
           </button>
         )}
 
-        {cards.length > 0 && (
+        {(cards.length > 0 || inquiry) && (
           <div className={styles.cardTray} aria-label="확인 카드">
+            {inquiry && <InquiryCard d={inquiry} companyId={dlvInfo?.company?.companyId ?? ''} onClose={() => setInquiry(null)} />}
             {cards.map((c) => (
               <DlvCard key={c.parseLogId ?? c.localKey} card={c} roomId={roomId} dlvInfo={dlvInfo} onClosed={closeCard} onToast={showToast}
                 onOpenCancel={(preset) => setCancelPreset(preset)} />

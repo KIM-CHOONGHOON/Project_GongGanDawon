@@ -3,6 +3,7 @@
 // 확인 카드(보낸 사람·업체 관리자에게만), 배송 탭, 요약어 관리(슬라이드 패널), 3개월 취소 조회(모달).
 // 자동 등록하지 않습니다 — 사용자가 카드에서 "요청 등록"을 눌러야 등록됩니다(D-06).
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { IconArrowBackUp, IconArrowRight, IconPackage, IconSearch, IconTrash, IconX } from '@tabler/icons-react';
 import Button from '../../../components/common/Button.jsx';
 import Modal from '../../../components/common/Modal.jsx';
@@ -12,12 +13,14 @@ import {
   getAliases, getCancelSearch, getDlvDetail, getDlvList, getKeywords, postAlias, postDlv, postKeyword,
   putAliasDelete, putDlvCancel, putDlvCompany, putDlvReject, putKeywordDelete,
 } from '../../../api/W_Dawon_CHT_ROM_DTL_020000.api.js';
+import { DLV_REQUEST_DTL_PATH } from '../../../router/paths.js';
 import styles from './W_Dawon_CHT_ROM_DTL_020000.Dlv.module.css';
 
 export const BAG_NM = { L: '대', M: '중', S: '소' };
 export const PRODUCT_NM = { CLOTHES: '의류', WOMEN: '여성의류', MEN: '남성의류', KIDS: '아동복', SHOES: '신발', BAG: '가방', ACC: '잡화', ETC: '기타' };
 const PRODUCTS = Object.keys(PRODUCT_NM);
 const STS = {
+  WAIT_SELLER: { nm: '판매점 확인 대기', cls: 'stsWait' },
   REQUESTED: { nm: '요청', cls: 'stsRequested' },
   ACCEPTED: { nm: '접수', cls: 'stsAccepted' },
   ASSIGNED: { nm: '배차', cls: 'stsAssigned' },
@@ -25,17 +28,17 @@ const STS = {
   DELIVERED: { nm: '배송 완료', cls: 'stsDelivered' },
   CANCELED: { nm: '취소', cls: 'stsCanceled' },
 };
-const TYPE_NM = { DELIVERY: '배송', RETURN: '반품' };
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
 const KEYWORD_TYPE_NM = { SIZE: '크기', PRODUCT: '종류', ACTION: '동작', TIME: '시간' };
 const MAP_VALUE_NM = {
-  ...BAG_NM, ...PRODUCT_NM, DELIVERY: '배송', RETURN: '반품', CANCEL: '취소', IMMEDIATE: '즉시', '+1D': '내일', '+2D': '모레', '+3D': '3일 뒤',
+  ...BAG_NM, ...PRODUCT_NM, DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품', CANCEL: '취소', INQUIRY: '조회', IMMEDIATE: '즉시', '+1D': '내일', '+2D': '모레', '+3D': '3일 뒤',
 };
 const NOT_CANCELABLE = { DELIVERED: '배송 완료 · 취소 불가', CANCELED: '이미 취소됨', PICKED_UP: '수거됨 · 관리자만 취소', PAST_DATE: '지난 날짜 · 취소 불가' };
 const REASON_MIN = 10;
 const REASON_MAX = 500;
 const len = (s) => [...(s ?? '')].length;
 // 요청한 쪽 (D-34) — 카드 머리에 '소매점 주문'처럼 보여 줍니다
-const SIDE_TITLE = { DELIVERY: { RETAIL: '소매점 주문', WHOLESALE: '도매점 배송', COMPANY: '배송업체 등록' }, RETURN: { RETAIL: '소매점 반품', WHOLESALE: '도매점 반품 회수', COMPANY: '배송업체 등록' } };
+const SIDE_TITLE = { DELIVERY: { RETAIL: '소매점 주문', WHOLESALE: '도매점 배송', COMPANY: '배송업체 등록' }, PURCHASE: { RETAIL: '구매점 매입', WHOLESALE: '판매점 배송', COMPANY: '배송업체 등록' }, RETURN: { RETAIL: '소매점 반품', WHOLESALE: '도매점 반품 회수', COMPANY: '배송업체 등록' } };
 
 /** 봉투 배지 [대 2][중 1] */
 /** 사업자등록증·직원 확인이 빠진 참여자 (D-34 보완) — 모두 갖춰야 배송을 요청할 수 있습니다 */
@@ -69,7 +72,36 @@ function StsChip({ cd }) {
 function TypeBadge({ cd }) {
   if (cd === 'RETURN') return <span className={styles.typeBadge}><IconArrowBackUp size={12} aria-hidden="true" /> 반품</span>;
   if (cd === 'CANCEL') return <span className={`${styles.typeBadge} ${styles.typeCancel}`}><IconX size={12} aria-hidden="true" /> 취소</span>;
-  return <span className={styles.typeBadge}><IconArrowRight size={12} aria-hidden="true" /> 배송</span>;
+  return <span className={styles.typeBadge}><IconArrowRight size={12} aria-hidden="true" /> {TYPE_NM[cd] ?? '배송'}</span>;
+}
+
+/** 조회 결과 (D-45) — 물어본 사람에게만 보이고 닫으면 사라집니다 */
+export function InquiryCard({ d, companyId, onClose }) {
+  return (
+    <section className={styles.card} aria-label="조회 결과">
+      <header className={styles.cardHead}>
+        <strong className={styles.cardTitle}>{d.inquiryDt.slice(5).replace('-', '월 ')}일 등록 내역{d.dlvTypeCd ? ` · ${TYPE_NM[d.dlvTypeCd]}` : ''}</strong>
+        <span className={styles.cardFrom}>나에게만 보임</span>
+      </header>
+      {d.rangeErrorYn === 'Y' && <p className={styles.err}>조회는 오늘부터 3개월 전까지 할 수 있습니다.</p>}
+      {d.rangeErrorYn !== 'Y' && !d.list.length && <p className={styles.muted}>이날 등록한 요청이 없습니다.</p>}
+      {d.list.length > 0 && (
+        <ul className={`${styles.reqList} ${styles.inqList}`}>
+          {d.list.map((r) => (
+            <li key={r.dlvReqId} className={styles.req}>
+              <div className={styles.reqTop}>
+                <Link className={styles.slipLink} to={`${DLV_REQUEST_DTL_PATH}?companyId=${companyId}&dlvReqId=${r.dlvReqId}`}>{r.slipDispNo}</Link>
+                <TypeBadge cd={r.dlvTypeCd} /><StsChip cd={r.dlvStsCd} />
+              </div>
+              <p className={styles.route}>{r.fromPartnerNm} <IconArrowRight size={12} aria-hidden="true" /> {r.toPartnerNm}</p>
+              <BagBadges items={r.items} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <footer className={styles.cardFoot}><Button size="sm" variant="secondary" onClick={onClose}>닫기</Button></footer>
+    </section>
+  );
 }
 
 // =====================================================================
@@ -110,7 +142,7 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
     products: card.products?.length ? card.products : ['ETC'],
     memo: card.memo ?? '',
   }));
-  const [editing, setEditing] = useState((card.missingFields ?? []).length > 0 || (card.warnings ?? []).some((w) => w !== 'TIME_IGNORED') || card.manual);
+  const [editing, setEditing] = useState((card.missingFields ?? []).length > 0 || (card.warnings ?? []).some((w) => !['TIME_IGNORED', 'SWAPPED'].includes(w)) || card.manual);
   const [learn, setLearn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -122,8 +154,9 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
   useEffect(() => { setDups(card.duplicates ?? []); }, [card.duplicates]);
   const dupReady = !dups.length || (dupAction === 'SAME' && dupTarget) || (dupAction === 'ADD' && len(dupReason.trim()) >= 2);
 
-  const fromType = v.dlvTypeCd === 'DELIVERY' ? 'WHOLESALE' : 'RETAIL';
-  const toType = v.dlvTypeCd === 'DELIVERY' ? 'RETAIL' : 'WHOLESALE';
+  const isReturn = v.dlvTypeCd === 'RETURN';
+  const fromType = isReturn ? 'RETAIL' : 'WHOLESALE';
+  const toType = isReturn ? 'WHOLESALE' : 'RETAIL';
   const nameOf = (id) => partners.find((p) => p.partnerId === id)?.partnerNm ?? '';
   // 출발·도착 회원 (D-34 보완) — 카드가 찾은 회원, 아니면 그 거래처 참여자가 한 명일 때 그 회원
   const memberOf = (partnerId, side) => {
@@ -141,7 +174,7 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
     items: !items.length || items.some((i) => !Number.isInteger(i.qty) || i.qty > 999),
   };
   const ready = !Object.values(missing).some(Boolean) && v.fromPartnerId !== v.toPartnerId;
-  const retailNm = nameOf(v.dlvTypeCd === 'DELIVERY' ? v.toPartnerId : v.fromPartnerId);
+  const retailNm = nameOf(isReturn ? v.fromPartnerId : v.toPartnerId);
   const set = (patch) => setV((prev) => ({ ...prev, ...patch }));
 
   const register = async () => {
@@ -162,7 +195,7 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
         dupReason: dups.length && dupAction === 'ADD' ? dupReason.trim() : undefined,
       });
       if (d.sameYn === 'Y') onToast(`${d.slipDispNo} 요청과 같은 건으로 확인했습니다. 새로 등록하지 않았습니다.`);
-      else onToast(`${d.slipDispNo} ${TYPE_NM[v.dlvTypeCd]} 요청을 등록했습니다.${d.lateYn === 'Y' ? ' (마감 후 요청)' : ''}`);
+      else onToast(`${d.slipDispNo} ${TYPE_NM[d.dlvTypeCd ?? v.dlvTypeCd]} 요청을 등록했습니다.${d.lateYn === 'Y' ? ' (마감 후 요청)' : ''}${d.dlvStsCd === 'WAIT_SELLER' ? ' 판매점이 확인하면 배송사가 접수합니다.' : ''}`);
       onClosed(card.parseLogId ?? card.localKey);
     } catch (e) {
       if (e.data?.parseStsCd || e.detailCd === 'CARD_DONE') onClosed(card.parseLogId);
@@ -220,9 +253,9 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
       ) : (
         <div className={styles.edit}>
           <div className={styles.seg} role="group" aria-label="유형">
-            {['DELIVERY', 'RETURN'].map((t) => (
+            {['DELIVERY', 'PURCHASE', 'RETURN'].map((t) => (
               <button type="button" key={t} disabled={!!card.orgDlvReqId} className={v.dlvTypeCd === t ? styles.segOn : ''}
-                onClick={() => set({ dlvTypeCd: t, fromPartnerId: v.toPartnerId, toPartnerId: v.fromPartnerId })}>{TYPE_NM[t]}</button>
+                onClick={() => set({ dlvTypeCd: t, ...((t === 'RETURN') !== isReturn ? { fromPartnerId: v.toPartnerId, toPartnerId: v.fromPartnerId } : {}) })}>{TYPE_NM[t]}</button>
             ))}
           </div>
           <div className={styles.twoCol}>
@@ -270,12 +303,13 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
         </div>
       )}
       {(card.warnings ?? []).includes('DIRECTION') && editing && (
-        <p className={styles.needText}>배송은 도매점 → 소매점, 반품은 소매점 → 도매점입니다. 출발·도착을 확인해 주세요.</p>
+        <p className={styles.needText}>배송·매입은 판매점(도매점) → 구매점(소매점), 반품은 그 반대입니다. 출발·도착을 확인해 주세요.</p>
       )}
       {(card.warnings ?? []).includes('MEMBER_BIZ_MISSING') && <BizMissing members={card.missingMembers ?? dlvInfo?.missingMembers} />}
       {ready && (!fromMember || !toMember) && (
         <p className={styles.needText}>출발·도착은 이 대화방 참여자(사업자 회원)의 거래처여야 합니다. 대화방 별명으로 입력해 주세요.</p>
       )}
+      {(card.warnings ?? []).includes('SWAPPED') && <p className={styles.muted}>유형에 맞게 출발과 도착을 바꿔 두었습니다. 맞는지 확인해 주세요.</p>}
       {(card.warnings ?? []).includes('TIME_IGNORED') && (
         <p className={styles.muted}>입력한 날짜·시간은 쓰지 않고 오늘 배송으로 등록합니다.</p>
       )}
@@ -289,6 +323,7 @@ function CreateCard({ card, roomId, dlvInfo, onClosed, onToast }) {
                   <input type="radio" name={`dup-${card.parseLogId ?? card.localKey}`} checked={dupAction === 'SAME' && dupTarget === d.dlvReqId}
                     onChange={() => { setDupAction('SAME'); setDupTarget(d.dlvReqId); }} />
                   <span className={styles.slip}>{d.slipDispNo}</span>
+                  <TypeBadge cd={d.dlvTypeCd} />
                   <BagBadges items={d.items} />
                   <StsChip cd={d.dlvStsCd} />
                   <span className={styles.muted}>{d.reqSideNm ?? '-'} · {d.reqUserDispNm ?? '-'} · {d.regDt?.slice(11, 16)}</span>
@@ -428,8 +463,8 @@ export function DlvTab({ roomId, dlvInfo, ver, closed, onChanged, onOpenKeywords
     if (view === 'ALL') return [{ key: 'ALL', nm: null, rows: list }];
     const by = new Map();
     for (const r of list) {
-      const key = view === 'RETAIL' ? r.retailPartnerId : r.dlvTypeCd === 'DELIVERY' ? r.fromPartnerId : r.toPartnerId;
-      const nm = view === 'RETAIL' ? r.retailPartnerNm : r.dlvTypeCd === 'DELIVERY' ? r.fromPartnerNm : r.toPartnerNm;
+      const key = view === 'RETAIL' ? r.retailPartnerId : r.dlvTypeCd !== 'RETURN' ? r.fromPartnerId : r.toPartnerId;
+      const nm = view === 'RETAIL' ? r.retailPartnerNm : r.dlvTypeCd !== 'RETURN' ? r.fromPartnerNm : r.toPartnerNm;
       if (!by.has(key)) by.set(key, { key, nm, rows: [] });
       by.get(key).rows.push(r);
     }
@@ -475,6 +510,8 @@ export function DlvTab({ roomId, dlvInfo, ver, closed, onChanged, onOpenKeywords
               <li><b>1</b> 배송 · <code>1.동대문A&gt;강남슈즈&gt;대1중1&gt;여성,신발</code></li>
               <li><b>2</b> 취소 · <code>2.0015</code> 또는 <code>2.1225-0015</code></li>
               <li><b>3</b> 반품 · <code>3.강남슈즈&gt;동대문A&gt;소2 #사이즈 교환</code></li>
+              <li><b>4</b> 매입 · <code>4.동대문A&gt;강남슈즈&gt;대2&gt;신발</code> (구매점 → 판매점 요청)</li>
+              <li><b>5</b> 조회 · <code>5.</code> 또는 <code>조회 12/26</code></li>
             </ul>
             <p className={styles.muted}>보내면 확인 카드가 뜹니다. "요청 등록"을 눌러야 등록됩니다.</p>
           </div>
@@ -505,7 +542,7 @@ export function DlvTab({ roomId, dlvInfo, ver, closed, onChanged, onOpenKeywords
                 {g.rows.map((r) => (
                   <li key={r.dlvReqId} className={styles.req}>
                     <div className={styles.reqTop}>
-                      <span className={styles.slip}>{r.slipDispNo}</span>
+                      <Link className={styles.slipLink} to={`${DLV_REQUEST_DTL_PATH}?companyId=${dlvInfo.company.companyId}&dlvReqId=${r.dlvReqId}`}>{r.slipDispNo}</Link>
                       <TypeBadge cd={r.dlvTypeCd} />
                       {r.dlvModeCd === 'RESERVED' && <span className={styles.muted}>예약 {r.hopeDt?.slice(11, 16)}</span>}
                       <StsChip cd={r.dlvStsCd} />

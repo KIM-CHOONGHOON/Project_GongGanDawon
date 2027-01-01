@@ -1,23 +1,24 @@
 // W_Dawon_DLV_WRK_LST_060000 — 기사 배차 목록 (WEB 일반 사용자, 2026-12-26, D-42)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_DLV_WRK_LST_060000 (기사 배차 목록).md
-// 기사가 오늘 맡은 요청을 갈 곳(수거는 출발지, 배송은 도착지)별로 보고 골라서 확인합니다. 사장·관리자는 기사를 골라 보기만 합니다.
+// 기사가 오늘 맡은 요청을 갈 곳(수거는 출발지, 배송은 도착지)별로 보고 골라서 확인합니다. 사장·관리자는 직원을 골라 보고, 본인이 맡은 배송은 직접 확인합니다(D-46).
+// "배송 알림 받기"를 켜면 배차·변경·취소를 이 기기의 푸시로 받습니다(D-49, public/sw.js).
 // 확인 모달(W_Dawon_DLV_WRK_REG_060100)은 라우터가 Outlet 으로 띄우고, 고른 요청은 라우터 state 로 넘깁니다.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
-import { IconArrowBackUp, IconArrowRight, IconMapPin, IconPhone } from '@tabler/icons-react';
+import { IconArrowBackUp, IconArrowRight, IconBell, IconBellOff, IconMapPin, IconPhone, IconPhoto } from '@tabler/icons-react';
 import Card from '../../../components/common/Card.jsx';
 import Button from '../../../components/common/Button.jsx';
 import EmptyState from '../../../components/common/EmptyState.jsx';
 import { useAuth } from '../../../router/useAuth.js';
 import { DLV_GROUP_PATH, DLV_REQUEST_DTL_PATH, DLV_WORK_PATH, DLV_WORK_REG_PATH, INVITE_INBOX_PATH, LOGIN_PATH } from '../../../router/paths.js';
-import { getCompanies, getWorks } from '../../../api/W_Dawon_DLV_WRK_LST_060000.api.js';
+import { getCompanies, getPush, getWorks, putPush } from '../../../api/W_Dawon_DLV_WRK_LST_060000.api.js';
 import styles from './W_Dawon_DLV_WRK_LST_060000.module.css';
 
 const REFRESH_MS = 30000;
 const ROLE_NM = { OWNER: '사장', MANAGER: '관리자', DRIVER: '기사' };
 const BAG_NM = { L: '대', M: '중', S: '소' };
 const PRODUCT_NM = { CLOTHES: '의류', WOMEN: '여성의류', MEN: '남성의류', KIDS: '아동복', SHOES: '신발', BAG: '가방', ACC: '잡화', ETC: '기타' };
-const TYPE_NM = { DELIVERY: '배송', RETURN: '반품' };
+const TYPE_NM = { DELIVERY: '배송', PURCHASE: '매입', RETURN: '반품' };
 // 단계: 상태, 갈 곳(from 출발지 / to 도착지)
 const STEPS = {
   PICKUP: { nm: '수거할 곳', sts: 'ASSIGNED', side: 'from', action: '수거 확인', none: '수거할 배송이 없습니다.' },
@@ -30,6 +31,63 @@ const bagText = (rows) => {
   for (const r of rows) for (const i of r.items) sum[i.bagSizeCd] += i.qty;
   return Object.entries(sum).filter(([, n]) => n).map(([k, n]) => `${BAG_NM[k]} ${n}`).join(' · ');
 };
+
+const pushSupported = () => window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const keyBytes = (b64) => Uint8Array.from(atob(b64.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
+
+/** 이 기기의 배송 알림(푸시) 켜기·끄기 — 서버에 푸시 키가 없으면 보이지 않습니다 */
+function PushToggle() {
+  const [info, setInfo] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let dead = false;
+    (async () => {
+      try {
+        const d = await getPush();
+        let { pushYn } = d;
+        // 서버에는 켜져 있어도 브라우저 쪽 구독이 끊겼으면 꺼짐으로 보여 다시 켜게 합니다
+        if (pushYn === 'Y') {
+          const reg = pushSupported() ? await navigator.serviceWorker.getRegistration() : null;
+          if (!(await reg?.pushManager.getSubscription())) pushYn = 'N';
+        }
+        if (!dead) setInfo({ ...d, pushYn });
+      } catch { /* 알림 상태를 몰라도 배차 목록은 쓸 수 있습니다 */ }
+    })();
+    return () => { dead = true; };
+  }, []);
+  if (!info?.publicKey) return null;
+  if (!pushSupported()) return <span className={styles.caption}>이 브라우저는 배송 알림을 받을 수 없습니다. 문자나 화면으로 확인해 주세요.</span>;
+  const on = info.pushYn === 'Y';
+  const toggle = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      if (on) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        await (await reg?.pushManager.getSubscription())?.unsubscribe();
+        setInfo({ ...info, ...(await putPush(null)) });
+      } else {
+        if ((await Notification.requestPermission()) !== 'granted') throw new Error('브라우저에서 알림을 허용해 주세요.');
+        await navigator.serviceWorker.register('/sw.js');
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(info.publicKey) });
+        setInfo({ ...info, ...(await putPush(sub.toJSON())) });
+      }
+    } catch (e) {
+      setError(e.name === 'AbortError' ? '브라우저의 푸시 서비스에 연결하지 못했습니다.' : e.message || '알림 설정을 바꾸지 못했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const Icon = on ? IconBell : IconBellOff;
+  return (
+    <span className={styles.inline}>
+      {error && <span className={styles.pushError} role="alert">{error}</span>}
+      <Button size="sm" variant="secondary" aria-pressed={on} onClick={toggle} disabled={busy}><Icon size={16} aria-hidden="true" /> {busy ? '설정 중…' : on ? '배송 알림 켜짐' : '배송 알림 받기'}</Button>
+    </span>
+  );
+}
 
 export default function W_Dawon_DLV_WRK_LST_060000() {
   const { ready, isLoggedIn } = useAuth();
@@ -80,6 +138,7 @@ export default function W_Dawon_DLV_WRK_LST_060000() {
           {companies.length === 1 && <p className={styles.caption}>{company.companyNm} · {ROLE_NM[company.companyRoleCd]}</p>}
         </div>
         <div className={styles.inline}>
+          <PushToggle />
           {companies.length > 1 && (
             <select className={styles.input} aria-label="배송업체 선택" value={company.companyId} onChange={(e) => navigate(`${DLV_WORK_PATH}?companyId=${e.target.value}`)}>
               {companies.map((c) => <option key={c.companyId} value={c.companyId}>{c.companyNm} ({ROLE_NM[c.companyRoleCd]})</option>)}
@@ -158,9 +217,9 @@ function WorkBoard({ companyId }) {
       <div className={styles.toolbar}>
         <input type="date" aria-label="배송일자" className={styles.input} value={data.dlvDt} onChange={(e) => { if (e.target.value) change({ dlvDt: e.target.value === data.today ? '' : e.target.value }); }} />
         {cond.dlvDt && <Button size="sm" variant="secondary" onClick={() => change({ dlvDt: '' })}>오늘</Button>}
-        {!canConfirm && data.drivers.length > 0 && (
-          <select className={styles.input} aria-label="기사 선택" value={data.driverUserId ?? ''} onChange={(e) => change({ driverUserId: e.target.value })}>
-            {data.drivers.map((d) => <option key={d.userId} value={d.userId}>{d.userNm} 기사</option>)}
+        {data.drivers.length > 0 && (
+          <select className={styles.input} aria-label="직원 선택" value={data.driverUserId ?? ''} onChange={(e) => change({ driverUserId: e.target.value })}>
+            {data.drivers.map((d) => <option key={d.userId} value={d.userId}>{d.userNm}</option>)}
           </select>
         )}
         <span className={styles.caption}>수거 {pickedUp}/{total} · 배송 완료 {rowsOf('DONE').length}/{total}</span>
@@ -216,6 +275,7 @@ function WorkBoard({ companyId }) {
                     <span className={styles.bags}>{r.items.map((i) => <span key={i.bagSizeCd} className={styles.bag}>{BAG_NM[i.bagSizeCd]} <b>{i.qty}</b></span>)}</span>
                     <span className={styles.caption}>{r.products.map((x) => PRODUCT_NM[x] ?? x).join('·')}</span>
                     {r.groupNm && <span className={styles.caption}>{r.groupNm}</span>}
+                    {r.photoCnt > 0 && <span className={styles.caption}><IconPhoto size={14} aria-hidden="true" /> 사진 {r.photoCnt}</span>}
                     {r.undoLogId && (
                       <Button size="sm" variant="text" onClick={() => openConfirm({ undo: { dlvStsLogId: r.undoLogId, slipDispNo: r.slipDispNo, dlvStsCd: r.dlvStsCd } })}>되돌리기</Button>
                     )}
@@ -226,7 +286,7 @@ function WorkBoard({ companyId }) {
           </Card>
         );
       })}
-      {!rows.length && <EmptyState symbol="noTalk" title={total ? S.none : !canConfirm && !data.drivers.length ? '활동 중인 기사가 없습니다.' : '배차된 배송이 없습니다.'} />}
+      {!rows.length && <EmptyState symbol="noTalk" title={total ? S.none : !canConfirm && !data.drivers.length ? '배송을 맡을 직원이 없습니다.' : '배차된 배송이 없습니다.'} />}
 
       {chosen.length > 0 && (
         <div className={styles.actionBar}>

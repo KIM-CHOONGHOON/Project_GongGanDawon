@@ -47,7 +47,7 @@
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000001` | 요청 상세 (거래처·묶음·기사, 품목·종류, 원 배송 전표) |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000002` | (폐지 2026-12-26, `_000001`에 합침) 품목 목록 |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000003` | 상태 이력 목록 |
-| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000004` | (보류 2026-12-26, R2 연결 뒤) 증빙 파일 목록 (만료 상태 포함) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000004` | 증빙 사진 목록 (만료 표시 포함) |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000005` | 내 거래처 확인 (수락·활동 소속 또는 직원 확인된 사업자 회원) |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000006` | 요청 잠금 조회 (거래처 방 포함, FOR UPDATE) |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000007` | 요청 취소 (CANCELED, 버전 증가) |
@@ -64,6 +64,9 @@
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000018` | 묶음 상태 갱신 (취소 뒤 마감·편성 중) |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000019` | 거래처 방 참여자별 안 읽은 수 (room:updated 발신용) |
 | Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000020` | 거래처 방에서 보일 내 이름 |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000021` | 매입 요청 판매점 확인 (요청 또는 자동 접수로, 버전 증가) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000022` | 상태 이력 등록 (판매점 확인) |
+| Query | `Query_W_Dawon_DLV_REQ_DTL_030200_000023` | 증빙 사진 한 장 (보관 기간 확인) |
 
 ## 3. 입출력 스펙
 
@@ -132,6 +135,20 @@
 - **화면**: 슬라이드 패널 대신 한 장짜리 화면(역할마다 들어오는 곳이 달라서). 주소 `?companyId=&dlvReqId=`, "돌아가기"는 보던 화면으로
 - 증빙 사진 목록은 R2 연결 뒤. 대화방 배송 탭의 취소는 그대로 유지
 
+### 3.5 개발 확정 사항 (D-45·D-47·D-49, 2026-12-27)
+
+**이 절이 앞 절의 내용보다 우선합니다.**
+
+| API | 내용 |
+|---|---|
+| `PUT /confirm` | 신규. 매입 요청 판매점 확인(`dlvReqId`·`versionNo`). 판매점 또는 업체 사장·관리자(대신 확인), 오늘 이후 요청만(`NOT_SELLER`). 이미 처리됐으면 `DONE`. 요청자 알림과 거래처 방 메시지를 남김 |
+| `GET /file?dlvReqId=&dlvFileId=` | 신규. 증빙 사진. 이 요청을 볼 수 있는 사람만, 보관 기간이 지나면 `4040 FILE_EXPIRED` |
+| `GET /` | `files[]`·`canConfirmYn`·`sellerYn` 추가 |
+
+- **거절**은 취소(`/cancel`, 사유 필수)로 처리. 화면에는 "확인"·"거절" 버튼으로 표시
+- 배차 뒤 취소하면 맡은 직원에게 푸시(못 받으면 문자)로 바로 전달
+- 만료된 사진은 자리표시자로 보이고 열리지 않음
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -150,6 +167,7 @@
 | `TB_CHAT_ROOM` | UPDATE |  |
 | `TB_DLV_REQ_PRODUCT` | SELECT | 요청 단위 종류 (F-13) |
 | `TB_DLV_COMPANY`·`TB_CHAT_ROOM_MBR` | SELECT | 업체 역할·상태, 거래처 방 알림용 (D-43) |
+| `TB_DLV_FILE`·`TB_DLV_NOTI_LOG` | SELECT, INSERT | 증빙 사진(D-47), 취소 전달 이력 — 공통 `dlvNotifier.js` (D-49) |
 
 ## 5. 소켓 이벤트 / R2 처리
 
@@ -180,3 +198,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_DLV_REQ_DTL_030200` → `W_MeerKat_DLV_REQ_DTL_030200` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `meerkat` 추가, 화면 파일 `Web/MeerKat/src/pages/`, 서버 파일 `backend/src/…/meerkat/`, 문서 위치 `docs/Web/MeerKat/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품·공간톡 통합(D-29): 옛 ID `W_MeerKat_DLV_REQ_DTL_030200` → `W_Dawon_DLV_REQ_DTL_030200` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), URL `/meerkat/` → `/dawon/`, 문서 폴더 `docs/Web/Dawon/`, 미어캣 표기 → 공간톡·공간톡 심볼 | Claude Code |
 | 2026-12-26 | 수정 | D-43 확정·FE·BE 개발 완료: 역할별 상세·취소·반품 연결, 한 장짜리 화면, Query `_000015`~`_000020` 신규. 증빙 사진은 R2 연결 뒤로 보류 | Claude Code |
+| 2026-12-27 | 수정 | D-45·D-47·D-49 확정·FE·BE 개발 완료: 매입 판매점 확인·거절, 증빙 사진 보기, 배차 뒤 취소 알림 전달. Query `_000004` 구현, `_000021`~`_000023` 신규 | Claude Code |

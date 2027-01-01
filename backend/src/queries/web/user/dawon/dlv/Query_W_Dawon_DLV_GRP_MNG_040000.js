@@ -19,7 +19,7 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000001 = `
      AND G.DEL_YN = 'N'
    ORDER BY G.SORT_ORD, G.DLV_GROUP_ID`;
 
-/** 그날의 요청 — 취소 제외, 묶음에 없는 것(미배정) 포함 (COMPANY_ID, DLV_DT) */
+/** 그날의 요청 — 분배 기준(B)은 물건을 최종으로 받는 도착 거래처(D-48). 취소·판매점 확인 전 매입 제외, 묶음에 없는 것(미배정) 포함 (COMPANY_ID, DLV_DT) */
 export const Query_W_Dawon_DLV_GRP_MNG_040000_000002 = `
   SELECT R.DLV_REQ_ID    AS dlvReqId,
          R.SLIP_NO       AS slipNo,
@@ -31,6 +31,8 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000002 = `
          R.VERSION_NO    AS versionNo,
          B.PARTNER_ID    AS basePartnerId,
          B.PARTNER_NM    AS basePartnerNm,
+         B.LAT           AS lat,
+         B.LNG           AS lng,
          Z.ZONE_ID       AS zoneId,
          Z.ZONE_NM       AS zoneNm,
          Z.SORT_ORD      AS zoneSortOrd,
@@ -41,13 +43,13 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000002 = `
          (SELECT GROUP_CONCAT(X.PRODUCT_TYPE_CD ORDER BY X.SORT_ORD SEPARATOR ',')
             FROM TB_DLV_REQ_PRODUCT X WHERE X.DLV_REQ_ID = R.DLV_REQ_ID) AS productsTxt
     FROM TB_DLV_REQ R
-    JOIN TB_DLV_PARTNER B ON B.PARTNER_ID = R.GROUP_BASE_PARTNER_ID
+    JOIN TB_DLV_PARTNER B ON B.PARTNER_ID = R.TO_PARTNER_ID
     JOIN TB_DLV_PARTNER F ON F.PARTNER_ID = R.FROM_PARTNER_ID
     JOIN TB_DLV_PARTNER T ON T.PARTNER_ID = R.TO_PARTNER_ID
     LEFT JOIN TB_DLV_ZONE Z ON Z.ZONE_ID = B.ZONE_ID AND Z.USE_YN = 'Y'
    WHERE R.COMPANY_ID = ?
      AND R.DLV_DT = ?
-     AND R.DLV_STS_CD <> 'CANCELED'
+     AND R.DLV_STS_CD NOT IN ('CANCELED', 'WAIT_SELLER')
      AND R.DEL_YN = 'N'
    ORDER BY B.PARTNER_NM, B.PARTNER_ID, R.SLIP_NO`;
 
@@ -56,6 +58,8 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000004 = `
   SELECT M.USER_ID    AS userId,
          U.USER_NM    AS userNm,
          M.VEHICLE_NO AS vehicleNo,
+         M.COMPANY_ROLE_CD AS companyRoleCd,
+         (SELECT GROUP_CONCAT(X.ZONE_ID) FROM TB_DLV_ZONE_MBR X WHERE X.COMPANY_ID = M.COMPANY_ID AND X.USER_ID = M.USER_ID) AS zoneIdsTxt,
          (SELECT COUNT(*) FROM TB_DLV_REQ R
            WHERE R.COMPANY_ID = M.COMPANY_ID
              AND R.DLV_DT = ?
@@ -65,14 +69,15 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000004 = `
     FROM TB_DLV_COMPANY_MBR M
     JOIN TB_USER U ON U.USER_ID = M.USER_ID AND U.DEL_YN = 'N'
    WHERE M.COMPANY_ID = ?
-     AND M.COMPANY_ROLE_CD = 'DRIVER'
+     AND (M.COMPANY_ROLE_CD = 'DRIVER' OR M.DRIVE_YN = 'Y') -- 배송 담당인 사장·관리자 포함 (D-46)
      AND M.ACTIVE_YN = 'Y'
      AND M.JOIN_STS_CD = 'ACCEPTED'
    ORDER BY U.USER_NM, M.USER_ID`;
 
 /** 업체 설정 잠금 — 같은 업체의 묶음 변경을 한 줄로 세웁니다 (COMPANY_ID) */
 export const Query_W_Dawon_DLV_GRP_MNG_040000_000005 = `
-  SELECT GROUP_MAX_BAG AS groupMaxBag
+  SELECT GROUP_MAX_BAG AS groupMaxBag,
+         GROUP_RADIUS_M AS groupRadiusM
     FROM TB_DLV_COMPANY
    WHERE COMPANY_ID = ?
      FOR UPDATE`;
@@ -131,7 +136,8 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000011 = `
          DLV_STS_CD            AS dlvStsCd,
          DLV_GROUP_ID          AS dlvGroupId,
          DRIVER_USER_ID        AS driverUserId,
-         GROUP_BASE_PARTNER_ID AS basePartnerId,
+         TO_PARTNER_ID         AS basePartnerId,
+         TOTAL_BAG_QTY         AS totalBagQty,
          ROOM_ID               AS roomId,
          VERSION_NO            AS versionNo
     FROM TB_DLV_REQ
@@ -189,6 +195,7 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000021 = `
          DLV_DT         AS dlvDt,
          DLV_STS_CD     AS dlvStsCd,
          DRIVER_USER_ID AS driverUserId,
+         TOTAL_BAG_QTY  AS totalBagQty,
          ROOM_ID        AS roomId
     FROM TB_DLV_REQ
    WHERE DLV_GROUP_ID = ?
@@ -206,7 +213,7 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000022 = `
     JOIN TB_USER U ON U.USER_ID = M.USER_ID AND U.DEL_YN = 'N'
    WHERE M.COMPANY_ID = ?
      AND M.USER_ID = ?
-     AND M.COMPANY_ROLE_CD = 'DRIVER'
+     AND (M.COMPANY_ROLE_CD = 'DRIVER' OR M.DRIVE_YN = 'Y')
      AND M.ACTIVE_YN = 'Y'
      AND M.JOIN_STS_CD = 'ACCEPTED'
      FOR UPDATE`;
@@ -228,15 +235,48 @@ export const Query_W_Dawon_DLV_GRP_MNG_040000_000023 = `
 
 /** 업체 묶음 봉투 상한 조회 — 화면 표시용 (COMPANY_ID) */
 export const Query_W_Dawon_DLV_GRP_MNG_040000_000024 = `
-  SELECT GROUP_MAX_BAG AS groupMaxBag
+  SELECT GROUP_MAX_BAG AS groupMaxBag,
+         GROUP_RADIUS_M AS groupRadiusM
     FROM TB_DLV_COMPANY
    WHERE COMPANY_ID = ?`;
 
 /** 사용 중인 권역 — 새 묶음 만들 때 고르기 (COMPANY_ID) */
 export const Query_W_Dawon_DLV_GRP_MNG_040000_000025 = `
   SELECT ZONE_ID AS zoneId,
-         ZONE_NM AS zoneNm
+         ZONE_NM AS zoneNm,
+         SORT_ORD AS sortOrd,
+         CENTER_LAT AS lat,
+         CENTER_LNG AS lng,
+         RADIUS_M AS radiusM
     FROM TB_DLV_ZONE
    WHERE COMPANY_ID = ?
      AND USE_YN = 'Y'
    ORDER BY SORT_ORD, ZONE_NM, ZONE_ID`;
+
+/** 묶음별 마지막 알림 전달 결과 (COMPANY_ID, DLV_DT) — D-49 */
+export const Query_W_Dawon_DLV_GRP_MNG_040000_000026 = `
+  SELECT L.DLV_GROUP_ID   AS dlvGroupId,
+         L.CHANNEL_CD     AS channelCd,
+         L.SEND_STS_CD    AS sendStsCd,
+         L.FAIL_REASON_CD AS failReasonCd,
+         L.REG_DT         AS regDt
+    FROM TB_DLV_NOTI_LOG L
+    JOIN (SELECT MAX(X.NOTI_LOG_ID) AS id
+            FROM TB_DLV_NOTI_LOG X
+            JOIN TB_DLV_GROUP G ON G.DLV_GROUP_ID = X.DLV_GROUP_ID AND G.DRIVER_USER_ID = X.RCV_USER_ID
+           WHERE G.COMPANY_ID = ?
+             AND G.DLV_DT = ?
+             AND G.DEL_YN = 'N'
+           GROUP BY X.DLV_GROUP_ID) T ON T.id = L.NOTI_LOG_ID`;
+
+/** 알림을 다시 보낼 묶음 (DLV_GROUP_ID, COMPANY_ID) — D-49 */
+export const Query_W_Dawon_DLV_GRP_MNG_040000_000027 = `
+  SELECT G.GROUP_NM       AS groupNm,
+         G.DRIVER_USER_ID AS driverUserId,
+         G.GROUP_STS_CD   AS groupStsCd,
+         (SELECT COUNT(*) FROM TB_DLV_REQ R WHERE R.DLV_GROUP_ID = G.DLV_GROUP_ID AND R.DLV_STS_CD IN ('ASSIGNED', 'PICKED_UP') AND R.DEL_YN = 'N') AS reqCnt,
+         (SELECT COALESCE(SUM(R.TOTAL_BAG_QTY), 0) FROM TB_DLV_REQ R WHERE R.DLV_GROUP_ID = G.DLV_GROUP_ID AND R.DLV_STS_CD IN ('ASSIGNED', 'PICKED_UP') AND R.DEL_YN = 'N') AS bagQty
+    FROM TB_DLV_GROUP G
+   WHERE G.DLV_GROUP_ID = ?
+     AND G.COMPANY_ID = ?
+     AND G.DEL_YN = 'N'`;

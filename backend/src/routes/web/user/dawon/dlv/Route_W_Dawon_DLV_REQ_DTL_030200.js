@@ -38,3 +38,19 @@ router.put('/cancel', async (req, res) => {
   if (memo && ([...memo].length < 2 || [...memo].length > 200)) throw bad('회수 메모는 2~200자로 입력해 주세요.');
   return ok(res, await service.cancel({ auth: req.auth, companyId: companyIdOf(req), dlvReqId: reqIdOf(b.dlvReqId), versionNo: b.versionNo, cancelReason: reason, recoverMemo: memo || null }));
 });
+
+/** 3.5 PUT /confirm — 매입 요청 판매점 확인 (D-45) */
+router.put('/confirm', async (req, res) => {
+  const b = req.body ?? {};
+  if (!Number.isInteger(b.versionNo) || b.versionNo < 1) throw bad('버전 값이 올바르지 않습니다.');
+  return ok(res, await service.confirmPurchase({ auth: req.auth, companyId: companyIdOf(req), dlvReqId: reqIdOf(b.dlvReqId), versionNo: b.versionNo }));
+});
+
+/** 3.6 GET /file — 증빙 사진 (D-47) */
+router.get('/file', async (req, res, next) => {
+  const { dlvFileId } = req.query;
+  if (typeof dlvFileId !== 'string' || !/^E\d{11}$/.test(dlvFileId)) throw bad('사진을 골라 주세요.');
+  const file = await service.getFile({ auth: req.auth, companyId: companyIdOf(req), dlvReqId: reqIdOf(req.query.dlvReqId), dlvFileId });
+  res.set({ 'Cache-Control': 'private, no-store', 'Content-Type': file.contentType, 'X-Content-Type-Options': 'nosniff' });
+  return res.sendFile(file.absPath, (err) => { if (err && !res.headersSent) next(err); });
+});

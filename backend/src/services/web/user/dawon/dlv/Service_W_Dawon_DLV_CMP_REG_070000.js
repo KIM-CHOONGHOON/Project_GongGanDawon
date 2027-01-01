@@ -3,12 +3,13 @@
 // 자기 Query 파일만 호출합니다. 변경은 트랜잭션, 소켓 발신은 커밋 뒤에 합니다.
 // - 개설은 공간다원 직원이 확인(VERIFIED)한 배송사(CARRIER) 회원만, 사업자등록번호는 회원 정보에서 가져옵니다(입력받지 않음).
 // - 구성원 변경은 사장·관리자만 대상(기사는 기사 메뉴). 활동을 해제하면 업체 공지방에서도 나가게 합니다.
-// - 권역 좌표는 지오코딩 어댑터(common/geo)가 없어 비워 두고 주소만 저장합니다.
+// - 권역 주소를 저장하면 batch/geoFillBatch.js 가 좌표를 채웁니다(좌표 서비스 키가 없으면 주소만, D-48).
 import { query, withTransaction, withTransactionRetry } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import { maskEncrypted, mobileHash, normalizeMobile } from '../../../../../common/crypto.js';
 import { emitToRoom, emitToUser, removeUserFromRoom } from '../../../../../socket/socketServer.js';
+import { kickGeoFill } from '../../../../../batch/geoFillBatch.js';
 import * as Q from '../../../../../queries/web/user/dawon/dlv/Query_W_Dawon_DLV_CMP_REG_070000.js';
 
 const ROLE_NM = { OWNER: '사장', MANAGER: '관리자', DRIVER: '기사' };
@@ -98,7 +99,7 @@ export async function updateSetting({ auth, company, input: v }) {
   const opt = (k) => v[k] ?? null;
   const upd = await query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000006, [
     opt('companyNm'), has('telNo'), opt('telNo'), has('addr'), opt('addr'), opt('cutoffTm'), opt('autoAcceptYn'),
-    opt('groupRadiusM'), opt('groupMaxBag'), opt('fileRetentionDays'), opt('parseLlmYn'), auth.userId, company.companyId,
+    opt('groupRadiusM'), opt('groupMaxBag'), opt('fileRetentionDays'), opt('parseLlmYn'), opt('smsNotiYn'), opt('smsDayLimit'), auth.userId, company.companyId,
   ]);
   if (!upd.affectedRows) throw new AppError(CODE.NOT_FOUND, '배송업체를 찾을 수 없습니다.');
   const [row] = await query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000002, [company.companyId]);
@@ -191,7 +192,11 @@ export async function updateMember({ auth, company, userId, companyRoleCd, activ
     const notify = (title, cn, linkPgmId) => addNotice(tx, { userId, title, cn, linkPgmId, refId: company.companyId, by: me });
 
     if (activeYn === 'N') {
+      const [{ openAssignCnt }] = await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000026, [company.companyId, userId]);
+      if (Number(openAssignCnt)) throw new AppError(CODE.CONFLICT, `맡은 배송이 ${openAssignCnt}건 남아 해제할 수 없습니다. 배정을 먼저 바꿔 주세요.`, { detailCd: 'OPEN_ASSIGN' });
       await write(cur.companyRoleCd, 'N', 'ACCEPTED');
+      await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000027, [company.companyId, userId]);
+      await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000028, [me, company.companyId, userId]);
       // 업체 공지방과 이 업체의 거래처 방에서 함께 퇴장 (D-35·D-38)
       const partnerRooms = await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000025, [userId, userId, company.companyId]);
       const text = `${cur.userNm}님이 업체 구성원에서 제외되었습니다.`;
@@ -236,6 +241,7 @@ export async function addZone({ auth, company, input: v }) {
     await tx.query(Q.Query_W_Dawon_DLV_CMP_REG_070000_000012, [id, company.companyId, v.zoneNm, v.centerAddr, v.radiusM, v.sortOrd, auth.userId, auth.userId]);
     return id;
   });
+  kickGeoFill();
   return { zoneId };
 }
 
@@ -245,6 +251,7 @@ export async function updateZone({ auth, company, zoneId, input: v }) {
     v.centerAddr, v.centerAddr, v.zoneNm, v.centerAddr, v.radiusM, v.sortOrd, auth.userId, company.companyId, zoneId,
   ]);
   if (!upd.affectedRows) throw new AppError(CODE.NOT_FOUND, '사용 중인 권역이 아닙니다.');
+  kickGeoFill();
   return { zoneId };
 }
 
