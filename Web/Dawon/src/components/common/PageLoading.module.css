@@ -1,0 +1,2 @@
+.wrap { opacity: 0; animation: show 0.2s 0.4s forwards; }
+@keyframes show { to { opacity: 1; } }

@@ -92,6 +92,9 @@ function toAckError(err) {
   return { ok: false, error: CODE.SERVER_ERROR, reason: null, message: '서버 오류가 발생했습니다.' };
 }
 
+/** 서버를 끌 때 소켓 접속을 모두 끊음 — 화면은 서버가 다시 켜지면 스스로 다시 붙음 (D-69) */
+export const closeSocketServer = () => io?.close();
+
 /** HTTP 서버에 소켓 서버를 붙입니다 (server.js 에서 한 번) */
 export function initSocketServer(httpServer) {
   io = new Server(httpServer, {

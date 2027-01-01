@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import FriendLink from '../components/common/FriendLink.jsx';
 import NoticeBell from '../components/common/NoticeBell.jsx';
+import PageLoading from '../components/common/PageLoading.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
 import { CALENDAR_PATH, CHAT_PATH, HOME_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH, TERMS_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
@@ -86,7 +87,7 @@ export default function WebUserLayout({ children }) {
       </header>
 
       <main className={styles.main}>
-        {children ?? <Outlet />}
+        <PageLoading>{children ?? <Outlet />}</PageLoading>
       </main>
 
       <footer className={styles.footer} id="about">

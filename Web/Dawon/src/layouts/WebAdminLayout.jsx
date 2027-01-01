@@ -9,6 +9,7 @@ import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import FriendLink from '../components/common/FriendLink.jsx';
 import NoticeBell from '../components/common/NoticeBell.jsx';
+import PageLoading from '../components/common/PageLoading.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
 import { HOME_PATH, PROFILE_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import { findMenuByPath, visibleMenu } from './staffMenu.js';
@@ -128,7 +129,7 @@ export default function WebAdminLayout() {
         </header>
         <main className={styles.main}>
           <StaffSlotContext.Provider value={slots}>
-            <Outlet />
+            <PageLoading><Outlet /></PageLoading>
           </StaffSlotContext.Provider>
         </main>
       </div>

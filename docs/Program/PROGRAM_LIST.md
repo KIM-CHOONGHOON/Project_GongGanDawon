@@ -838,6 +838,7 @@
 |  | PUT | `/api/web/admin/dawon/sys/sym/mng/530000/image` | 이미지 교체 (multipart) |  |
 |  | PUT | `/api/web/admin/dawon/sys/sym/mng/530000/delete` | 심볼 삭제 |  |
 | (공통 인프라) | GET | `/api/common/dawon/symbol/{SYMBOL_CD}` | 심볼 공개 이미지 (모든 화면 `EmptyState`, `common/symbol.js`, 2026-12-25) | 공개 |
+| (공통 인프라) | GET | `/api/health` | 서버 상태 확인 (`app.js`, 2027-01-01, D-69) | 공개 |
 | (공통 인프라) | GET | `/api/common/dawon/platform/{PLATFORM_ID}/{logo\|qr}` | 플랫폼 로고·QR 공개 이미지 (`common/hom/platformImage.js`, 2027-01-01, D-65) | 공개 |
 
 - 소켓 이벤트: `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`), `notice:new`. 비밀값 원문은 `/keys/reveal` 응답에서만 반환하고 어떤 이벤트·로그에도 싣지 않습니다.

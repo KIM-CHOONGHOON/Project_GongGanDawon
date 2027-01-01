@@ -116,6 +116,8 @@ Project_GongGanDawon/
 ├─ App/                          # React App — 화면(FE)만 (폴더 생성 2026-12-21, 코드 예정)
 │  └─ Dawon/                     # 공간다원 App (공간톡 포함): src/pages/{대}/{FE_ID}.jsx, src/api, router, layouts(AppLayout), components/common, socket, styles
 └─ backend/                      # Node.js 서버 1개 — 모든 Router·Service·Query (폴더 생성 2026-12-21, 코드 예정)
+   ├─ test/                      # 단위 시험 (npm test)
+   ├─ test-int/                  # 통합 시험 (npm run test:int, 시험 DB를 만들었다 지움, 2027-01-01 D-69)
    └─ src/
       ├─ server.js · app.js       # 서버 시작 · Express 구성(Route_*.js 자동 등록)
       ├─ routes/app/dawon/{대}/Route_{BE_ID}.js
@@ -138,6 +140,7 @@ Project_GongGanDawon/
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  └─ ai/bizDocParser.js   # 사업자등록증 항목 추출 어댑터 (Claude API 구조화 출력, 회원 동의 시만, 2026-12-25 D-34)
+      ├─ common/security.js      # 보안 머리글, 운영 설정 점검 (2027-01-01 D-69)
       ├─ batch/fileExpireBatch.js # 파일 만료 배치 — 보관 15일이 지난 대화·업무 파일을 매시간 영구 삭제 (2027-01-01 D-63)
       ├─ batch/authCleanupBatch.js # 인증번호·로그인·비밀번호 이력·문자 요청·알림 기록 매일 자동 삭제 (2027-01-01 D-62)
       ├─ batch/siteKeyExpireBatch.js # 사이트 키 만료 알림·만료 처리 (매일)
@@ -292,6 +295,7 @@ Project_GongGanDawon/
 - 화면 권한(2026-12-21, D-24): 모든 Route는 자기 FE 화면 ID로 `requirePgmAuth(pgmId)`를 적용합니다(공개 `AUT`·`HOM` 홈·상세 제외). 판정은 회원별 예외 + 회원 구분 권한, **DENY 우선, 행이 없으면 차단**(`4030`). 업무 규칙(업체 역할·친구·소속 수락)은 Service가 그대로 확인합니다. 관리자 API는 `requireAdmin` + `USER_TYPE_CD='STAFF'`.
 - 메시지(2027-01-01, D-51): 새로 만드는 BE의 오류·안내 문구는 `common/message.js`(`msg`·`msgError`·`badInput`)로 `TB_MESSAGE_MASTER`에서 읽고, 메시지 코드를 `data.detailCd`로 내려 줍니다. 단위 시험은 `backend/test/*.test.js`, 실행 `npm test`. 문구는 `W_Dawon_SYS_MSG_MNG_550000`에서 고칩니다(D-60).
 - 공통 코드(2027-01-01, D-60): 새로 만드는 화면은 코드 이름을 직접 적지 않고 서버가 `common/code.js`(`codesOf`·`codeNamer`)로 읽어 내려 줍니다. 이름·순서는 `W_Dawon_SYS_COD_MNG_540000`에서 고치고, 항목 추가는 `EXT_YN='Y'`인 그룹만 됩니다. 코드값은 바꾸지 않습니다.
+- 상태 확인(2027-01-01, D-69): `GET /api/health` — 로그인 없이 부르며 DB까지 연결되면 200, 아니면 500. 통합 시험은 `npm run test:int`, 서버 보안 기준은 `docs/Design/15_COMMON_POLICY.md` §6.
 
 ## 8. 실시간(Socket.IO) 규약
 
@@ -394,6 +398,7 @@ Project_GongGanDawon/
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | 인증 |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare R2 |
 | `CORS_ORIGIN`, `PORT` | 서버 설정 |
+| `TRUST_PROXY` | 앞단 프록시가 다른 서버일 때 그 주소 (쉼표로 이은 IP·CIDR, 기본 `loopback`, 비밀 값 아님, D-69) |
 | `ANTHROPIC_API_KEY`, `BIZ_DOC_PARSER_MODEL` | 사업자등록증 AI 읽기 (기본 모델 `claude-opus-5-5`) |
 | `USER_DATA_ENC_KEY`, `USER_DATA_HASH_KEY`, `PWD_PEPPER` | 개인정보 암호화 키·검색 해시 키·비밀번호 페퍼 (운영은 KMS 보관 권장) |
 | `SMS_PROVIDER`(=`ALIGO`), `SMS_API_KEY`, `SMS_USER_ID`, `SMS_SENDER_NO` | 휴대전화 인증번호·앱 링크 문자 발송 (알리고 API 키·계정 ID·사전 등록 발신번호) |

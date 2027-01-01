@@ -3,73 +3,20 @@
 //   일반 사용자 : /web/dawon/{대}/{중}/{소}/{일련번호}       → WebUserLayout
 //   관리자      : /web/admin/dawon/{대}/{중}/{소}/{일련번호} → AdminGuard + WebAdminLayout
 // 화면(FE ID) 파일이 생기면 해당 경로의 element 를 그 화면 컴포넌트로 바꿉니다.
-import { createBrowserRouter, Navigate, useLocation, useSearchParams, useParams, useNavigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { createBrowserRouter, Navigate, Outlet, useLocation, useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import WebUserLayout from '../layouts/WebUserLayout.jsx';
-import WebAdminLayout from '../layouts/WebAdminLayout.jsx';
 import AdminGuard from './AdminGuard.jsx';
 import StaffGuard from './StaffGuard.jsx';
 import { findMenuByPath } from '../layouts/staffMenu.js';
+import RouteError from './RouteError.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
+import PageLoading from '../components/common/PageLoading.jsx';
 import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_010000.jsx';
-import W_Dawon_HOM_TRM_LST_040000 from '../pages/user/hom/W_Dawon_HOM_TRM_LST_040000.jsx';
-import W_Dawon_TSK_CAL_LST_040000 from '../pages/user/tsk/W_Dawon_TSK_CAL_LST_040000.jsx';
-import W_Dawon_TSK_STS_DSH_020000 from '../pages/user/tsk/W_Dawon_TSK_STS_DSH_020000.jsx';
-import W_Dawon_MBR_FRD_LST_030000 from '../pages/user/mbr/W_Dawon_MBR_FRD_LST_030000.jsx';
-import W_Dawon_MBR_FRD_REG_030100 from '../pages/user/mbr/W_Dawon_MBR_FRD_REG_030100.jsx';
-import W_Dawon_MBR_GRP_LST_010000 from '../pages/user/mbr/W_Dawon_MBR_GRP_LST_010000.jsx';
-import W_Dawon_MBR_GRP_REG_010100 from '../pages/user/mbr/W_Dawon_MBR_GRP_REG_010100.jsx';
-import W_Dawon_MBR_INV_REG_020000 from '../pages/user/mbr/W_Dawon_MBR_INV_REG_020000.jsx';
 import Button from '../components/common/Button.jsx';
-import TaskOverlay from './TaskOverlay.jsx';
-import W_Dawon_AUT_LGN_UPD_020100 from '../pages/user/aut/W_Dawon_AUT_LGN_UPD_020100.jsx';
-import W_Dawon_AUT_DEV_LST_030000 from '../pages/user/aut/W_Dawon_AUT_DEV_LST_030000.jsx';
 import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
 import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_020000.jsx';
-import W_Dawon_HOM_PLT_DTL_010100 from '../pages/user/hom/W_Dawon_HOM_PLT_DTL_010100.jsx';
-import W_Dawon_HOM_MYP_DSH_020000 from '../pages/user/hom/W_Dawon_HOM_MYP_DSH_020000.jsx';
-import W_Dawon_HOM_PLT_LST_510000 from '../pages/admin/hom/W_Dawon_HOM_PLT_LST_510000.jsx';
-import W_Dawon_HOM_PLT_DTL_510100 from '../pages/admin/hom/W_Dawon_HOM_PLT_DTL_510100.jsx';
-import W_Dawon_HOM_MYP_DSH_520000 from '../pages/admin/hom/W_Dawon_HOM_MYP_DSH_520000.jsx';
-import W_Dawon_HOM_STF_DSH_530000 from '../pages/admin/hom/W_Dawon_HOM_STF_DSH_530000.jsx';
-import W_Dawon_AUT_SGN_REG_510000 from '../pages/admin/aut/W_Dawon_AUT_SGN_REG_510000.jsx';
-import W_Dawon_AUT_LGN_DTL_520000 from '../pages/admin/aut/W_Dawon_AUT_LGN_DTL_520000.jsx';
-import W_Dawon_AUT_LGN_UPD_520100 from '../pages/admin/aut/W_Dawon_AUT_LGN_UPD_520100.jsx';
-import W_Dawon_AUT_DEV_LST_530000 from '../pages/admin/aut/W_Dawon_AUT_DEV_LST_530000.jsx';
-import W_Dawon_MBR_NTC_LST_550000 from '../pages/admin/mbr/W_Dawon_MBR_NTC_LST_550000.jsx';
-import W_Dawon_SYS_SIT_MNG_520000 from '../pages/admin/sys/W_Dawon_SYS_SIT_MNG_520000.jsx';
-import W_Dawon_HOM_TRM_LST_540000 from '../pages/admin/hom/W_Dawon_HOM_TRM_LST_540000.jsx';
-import W_Dawon_CHT_ROM_LST_510000 from '../pages/admin/cht/W_Dawon_CHT_ROM_LST_510000.jsx';
-import W_Dawon_CHT_ROM_REG_510100 from '../pages/admin/cht/W_Dawon_CHT_ROM_REG_510100.jsx';
-import W_Dawon_CHT_ROM_DTL_520000 from '../pages/admin/cht/W_Dawon_CHT_ROM_DTL_520000.jsx';
-import W_Dawon_TSK_SHR_REG_510000 from '../pages/admin/tsk/W_Dawon_TSK_SHR_REG_510000.jsx';
-import W_Dawon_TSK_STS_REG_510200 from '../pages/admin/tsk/W_Dawon_TSK_STS_REG_510200.jsx';
-import W_Dawon_TSK_STS_DSH_520000 from '../pages/admin/tsk/W_Dawon_TSK_STS_DSH_520000.jsx';
-import W_Dawon_TSK_TEM_REG_530000 from '../pages/admin/tsk/W_Dawon_TSK_TEM_REG_530000.jsx';
-import W_Dawon_TSK_CAL_LST_540000 from '../pages/admin/tsk/W_Dawon_TSK_CAL_LST_540000.jsx';
-import W_Dawon_MBR_INV_REG_520000 from '../pages/admin/mbr/W_Dawon_MBR_INV_REG_520000.jsx';
-import W_Dawon_MBR_INV_LST_520100 from '../pages/admin/mbr/W_Dawon_MBR_INV_LST_520100.jsx';
-import W_Dawon_MBR_FRD_LST_530000 from '../pages/admin/mbr/W_Dawon_MBR_FRD_LST_530000.jsx';
-import W_Dawon_MBR_FRD_REG_530100 from '../pages/admin/mbr/W_Dawon_MBR_FRD_REG_530100.jsx';
-import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
-import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
-import W_Dawon_MBR_PRF_UPD_040000 from '../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx';
-import W_Dawon_MBR_NTC_LST_050000 from '../pages/user/mbr/W_Dawon_MBR_NTC_LST_050000.jsx';
-import W_Dawon_CHT_ROM_LST_010000 from '../pages/user/cht/W_Dawon_CHT_ROM_LST_010000.jsx';
-import W_Dawon_CHT_ROM_REG_010100 from '../pages/user/cht/W_Dawon_CHT_ROM_REG_010100.jsx';
-import W_Dawon_CHT_ROM_DTL_020000 from '../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx';
 import { useAuth } from './useAuth.js';
-import W_Dawon_SYS_PGM_MNG_510000 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx';
-import W_Dawon_PRJ_INF_LST_010000 from '../pages/user/prj/W_Dawon_PRJ_INF_LST_010000.jsx';
-import W_Dawon_PRJ_INF_REG_010150 from '../pages/user/prj/W_Dawon_PRJ_INF_REG_010150.jsx';
-import W_Dawon_PRJ_AIP_WIZ_010100 from '../pages/user/prj/W_Dawon_PRJ_AIP_WIZ_010100.jsx';
-import W_Dawon_PRJ_AIP_APR_510100 from '../pages/admin/prj/W_Dawon_PRJ_AIP_APR_510100.jsx';
-import W_Dawon_SYS_PGM_MNG_510100 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx';
-import W_Dawon_SYS_SYM_MNG_530000 from '../pages/admin/sys/W_Dawon_SYS_SYM_MNG_530000.jsx';
-import W_Dawon_SYS_COD_MNG_540000 from '../pages/admin/sys/W_Dawon_SYS_COD_MNG_540000.jsx';
-import W_Dawon_SYS_MSG_MNG_550000 from '../pages/admin/sys/W_Dawon_SYS_MSG_MNG_550000.jsx';
-import W_Dawon_MBR_GRP_LST_510000 from '../pages/admin/mbr/W_Dawon_MBR_GRP_LST_510000.jsx';
-import W_Dawon_MBR_GRP_REG_510100 from '../pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx';
-import W_Dawon_MBR_PRF_UPD_540000 from '../pages/admin/mbr/W_Dawon_MBR_PRF_UPD_540000.jsx';
 
 import {
   HOME_PATH,
@@ -102,6 +49,64 @@ import {
   TEAM_PATH,
 } from './paths.js';
 
+// 화면 코드는 그 화면을 열 때 받습니다 (2027-01-01, D-69). 첫 방문자가 보는 홈·로그인·가입만 처음부터 함께 받습니다.
+const TaskOverlay = lazy(() => import('./TaskOverlay.jsx'));
+const WebAdminLayout = lazy(() => import('../layouts/WebAdminLayout.jsx'));
+const W_Dawon_HOM_TRM_LST_040000 = lazy(() => import('../pages/user/hom/W_Dawon_HOM_TRM_LST_040000.jsx'));
+const W_Dawon_TSK_CAL_LST_040000 = lazy(() => import('../pages/user/tsk/W_Dawon_TSK_CAL_LST_040000.jsx'));
+const W_Dawon_TSK_STS_DSH_020000 = lazy(() => import('../pages/user/tsk/W_Dawon_TSK_STS_DSH_020000.jsx'));
+const W_Dawon_MBR_FRD_LST_030000 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_FRD_LST_030000.jsx'));
+const W_Dawon_MBR_FRD_REG_030100 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_FRD_REG_030100.jsx'));
+const W_Dawon_MBR_GRP_LST_010000 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_GRP_LST_010000.jsx'));
+const W_Dawon_MBR_GRP_REG_010100 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_GRP_REG_010100.jsx'));
+const W_Dawon_MBR_INV_REG_020000 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_INV_REG_020000.jsx'));
+const W_Dawon_AUT_LGN_UPD_020100 = lazy(() => import('../pages/user/aut/W_Dawon_AUT_LGN_UPD_020100.jsx'));
+const W_Dawon_AUT_DEV_LST_030000 = lazy(() => import('../pages/user/aut/W_Dawon_AUT_DEV_LST_030000.jsx'));
+const W_Dawon_HOM_PLT_DTL_010100 = lazy(() => import('../pages/user/hom/W_Dawon_HOM_PLT_DTL_010100.jsx'));
+const W_Dawon_HOM_MYP_DSH_020000 = lazy(() => import('../pages/user/hom/W_Dawon_HOM_MYP_DSH_020000.jsx'));
+const W_Dawon_HOM_PLT_LST_510000 = lazy(() => import('../pages/admin/hom/W_Dawon_HOM_PLT_LST_510000.jsx'));
+const W_Dawon_HOM_PLT_DTL_510100 = lazy(() => import('../pages/admin/hom/W_Dawon_HOM_PLT_DTL_510100.jsx'));
+const W_Dawon_HOM_MYP_DSH_520000 = lazy(() => import('../pages/admin/hom/W_Dawon_HOM_MYP_DSH_520000.jsx'));
+const W_Dawon_HOM_STF_DSH_530000 = lazy(() => import('../pages/admin/hom/W_Dawon_HOM_STF_DSH_530000.jsx'));
+const W_Dawon_AUT_SGN_REG_510000 = lazy(() => import('../pages/admin/aut/W_Dawon_AUT_SGN_REG_510000.jsx'));
+const W_Dawon_AUT_LGN_DTL_520000 = lazy(() => import('../pages/admin/aut/W_Dawon_AUT_LGN_DTL_520000.jsx'));
+const W_Dawon_AUT_LGN_UPD_520100 = lazy(() => import('../pages/admin/aut/W_Dawon_AUT_LGN_UPD_520100.jsx'));
+const W_Dawon_AUT_DEV_LST_530000 = lazy(() => import('../pages/admin/aut/W_Dawon_AUT_DEV_LST_530000.jsx'));
+const W_Dawon_MBR_NTC_LST_550000 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_NTC_LST_550000.jsx'));
+const W_Dawon_SYS_SIT_MNG_520000 = lazy(() => import('../pages/admin/sys/W_Dawon_SYS_SIT_MNG_520000.jsx'));
+const W_Dawon_HOM_TRM_LST_540000 = lazy(() => import('../pages/admin/hom/W_Dawon_HOM_TRM_LST_540000.jsx'));
+const W_Dawon_CHT_ROM_LST_510000 = lazy(() => import('../pages/admin/cht/W_Dawon_CHT_ROM_LST_510000.jsx'));
+const W_Dawon_CHT_ROM_REG_510100 = lazy(() => import('../pages/admin/cht/W_Dawon_CHT_ROM_REG_510100.jsx'));
+const W_Dawon_CHT_ROM_DTL_520000 = lazy(() => import('../pages/admin/cht/W_Dawon_CHT_ROM_DTL_520000.jsx'));
+const W_Dawon_TSK_SHR_REG_510000 = lazy(() => import('../pages/admin/tsk/W_Dawon_TSK_SHR_REG_510000.jsx'));
+const W_Dawon_TSK_STS_REG_510200 = lazy(() => import('../pages/admin/tsk/W_Dawon_TSK_STS_REG_510200.jsx'));
+const W_Dawon_TSK_STS_DSH_520000 = lazy(() => import('../pages/admin/tsk/W_Dawon_TSK_STS_DSH_520000.jsx'));
+const W_Dawon_TSK_TEM_REG_530000 = lazy(() => import('../pages/admin/tsk/W_Dawon_TSK_TEM_REG_530000.jsx'));
+const W_Dawon_TSK_CAL_LST_540000 = lazy(() => import('../pages/admin/tsk/W_Dawon_TSK_CAL_LST_540000.jsx'));
+const W_Dawon_MBR_INV_REG_520000 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_INV_REG_520000.jsx'));
+const W_Dawon_MBR_INV_LST_520100 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_INV_LST_520100.jsx'));
+const W_Dawon_MBR_FRD_LST_530000 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_FRD_LST_530000.jsx'));
+const W_Dawon_MBR_FRD_REG_530100 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_FRD_REG_530100.jsx'));
+const W_Dawon_HOM_STF_DSH_030000 = lazy(() => import('../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx'));
+const W_Dawon_MBR_INV_LST_020100 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx'));
+const W_Dawon_MBR_PRF_UPD_040000 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx'));
+const W_Dawon_MBR_NTC_LST_050000 = lazy(() => import('../pages/user/mbr/W_Dawon_MBR_NTC_LST_050000.jsx'));
+const W_Dawon_CHT_ROM_LST_010000 = lazy(() => import('../pages/user/cht/W_Dawon_CHT_ROM_LST_010000.jsx'));
+const W_Dawon_CHT_ROM_REG_010100 = lazy(() => import('../pages/user/cht/W_Dawon_CHT_ROM_REG_010100.jsx'));
+const W_Dawon_CHT_ROM_DTL_020000 = lazy(() => import('../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx'));
+const W_Dawon_SYS_PGM_MNG_510000 = lazy(() => import('../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510000.jsx'));
+const W_Dawon_PRJ_INF_LST_010000 = lazy(() => import('../pages/user/prj/W_Dawon_PRJ_INF_LST_010000.jsx'));
+const W_Dawon_PRJ_INF_REG_010150 = lazy(() => import('../pages/user/prj/W_Dawon_PRJ_INF_REG_010150.jsx'));
+const W_Dawon_PRJ_AIP_WIZ_010100 = lazy(() => import('../pages/user/prj/W_Dawon_PRJ_AIP_WIZ_010100.jsx'));
+const W_Dawon_PRJ_AIP_APR_510100 = lazy(() => import('../pages/admin/prj/W_Dawon_PRJ_AIP_APR_510100.jsx'));
+const W_Dawon_SYS_PGM_MNG_510100 = lazy(() => import('../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx'));
+const W_Dawon_SYS_SYM_MNG_530000 = lazy(() => import('../pages/admin/sys/W_Dawon_SYS_SYM_MNG_530000.jsx'));
+const W_Dawon_SYS_COD_MNG_540000 = lazy(() => import('../pages/admin/sys/W_Dawon_SYS_COD_MNG_540000.jsx'));
+const W_Dawon_SYS_MSG_MNG_550000 = lazy(() => import('../pages/admin/sys/W_Dawon_SYS_MSG_MNG_550000.jsx'));
+const W_Dawon_MBR_GRP_LST_510000 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_GRP_LST_510000.jsx'));
+const W_Dawon_MBR_GRP_REG_510100 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx'));
+const W_Dawon_MBR_PRF_UPD_540000 = lazy(() => import('../pages/admin/mbr/W_Dawon_MBR_PRF_UPD_540000.jsx'));
+
 /** 아직 화면 파일이 없는 경로에 쓰는 자리표시자 */
 function Pending({ pgmId }) {
   return (
@@ -132,7 +137,7 @@ function ChatLayout() {
     <>
       {user?.userTypeCd === 'STAFF' ? <WebAdminLayout /> : <WebUserLayout />}
       {/* 일정 상세·등록·팀 창 (2027-01-01, D-63) */}
-      <TaskOverlay />
+      <Suspense fallback={null}><TaskOverlay /></Suspense>
     </>
   );
 }
@@ -167,7 +172,11 @@ function NotFound() {
   return <EmptyState symbol="noScreen" title="페이지를 찾을 수 없습니다" />;
 }
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter([{
+  // 모든 화면의 오류를 한곳에서 안내 (D-69)
+  element: <PageLoading><Outlet /></PageLoading>,
+  errorElement: <RouteError />,
+  children: [
   {
     element: <WebUserLayout />,
     children: [
@@ -311,4 +320,5 @@ export const router = createBrowserRouter([
       { path: '*', element: <AdminPending /> },
     ],
   },
-]);
+],
+}]);

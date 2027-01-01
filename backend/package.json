@@ -11,6 +11,7 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test \"test/*.test.js\"",
+    "test:int": "node test-int/run.mjs",
     "dev": "node --watch src/server.js"
   },
   "dependencies": {

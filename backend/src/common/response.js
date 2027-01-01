@@ -67,11 +67,12 @@ export function notFoundHandler(req, res) {
 /** 마지막 오류 처리기 — 요청 본문·개인정보를 로그에 남기지 않습니다 */
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
+  if (res.headersSent) return next(err); // 파일을 보내던 중이면 연결만 끊음
   if (err instanceof AppError) {
     return fail(res, err.code, err.message, { detailCd: err.detailCd, data: err.data });
   }
-  // JSON 형식 오류 등 express 가 던진 입력 오류
-  if (err && (err.type === 'entity.parse.failed' || err.type === 'entity.too.large')) {
+  // JSON 형식 오류, 잘못된 주소 글자(%zz) 등 express 가 던진 입력 오류 (400번대, 2027-01-01 D-69)
+  if (err && err.status >= 400 && err.status < 500) {
     return fail(res, CODE.BAD_REQUEST, '요청 형식이 올바르지 않습니다.');
   }
   console.error(`[ERROR] ${req.method} ${req.path}`, err && err.stack ? err.stack : err);
