@@ -145,6 +145,7 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_MBR_FRD_REG_030100` | 친구 찾기·요청 | `A_Dawon_MBR_FRD_REG_030100` | [문서](<Dawon/W_Dawon_MBR_FRD_REG_030100 (친구 찾기·요청).md>) | 설계 |
 | `W_Dawon_MBR_INV_LST_020100` | 받은 초대·소속 수락 | `A_Dawon_MBR_INV_LST_020100` | [문서](<Dawon/W_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md>) | 설계 |
 | `W_Dawon_MBR_PRF_UPD_040000` | 회원 정보·사업자 정보 (2026-12-25, D-34) | `A_Dawon_MBR_PRF_UPD_040000` | [문서](<Dawon/W_Dawon_MBR_PRF_UPD_040000 (회원 정보·사업자 정보).md>) | 설계 |
+| `W_Dawon_MBR_NTC_LST_050000` | 알림함 (2027-01-01, D-60) | `A_Dawon_MBR_NTC_LST_050000` | [문서](<Dawon/W_Dawon_MBR_NTC_LST_050000 (알림함).md>) | 설계 |
 
 ### 9.2 WEB 관리자 (8개)
 
@@ -159,16 +160,18 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_MBR_FRD_REG_530100` | 친구 요청 제한 관리 | `W_Dawon_MBR_FRD_REG_030100` | [문서](<Dawon/W_Dawon_MBR_FRD_REG_530100 (친구 요청 제한 관리).md>) | 설계 |
 | `W_Dawon_MBR_INV_LST_520100` | 소속 수락 현황 | `W_Dawon_MBR_INV_LST_020100` | [문서](<Dawon/W_Dawon_MBR_INV_LST_520100 (소속 수락 현황).md>) | 설계 |
 | `W_Dawon_MBR_PRF_UPD_540000` | 사업자 정보 확인 (D-34) | `W_Dawon_MBR_PRF_UPD_040000` | [문서](<Dawon/W_Dawon_MBR_PRF_UPD_540000 (사업자 정보 확인).md>) | 설계 |
+| `W_Dawon_MBR_NTC_LST_550000` | 알림 발송 현황 (D-60, 코드는 7단계) | `W_Dawon_MBR_NTC_LST_050000` | [문서](<Dawon/W_Dawon_MBR_NTC_LST_550000 (알림 발송 현황).md>) | 설계 |
 
 ### 9.3 공통 레이아웃 메뉴 (F-12, 2026-12-20)
 
 | 레이아웃 | 메뉴 |
 |---|---|
-| `WebUserLayout` 헤더 — 공간톡 메뉴 (로그인 후, 공간다원 Web) | 친구 · 대화 · 일정 · 알림(받은 초대 포함) · 프로필. 현재(2027-01-01)는 "대화"(`W_Dawon_CHT_ROM_LST_010000`)·"받은 초대"(`W_Dawon_MBR_INV_LST_020100`)·"내 정보"(`W_Dawon_MBR_PRF_UPD_040000`) 링크만 있음. 배송 메뉴는 D-53으로 삭제 |
+| `WebUserLayout` 헤더 — 공간톡 메뉴 (로그인 후, 공간다원 Web) | 친구 · 대화 · 일정 · 알림(받은 초대 포함) · 프로필. 현재(2027-01-01)는 "대화"(`W_Dawon_CHT_ROM_LST_010000`)·"받은 초대"(`W_Dawon_MBR_INV_LST_020100`)·"내 정보"(`W_Dawon_MBR_PRF_UPD_040000`) 링크와 종 모양 알림(`W_Dawon_MBR_NTC_LST_050000`, D-60)이 있음. 배송 메뉴는 D-53으로 삭제 |
 | `WebUserLayout` 헤더 (공간다원 Web, 2026-12-21) | 플랫폼 · 영상 · 앱 다운로드 · 회사 소개 · 로그인(로그인 후 이름 → 회원 홈, 직원이면 "직원 전용" 배지). 공간다원 홈 거래별 MD §1 화면 구성 기준 |
 | `AppLayout` 하단 탭 | 친구 / 대화 / 일정. 친구 탭 배지 = 받은 친구 요청 + 수락 대기 소속 요청 |
 | `WebAdminLayout` 사이드바 (공간다원 Web 하나에 모든 관리자 메뉴, D-29) | `DESIGN_SYSTEM.md` §7.2 — 대분류 → 중분류 → 화면 3단계(2026-12-25): 현황(직원 전용 홈) · 회원 관리 · 인증·로그인 관리 · 대화방 관리 · 업무·일정 관리 · 홈페이지 관리 · 시스템 관리. 데이터 `layouts/staffMenu.js`. 관리자 영역과 직원 전용 홈(`W_Dawon_HOM_STF_DSH_030000`)이 함께 씀. 대화방 관리 > 직원 대화(직원 대화방·새 대화 열기)는 일반 영역 대화 화면을 직원 레이아웃에서 씀(2026-12-25, D-32) |
 
+- **푸터 "약관 조회" (2027-01-01, D-56)**: `WebUserLayout` 푸터에 두고 로그인 없이 약관 4종을 조회합니다. 개발은 회원가입 단계, 기준 `docs/Design/15_COMMON_POLICY.md` §2.
 - 레이아웃은 공통 인프라이므로 거래별 MD가 없고, 구현 시 이 표를 따릅니다.
 - **공간다원 로고 (2026-12-21)**: `WebUserLayout` 헤더·`WebAdminLayout` 사이드바 상단·공간다원 홈페이지 헤더, 그리고 모든 WEB 모달·슬라이드 패널의 **왼쪽 위에 공간다원 로고 전체를 상시 고정**합니다(헤더·사이드바 32px, 모달 24px). 공통 레이아웃·공통 모달에서만 구현하며, 거래별 MD에 "공간톡 로고·공간톡 아이콘"으로 적힌 WEB 헤더 로고도 이 규칙을 따릅니다. 원본: `DESIGN_SYSTEM.md` §5.1
 
@@ -182,6 +185,8 @@ Dawon/{FE_ID} ({화면명}).md
 | `W_Dawon_SYS_PGM_MNG_510100` | 회원별 권한 예외 관리 | `W_Dawon_SYS_PGM_MNG_510100 (회원별 권한 예외 관리).md` |
 | `W_Dawon_SYS_SIT_MNG_520000` | 사이트·키 관리 | `W_Dawon_SYS_SIT_MNG_520000 (사이트·키 관리).md` |
 | `W_Dawon_SYS_SYM_MNG_530000` | 공간톡 심볼 관리 (2026-12-25, D-31) | `W_Dawon_SYS_SYM_MNG_530000 (공간톡 심볼 관리).md` |
+| `W_Dawon_SYS_COD_MNG_540000` | 공통 코드 관리 (2027-01-01, D-60) | `W_Dawon_SYS_COD_MNG_540000 (공통 코드 관리).md` |
+| `W_Dawon_SYS_MSG_MNG_550000` | 공통 메시지 관리 (2027-01-01, D-60) | `W_Dawon_SYS_MSG_MNG_550000 (공통 메시지 관리).md` |
 
 ## 11. 2026-12-21 공간다원 홈페이지 (`HOM` — 거래별 MD 작성 완료, D-25)
 

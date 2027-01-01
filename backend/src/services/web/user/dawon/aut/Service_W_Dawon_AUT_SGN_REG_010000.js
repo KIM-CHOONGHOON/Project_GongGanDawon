@@ -2,7 +2,7 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_AUT_SGN_REG_010000 (회원 가입).md §3
 // 자기 Query 파일만 호출합니다. 휴대전화 번호·인증번호 원문은 이 요청 안에서만 쓰고 저장·로그에 남기지 않습니다.
 // 2026-12-23 작성: 3.1 인증번호 발송, 3.2 인증번호 확인, 3.3 이메일 중복 확인, 3.4 초대 코드 확인, 3.5 가입.
-// 소켓 알림(notice:new·friend:accepted)은 소켓 서버 작성 때 추가합니다(지금은 TB_NOTICE_MSG 저장만).
+// 소켓: 번호 해제·초대 가입 알림 notice:new 는 커밋 뒤 발신(2027-01-01, D-60). friend:accepted 는 친구 기능 때 추가합니다.
 import { query, withTransaction } from '../../../../../common/db.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import { nextId } from '../../../../../common/idGenerator.js';
@@ -26,6 +26,7 @@ import {
 } from '../../../../../common/crypto.js';
 import { sendSms } from '../../../../../common/sms/smsSender.js';
 import * as Q from '../../../../../queries/web/user/dawon/aut/Query_W_Dawon_AUT_SGN_REG_010000.js';
+import { emitNotices } from '../../../../../socket/socketServer.js';
 
 const PURPOSE_CD = 'JOIN';
 const SYSTEM_USER = 'SYSTEM';
@@ -162,7 +163,7 @@ export async function getInvite({ inviteCd }) {
 }
 
 /** 알림 등록 — _000018 */
-async function addNotice(tx, { rcvUserId, noticeTypeCd, noticeTitle, noticeCn, linkPgmId = null, refId = null, regUserId }) {
+async function addNotice(tx, notices, { rcvUserId, noticeTypeCd, noticeTitle, noticeCn, linkPgmId = null, refId = null, regUserId }) {
   const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
   await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000018, [
     noticeId,
@@ -175,6 +176,7 @@ async function addNotice(tx, { rcvUserId, noticeTypeCd, noticeTitle, noticeCn, l
     regUserId,
     regUserId,
   ]);
+  notices.push({ userId: rcvUserId, noticeId, noticeTitle });
 }
 
 /** 중복 키(이메일·휴대전화·친구 코드 동시 가입) → 4090 */
@@ -196,8 +198,9 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
   const refreshToken = newRefreshToken();
   const ipEnc = encrypt(String(ip ?? ''));
 
+  const notices = [];
   try {
-    return await withTransaction(async (tx) => {
+    const joined = await withTransaction(async (tx) => {
       // ① 인증 토큰
       const tokenRows = await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000007, [
         verifyTokenHash(verifyToken),
@@ -227,7 +230,7 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
       const owners = await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000009, [mHash]);
       for (const owner of owners) {
         await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000010, [userId, owner.userId]);
-        await addNotice(tx, {
+        await addNotice(tx, notices, {
           rcvUserId: owner.userId,
           noticeTypeCd: 'AUTH',
           noticeTitle: '휴대전화 번호가 해제되었습니다',
@@ -295,7 +298,7 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
           ]);
           friendYn = 'Y';
         }
-        await addNotice(tx, {
+        await addNotice(tx, notices, {
           rcvUserId: invite.inviterUserId,
           noticeTypeCd: invite.inviteTypeCd === 'FRIEND' ? 'FRIEND' : 'SYSTEM',
           noticeTitle: `${userNm}님이 초대로 가입했어요`,
@@ -340,6 +343,8 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
       const accessToken = signAccessToken({ userId, sessionId, userRoleCd: 'USER' });
       return { accessToken, refreshToken, user: { userNm, friendCd }, friendYn };
     });
+    emitNotices(notices); // 커밋 뒤
+    return joined;
   } catch (err) {
     if (isDuplicate(err)) {
       throw new AppError(CODE.CONFLICT, '이미 가입된 이메일이거나 처리 중인 요청입니다. 다시 시도해 주세요.', {

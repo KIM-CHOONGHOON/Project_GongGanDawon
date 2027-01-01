@@ -1,11 +1,12 @@
 // Service_W_Dawon_SYS_PGM_MNG_510000 — 회원 구분별 화면 권한 관리 (WEB 관리자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_SYS_PGM_MNG_510000 (회원 구분별 화면 권한 관리).md §3
 // 자기 Query 파일만 호출합니다. 변경은 트랜잭션으로 묶습니다.
-// 소켓 auth:pgm-changed·notice:new 와 권한 캐시 버전은 소켓 서버·캐시 구현 때 추가합니다(현재 요청마다 DB 판정).
+// 소켓: 커밋 뒤 대상 구분 전체에 auth:pgm-changed(메뉴 새로 받기), 다른 직원 관리자에게 notice:new (2027-01-01, D-60). 권한은 요청마다 DB 로 판정합니다.
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import * as Q from '../../../../../queries/web/admin/dawon/sys/Query_W_Dawon_SYS_PGM_MNG_510000.js';
+import { emitNotices, emitPgmChanged } from '../../../../../socket/socketServer.js';
 
 export const USER_TYPES = ['GENERAL', 'STAFF', 'PLATFORM_PARTNER'];
 const TYPE_NM = { GENERAL: '일반 회원', STAFF: '공간다원 직원', PLATFORM_PARTNER: '플랫폼 거래처' };
@@ -65,7 +66,8 @@ export async function updateAuth({ auth, userTypeCd, items, reasonCn }) {
     throw new AppError(CODE.CONFLICT, '공간다원 직원의 시스템 관리 화면 권한은 차단할 수 없습니다.', { detailCd: 'SYS_SELF_LOCK' });
   }
 
-  return withTransaction(async (tx) => {
+  const notices = [];
+  const result = await withTransaction(async (tx) => {
     const ids = items.map((it) => it.pgmId);
     const current = await tx.query(Q.Query_W_Dawon_SYS_PGM_MNG_510000_000003, [userTypeCd, JSON.stringify(ids)]);
     const found = new Map(current.map((r) => [r.pgmId, r]));
@@ -91,8 +93,12 @@ export async function updateAuth({ auth, userTypeCd, items, reasonCn }) {
       for (const a of admins) {
         const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
         await tx.query(Q.Query_W_Dawon_SYS_PGM_MNG_510000_000007, [noticeId, a.userId, title, cn, auth.userId, auth.userId]);
+        notices.push({ userId: a.userId, noticeId, noticeTitle: title });
       }
     }
     return { changedCnt };
   });
+  if (result.changedCnt > 0) emitPgmChanged({ userTypeCd });
+  emitNotices(notices);
+  return result;
 }

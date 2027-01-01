@@ -126,6 +126,7 @@ Project_GongGanDawon/
       ├─ common/                 # env.js(환경 변수), storage.js(저장소 밖 이미지·문서 파일 — 사업자등록증 `Member\Biz\{USER_ID}`, 2026-12-25 D-34), db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
       │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
       │  ├─ message.js           # 공통 메시지 — TB_MESSAGE_MASTER 읽기 (2027-01-01 D-51)
+      │  ├─ code.js              # 공통 코드 이름 — TB_COMM_CODE_* 읽기 (2027-01-01 D-60)
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  └─ ai/bizDocParser.js   # 사업자등록증 항목 추출 어댑터 (Claude API 구조화 출력, 회원 동의 시만, 2026-12-25 D-34)
@@ -246,6 +247,8 @@ Project_GongGanDawon/
 |  |  | `STF` | 직원 전용 (`HOM`) |  |  |
 |  |  | `SYM` | 심볼 (`SYS`, 2026-12-25) |  |  |
 |  |  | `PRF` | 회원 정보 (`MBR`, 2026-12-25 D-34) |  |  |
+|  |  | `NTC` | 알림 (`MBR`, 2027-01-01 D-60) |  |  |
+|  |  | `COD` / `MSG` | 공통 코드 / 공통 메시지 (`SYS`, 2027-01-01 D-60) |  |  |
 | `PRJ` | 프로젝트 관리 (2027-01-01, 직원 전용, D-50) | `INF` / `AIP` | 기본정보 / AI 프롬프트 (`PRJ`) | `WIZ` / `APR` | 마법사 / 승인 |
 
 - `DLV`는 기존 중분류 `GRP`(묶음)·`STS`(현황)도 함께 씁니다. 중분류 코드의 의미는 대분류 문맥으로 구분합니다(`MBR_GRP` = 회원 그룹, `DLV_GRP` = 배송 묶음).
@@ -278,7 +281,8 @@ Project_GongGanDawon/
 - 날짜 형식: `YYYY-MM-DD HH:mm:ss` (KST)
 - 동시 변경: 동시에 고칠 수 있는 자료(프로젝트 등)의 변경 API는 `versionNo`를 받아 다르면 `4090` + 최신 상태를 반환합니다.
 - 화면 권한(2026-12-21, D-24): 모든 Route는 자기 FE 화면 ID로 `requirePgmAuth(pgmId)`를 적용합니다(공개 `AUT`·`HOM` 홈·상세 제외). 판정은 회원별 예외 + 회원 구분 권한, **DENY 우선, 행이 없으면 차단**(`4030`). 업무 규칙(업체 역할·친구·소속 수락)은 Service가 그대로 확인합니다. 관리자 API는 `requireAdmin` + `USER_TYPE_CD='STAFF'`.
-- 메시지(2027-01-01, D-51): 새로 만드는 BE의 오류·안내 문구는 `common/message.js`(`msg`·`msgError`·`badInput`)로 `TB_MESSAGE_MASTER`에서 읽고, 메시지 코드를 `data.detailCd`로 내려 줍니다. 단위 시험은 `backend/test/*.test.js`, 실행 `npm test`.
+- 메시지(2027-01-01, D-51): 새로 만드는 BE의 오류·안내 문구는 `common/message.js`(`msg`·`msgError`·`badInput`)로 `TB_MESSAGE_MASTER`에서 읽고, 메시지 코드를 `data.detailCd`로 내려 줍니다. 단위 시험은 `backend/test/*.test.js`, 실행 `npm test`. 문구는 `W_Dawon_SYS_MSG_MNG_550000`에서 고칩니다(D-60).
+- 공통 코드(2027-01-01, D-60): 새로 만드는 화면은 코드 이름을 직접 적지 않고 서버가 `common/code.js`(`codesOf`·`codeNamer`)로 읽어 내려 줍니다. 이름·순서는 `W_Dawon_SYS_COD_MNG_540000`에서 고치고, 항목 추가는 `EXT_YN='Y'`인 그룹만 됩니다. 코드값은 바꾸지 않습니다.
 
 ## 8. 실시간(Socket.IO) 규약
 
@@ -287,7 +291,8 @@ Project_GongGanDawon/
 
 - 관리자 화면은 대화방 소켓 채널에 입장하지 않습니다. 실시간 갱신이 필요하면 폴링을 씁니다.
 - 팀 일정 이벤트(대화방 채널): `team:updated`, `task:member-status`
-- 권한 이벤트(2026-12-21): `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`) — 공통 레이아웃이 받아 토큰 갱신으로 허용 화면 목록을 다시 받음
+- 알림 이벤트(2027-01-01, D-60): `notice:new`(채널 `user:{USER_ID}`, 제목만) — `TB_NOTICE_MSG`를 저장한 BE는 **커밋 뒤 `emitNotices()`를 반드시 부름**. `notice:read`는 읽음 처리 뒤 같은 회원의 다른 탭 배지를 맞춤. 종 모양 알림(`components/common/NoticeBell.jsx`)과 알림함 `W_Dawon_MBR_NTC_LST_050000`이 받음
+- 권한 이벤트(2026-12-21, 2027-01-01 구현): `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`·`user:{USER_ID}`) — 권한·구분을 바꾼 BE가 커밋 뒤 `emitPgmChanged()`로 보내고, 공통 소켓 클라이언트가 받아 토큰 갱신으로 허용 화면 목록을 다시 받음
 - 인증·친구 이벤트: `auth:logout`(채널 `session:{SESSION_ID}`, 강제 로그아웃·비밀번호 변경), `friend:requested`·`friend:accepted`·`friend:removed`(채널 `user:{USER_ID}`)
 
 ## 8.2 파일 보관 원칙 (2026-12-20)
@@ -329,7 +334,7 @@ Project_GongGanDawon/
 
 | 주소 | 동작 |
 |---|---|
-| `gonggandawon.kr` | 공간다원 홈페이지 본 주소 (`W_Dawon_HOM_PLT_LST_010000`) |
+| `gonggandawon.kr` (운영 도메인, D-58) | 공간다원 홈페이지 본 주소 (`W_Dawon_HOM_PLT_LST_010000`) |
 | `www.gonggandawon.kr` | 301 → `https://gonggandawon.kr` (경로·쿼리 유지, HTTPS 강제) |
 | `app.gonggandawon.kr` | 로그인 후 공간톡·일정·관리자 화면 (`Web/Dawon` 같은 빌드) |
 | `api.gonggandawon.kr` | API·Socket.IO (`backend`) |
@@ -345,6 +350,9 @@ Project_GongGanDawon/
 | 서버 | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon\backend` | Node.js 서버 1개 (모든 Router·Service·Query) |
 | 저장소 기본 | `C:\GongGanDaWon_Storage` | 저장소 밖 자료(파일·약관 동의 원문 등). 하위 폴더 이름은 진행하면서 정하고 이 표에 추가 |
 | 공간다원 자료 | `C:\GongGanDaWon_Storage\gonggandawon` | 공간다원 자료 |
+| **업로드 파일 공통 규칙 (2027-01-01, D-55)** | `C:\GongGanDaWon_Storage\gonggandawon\{대분류}\{중분류}` | 모든 업로드 파일의 저장 규칙(영문 폴더). PC 저장소로 시작하고 나중에 같은 경로 이름으로 R2로 옮김. 폴더 목록은 `docs/Design/15_COMMON_POLICY.md` §1 |
+| 약관 원본 (2027-01-01, D-56) | `C:\GongGanDaWon_Storage\gonggandawon\Provision\{Terms\|PrivacyPolicy\|PrivacyConsent\|MarketingConsent}` | 약관 4종 워드 원본, 파일명 끝 `_v{버전}`. 푸터 "약관 조회"에서 서버가 읽어 표시 |
+| 일정 증빙 (D-55, 일정등록 단계) | `C:\GongGanDaWon_Storage\gonggandawon\Task\Evidence\{YYYYMM}` | 일정·업무 증빙 사진과 파일, 15일 보관 |
 | 공간다원 로고 | `C:\GongGanDaWon_Storage\gonggandawon\Article\Logo` | `공간다원_로고만.png`, `공간다원_로고전체.png` (`DESIGN_SYSTEM.md` §5.1) |
 | 플랫폼 로고 | `C:\GongGanDaWon_Storage\gonggandawon\Platform\Logo\{PLATFORM_ID}` | 플랫폼별 로고 이미지 (`TB_HOM_PLATFORM.LOGO_SAVE_PATH`·`LOGO_SAVE_FILE_NM`, 저장 파일명 `{PLATFORM_ID}_LOGO.{확장자}`, 결정 D-28). 플랫폼 등록 시 서버가 폴더를 만들고, 로고 갱신 시 같은 폴더·파일명으로 교체. 화면에는 서버가 읽어 전달 |
 | 공간다원 QR 코드 | `C:\GongGanDaWon_Storage\gonggandawon\Article\QR_Code` | 플랫폼별 Google Play QR 이미지 (`TB_HOM_PLATFORM.QR_SAVE_PATH`·`QR_SAVE_FILE_NM`, 저장 파일명 `{PLATFORM_ID}_QR.{확장자}`, 결정 D-27). 화면에는 서버가 읽어 전달 |
@@ -353,7 +361,7 @@ Project_GongGanDawon/
 | 공간톡 심볼 관리 저장 폴더 (2026-12-25) | `C:\GongGanDaWon_Storage\gonggandawon\Article\Symbol\{SYMBOL_ID}` | `TB_SYMBOL` 심볼별 원본(`{SYMBOL_ID}_ORG.{png\|webp}`)·웹용 가공본(`{SYMBOL_ID}_WEB.png`). 관리 화면 `W_Dawon_SYS_SYM_MNG_530000`이 저장·교체, 공개 경로가 읽어 전달(D-31). `Article\Logo`의 원본은 최초 등록용 |
 
 - 저장소 폴더는 개발 PC의 원본 보관 위치입니다. 저장소(git)에 넣지 않고, 화면에 쓰는 가공본만 각 앱의 `public/brand/`에 둡니다.
-- 서비스 운영 중 사용자가 올리는 파일은 기존대로 Cloudflare R2(§8.2)에 둡니다(사업자등록증은 저장소 폴더).
+- 서비스 운영 중 사용자가 올리는 파일도 이 저장소 폴더에서 시작하고, 나중에 Cloudflare R2로 옮깁니다(D-55).
 
 ## 8.1 관리자 운영 원칙
 
@@ -366,6 +374,8 @@ Project_GongGanDawon/
 | 최초 관리자 | `CREATE_TABLES.sql` 하단 주석의 UPDATE 문으로 운영자가 직접 지정 |
 
 ## 9. 환경 변수 (`.env`, 커밋 금지)
+
+> 주요 키와 비밀번호는 `.env`에만 두고 필요할 때 환경 변수로 읽습니다. git에는 이름만 `.env.example`로 올립니다(D-57, `docs/Design/15_COMMON_POLICY.md` §3).
 
 | 변수 | 용도 |
 |---|---|
@@ -398,6 +408,8 @@ Project_GongGanDawon/
 | 배송·팀 일정 거래별 MD 42개 | 2026-12-20 작성 완료 (Query 355개, `PROGRAM_LIST.md` §5.5~5.7·§6.5~6.7). `requireCompanyRole`(승인 대기 예외 포함)은 2026-12-26 구현(D-35). 남은 것: 관리자 사이드바 "배송 관리" 메뉴(공통 인프라) |
 | AI 분석 비용 상한, 거래처 셀프 가입 | 미정 (`docs/Design/09_EXTENSION_ROADMAP.md` §5) |
 | 프로젝트 관리 (2027-01-01) | WEB 4개 화면 개발 완료. 남은 것: 직원 관리자 2명 이상 지정(본인 요청은 본인이 승인 불가), 메시지 관리 화면, 기존 화면 문구를 `TB_MESSAGE_MASTER`로 이전 |
+| 개발 일정 (2027-01-01, D-59) | 공통정보부터 APP까지 9단계 — `docs/Design/16_DEV_SCHEDULE.md` |
+| 약관 게시 (2027-01-01, D-56) | 초안 4종 저장 완료. 법무 확인, 시행일, 회원 탈퇴 처리, 기록 삭제 배치가 남음 — `docs/Design/15_COMMON_POLICY.md` §2 |
 | 배송 이관 (2027-01-01, D-53) | 새 프로젝트가 정해지면 git 태그 `delivery-split-base`의 코드와 `TB_DLV_*` 데이터를 넘기고, 그 뒤 이 DB의 테이블 삭제 여부를 결정(별도 승인) |
 | 회원·친구 후속 수정 F-07~F-13 | 2026-12-20 거래별 MD 반영 완료(기존 44개 수정 + 신규 3개, Query 합계 779개). F-14 소속 수락 조건 보완도 반영 완료(18개). 남은 것: F-01~F-06 (`09_EXTENSION_ROADMAP.md` §4) |
 | 문자 발송·운영 DB 이관 | 문자 발송 업체 알리고 확정(발신번호·서버 IP 등록, 처리 위탁 고지 남음). 회원번호·암호화 컬럼 이관 스크립트 (별도 승인) |

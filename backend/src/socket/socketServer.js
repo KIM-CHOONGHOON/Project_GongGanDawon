@@ -12,6 +12,7 @@ import { AppError, CODE } from '../common/response.js';
 
 export const SOCKET_PATH = '/api/socket.io';
 const CHANNELS = new Set(['WEB', 'APP']);
+const USER_TYPE_CHANNELS = ['GENERAL', 'STAFF', 'PLATFORM_PARTNER'];
 const RECHECK_MS = 60 * 1000; // 이벤트 처리 전 세션 재확인 간격
 const RATE_WINDOW_MS = 10 * 1000; // 이벤트 요청 한도: 10초에 30건
 const RATE_MAX = 30;
@@ -39,6 +40,31 @@ export function emitToUser(userId, event, payload) {
 /** 대화방 채널 발신 (커밋 뒤) */
 export function emitToRoom(roomId, event, payload) {
   if (io && roomId) io.to(`room:${roomId}`).emit(event, payload);
+}
+
+/**
+ * 새 알림 발신 (커밋 뒤, 2027-01-01 D-60) — TB_NOTICE_MSG 를 저장한 BE 가 받은 사람마다 부릅니다.
+ * 내용은 보내지 않고 제목만 보냅니다. 화면(종 모양 알림·알림함)이 받아 건수를 다시 읽습니다.
+ * @param {{ userId: string, noticeId: string, noticeTitle: string }[]} notices
+ */
+export function emitNotices(notices) {
+  (notices ?? []).forEach((n) => emitToUser(n.userId, 'notice:new', { noticeId: n.noticeId, noticeTitle: n.noticeTitle }));
+}
+
+/**
+ * 화면 권한이 바뀜 (커밋 뒤, D-24·D-60) — 받은 화면이 토큰을 갱신해 메뉴를 새로 받습니다.
+ * userTypeCd: 그 구분의 모든 회원 / userIds: 그 회원들만. newTypeCd 를 주면 그 회원의 구분 채널도 옮깁니다.
+ */
+export function emitPgmChanged({ userTypeCd = null, userIds = [], newTypeCd = null }) {
+  if (!io) return;
+  if (userTypeCd) io.to(`usertype:${userTypeCd}`).emit('auth:pgm-changed', {});
+  for (const userId of userIds) {
+    if (newTypeCd) {
+      USER_TYPE_CHANNELS.forEach((t) => io.in(`user:${userId}`).socketsLeave(`usertype:${t}`));
+      io.in(`user:${userId}`).socketsJoin(`usertype:${newTypeCd}`);
+    }
+    emitToUser(userId, 'auth:pgm-changed', {});
+  }
 }
 
 /** 대화방 채널에서 특정 회원의 소켓을 모두 내보냄 (나가기·강제 퇴장 뒤) */

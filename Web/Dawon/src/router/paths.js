@@ -7,10 +7,18 @@ export const PROJECT_REG_PATH = '/web/dawon/prj/inf/reg/010150';     // W_Dawon_
 export const PROMPT_WIZARD_PATH = '/web/dawon/prj/aip/wiz/010100';   // W_Dawon_PRJ_AIP_WIZ_010100 AI 프롬프트 생성 마법사 (?prjId=)
 export const PROMPT_APPROVAL_PATH = '/web/admin/dawon/prj/aip/apr/510100'; // W_Dawon_PRJ_AIP_APR_510100 프롬프트 승인·반려
 export const INVITE_INBOX_PATH = '/web/dawon/mbr/inv/lst/020100';    // W_Dawon_MBR_INV_LST_020100 받은 초대·소속 수락 (2026-12-25)
+export const NOTICE_PATH = '/web/dawon/mbr/ntc/lst/050000';          // W_Dawon_MBR_NTC_LST_050000 알림함 (2027-01-01, D-60)
 export const PROFILE_PATH = '/web/dawon/mbr/prf/upd/040000';      // W_Dawon_MBR_PRF_UPD_040000 회원 정보·사업자 정보 (2026-12-25, D-34)
 export const CHAT_PATH = '/web/dawon/cht/rom/lst/010000';            // W_Dawon_CHT_ROM_LST_010000 대화방 목록 (+ /:roomId 대화방 메인, 2026-12-25)
 export const NEW_CHAT_PATH = '/web/dawon/cht/rom/reg/010100';        // W_Dawon_CHT_ROM_REG_010100 대화방 개설 (모달)
 export const SIGNUP_PATH = '/web/dawon/aut/sgn/reg/010000';          // W_Dawon_AUT_SGN_REG_010000 회원 가입 (모달)
 export const LOGIN_PATH = '/web/dawon/aut/lgn/dtl/020000';           // W_Dawon_AUT_LGN_DTL_020000 로그인 (모달)
 export const FIND_ACCOUNT_PATH = '/web/dawon/aut/lgn/upd/020100';    // W_Dawon_AUT_LGN_UPD_020100 이메일 찾기·비밀번호 변경
+/** WEB 화면 ID → 화면 경로 (Root 51 이상은 관리자 영역). 알림의 이동 화면(LINK_PGM_ID)에 씁니다. WEB 화면이 아니면 null */
+export function pgmPath(pgmId) {
+  const m = /^W_Dawon_([A-Z]{3})_([A-Z]{3})_([A-Z]{3})_(\d{6})$/.exec(pgmId ?? '');
+  if (!m) return null;
+  const admin = Number(m[4].slice(0, 2)) > 50 ? '/admin' : '';
+  return `/web${admin}/dawon/${m[1]}/${m[2]}/${m[3]}/${m[4]}`.toLowerCase();
+}
 export const ADMIN_HOME_PATH = '/web/admin/dawon/hom/plt/lst/510000'; // W_Dawon_HOM_PLT_LST_510000 (관리자 첫 화면)

@@ -56,7 +56,7 @@
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000006` | 회원 권한 변경 |
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000007` | 그룹명·유형·설명 수정 (같은 GRP_ID 전체 행) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000008` | 그룹 회원 제외 (논리 삭제) |
-| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000009` | 대상 회원 알림 등록 (변경 사유) |
+| Query | `Query_W_Dawon_MBR_GRP_REG_510100_000009` | 대상 회원 알림 등록 (변경 사유, 이동 화면) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000010` | 회원 구분 변경 (USER_TYPE_CD) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000011` | 직원 관리자 수 (ADMIN·STAFF·ACTIVE, 마지막 직원 관리자 보호) |
 | Query | `Query_W_Dawon_MBR_GRP_REG_510100_000012` | (2026-12-25 신규) 회원 검색 (이름 부분·이메일/휴대전화 해시 일치, 구분·권한·상태, 페이징, 전체 건수 `COUNT(*) OVER()`) |
@@ -173,7 +173,7 @@
 | 자기 보호 | 자기 자신의 구분 변경 `4090 SELF_CHANGE`, 자기 권한·상태 변경 `4000 SELF_CHANGE`. 직원 관리자에서 빠지는 변경(구분 STAFF→다른 구분, 권한 ADMIN→USER, 상태 ACTIVE→INACTIVE) 후 직원 관리자가 0명이면 `4090 LAST_STAFF_ADMIN` |
 | 변경 없음 | 같은 구분으로 바꾸면 `4090 NO_CHANGE`. 권한·상태는 이미 같은 값인 회원을 건너뛰고 `skippedCnt`로 알려 줌 |
 | 경고 | 직원이 아닌 회원을 관리자로 지정하면 모달·결과에 "관리자 화면은 관리자이면서 직원인 회원만" 경고(`nonStaffAdminCnt`), 관리자 권한이 있는 직원을 다른 구분으로 바꾸면 `adminWithoutStaffYn='Y'` |
-| 반영 시점 | 서버 권한 판정은 요청마다 DB를 읽으므로 대상 회원의 **다음 API 요청부터 즉시** 반영(비활성 회원은 `4010`). 메뉴(`pgmAuth[]`)는 다음 로그인·토큰 갱신 때 바뀜. 소켓 `notice:new`·`auth:pgm-changed` 발신은 소켓 서버 구현 때 추가 |
+| 반영 시점 | 서버 권한 판정은 요청마다 DB를 읽으므로 대상 회원의 **다음 API 요청부터 즉시** 반영(비활성 회원은 `4010`). 메뉴(`pgmAuth[]`)는 `auth:pgm-changed`를 받은 화면이 2초 안에 토큰을 갱신해 바로 바뀜(D-60) |
 | 갱신 | 화면이 보일 때 60초 폴링 |
 | 상위 화면에서 진입 | `W_Dawon_MBR_GRP_LST_510000`에서 넘어오면 화면 내부 상태(router state)로 `{ users }`(미리 선택) 또는 `{ tab, grpId }`(그룹 탭 열기)를 받습니다. 화면 경로의 `?mode=&grpId=&userIds=`는 쓰지 않습니다(회원번호 주소 노출 방지, 2026-12-25) |
 
@@ -240,7 +240,7 @@
 |---|---|---|---|---|
 | 발신(BE) | `notice:new` | 대상 `user:{USER_ID}` | `{ noticeId, noticeTitle }` | 상태·권한 변경, 그룹 제외 커밋 후 |
 
-- `notice:new`는 기존 이벤트입니다. 알림 화면(미채번)이 생기면 그 화면에서 수신합니다.
+- `notice:new`는 알림함 `W_Dawon_MBR_NTC_LST_050000`과 종 모양 알림이 받습니다(D-60).
 - R2: 없음 (엑셀 파일은 브라우저에서만 처리)
 
 - (F-15) 발신(BE) `auth:pgm-changed` → 대상 `user:{USER_ID}` `{ scope: 'USER', pgmAuthVer }`, 구분 변경 커밋 후
@@ -257,3 +257,4 @@
 | 2026-12-25 | 수정 | 개발(회원 탭): 직원 등록(구분 변경)·관리자 지정(권한 변경)·상태 변경 FE·BE, 회원 검색 API·Query `_000012`·대상 잠금 Query `_000013` 신규 채번, 그룹 탭은 상위 목록 화면과 함께(§3.9) | Claude Code |
 | 2026-12-25 | 수정 | 상위 목록 화면에서 넘긴 선택 회원 미리 선택·탭 열기(화면 내부 상태), 주소 파라미터 폐지 | Claude Code |
 | 2026-12-25 | 수정 | 그룹 탭 개발: 일괄 가입 요청(검증·등록, 엑셀 읽기·양식, 새 그룹 채번)·그룹 정보 수정(사유 필수)·회원 제외, 그룹 조회 API 추가, Query `_000001`·`_000003`·`_000004`·`_000007`·`_000008` 구현(신규 채번 없음), 엑셀 라이브러리 `read-excel-file`·`write-excel-file`(§3.10) | Claude Code |
+| 2027-01-01 | 수정 | 실시간 알림(D-60): 모든 변경 알림을 커밋 뒤 `notice:new`로, 구분·권한 변경은 `auth:pgm-changed`로도 발신(대상 화면이 메뉴를 바로 새로 받음). `_000009`에 이동 화면(`LINK_PGM_ID`) 추가 — 그룹 가입 요청은 받은 초대 화면. 신규 채번 없음 | Claude Code |

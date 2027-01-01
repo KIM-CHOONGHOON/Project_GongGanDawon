@@ -15,17 +15,25 @@ SELECT MSG_CD AS msgCd,
 let cache = new Map();
 let loadedAt = 0;
 let loading = null;
+let version = 0; // 비울 때마다 +1 — 비우기 전에 시작한 읽기가 옛 문구를 다시 넣지 않게 함
 
 async function load() {
   if (Date.now() - loadedAt < TTL_MS) return cache;
   if (!loading) {
+    const startedVer = version;
     loading = query(SQL_MESSAGES)
-      .then((rows) => { cache = new Map(rows.map((r) => [r.msgCd, r.msgCn])); loadedAt = Date.now(); })
+      .then((rows) => { cache = new Map(rows.map((r) => [r.msgCd, r.msgCn])); loadedAt = startedVer === version ? Date.now() : 0; })
       .catch((err) => { console.error('[MESSAGE] 메시지를 읽지 못했습니다:', err.code || err.message); })
       .finally(() => { loading = null; });
   }
   await loading;
   return cache;
+}
+
+/** 문구를 고친 뒤 바로 다시 읽게 합니다 — 메시지 관리 화면이 커밋 뒤에 부름 (2027-01-01, D-60) */
+export function clearMessageCache() {
+  version += 1;
+  loadedAt = 0;
 }
 
 /** '{0}을(를) 입력해 주세요.' + ['이름'] → '이름을(를) 입력해 주세요.' (값이 없는 자리는 비움) */

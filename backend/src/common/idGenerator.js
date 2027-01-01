@@ -16,6 +16,7 @@ const ID_RULES = {
   TB_PRJ: { column: 'PRJ_ID', prefix: 'PJ', digits: 8 }, // 프로젝트 (2027-01-01, D-50)
   TB_PRJ_PROMPT: { column: 'PROMPT_ID', prefix: 'PP', digits: 10 },
   TB_PRJ_APPR: { column: 'APPR_ID', prefix: 'PA', digits: 10 },
+  TB_COMM_CODE_DTL: { column: 'CODE_DTL_ID', prefix: 'CD', digits: 8 }, // 공통 코드 항목 (2027-01-01, D-60)
   TB_MEMBER_GROUP: { column: 'GRP_ID', prefix: 'G', digits: 9 }, // 그룹 마스터 겸 매핑 — GRP_ID 기준 MAX (2026-12-25)
 };
 

@@ -2,13 +2,15 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_GRP_REG_510100 (회원·그룹 대리 및 일괄 등록).md §3.3·§3.4·§3.8·§3.9
 // 2026-12-25 구현: 회원 검색, 직원 등록(구분 변경), 관리자 지정(권한 변경), 상태 변경 + 그룹 탭(일괄 가입 요청·그룹 정보 수정, §3.10).
 // 자기 Query 파일만 호출합니다. 변경은 트랜잭션, 대상 회원 알림(사유)을 남깁니다.
-// 소켓 notice:new·auth:pgm-changed 는 소켓 서버 구현 때 추가합니다(구분·권한은 대상자의 다음 요청부터 DB 판정으로 반영).
+// 소켓: 커밋 뒤 대상 회원에게 notice:new, 구분·권한이 바뀐 회원에게 auth:pgm-changed(메뉴 새로 받기) (2027-01-01, D-60).
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { emailHash, maskEncrypted, maskName, mobileHash, normalizeEmail, normalizeMobile } from '../../../../../common/crypto.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import * as Q from '../../../../../queries/web/admin/dawon/mbr/Query_W_Dawon_MBR_GRP_REG_510100.js';
+import { emitNotices, emitPgmChanged } from '../../../../../socket/socketServer.js';
 
+const INVITE_PGM_ID = 'W_Dawon_MBR_INV_LST_020100'; // 그룹 가입 요청을 수락하는 화면
 const TYPE_NM = { GENERAL: '일반 회원', STAFF: '공간다원 직원', PLATFORM_PARTNER: '플랫폼 거래처' };
 const ROLE_NM = { USER: '일반 사용자', ADMIN: '관리자' };
 const STS_NM = { ACTIVE: '활성', INACTIVE: '비활성' };
@@ -65,16 +67,26 @@ async function assertStaffAdminLeft(tx, lostCnt) {
   }
 }
 
-async function notify(tx, auth, userId, title, cn) {
+/** 대상 회원 알림 — linkPgmId: 눌렀을 때 갈 화면(없으면 NULL). 커밋 뒤 보낼 목록을 tx.notices 에 담음 */
+async function notify(tx, auth, userId, title, cn, linkPgmId = null) {
   const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
-  await tx.query(Q.Query_W_Dawon_MBR_GRP_REG_510100_000009, [noticeId, userId, title, cn.slice(0, 1000), auth.userId, auth.userId]);
+  await tx.query(Q.Query_W_Dawon_MBR_GRP_REG_510100_000009, [noticeId, userId, title, cn.slice(0, 1000), linkPgmId, auth.userId, auth.userId]);
+  tx.notices.push({ userId, noticeId, noticeTitle: title });
+}
+
+/** 변경 트랜잭션 — 커밋된 뒤에만 notice:new 를 보냅니다 (2027-01-01, D-60) */
+async function change(fn) {
+  const notices = [];
+  const result = await withTransaction((tx) => fn({ query: tx.query, notices }));
+  emitNotices(notices);
+  return result;
 }
 
 /** 3.8 회원 구분 변경 — 직원 등록(GENERAL·PLATFORM_PARTNER → STAFF) / 직원 해제 */
 export async function changeUserType({ auth, userId, userTypeCd, reasonCn }) {
   assertStaff(auth);
   if (userId === auth.userId) throw new AppError(CODE.CONFLICT, '자기 자신의 회원 구분은 바꿀 수 없습니다.', { detailCd: 'SELF_CHANGE' });
-  return withTransaction(async (tx) => {
+  const result = await change(async (tx) => {
     const [user] = await lockTargets(tx, [userId]);
     if (user.userTypeCd === userTypeCd) throw new AppError(CODE.CONFLICT, `이미 ${TYPE_NM[userTypeCd]}입니다.`, { detailCd: 'NO_CHANGE' });
     await assertStaffAdminLeft(tx, isStaffAdmin(user) && userTypeCd !== 'STAFF' ? 1 : 0);
@@ -87,13 +99,15 @@ export async function changeUserType({ auth, userId, userTypeCd, reasonCn }) {
       adminWithoutStaffYn: user.userRoleCd === 'ADMIN' && userTypeCd !== 'STAFF' ? 'Y' : 'N',
     };
   });
+  emitPgmChanged({ userIds: [userId], newTypeCd: userTypeCd });
+  return result;
 }
 
 /** 3.4 회원 권한 변경 — 관리자 지정·해제 (1~20명) */
 export async function changeUserRole({ auth, userIds, userRoleCd, reasonCn }) {
   assertStaff(auth);
   if (userIds.includes(auth.userId)) throw new AppError(CODE.BAD_REQUEST, '자기 자신의 권한은 바꿀 수 없습니다.', { detailCd: 'SELF_CHANGE' });
-  return withTransaction(async (tx) => {
+  const result = await change(async (tx) => {
     const users = await lockTargets(tx, userIds);
     const targets = users.filter((u) => u.userRoleCd !== userRoleCd);
     await assertStaffAdminLeft(tx, userRoleCd === 'USER' ? targets.filter(isStaffAdmin).length : 0);
@@ -108,13 +122,15 @@ export async function changeUserRole({ auth, userIds, userRoleCd, reasonCn }) {
       nonStaffAdminCnt: userRoleCd === 'ADMIN' ? targets.filter((u) => u.userTypeCd !== 'STAFF').length : 0,
     };
   });
+  emitPgmChanged({ userIds });
+  return result;
 }
 
 /** 3.3 회원 상태 변경 — 활성·비활성 (1~100명) */
 export async function changeUserStatus({ auth, userIds, userStsCd, reasonCn }) {
   assertStaff(auth);
   if (userIds.includes(auth.userId)) throw new AppError(CODE.BAD_REQUEST, '자기 자신의 상태는 바꿀 수 없습니다.', { detailCd: 'SELF_CHANGE' });
-  return withTransaction(async (tx) => {
+  return change(async (tx) => {
     const users = await lockTargets(tx, userIds);
     const targets = users.filter((u) => u.userStsCd !== userStsCd);
     await assertStaffAdminLeft(tx, userStsCd === 'INACTIVE' ? targets.filter(isStaffAdmin).length : 0);
@@ -249,7 +265,7 @@ export async function getGroup({ auth, grpId }) {
  */
 export async function registerRequests({ auth, grpMode, grpId, grpNm, grpTypeCd, grpDesc, owner, rows, reasonCn }) {
   assertStaff(auth);
-  return withTransaction(async (tx) => {
+  return change(async (tx) => {
     let group;
     let groupRows = null;
     let ownerUserId = null;
@@ -275,12 +291,12 @@ export async function registerRequests({ auth, grpMode, grpId, grpNm, grpTypeCd,
 
     if (ownerUserId) {
       await insert(ownerUserId, 'OWNER', null);
-      await notify(tx, auth, ownerUserId, title, cn('OWNER'));
+      await notify(tx, auth, ownerUserId, title, cn('OWNER'), INVITE_PGM_ID);
     }
     for (const t of targets) {
       const role = t.grpRoleCd === 'ADMIN' ? 'ADMIN' : 'MEMBER';
       await insert(t.userId, role, t.mbrAliasNm);
-      await notify(tx, auth, t.userId, title, cn(role));
+      await notify(tx, auth, t.userId, title, cn(role), INVITE_PGM_ID);
     }
     return {
       grpId: group.grpId,
@@ -296,7 +312,7 @@ export async function registerRequests({ auth, grpMode, grpId, grpNm, grpTypeCd,
 /** 3.5 PUT /group — 그룹명·유형·설명 수정 (같은 GRP_ID 전체 행), 그룹장에게 알림 */
 export async function updateGroup({ auth, grpId, grpNm, grpTypeCd, grpDesc, reasonCn }) {
   assertStaff(auth);
-  return withTransaction(async (tx) => {
+  return change(async (tx) => {
     const rows = await lockGroup(tx, grpId);
     const cur = toGroup(rows);
     const next = {
@@ -320,7 +336,7 @@ export async function updateGroup({ auth, grpId, grpNm, grpTypeCd, grpDesc, reas
 /** 3.6 PUT /group-member/remove — 그룹 회원 제외 (그룹장 제외 불가), 제외된 회원에게 알림 */
 export async function removeGroupMembers({ auth, grpId, userIds, reasonCn }) {
   assertStaff(auth);
-  return withTransaction(async (tx) => {
+  return change(async (tx) => {
     const rows = await lockGroup(tx, grpId);
     const byUser = new Map(rows.map((r) => [r.userId, r]));
     const missing = userIds.filter((id) => !byUser.has(id) || byUser.get(id).delYn === 'Y');

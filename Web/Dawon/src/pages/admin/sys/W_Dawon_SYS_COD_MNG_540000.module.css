@@ -1,0 +1,29 @@
+/* W_Dawon_SYS_COD_MNG_540000 공통 코드 관리 — 색은 tokens.css 변수만 */
+.keyword { flex: 1; max-width: 420px; }
+.cols { display: flex; align-items: flex-start; gap: var(--space-4); }
+.groups { flex: 0 0 260px; padding: var(--space-3) 0; }
+.listHead { margin: 0; padding: 0 var(--space-4) var(--space-2); font: var(--font-caption); color: var(--color-text-60); }
+.list { list-style: none; margin: 0; padding: 0; max-height: 64vh; overflow-y: auto; }
+.group {
+  width: 100%; min-height: var(--touch-min); padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: 2px;
+  border: 0; border-left: 4px solid transparent; background: transparent; text-align: left; cursor: pointer;
+}
+.group:hover { background: var(--color-bg); }
+.group:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.on, .on:hover { background: var(--color-primary-10); border-left-color: var(--color-primary); }
+.groupNm { font: var(--font-body-strong); color: var(--color-text); }
+.groupCd { font: var(--font-caption); color: var(--color-text-60); overflow-wrap: anywhere; }
+.detail { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.head { margin-right: auto; }
+.info { display: flex; align-items: flex-start; gap: var(--space-2); }
+.info svg { flex: none; }
+.code { font-weight: 600; white-space: nowrap; }
+.nm { min-width: 96px; }
+.sts { white-space: nowrap; }
+/* 좁은 화면에서는 참고용 열을 접어 코드·이름·수정 버튼 자리를 남김 */
+@media (max-width: 1279px) { .groups { flex-basis: 220px; } .wide { display: none; } }
+.mod { font: var(--font-caption); color: var(--color-text-60); white-space: nowrap; }
+.stop td { color: var(--color-text-40); }
+.form { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-3) 0; }
+.row { display: flex; align-items: flex-end; gap: var(--space-4); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

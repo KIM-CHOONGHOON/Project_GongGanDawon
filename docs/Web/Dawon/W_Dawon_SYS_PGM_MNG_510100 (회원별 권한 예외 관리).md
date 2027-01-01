@@ -122,7 +122,7 @@
 | 예외 상태 | `stsCd` = `VALID`(유효) / `SCHEDULED`(시작 일시 전, 판정에서 빠짐) / `EXPIRED`(종료 일시 지남) / `REMOVED`(해제) |
 | 예외 지정 | 화면 선택·허용/차단·시작/종료 일시(선택, `YYYY-MM-DD HH:mm`, 종료는 시작(없으면 지금) 이후·최대 1년)·사유. 자기 자신의 `W_Dawon_SYS_*` 차단은 `4090 SYS_SELF_LOCK`. 회원 조회 Query `_000003`(잠금 조회)은 조회 API에서도 짧은 읽기 트랜잭션 안에서 씁니다 |
 | 예외 해제 | 해제할 유효 예외가 없으면 `4090 NOTHING_TO_REMOVE` |
-| 반영 시점 | 다음 API 요청부터 즉시(요청마다 DB 판정). 소켓 `auth:pgm-changed`·`notice:new`는 소켓 서버 구현 때 |
+| 반영 시점 | 다음 API 요청부터 즉시(요청마다 DB 판정). 메뉴는 `auth:pgm-changed`로 2초 안에 바뀜(D-60) |
 | 갱신 | 화면이 보일 때 60초 폴링 |
 | 파일 | FE `Web/Dawon/src/pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx`(+ `.module.css`), API `Web/Dawon/src/api/W_Dawon_SYS_PGM_MNG_510100.api.js`, BE `backend/src/{routes,services,queries}/web/admin/dawon/sys/*_W_Dawon_SYS_PGM_MNG_510100.js` |
 
@@ -159,3 +159,4 @@
 | 2026-12-21 | 신규 | WEB 관리자 전용 화면 최초 작성 (회원 구분·화면 권한·사이트 관리, 결정 D-24) | Claude Code |
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `WEB_SYS_PGM_MNG_510100` → `W_Dawon_SYS_PGM_MNG_510100` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `Web/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/Web/Dawon/` | Claude Code |
 | 2026-12-25 | 수정 | FE·BE 개발 완료 (API 4개, Query `_000001`~`_000008` 구현, 예외 상태 `SCHEDULED` 추가 표시, 신규 채번 없음, §3.5) | Claude Code |
+| 2027-01-01 | 수정 | 실시간 알림(D-60): 커밋 뒤 대상 회원에게 `auth:pgm-changed`·`notice:new` 발신. 권한은 계속 요청마다 DB로 판정(캐시 없음). API·Query 변경 없음 | Claude Code |

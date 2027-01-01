@@ -3,6 +3,7 @@
 // 본문 최대 폭 1200px, 최소 너비 1024px (DESIGN_SYSTEM.md §7.1·§8)
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import BrandLogo from '../components/common/BrandLogo.jsx';
+import NoticeBell from '../components/common/NoticeBell.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
 import { CHAT_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
@@ -62,7 +63,9 @@ export default function WebUserLayout({ children }) {
                 )}
                 {/* 공간톡 대화 (2026-12-25) */}
                 <NavLink to={CHAT_PATH} className={styles.navItem}>대화</NavLink>
-                {/* 받은 초대 — 건수 배지는 알림 기능이 생길 때 추가 (2026-12-25) */}
+                {/* 종 모양 알림 — 안 읽은 수·새 알림 표시 (2027-01-01, D-60) */}
+                <NoticeBell />
+                {/* 받은 초대 (2026-12-25) */}
                 <NavLink to={INVITE_INBOX_PATH} className={styles.navItem}>받은 초대</NavLink>
                 {/* 회원 정보·사업자 정보 (2026-12-25, D-34) */}
                 <NavLink to={PROFILE_PATH} className={styles.navItem}>내 정보</NavLink>

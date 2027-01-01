@@ -2,7 +2,7 @@
 // - Access 토큰은 이 모듈 메모리에만 둡니다(localStorage·sessionStorage 저장 금지). Refresh 토큰은 HttpOnly 쿠키(서버가 관리).
 // - 앱을 처음 열면 /refresh 로 로그인 상태를 복원합니다(쿠키가 없으면 로그인 전 상태).
 // - 401 이면 api/http.js 가 갱신을 시도하고, 실패하면 로그인 전 상태로 돌립니다.
-// - auth:pgm-changed(소켓) 수신 → refreshSession() 호출은 소켓 클라이언트 작성 때 연결합니다.
+// - auth:pgm-changed(소켓)를 받으면 socket/socketClient.js 가 refreshSession() 을 불러 메뉴를 새로 받습니다 (2027-01-01, D-60).
 // - 2026-12-25(대화방): 소켓 클라이언트가 토큰을 읽는 getAccessToken, 로그아웃 때 연결을 끊는 onSignedOut 추가.
 import { useEffect, useSyncExternalStore } from 'react';
 import { AUTH_LOGOUT_PATH, http, refreshSession, setAccessTokenProvider, setAuthHandlers } from '../api/http.js';

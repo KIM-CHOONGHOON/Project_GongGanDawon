@@ -14,6 +14,7 @@ let socket = null;
 let status = 'idle'; // idle | connecting | connected | disconnected
 const statusListeners = new Set();
 let refreshing = false;
+let pgmTimer = null;
 
 function setStatus(next) {
   if (status === next) return;
@@ -52,6 +53,12 @@ function create() {
     setStatus('disconnected');
     const detailCd = err?.data?.detailCd;
     if (['TOKEN_EXPIRED', 'TOKEN_INVALID', 'NO_TOKEN', 'SESSION_ENDED'].includes(detailCd)) refreshAndReconnect();
+  });
+  // 화면 권한·회원 구분이 바뀜 → 토큰을 갱신해 메뉴를 새로 받음 (2027-01-01, D-60)
+  // 같은 구분의 회원이 한꺼번에 받으므로 2초 안에서 나눠 부릅니다
+  s.on('auth:pgm-changed', () => {
+    clearTimeout(pgmTimer);
+    pgmTimer = setTimeout(() => { if (getAccessToken()) refreshSession().catch(() => {}); }, Math.random() * 2000);
   });
   s.io.on('reconnect_attempt', () => setStatus('connecting'));
   return s;

@@ -2,7 +2,7 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_AUT_LGN_DTL_020000 (로그인).md §3
 // 자기 Query 파일만 호출합니다. 이메일·비밀번호·Refresh 토큰 원문은 이 요청 안에서만 쓰고 저장·로그에 남기지 않습니다.
 // 2026-12-23 작성: 3.1 로그인, 3.2 토큰 갱신, 3.3 로그아웃, 3.4 회원 구분·허용 화면(F-15).
-// 소켓 알림(auth:logout·notice:new)은 소켓 서버 작성 때 추가합니다(지금은 세션 종료·TB_NOTICE_MSG 저장만).
+// 소켓: 기기 한도로 로그아웃된 기기 알림 notice:new 는 커밋 뒤 발신(2027-01-01, D-60). auth:logout 은 아직 없음(세션 종료는 다음 요청 때 확인).
 // 권한 캐시 버전(pgmAuthVer)은 공통 인프라 requirePgmAuth 작성 전이라 0 을 돌려줍니다.
 import { withTransaction } from '../../../../../common/db.js';
 import { AppError, CODE } from '../../../../../common/response.js';
@@ -18,6 +18,7 @@ import {
   verifyPassword,
 } from '../../../../../common/crypto.js';
 import * as Q from '../../../../../queries/web/user/dawon/aut/Query_W_Dawon_AUT_LGN_DTL_020000.js';
+import { emitNotices } from '../../../../../socket/socketServer.js';
 
 const SYSTEM_USER = 'SYSTEM';
 const PGM_AUTH_VER = 0;
@@ -54,6 +55,7 @@ export async function login({ email, password, device, revokeSessionId, ip }) {
   const eHash = emailHash(email);
   const ipEnc = encrypt(String(ip ?? ''));
 
+  const notices = [];
   const result = await withTransaction(async (tx) => {
     // ① 회원 잠금 조회
     const [user] = await tx.query(Q.Query_W_Dawon_AUT_LGN_DTL_020000_000001, [eHash]);
@@ -123,10 +125,12 @@ export async function login({ email, password, device, revokeSessionId, ip }) {
         await endSession(tx, { sessionId: sid, stsCd: 'REVOKED', reason: '기기 한도 초과', modUserId: user.userId });
         const target = sessions.find((s) => s.sessionId === sid);
         const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
+        const noticeTitle = '다른 기기에서 로그인해 로그아웃되었습니다';
+        notices.push({ userId: user.userId, noticeId, noticeTitle });
         await tx.query(Q.Query_W_Dawon_AUT_LGN_DTL_020000_000011, [
           noticeId,
           user.userId,
-          '다른 기기에서 로그인해 로그아웃되었습니다',
+          noticeTitle,
           `${target?.deviceNm || '이전 기기'}에서 로그아웃되었습니다. 본인이 아니라면 비밀번호를 바꿔 주세요.`,
           sid,
           user.userId,
@@ -205,6 +209,7 @@ export async function login({ email, password, device, revokeSessionId, ip }) {
     case 'INACTIVE':
       throw new AppError(CODE.FORBIDDEN, '이용이 중지된 계정입니다. 고객센터에 문의해 주세요.', { detailCd: 'USER_INACTIVE' });
     default:
+      emitNotices(notices);
       return result;
   }
 }

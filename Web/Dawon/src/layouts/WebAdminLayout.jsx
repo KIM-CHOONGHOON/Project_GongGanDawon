@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import BrandLogo from '../components/common/BrandLogo.jsx';
+import NoticeBell from '../components/common/NoticeBell.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
 import { HOME_PATH, INVITE_INBOX_PATH, PROFILE_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 import { findMenuByPath, visibleMenu } from './staffMenu.js';
@@ -116,6 +117,8 @@ export default function WebAdminLayout() {
           </div>
           <div ref={setTools} className={styles.tools} />
           <span className={styles.roleBadge}>{isAdmin ? '관리자' : '직원'}</span>
+          {/* 종 모양 알림 — 안 읽은 수·새 알림 표시 (2027-01-01, D-60) */}
+          <NoticeBell />
           {/* 직원도 그룹 가입 요청을 받으므로 받은 초대 링크 (2026-12-25) */}
           <Link to={INVITE_INBOX_PATH} className={styles.logout}>받은 초대</Link>
           <Link to={PROFILE_PATH} className={styles.logout}>내 정보</Link>

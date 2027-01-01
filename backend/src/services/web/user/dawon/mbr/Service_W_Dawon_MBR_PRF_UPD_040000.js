@@ -10,6 +10,7 @@ import { maskEncrypted } from '../../../../../common/crypto.js';
 import { removeStoredFile, resolveStoredFile, sniffDocExt, storageDir, writeStoredFile } from '../../../../../common/storage.js';
 import { extractBizDoc, isConfigured as aiConfigured } from '../../../../../common/ai/bizDocParser.js';
 import * as Q from '../../../../../queries/web/user/dawon/mbr/Query_W_Dawon_MBR_PRF_UPD_040000.js';
+import { emitNotices } from '../../../../../socket/socketServer.js';
 
 export const BIZ_TYPES = ['NONE', 'SELLER', 'BUYER', 'CARRIER'];
 const BIZ_TYPE_NM = { NONE: '없음', SELLER: '판매점', BUYER: '구매점', CARRIER: '배송사' };
@@ -55,15 +56,17 @@ export async function getMyInfo({ auth }) {
   return toView(r);
 }
 
-/** 확인 요청 알림 — 직원 관리자에게 (트랜잭션 안) */
-async function notifyStaff(tx, auth, userBizTypeCd) {
+/** 확인 요청 알림 — 직원 관리자에게 (트랜잭션 안). 커밋 뒤 보낼 알림을 notices 에 담습니다 */
+async function notifyStaff(tx, auth, userBizTypeCd, notices) {
+  const noticeTitle = '사업자 정보 확인 요청';
   const admins = await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_040000_000006, []);
   for (const a of admins) {
     if (a.userId === auth.userId) continue;
     const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
     await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_040000_000007, [
-      noticeId, a.userId, '사업자 정보 확인 요청', `${BIZ_TYPE_NM[userBizTypeCd]} 회원이 사업자 정보를 저장했습니다. 확인해 주세요.`, auth.userId, auth.userId, auth.userId,
+      noticeId, a.userId, noticeTitle, `${BIZ_TYPE_NM[userBizTypeCd]} 회원이 사업자 정보를 저장했습니다. 확인해 주세요.`, auth.userId, auth.userId, auth.userId,
     ]);
+    notices.push({ userId: a.userId, noticeId, noticeTitle });
   }
 }
 
@@ -83,6 +86,7 @@ export async function updateMyInfo({ auth, input }) {
     if (!validBizRegNo(v.bizRegNo)) throw new AppError(CODE.BAD_REQUEST, '사업자등록번호가 올바르지 않습니다. 숫자 10자리를 확인해 주세요.', { detailCd: 'BIZ_REG_NO' });
   }
 
+  const notices = [];
   const saved = await withTransaction(async (tx) => {
     const [cur] = await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_040000_000002, [auth.userId]);
     if (!cur) throw new AppError(CODE.NOT_FOUND, '회원 정보를 찾을 수 없습니다.');
@@ -101,9 +105,10 @@ export async function updateMyInfo({ auth, input }) {
       await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_040000_000005, [auth.userId, auth.userId]);
       removeFile = { savePath: cur.bizFileSavePath, fileNm: fileNmOf(auth.userId, cur.bizFileExt) };
     }
-    if (sts === 'WAIT' && (changed || cur.bizVerifyStsCd !== 'WAIT')) await notifyStaff(tx, auth, v.userBizTypeCd);
+    if (sts === 'WAIT' && (changed || cur.bizVerifyStsCd !== 'WAIT')) await notifyStaff(tx, auth, v.userBizTypeCd, notices);
     return { removeFile, waitYn: sts === 'WAIT' && changed ? 'Y' : 'N' };
   });
+  emitNotices(notices);
   // 커밋 뒤 파일 정리 (실패해도 정보 저장은 유지)
   if (saved.removeFile) await removeStoredFile(saved.removeFile.savePath, saved.removeFile.fileNm).catch(() => {});
   return { ...(await getMyInfo({ auth })), waitYn: saved.waitYn };
@@ -123,13 +128,15 @@ export async function uploadBizFile({ auth, file, aiAgreeYn }) {
   const fileNm = fileNmOf(auth.userId, ext);
 
   await writeStoredFile(dir, fileNm, file.buffer, DOC_EXTS.map((e) => fileNmOf(auth.userId, e)));
+  const notices = [];
   const saved = await withTransaction(async (tx) => {
     const [cur] = await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_040000_000002, [auth.userId]);
     if (!cur) throw new AppError(CODE.NOT_FOUND, '회원 정보를 찾을 수 없습니다.');
     await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_040000_000004, [dir, orgNm, ext, auth.userId, auth.userId]);
-    if (cur.userBizTypeCd !== 'NONE') await notifyStaff(tx, auth, cur.userBizTypeCd);
+    if (cur.userBizTypeCd !== 'NONE') await notifyStaff(tx, auth, cur.userBizTypeCd, notices);
     return { bizTypeCd: cur.userBizTypeCd };
   });
+  emitNotices(notices);
 
   let extract = { status: 'SKIPPED' };
   if (aiAgreeYn === 'Y') extract = await extractBizDoc({ buffer: file.buffer, ext });

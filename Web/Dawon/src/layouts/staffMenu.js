@@ -13,7 +13,7 @@ import {
   IconSettings,
   IconFolderCode,
 } from '@tabler/icons-react';
-import { PROJECT_PATH, PROJECT_REG_PATH, PROMPT_WIZARD_PATH, STAFF_HOME_PATH } from '../router/paths.js';
+import { NOTICE_PATH, PROJECT_PATH, PROJECT_REG_PATH, PROMPT_WIZARD_PATH, STAFF_HOME_PATH } from '../router/paths.js';
 
 const A = (pgmId, label) => {
   // W_Dawon_CHT_ROM_LST_510000 → /web/admin/dawon/cht/rom/lst/510000
@@ -26,6 +26,8 @@ export const STAFF_MENU = [
     id: 'dashboard', label: '현황', Icon: IconLayoutDashboard,
     groups: [
       { label: '홈', items: [{ pgmId: 'W_Dawon_HOM_STF_DSH_030000', label: '직원 전용 홈', area: 'STAFF', path: STAFF_HOME_PATH }] },
+      // 회원과 함께 쓰는 화면을 직원 레이아웃에서 씀 (2027-01-01, D-60)
+      { label: '알림', items: [{ pgmId: 'W_Dawon_MBR_NTC_LST_050000', label: '알림함', area: 'STAFF', path: NOTICE_PATH }] },
     ],
   },
   // 프로젝트 관리 (2027-01-01, D-50) — 공간다원이 기획·개발·유지보수하는 플랫폼을 관리하는 중심 메뉴
@@ -48,6 +50,7 @@ export const STAFF_MENU = [
       { label: '그룹·회원', items: [A('W_Dawon_MBR_GRP_LST_510000', '전체 그룹·회원 관리 목록'), A('W_Dawon_MBR_GRP_REG_510100', '회원·그룹 대리 및 일괄 등록'), A('W_Dawon_MBR_PRF_UPD_540000', '사업자 정보 확인')] },
       { label: '초대·소속', items: [A('W_Dawon_MBR_INV_REG_520000', '초대 현황'), A('W_Dawon_MBR_INV_LST_520100', '소속 수락 현황')] },
       { label: '친구·신고', items: [A('W_Dawon_MBR_FRD_LST_530000', '친구 요청·신고 현황'), A('W_Dawon_MBR_FRD_REG_530100', '친구 요청 제한 관리')] },
+      { label: '알림', items: [A('W_Dawon_MBR_NTC_LST_550000', '알림 발송 현황')] },
     ],
   },
   {
@@ -90,6 +93,7 @@ export const STAFF_MENU = [
     groups: [
       { label: '화면 권한', items: [A('W_Dawon_SYS_PGM_MNG_510000', '회원 구분별 화면 권한 관리'), A('W_Dawon_SYS_PGM_MNG_510100', '회원별 권한 예외 관리')] },
       { label: '사이트·키', items: [A('W_Dawon_SYS_SIT_MNG_520000', '사이트·키 관리')] },
+      { label: '공통 기준', items: [A('W_Dawon_SYS_COD_MNG_540000', '공통 코드 관리'), A('W_Dawon_SYS_MSG_MNG_550000', '공통 메시지 관리')] },
       { label: '디자인', items: [A('W_Dawon_SYS_SYM_MNG_530000', '공간톡 심볼 관리')] },
     ],
   },

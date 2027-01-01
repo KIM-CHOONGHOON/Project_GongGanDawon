@@ -36,6 +36,7 @@
 - **배송 분리(D-53, 2027-01-01)**: 배송(`DLV`) 기능은 다른 프로젝트에서 개발합니다. 이 저장소에는 배송 코드·API·소켓 이벤트를 만들지 않습니다. `TB_DLV_*` 16종과 데이터는 남겨 두되 읽거나 쓰지 않습니다. 마지막 코드는 git 태그 `delivery-split-base`
 - 프로젝트 관리(D-50·D-52): 글 조립 `common/prj/promptBuilder.js`, 비밀값 검사 `common/prj/secretGuard.js`만 사용(찾은 값은 응답·로그에 남기지 않음). `LOCKED` 버전은 UPDATE 금지 → 새 버전 INSERT, 요청한 본인은 승인·반려 불가, 시험 통과는 앞 순위부터
 - 공통 메시지(D-51): 새 BE의 오류·안내 문구는 `common/message.js`로 `TB_MESSAGE_MASTER`에서 읽음(코드에 직접 쓰지 않음). 단위 시험 `backend/test/*.test.js`, `npm test`
+- 공통 코드·알림(D-60): 새 화면의 코드 이름은 서버가 `common/code.js`로 읽어 내려 줌(직접 적지 않음, 코드값은 변경 금지). `TB_NOTICE_MSG`를 저장한 BE는 커밋 뒤 `emitNotices()`, 권한·회원 구분을 바꾼 BE는 `emitPgmChanged()` 호출(`socket/socketServer.js`)
 - 동시 변경이 잦은 트랜잭션은 공통 `withTransactionRetry`(교착 1213·1020만 재시도, 소켓 발신은 커밋 뒤)
 - Claude API는 공통 어댑터(`common/ai`)로만 호출하고 FE에서 직접 호출하지 않습니다. AI에는 전화번호·상세 주소를 보내지 않습니다(예외: 회원이 동의한 사업자등록증).
 - 회원상세구분(D-34): `TB_USER.USER_BIZ_TYPE_CD`(NONE/SELLER 판매점/BUYER 구매점/CARRIER 배송사) + 사업자 정보(없음 외 필수), 공간다원 직원이 확인(`BIZ_VERIFY_STS_CD`). 사업자등록증 AI 추출은 공통 어댑터 `common/ai/bizDocParser.js`로만, 회원 동의 시만, 요청·응답 로그 금지
@@ -82,7 +83,7 @@
 
 ## 5. Cloudflare R2 업로드
 
-> 배송 파일(`TB_DLV_FILE`) 내용은 쓰지 않습니다(D-53).
+> **D-55**: R2 키 등록 전까지 파일은 PC 저장소 `STORAGE_ROOT\gonggandawon\{대분류}\{중분류}`(영문)에 저장하고 서버가 권한을 확인해 읽어 줍니다. 같은 상대 경로를 나중에 R2 키로 씁니다. 저장·조회는 `common/storage.js`만. 아래 표는 R2로 옮긴 뒤의 규칙입니다(`docs/Design/15_COMMON_POLICY.md` §1). 배송 파일은 쓰지 않습니다(D-53).
 
 | 항목 | 규칙 |
 |---|---|

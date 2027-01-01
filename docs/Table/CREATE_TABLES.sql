@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS TB_COMM_CODE_GRP (
     GRP_CD        VARCHAR(30)   NOT NULL COMMENT '그룹코드 (예: TASK_STS)',
     GRP_NM        VARCHAR(100)  NOT NULL COMMENT '그룹명',
     GRP_DESC      VARCHAR(500)  NULL     COMMENT '설명',
+    EXT_YN        CHAR(1)       NOT NULL DEFAULT 'N' COMMENT '화면에서 항목 추가·사용 중지 허용 여부 (Y: 서버 규칙에 쓰지 않는 목록만)',
     USE_YN        CHAR(1)       NOT NULL DEFAULT 'Y' COMMENT '사용여부',
     REG_USER_ID   VARCHAR(20)   NOT NULL COMMENT '등록자ID',
     REG_DT        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
@@ -1918,6 +1919,25 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('PRJ_I_0007', 'INFO', 'PRJ', '반려했습니다.', 'SYSTEM', 'SYSTEM'),
 ('PRJ_I_0008', 'INFO', 'PRJ', '프로젝트 정보를 저장했습니다.', 'SYSTEM', 'SYSTEM');
 
+-- [2027-01-01 공통 코드·메시지 관리, 알림함 (D-60)]
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('COM_E_0007', 'ERROR', 'COM', '바뀐 내용이 없습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0001', 'ERROR', 'SYS', '공통 코드를 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0002', 'ERROR', 'SYS', '이 코드 그룹은 항목을 추가하거나 사용 중지할 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0003', 'ERROR', 'SYS', '이미 있는 코드입니다: {0}', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0004', 'ERROR', 'SYS', '코드는 영문 대문자로 시작하는 대문자·숫자·밑줄 2~30자로 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0005', 'ERROR', 'SYS', '이 그룹의 코드는 영문 대문자 {0}자로 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0006', 'ERROR', 'SYS', '마지막으로 남은 사용 항목은 사용 중지할 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0007', 'ERROR', 'SYS', '메시지를 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_E_0008', 'ERROR', 'SYS', '값이 들어가는 자리를 그대로 두어 주세요. 필요한 자리: {0}', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0001', 'INFO', 'SYS', '코드 정보를 저장했습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0002', 'INFO', 'SYS', '코드 항목을 추가했습니다.', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0003', 'INFO', 'SYS', '메시지를 저장했습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0001', 'ERROR', 'MBR', '알림을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0001', 'INFO', 'MBR', '모든 알림을 읽음으로 표시했습니다.', 'SYSTEM', 'SYSTEM');
+-- 화면에서 항목을 더할 수 있는 그룹 — 서버 규칙이 값을 직접 비교하지 않는 목록만
+UPDATE TB_COMM_CODE_GRP SET EXT_YN = 'Y' WHERE GRP_CD IN ('STS_REASON', 'REPORT_REASON', 'SITE_TYPE', 'PRJ_LRG', 'STACK_WEB', 'STACK_APP', 'STACK_BACK', 'STACK_DB');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
@@ -2267,6 +2287,19 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_PRJ_AIP_APR_510100', 'FE', '프롬프트 승인·반려', 'WEB', 'ADMIN', 'PRJ', 'AIP', 'APR', '510100', NULL, '/web/admin/dawon/prj/aip/apr/510100', 'docs/Web/Dawon/W_Dawon_PRJ_AIP_APR_510100 (프롬프트 승인·반려).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_PRJ_AIP_APR_510100', 'BE', '프롬프트 승인·반려', 'WEB', 'ADMIN', 'PRJ', 'AIP', 'APR', '510100', NULL, '/api/web/admin/dawon/prj/aip/apr/510100', 'docs/Web/Dawon/W_Dawon_PRJ_AIP_APR_510100 (프롬프트 승인·반려).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
+-- 공통 코드·메시지 관리, 알림함 (2027-01-01, D-60)
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
+('A_Dawon_MBR_NTC_LST_050000', 'FE', '알림함', 'APP', 'USER', 'MBR', 'NTC', 'LST', '050000', NULL, '/app/dawon/mbr/ntc/lst/050000', 'docs/App/Dawon/A_Dawon_MBR_NTC_LST_050000 (알림함).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_MBR_NTC_LST_050000', 'BE', '알림함', 'APP', 'USER', 'MBR', 'NTC', 'LST', '050000', NULL, '/api/app/dawon/mbr/ntc/lst/050000', 'docs/App/Dawon/A_Dawon_MBR_NTC_LST_050000 (알림함).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_NTC_LST_050000', 'FE', '알림함', 'WEB', 'USER', 'MBR', 'NTC', 'LST', '050000', NULL, '/web/dawon/mbr/ntc/lst/050000', 'docs/Web/Dawon/W_Dawon_MBR_NTC_LST_050000 (알림함).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_NTC_LST_050000', 'BE', '알림함', 'WEB', 'USER', 'MBR', 'NTC', 'LST', '050000', NULL, '/api/web/dawon/mbr/ntc/lst/050000', 'docs/Web/Dawon/W_Dawon_MBR_NTC_LST_050000 (알림함).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_NTC_LST_550000', 'FE', '알림 발송 현황', 'WEB', 'ADMIN', 'MBR', 'NTC', 'LST', '550000', NULL, '/web/admin/dawon/mbr/ntc/lst/550000', 'docs/Web/Dawon/W_Dawon_MBR_NTC_LST_550000 (알림 발송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_MBR_NTC_LST_550000', 'BE', '알림 발송 현황', 'WEB', 'ADMIN', 'MBR', 'NTC', 'LST', '550000', NULL, '/api/web/admin/dawon/mbr/ntc/lst/550000', 'docs/Web/Dawon/W_Dawon_MBR_NTC_LST_550000 (알림 발송 현황).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_SYS_COD_MNG_540000', 'FE', '공통 코드 관리', 'WEB', 'ADMIN', 'SYS', 'COD', 'MNG', '540000', NULL, '/web/admin/dawon/sys/cod/mng/540000', 'docs/Web/Dawon/W_Dawon_SYS_COD_MNG_540000 (공통 코드 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_SYS_COD_MNG_540000', 'BE', '공통 코드 관리', 'WEB', 'ADMIN', 'SYS', 'COD', 'MNG', '540000', NULL, '/api/web/admin/dawon/sys/cod/mng/540000', 'docs/Web/Dawon/W_Dawon_SYS_COD_MNG_540000 (공통 코드 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_SYS_MSG_MNG_550000', 'FE', '공통 메시지 관리', 'WEB', 'ADMIN', 'SYS', 'MSG', 'MNG', '550000', NULL, '/web/admin/dawon/sys/msg/mng/550000', 'docs/Web/Dawon/W_Dawon_SYS_MSG_MNG_550000 (공통 메시지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_SYS_MSG_MNG_550000', 'BE', '공통 메시지 관리', 'WEB', 'ADMIN', 'SYS', 'MSG', 'MNG', '550000', NULL, '/api/web/admin/dawon/sys/msg/mng/550000', 'docs/Web/Dawon/W_Dawon_SYS_MSG_MNG_550000 (공통 메시지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+
 -- 2026-12-21 제품 구분 (D-26 → D-29): 제품은 공간다원 하나 — 모든 프로그램 SVC_CD = 'DAWON' (DEFAULT)
 
 -- =====================================================================
@@ -2345,6 +2378,10 @@ SELECT 'STAFF', P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
 --   ④ 원복: INSERT INTO {테이블} (기존 컬럼 목록) SELECT 기존 컬럼 목록 FROM {테이블}_BAK_… (새 컬럼은 기본값)
 --   ⑤ 건수·기존 컬럼 값 비교, 참조 FK 수 확인 → SET FOREIGN_KEY_CHECKS = 1 → 백업 테이블 삭제(파일 백업은 보관)
 --   이어서 코드 CG000060~062·CD00000208~217, 프로그램 MBR_PRF 6행, 화면 권한(사용자 화면 3구분 ALLOW·관리자 화면 STAFF) INSERT
+
+-- [2027-01-01 공통 코드·메시지 관리, 알림함 (D-60)] 이미 적재한 DB는 아래 ALTER 뒤 D-60 메시지·프로그램 INSERT와 EXT_YN UPDATE,
+--   새 화면 5개의 TB_PGM_AUTH(회원 화면 3구분·관리자 화면 STAFF) INSERT 실행
+-- ALTER TABLE TB_COMM_CODE_GRP ADD COLUMN EXT_YN CHAR(1) NOT NULL DEFAULT 'N' COMMENT '화면에서 항목 추가·사용 중지 허용 여부 (Y: 서버 규칙에 쓰지 않는 목록만)' AFTER GRP_DESC;
 
 -- =====================================================================
 -- 최초 관리자 지정 (운영자가 직접 실행 — 회원가입 후 해당 USER_ID로 변경)

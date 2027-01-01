@@ -75,9 +75,9 @@ export const Query_W_Dawon_MBR_GRP_REG_510100_000006 = `
 
 /** 대상 회원 알림 등록 (변경 사유) — noticeId, rcvUserId, title, cn, 관리자ID×2 */
 export const Query_W_Dawon_MBR_GRP_REG_510100_000009 = `
-  INSERT INTO TB_NOTICE_MSG (NOTICE_ID, RCV_USER_ID, NOTICE_TYPE_CD, NOTICE_TITLE, NOTICE_CN, READ_YN,
+  INSERT INTO TB_NOTICE_MSG (NOTICE_ID, RCV_USER_ID, NOTICE_TYPE_CD, NOTICE_TITLE, NOTICE_CN, LINK_PGM_ID, READ_YN,
                              REG_USER_ID, MOD_USER_ID)
-  VALUES (?, ?, 'SYSTEM', ?, ?, 'N', ?, ?)`;
+  VALUES (?, ?, 'SYSTEM', ?, ?, ?, 'N', ?, ?)`;
 
 /** 회원 구분 변경 (USER_TYPE_CD) — userTypeCd, 관리자ID, userId */
 export const Query_W_Dawon_MBR_GRP_REG_510100_000010 = `

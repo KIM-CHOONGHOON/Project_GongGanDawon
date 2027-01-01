@@ -1,0 +1,22 @@
+/* W_Dawon_SYS_MSG_MNG_550000 공통 메시지 관리 — 색은 tokens.css 변수만 */
+.keyword { flex: 1; max-width: 360px; }
+.table { margin-top: var(--space-3); }
+.code { font-weight: 600; white-space: nowrap; }
+.cn { min-width: 320px; overflow-wrap: anywhere; }
+.mod { font: var(--font-caption); color: var(--color-text-60); white-space: nowrap; }
+.lvl { display: inline-flex; padding: 2px var(--space-2); border-radius: var(--radius-pill); font: var(--font-micro); white-space: nowrap; }
+.error { background: var(--color-alert-10); color: var(--color-alert); }
+.warn { background: var(--color-warn-10); color: var(--color-warn); }
+.info { background: var(--color-text-10); color: var(--color-text); }
+.slot { padding: 0 var(--space-1); border-radius: 4px; background: var(--color-primary-10); color: var(--color-primary); }
+.form { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0; }
+.textarea {
+  box-sizing: border-box; width: 100%; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button);
+  background: var(--color-card); font: var(--font-body); color: var(--color-text); resize: vertical;
+}
+.textarea:focus { outline: none; border-color: var(--color-primary); }
+.previewBox {
+  margin: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border-radius: var(--radius-button);
+  background: var(--color-bg); font: var(--font-body); color: var(--color-text); overflow-wrap: anywhere;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

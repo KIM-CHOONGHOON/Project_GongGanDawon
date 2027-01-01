@@ -8,6 +8,7 @@ import { AppError, CODE } from '../../../../../common/response.js';
 import { maskEncrypted } from '../../../../../common/crypto.js';
 import { resolveStoredFile } from '../../../../../common/storage.js';
 import * as Q from '../../../../../queries/web/admin/dawon/mbr/Query_W_Dawon_MBR_PRF_UPD_540000.js';
+import { emitNotices } from '../../../../../socket/socketServer.js';
 
 const ACTION_NM = { VERIFIED: '확인 완료', REJECTED: '반려' };
 
@@ -37,16 +38,19 @@ export async function getBizFile({ userId }) {
 
 /** 3.3 PUT /verify — 확인·반려 (사유 필수, 대상 알림) */
 export async function verify({ auth, userId, actionCd, reasonCn }) {
-  return withTransaction(async (tx) => {
+  const saved = await withTransaction(async (tx) => {
     const [u] = await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_540000_000003, [userId]);
     if (!u) throw new AppError(CODE.NOT_FOUND, '회원을 찾을 수 없습니다.');
     if (u.userBizTypeCd === 'NONE') throw new AppError(CODE.CONFLICT, '사업자 회원이 아닙니다.', { detailCd: 'NOT_BIZ' });
     if (userId === auth.userId) throw new AppError(CODE.FORBIDDEN, '본인의 사업자 정보는 다른 직원이 확인해야 합니다.', { detailCd: 'SELF' });
     await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_540000_000004, [actionCd, auth.userId, userId]);
     const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
+    const noticeTitle = `사업자 정보 ${ACTION_NM[actionCd]}`;
     await tx.query(Q.Query_W_Dawon_MBR_PRF_UPD_540000_000005, [
-      noticeId, userId, `사업자 정보 ${ACTION_NM[actionCd]}`, `사유: ${reasonCn}`, userId, auth.userId, auth.userId,
+      noticeId, userId, noticeTitle, `사유: ${reasonCn}`, userId, auth.userId, auth.userId,
     ]);
-    return { userId, bizVerifyStsCd: actionCd };
+    return { userId, noticeId, noticeTitle };
   });
+  emitNotices([saved]);
+  return { userId, bizVerifyStsCd: actionCd };
 }

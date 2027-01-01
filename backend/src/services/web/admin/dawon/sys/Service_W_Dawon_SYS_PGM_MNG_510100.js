@@ -1,12 +1,13 @@
 // Service_W_Dawon_SYS_PGM_MNG_510100 — 회원별 권한 예외 관리 (WEB 관리자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_SYS_PGM_MNG_510100 (회원별 권한 예외 관리).md §3
 // 자기 Query 파일만 호출합니다. 연락처는 common/crypto.js 로 해시·마스킹만 합니다(원문 응답·로그 금지).
-// 소켓 auth:pgm-changed·notice:new 와 권한 캐시 버전은 소켓 서버·캐시 구현 때 추가합니다.
+// 소켓: 커밋 뒤 대상 회원에게 auth:pgm-changed(메뉴 새로 받기)와 notice:new (2027-01-01, D-60). 권한은 요청마다 DB 로 판정합니다.
 import { query, withTransaction } from '../../../../../common/db.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { emailHash, maskEncrypted, mobileHash, normalizeMobile } from '../../../../../common/crypto.js';
 import { AppError, CODE } from '../../../../../common/response.js';
 import * as Q from '../../../../../queries/web/admin/dawon/sys/Query_W_Dawon_SYS_PGM_MNG_510100.js';
+import { emitNotices, emitPgmChanged } from '../../../../../socket/socketServer.js';
 
 function assertStaff(auth) {
   if (auth?.userTypeCd !== 'STAFF') {
@@ -96,7 +97,9 @@ export async function setException({ auth, userId, pgmId, authEffectCd, startDt,
   if (userId === auth.userId && pgmId.startsWith('W_Dawon_SYS_') && authEffectCd === 'DENY') {
     throw new AppError(CODE.CONFLICT, '자기 자신의 시스템 관리 화면은 차단할 수 없습니다.', { detailCd: 'SYS_SELF_LOCK' });
   }
-  return withTransaction(async (tx) => {
+  const noticeTitle = '화면 사용 권한이 변경되었습니다';
+  let sentId = null;
+  const result = await withTransaction(async (tx) => {
     const [user] = await tx.query(Q.Query_W_Dawon_SYS_PGM_MNG_510100_000003, [userId]);
     if (!user) throw new AppError(CODE.NOT_FOUND, '회원을 찾을 수 없습니다.');
     const base = await tx.query(Q.Query_W_Dawon_SYS_PGM_MNG_510100_000004, [user.userTypeCd]);
@@ -108,8 +111,9 @@ export async function setException({ auth, userId, pgmId, authEffectCd, startDt,
 
     const period = startDt || endDt ? ` (기간 ${startDt || '즉시'} ~ ${endDt || '제한 없음'})` : '';
     const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
+    sentId = noticeId;
     await tx.query(Q.Query_W_Dawon_SYS_PGM_MNG_510100_000008, [
-      noticeId, userId, '화면 사용 권한이 변경되었습니다',
+      noticeId, userId, noticeTitle,
       `${screen.pgmNm} 화면: ${EFFECT_NM[authEffectCd]}${period}\n사유: ${reasonCn}`.slice(0, 1000),
       auth.userId, auth.userId,
     ]);
@@ -117,25 +121,34 @@ export async function setException({ auth, userId, pgmId, authEffectCd, startDt,
     const { effective } = await buildEffective(tx.query, user);
     return { effective: effective.find((e) => e.pgmId === pgmId) };
   });
+  emitPgmChanged({ userIds: [userId] });
+  emitNotices([{ userId, noticeId: sentId, noticeTitle }]);
+  return result;
 }
 
 /** 3.4 예외 해제 */
 export async function removeExceptions({ auth, userId, pgmIds, reasonCn }) {
   assertStaff(auth);
-  return withTransaction(async (tx) => {
+  const noticeTitle = '화면 사용 권한 예외가 해제되었습니다';
+  let sentId = null;
+  const result = await withTransaction(async (tx) => {
     const [user] = await tx.query(Q.Query_W_Dawon_SYS_PGM_MNG_510100_000003, [userId]);
     if (!user) throw new AppError(CODE.NOT_FOUND, '회원을 찾을 수 없습니다.');
     const res = await tx.query(Q.Query_W_Dawon_SYS_PGM_MNG_510100_000007, [auth.userId, userId, JSON.stringify(pgmIds)]);
     const removedCnt = Number(res.affectedRows ?? 0);
     if (removedCnt === 0) throw new AppError(CODE.CONFLICT, '해제할 예외가 없습니다(이미 해제됨).', { detailCd: 'NOTHING_TO_REMOVE' });
     const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
+    sentId = noticeId;
     await tx.query(Q.Query_W_Dawon_SYS_PGM_MNG_510100_000008, [
-      noticeId, userId, '화면 사용 권한 예외가 해제되었습니다',
+      noticeId, userId, noticeTitle,
       `예외 ${removedCnt}건 해제 — 회원 구분 기본 권한을 따릅니다.\n사유: ${reasonCn}`.slice(0, 1000),
       auth.userId, auth.userId,
     ]);
     return { removedCnt };
   });
+  emitPgmChanged({ userIds: [userId] });
+  emitNotices([{ userId, noticeId: sentId, noticeTitle }]);
+  return result;
 }
 
 /** 지금 시각 (KST) 'YYYY-MM-DD HH:mm:ss' — 기간 검증용 */

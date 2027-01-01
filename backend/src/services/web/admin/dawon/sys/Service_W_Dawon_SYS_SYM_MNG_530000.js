@@ -8,6 +8,7 @@ import { AppError, CODE } from '../../../../../common/response.js';
 import { resolveStoredImage } from '../../../../../common/storage.js';
 import { detectSymbolFormat, writeSymbolFiles } from '../../../../../common/symbol.js';
 import * as Q from '../../../../../queries/web/admin/dawon/sys/Query_W_Dawon_SYS_SYM_MNG_530000.js';
+import { emitNotices } from '../../../../../socket/socketServer.js';
 
 const PROTECTED_CD = 'DEFAULT'; // 대표 심볼 — 삭제·사용 중지 불가 (공개 경로의 대체 이미지)
 
@@ -26,12 +27,22 @@ async function readImage(file) {
   return { buffer: file.buffer, ext, orgFileNm: base };
 }
 
+/** 다른 직원 관리자 알림 — 커밋 뒤 보낼 목록을 tx.notices 에 담음 */
 async function notifyAdmins(tx, auth, title, cn) {
   const admins = await tx.query(Q.Query_W_Dawon_SYS_SYM_MNG_530000_000008, [auth.userId]);
   for (const a of admins) {
     const noticeId = await nextId(tx, 'TB_NOTICE_MSG');
     await tx.query(Q.Query_W_Dawon_SYS_SYM_MNG_530000_000009, [noticeId, a.userId, title, cn, auth.userId, auth.userId]);
+    tx.notices.push({ userId: a.userId, noticeId, noticeTitle: title });
   }
+}
+
+/** 변경 트랜잭션 — 커밋된 뒤에만 notice:new 를 보냅니다 (2027-01-01, D-60) */
+async function change(fn) {
+  const notices = [];
+  const result = await withTransaction((tx) => fn({ query: tx.query, notices }));
+  emitNotices(notices);
+  return result;
 }
 
 async function lockSymbol(tx, symbolId) {
@@ -78,7 +89,7 @@ export async function getImageFile({ auth, symbolId }) {
 export async function create({ auth, fields, file, reasonCn }) {
   assertStaff(auth);
   const img = await readImage(file);
-  return withTransaction(async (tx) => {
+  return change(async (tx) => {
     const dup = await tx.query(Q.Query_W_Dawon_SYS_SYM_MNG_530000_000002, [fields.symbolCd]);
     if (dup.length) {
       throw new AppError(CODE.CONFLICT, dup[0].delYn === 'Y' ? '삭제된 심볼이 쓰던 코드는 다시 쓸 수 없습니다.' : '이미 있는 심볼 코드입니다.', { detailCd: 'DUP_CODE' });
@@ -99,7 +110,7 @@ export async function create({ auth, fields, file, reasonCn }) {
 /** 3.4 심볼 정보 수정 (코드는 바꿀 수 없음) */
 export async function update({ auth, symbolId, fields, reasonCn }) {
   assertStaff(auth);
-  return withTransaction(async (tx) => {
+  return change(async (tx) => {
     const row = await lockSymbol(tx, symbolId);
     if (row.symbolCd === PROTECTED_CD && fields.useYn === 'N') {
       throw new AppError(CODE.CONFLICT, '대표 심볼은 사용 중지할 수 없습니다.', { detailCd: 'PROTECTED' });
@@ -117,7 +128,7 @@ export async function update({ auth, symbolId, fields, reasonCn }) {
 export async function replaceImage({ auth, symbolId, file, reasonCn }) {
   assertStaff(auth);
   const img = await readImage(file);
-  return withTransaction(async (tx) => {
+  return change(async (tx) => {
     const row = await lockSymbol(tx, symbolId);
     const saved = await writeSymbolFiles(symbolId, img.buffer, img.ext);
     await tx.query(Q.Query_W_Dawon_SYS_SYM_MNG_530000_000006,
@@ -130,7 +141,7 @@ export async function replaceImage({ auth, symbolId, file, reasonCn }) {
 /** 3.6 심볼 삭제 (논리 삭제, 대표 심볼 불가 — 화면은 대표 심볼로 대신 보임) */
 export async function remove({ auth, symbolId, reasonCn }) {
   assertStaff(auth);
-  return withTransaction(async (tx) => {
+  return change(async (tx) => {
     const row = await lockSymbol(tx, symbolId);
     if (row.symbolCd === PROTECTED_CD) {
       throw new AppError(CODE.CONFLICT, '대표 심볼은 삭제할 수 없습니다.', { detailCd: 'PROTECTED' });

@@ -112,7 +112,7 @@
 
 ## 5. 소켓 이벤트 / R2 처리
 
-- 소켓 없음(관리자 화면). 알림 `notice:new` 발신은 소켓 서버 구현 때 추가합니다.
+- 소켓 없음(관리자 화면). 변경 알림은 커밋 뒤 다른 직원 관리자에게 `notice:new`로 보냅니다(2027-01-01, D-60).
 - R2 사용 안 함. 이미지는 저장소 밖 `C:\GongGanDaWon_Storage\gonggandawon\Article\Symbol\{SYMBOL_ID}\`(`STORAGE_ROOT` 안)에 두고 서버가 읽어 전달합니다(`PROJECT_GUIDE.md` §8.6).
 
 ## 6. 수정·삭제 이력
@@ -120,3 +120,4 @@
 | 일자 | 구분 | 내용 | 작성 |
 |---|---|---|---|
 | 2026-12-25 | 신규 | 신규 채번·최초 작성·Frontend·Backend 개발 완료 (결정 D-31): 테이블 `TB_SYMBOL`, API 6개, Query `_000001`~`_000010`, 공통 인프라 `common/symbol.js`(공개 이미지 경로·이미지 가공)·`api/http.js` 파일 업로드·Blob 지원, 초기 심볼 4종 | Claude Code |
+| 2027-01-01 | 수정 | 실시간 알림(D-60): 등록·수정·교체·삭제 알림을 다른 직원 관리자에게 커밋 뒤 `notice:new`로 발신. API·Query 변경 없음 | Claude Code |

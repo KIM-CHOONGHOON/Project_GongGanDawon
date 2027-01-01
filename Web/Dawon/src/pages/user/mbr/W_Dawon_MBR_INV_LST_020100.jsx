@@ -1,7 +1,7 @@
 // W_Dawon_MBR_INV_LST_020100 — 받은 초대·소속 수락 (WEB 일반 사용자)
 // 거래별 MD: docs/Web/Dawon/W_Dawon_MBR_INV_LST_020100 (받은 초대·소속 수락).md
 // 그룹 가입 요청을 본인이 수락·거절합니다. 헤더·로고·푸터는 WebUserLayout 이 그립니다.
-// 소켓(notice:new) 대신 화면이 보일 때 60초마다 목록을 다시 받습니다(소켓 서버 구현 전).
+// 화면이 보일 때 60초마다 목록을 다시 받습니다. 새 요청 알림은 헤더의 종 모양 알림이 바로 보여 줍니다(D-60).
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { IconCircleCheck } from '@tabler/icons-react';

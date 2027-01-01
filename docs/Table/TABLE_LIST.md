@@ -103,6 +103,7 @@
 
 | 테이블 | 변경 |
 |---|---|
+| `TB_COMM_CODE_GRP` (D-60, 2027-01-01) | `EXT_YN`(화면에서 항목 추가·사용 중지 허용, 기본 `N`). `Y` 8개: `STS_REASON`·`REPORT_REASON`·`SITE_TYPE`·`PRJ_LRG`·`STACK_WEB`·`STACK_APP`·`STACK_BACK`·`STACK_DB`. 서버가 값을 직접 비교하는 그룹은 `Y`로 바꾸지 않음 |
 | `TB_TASK_ITEM` | `TEAM_ID`(팀 일정, FK → `TB_CHAT_ROOM_TEAM`), `ALL_DAY_YN`(종일) 추가, `IX_TASK_ITEM_04` 추가. `ASSIGNEE_USER_ID`는 대표 담당자로 유지 |
 | `TB_TASK_FILE` | **삭제 (2026-12-20, F-05)** — 업무 증빙·대화 첨부는 모두 `TB_COMM_FILE` (`docs/Design/07_FILE_RETENTION.md` §6) |
 | `TB_CHAT_MSG` | `FILE_ID` FK → `TB_COMM_FILE` (F-05, `FK_CHAT_MSG_04`는 `TB_COMM_FILE` 생성 뒤 ALTER로 추가) |
@@ -294,6 +295,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 회원상세구분·당일 배송(2026-12-25, D-34): `USER_BIZ_TYPE`·`BIZ_VERIFY_STS`·`DLV_REQ_SIDE` 3그룹·10건(`CD00000208`~`217`), 상세 코드는 `CD00000217`까지 사용. 프로그램 `MBR_PRF` 6행·화면 권한 7행.
 - 매입·판매점 확인(2026-12-27, D-45): `DLV_TYPE.PURCHASE`(`CD00000218`)·`DLV_STS.WAIT_SELLER`(`CD00000219`) 2건, 상세 코드는 `CD00000219`까지 사용. 시스템 기본 키워드 매입·사입·조회 3건(`W000000035`~`037`).
 - 프로젝트 관리(2027-01-01, D-50): 13그룹·43건(`CG000063`~`075`, `CD00000220`~`262`), 상세 코드는 `CD00000262`까지 사용. 메시지 28건(`COM_E_0001`~`0006`, `PRJ_E_0001`~`0014`, `PRJ_I_0001`~`0008`). 프로그램 `PRJ` 8행·화면 권한 4행(`STAFF`).
+- 공통 기준 관리(2027-01-01, D-60): 메시지 14건 추가(`COM_E_0007`, `SYS_E_0001`~`0008`, `SYS_I_0001`~`0003`, `MBR_E_0001`, `MBR_I_0001`) → 42건. 프로그램 10행·화면 권한 9행. 공통 코드 이름과 항목은 `W_Dawon_SYS_COD_MNG_540000`, 문구는 `W_Dawon_SYS_MSG_MNG_550000`에서 고치므로 이 문서의 이름은 초기값입니다.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -363,3 +365,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2026-12-27 | 매입·담당 권역·증빙 사진·좌표·알림 전달(D-45~D-49): `TB_DLV_ZONE_MBR`(48)·`TB_DLV_NOTI_LOG`(49) 신규 → 48종, `TB_DLV_FILE` 저장 방식 변경, 컬럼 6개 추가, 공통 코드 2건·키워드 3건 | Claude Code |
 | 2027-01-01 | 공통 메시지·프로젝트 관리(D-50~D-52): `TB_MESSAGE_MASTER`·`TB_PRJ`·`TB_PRJ_DOMAIN`·`TB_PRJ_GATE`·`TB_PRJ_PROMPT`·`TB_PRJ_APPR` 신규(50~55) → 54종, 공통 코드 13그룹·43건, 메시지 28건 | Claude Code |
 | 2027-01-01 | 배송 분리(D-53): 테이블·데이터 변경 없음(54종 유지). `TB_PGM_MGMT`의 `DLV` 프로그램 72행 `PGM_STS_CD` = `DELETED` | Claude Code |
+| 2027-01-01 | 공통 코드·메시지 관리, 알림함(D-60): `TB_COMM_CODE_GRP.EXT_YN` 추가, 메시지 14건 (54종 유지) | Claude Code |

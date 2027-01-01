@@ -3,7 +3,7 @@
 > FE / BE / Route / Service / Query ID 등록부입니다. 신규 채번 전에 반드시 이 문서에서 다음 번호를 확인합니다.
 > DB 등록부(`TB_PGM_MGMT`)와 같은 내용을 유지합니다. 삭제된 ID는 행을 지우지 않고 상태를 `삭제`로 바꿉니다.
 > **2027-01-01 배송 분리(D-53)**: 대분류 `DLV` 36개(APP 12 · WEB 일반 사용자 12 · WEB 관리자 12)는 모두 `삭제` 상태입니다. §3·§5·§6의 `_DLV_` 행은 기록용이며, 코드는 git 태그 `delivery-split-base`에 있습니다. ID는 다시 쓰지 않습니다.
-> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
+> 최초 작성: 2026-12-20 · 최종 수정: 2027-01-01 (공통 코드·메시지 관리와 알림함 5개 신규 D-60 / 배송 분리 D-53 — `DLV` 36개 삭제 / 프로젝트 관리 `PRJ` 4개 신규 D-50~D-52 / 2026-12-27: 매입·조회 D-45 · 배송 담당·담당 권역 D-46 · 증빙 사진 D-47 · 좌표 분배 D-48 · 푸시·문자 전달 D-49 / 2026-12-26: 묶음·배차 D-41 · 기사 배차·수거·배송 확인 D-42 · 요청 상세·취소 D-43 · 당일 배송 현황 D-44 개발 / 배송 요청 통합 목록 개발 D-40 / 배송·반품 요청 등록 개발 D-39 / 거래처 목록·등록 개발 D-38 / 기사 목록·등록 개발 D-37 / 배송업체 승인·정지 개발 D-36 / 배송업체 개설·설정 개발 D-35 / 2026-12-25: 대화방 배송 참여자 사업자 회원·회원ID 저장 D-34 보완 / 당일 배송·중복 요청·사업자 회원·회원 정보 `MBR_PRF` 3개 신규 D-34·F-18 / 대화방 2단계 배송 D-33·F-17 / 직원 상담방·대화명·대화 1단계 개발 D-32·F-16 / 공간톡 심볼 관리 `SYS_SYM` 1개 신규 D-31 / 2026-12-21: 공간다원 단일 제품·공간톡 통합 D-29 — `_MeerKat_` 78개 재채번, 대응표 §10, 직원 전용 목록 §4.14 / ID 채번 체계 변경 D-26 — 105개 재채번, 대응표 §9 / `HOM` 홈페이지 12개 거래별 MD 작성, `SYS` 시스템 관리 3개, 후속 수정 F-15)
 > 상태 값: `설계`(거래별 MD 작성 완료) / `채번(MD 대기)`(ID만 확정, DB `PGM_STS_CD = PLANNED`) / `삭제`
 
 ## 1. 채번 규칙 요약
@@ -39,7 +39,7 @@
 |---|---|---|---|---|---|---|
 | `A` | `Dawon` | – | `AUT` | 01, 02 (Child 00, 01), 03 | 04 | 2026-12-20 신설 (가입·로그인·기기) |
 | `A` | `Dawon` | – | `HOM` | 01 (Child 00, 01), 02, 03 | 04 | 2026-12-21 신설 (공간다원 홈페이지, D-23·D-25). Root 03 직원 전용(`STAFF`) |
-| `A` | `Dawon` | – | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01), 04 | 05 | Root 02 초대, 03 친구 (2026-12-20), 04 회원 정보 (2026-12-25, D-34) |
+| `A` | `Dawon` | – | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01), 04, 05 | 06 | Root 02 초대, 03 친구 (2026-12-20), 04 회원 정보 (2026-12-25, D-34), 05 알림 (2027-01-01, D-60) |
 | `A` | `Dawon` | – | `CHT` | 01 (Child 00, 01), 02 | 03 | |
 | `A` | `Dawon` | – | `TSK` | 01 (Child 00, 02), 02, 03, 04 | 05 | Root 01의 Child 01은 예약 |
 | `A` | `Dawon` | – | `DLV` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01, 02), 04, 05, 06 (Child 00, 01), 07 | 08 | 2026-12-20 신설 — 2027-01-01 전부 삭제(D-53), 새로 채번하지 않음 |
@@ -47,12 +47,12 @@
 | `W` | `Dawon` | 일반 사용자 | `HOM` | 01 (Child 00, 01), 02, 03 | 04 | APP과 대응 (홈 `gonggandawon.kr/`). Root 03 직원 전용(`STAFF`) |
 | `W` | `Dawon` | 관리자 | `AUT` | 51, 52 (Child 00, 01), 53 | 54 | 서비스 운영자용 |
 | `W` | `Dawon` | 관리자 | `HOM` | 51 (Child 00, 01), 52, 53 | 54 | 홈페이지 운영 |
-| `W` | `Dawon` | 관리자 | `SYS` | 51 (Child 00, 01), 52, 53 | 54 | 2026-12-21 신설 — 관리자 전용(APP·일반 사용자 대응 없음), 공간다원 직원 관리자만 |
-| `W` | `Dawon` | 일반 사용자 | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01), 04 | 05 | APP과 대응 |
+| `W` | `Dawon` | 관리자 | `SYS` | 51 (Child 00, 01), 52, 53, 54, 55 | 56 | 2026-12-21 신설 — 관리자 전용(APP·일반 사용자 대응 없음), 공간다원 직원 관리자만 |
+| `W` | `Dawon` | 일반 사용자 | `MBR` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01), 04, 05 | 06 | APP과 대응 |
 | `W` | `Dawon` | 일반 사용자 | `CHT` | 01 (Child 00, 01), 02 | 03 | APP과 대응 |
 | `W` | `Dawon` | 일반 사용자 | `TSK` | 01 (Child 00, 02), 02, 03, 04 | 05 | Root 01의 Child 01은 예약 |
 | `W` | `Dawon` | 일반 사용자 | `DLV` | 01 (Child 00, 01), 02 (Child 00, 01), 03 (Child 00, 01, 02), 04, 05, 06 (Child 00, 01), 07 | 08 | APP과 대응 — 2027-01-01 전부 삭제(D-53), 새로 채번하지 않음 |
-| `W` | `Dawon` | 관리자 | `MBR` | 51 (Child 00, 01), 52 (Child 00, 01), 53 (Child 00, 01), 54 | 55 | |
+| `W` | `Dawon` | 관리자 | `MBR` | 51 (Child 00, 01), 52 (Child 00, 01), 53 (Child 00, 01), 54, 55 | 56 | |
 | `W` | `Dawon` | 관리자 | `CHT` | 51 (Child 00, 01), 52 | 53 | |
 | `W` | `Dawon` | 관리자 | `TSK` | 51 (Child 00, 02), 52, 53, 54 | 55 | Root 51의 Child 01은 예약 |
 | `W` | `Dawon` | 관리자 | `DLV` | 51 (Child 00, 01), 52 (Child 00, 01), 53 (Child 00, 01, 02), 54, 55, 56 (Child 00, 01), 57 | 58 | 서비스 운영자용 — 2027-01-01 전부 삭제(D-53), 새로 채번하지 않음 |
@@ -105,6 +105,9 @@
 | 사이트·키 관리 | – | – | `W_Dawon_SYS_SIT_MNG_520000` (관리자 전용) |
 | 프로젝트 목록·기본정보·AI 프롬프트 마법사 | – | `W_Dawon_PRJ_INF_LST_010000` · `W_Dawon_PRJ_INF_REG_010150` · `W_Dawon_PRJ_AIP_WIZ_010100` (직원 전용) | `W_Dawon_PRJ_AIP_APR_510100` — 프롬프트 승인·반려 (2027-01-01) |
 | 공간톡 심볼 관리 | – | – | `W_Dawon_SYS_SYM_MNG_530000` (관리자 전용, 2026-12-25) |
+| 알림함 | `A_Dawon_MBR_NTC_LST_050000` | `W_Dawon_MBR_NTC_LST_050000` | `W_Dawon_MBR_NTC_LST_550000` — 알림 발송 현황 (2027-01-01, D-60) |
+| 공통 코드 관리 | – | – | `W_Dawon_SYS_COD_MNG_540000` (관리자 전용, 2027-01-01) |
+| 공통 메시지 관리 | – | – | `W_Dawon_SYS_MSG_MNG_550000` (관리자 전용, 2027-01-01) |
 
 ## 4. 프로그램 목록
 
@@ -315,7 +318,7 @@
 | 4 | `W_Dawon_PRJ_INF_REG_010150` | 프로젝트 기본정보 등록 (2027-01-01) | WEB | 위와 같음 |
 | 5 | `W_Dawon_PRJ_AIP_WIZ_010100` | AI 프롬프트 생성 마법사 (2027-01-01) | WEB | 위와 같음 |
 
-**② 관리자 영역 (`PGM_AREA_CD = ADMIN`, Root 51~99, 40개 — 이 중 `DLV` 12개는 삭제)**
+**② 관리자 영역 (`PGM_AREA_CD = ADMIN`, Root 51~99, 43개 — 이 중 `DLV` 12개는 삭제)**
 
 | No | 대분류 | FE ID | 화면명 |
 |---|---|---|---|
@@ -359,6 +362,9 @@
 | 38 | `SYS` | `W_Dawon_SYS_SYM_MNG_530000` | 공간톡 심볼 관리 |
 | 39 | `MBR` | `W_Dawon_MBR_PRF_UPD_540000` | 사업자 정보 확인 (2026-12-25, D-34) |
 | 40 | `PRJ` | `W_Dawon_PRJ_AIP_APR_510100` | 프롬프트 승인·반려 (2027-01-01, D-50) |
+| 41 | `SYS` | `W_Dawon_SYS_COD_MNG_540000` | 공통 코드 관리 (2027-01-01, D-60) |
+| 42 | `SYS` | `W_Dawon_SYS_MSG_MNG_550000` | 공통 메시지 관리 (2027-01-01, D-60) |
+| 43 | `MBR` | `W_Dawon_MBR_NTC_LST_550000` | 알림 발송 현황 (2027-01-01, D-60) |
 
 ### 4.15 회원 정보·사업자 정보 — 2026-12-25 (`MBR` Root 04, D-34)
 
@@ -380,6 +386,18 @@
 | 2 | `W_Dawon_PRJ_INF_REG_010150` | 프로젝트 기본정보 등록 | `W_Dawon_PRJ_INF_LST_010000` | – | WEB 직원 전용 (`STAFF`) | `W_Dawon_PRJ_INF_REG_010150` | `Route_W_Dawon_PRJ_INF_REG_010150` | `Service_W_Dawon_PRJ_INF_REG_010150` | 설계 |
 | 3 | `W_Dawon_PRJ_AIP_WIZ_010100` | AI 프롬프트 생성 마법사 | `W_Dawon_PRJ_INF_LST_010000` | – | WEB 직원 전용 (`STAFF`) | `W_Dawon_PRJ_AIP_WIZ_010100` | `Route_W_Dawon_PRJ_AIP_WIZ_010100` | `Service_W_Dawon_PRJ_AIP_WIZ_010100` | 설계 |
 | 4 | `W_Dawon_PRJ_AIP_APR_510100` | 프롬프트 승인·반려 | – | – | WEB 관리자 (`ADMIN`) | `W_Dawon_PRJ_AIP_APR_510100` | `Route_W_Dawon_PRJ_AIP_APR_510100` | `Service_W_Dawon_PRJ_AIP_APR_510100` | 설계 |
+
+### 4.17 공통 코드·메시지 관리, 알림함 — 2027-01-01 (D-60)
+
+> 근거: `docs/Design/README.md` D-60. `A_Dawon_MBR_NTC_LST_050000`과 `W_Dawon_MBR_NTC_LST_550000`은 명세만 작성했고 코드는 각각 9단계·7단계에서 만듭니다(`16_DEV_SCHEDULE.md`).
+
+| No | FE ID | 화면명 | 상위 ID | 대응 | 영역 | BE ID | Route | Service | 상태 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `A_Dawon_MBR_NTC_LST_050000` | 알림함 | – | – | APP | `A_Dawon_MBR_NTC_LST_050000` | `Route_A_Dawon_MBR_NTC_LST_050000` | `Service_A_Dawon_MBR_NTC_LST_050000` | 설계 |
+| 2 | `W_Dawon_MBR_NTC_LST_050000` | 알림함 | – | `A_Dawon_MBR_NTC_LST_050000` | WEB 일반 사용자 (`USER`) | `W_Dawon_MBR_NTC_LST_050000` | `Route_W_Dawon_MBR_NTC_LST_050000` | `Service_W_Dawon_MBR_NTC_LST_050000` | 설계 |
+| 3 | `W_Dawon_MBR_NTC_LST_550000` | 알림 발송 현황 | – | `W_Dawon_MBR_NTC_LST_050000` | WEB 관리자 (`ADMIN`) | `W_Dawon_MBR_NTC_LST_550000` | `Route_W_Dawon_MBR_NTC_LST_550000` | `Service_W_Dawon_MBR_NTC_LST_550000` | 설계 |
+| 4 | `W_Dawon_SYS_COD_MNG_540000` | 공통 코드 관리 | – | – | WEB 관리자 (`ADMIN`) | `W_Dawon_SYS_COD_MNG_540000` | `Route_W_Dawon_SYS_COD_MNG_540000` | `Service_W_Dawon_SYS_COD_MNG_540000` | 설계 |
+| 5 | `W_Dawon_SYS_MSG_MNG_550000` | 공통 메시지 관리 | – | – | WEB 관리자 (`ADMIN`) | `W_Dawon_SYS_MSG_MNG_550000` | `Route_W_Dawon_SYS_MSG_MNG_550000` | `Service_W_Dawon_SYS_MSG_MNG_550000` | 설계 |
 
 ## 5. API 경로
 
@@ -876,6 +894,28 @@
 |  | GET | `/api/web/admin/dawon/prj/aip/apr/510100/detail?promptId=` | 상세 |  |
 |  | PUT | `/api/web/admin/dawon/prj/aip/apr/510100/decide` | 승인·반려 |  |
 
+### 5.17 공통 코드·메시지 관리, 알림함 (5개 BE, 2027-01-01, D-60)
+
+| BE ID | Method | 경로 | 기능 | 권한 |
+|---|---|---|---|---|
+| `A_Dawon_MBR_NTC_LST_050000` | GET | `/api/app/dawon/mbr/ntc/lst/050000` | 알림 목록 (최근 90일) | `requireAuth` + `requirePgmAuth` (본인만) |
+|  | GET | `/api/app/dawon/mbr/ntc/lst/050000/count` | 안 읽은 수 (종 모양 배지) |  |
+|  | PUT | `/api/app/dawon/mbr/ntc/lst/050000/read` | 한 건 읽음 |  |
+|  | PUT | `/api/app/dawon/mbr/ntc/lst/050000/read-all` | 모두 읽음 |  |
+| `W_Dawon_MBR_NTC_LST_050000` | GET | `/api/web/dawon/mbr/ntc/lst/050000` | 알림 목록 (최근 90일) | `requireAuth` + `requirePgmAuth` (본인만) |
+|  | GET | `/api/web/dawon/mbr/ntc/lst/050000/count` | 안 읽은 수 (종 모양 배지) |  |
+|  | PUT | `/api/web/dawon/mbr/ntc/lst/050000/read` | 한 건 읽음 |  |
+|  | PUT | `/api/web/dawon/mbr/ntc/lst/050000/read-all` | 모두 읽음 |  |
+| `W_Dawon_MBR_NTC_LST_550000` | GET | `/api/web/admin/dawon/mbr/ntc/lst/550000` | 알림 발송 현황 (내용 제외) | `requireAdmin` + `requirePgmAuth` |
+| `W_Dawon_SYS_COD_MNG_540000` | GET | `/api/web/admin/dawon/sys/cod/mng/540000` | 코드 그룹 목록 | `requireAdmin` + `requirePgmAuth` |
+|  | GET | `/api/web/admin/dawon/sys/cod/mng/540000/detail` | 그룹의 항목 |  |
+|  | PUT | `/api/web/admin/dawon/sys/cod/mng/540000` | 항목 이름·순서·사용 여부 수정 |  |
+|  | POST | `/api/web/admin/dawon/sys/cod/mng/540000` | 항목 추가 (허용 그룹만) |  |
+| `W_Dawon_SYS_MSG_MNG_550000` | GET | `/api/web/admin/dawon/sys/msg/mng/550000` | 메시지 목록 | `requireAdmin` + `requirePgmAuth` |
+|  | PUT | `/api/web/admin/dawon/sys/msg/mng/550000` | 문구 수정 |  |
+
+- 소켓 이벤트: `notice:new`(알림을 저장한 BE → 받은 회원), `notice:read`(읽음 처리 → 같은 회원의 다른 탭), `auth:pgm-changed`(권한·구분 변경 → 대상 구분 또는 회원).
+
 ## 6. Query 목록
 
 ### 6.1 APP (73개)
@@ -1086,7 +1126,7 @@
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000006` | 회원 권한 변경 | TB_USER | UPDATE |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000007` | 그룹명·유형·설명 수정 (같은 GRP_ID 전체 행) | TB_MEMBER_GROUP | UPDATE |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000008` | 그룹 회원 제외 (논리 삭제) | TB_MEMBER_GROUP | UPDATE |
-|  | `Query_W_Dawon_MBR_GRP_REG_510100_000009` | 대상 회원 알림 등록 (변경 사유) | TB_NOTICE_MSG | INSERT |
+|  | `Query_W_Dawon_MBR_GRP_REG_510100_000009` | 대상 회원 알림 등록 (변경 사유, 이동 화면) | TB_NOTICE_MSG | INSERT |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000010` | 회원 구분 변경 (USER_TYPE_CD) | TB_USER | UPDATE |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000011` | 직원 관리자 수 (ADMIN·STAFF·ACTIVE, 마지막 직원 관리자 보호) | TB_USER | SELECT |
 |  | `Query_W_Dawon_MBR_GRP_REG_510100_000012` | 회원 검색 (이름 부분·이메일/휴대전화 해시 일치, 구분·권한·상태, 페이징, 전체 건수) | TB_USER | SELECT |
@@ -2095,6 +2135,42 @@
 |  | `Query_W_Dawon_PRJ_AIP_APR_510100_000008` | 승인 이력 등록 | TB_PRJ_APPR | INSERT |
 |  | `Query_W_Dawon_PRJ_AIP_APR_510100_000009` | 요청자 알림 등록 | TB_NOTICE_MSG | INSERT |
 
+### 6.17 공통 코드·메시지 관리, 알림함 (31개, 2027-01-01, D-60)
+
+| BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
+|---|---|---|---|---|
+| `A_Dawon_MBR_NTC_LST_050000` | `Query_A_Dawon_MBR_NTC_LST_050000_000001` | 알림 목록 (본인, 최근 90일, 안 읽음·유형, 최신순, 페이징) | TB_NOTICE_MSG | SELECT |
+|  | `Query_A_Dawon_MBR_NTC_LST_050000_000002` | 알림 건수 | TB_NOTICE_MSG | SELECT |
+|  | `Query_A_Dawon_MBR_NTC_LST_050000_000003` | 안 읽은 알림 수 (종 모양 배지) | TB_NOTICE_MSG | SELECT |
+|  | `Query_A_Dawon_MBR_NTC_LST_050000_000004` | 한 건 읽음 (본인) | TB_NOTICE_MSG | UPDATE |
+|  | `Query_A_Dawon_MBR_NTC_LST_050000_000005` | 모두 읽음 (본인) | TB_NOTICE_MSG | UPDATE |
+|  | `Query_A_Dawon_MBR_NTC_LST_050000_000006` | 내 알림인지 확인 | TB_NOTICE_MSG | SELECT |
+| `W_Dawon_MBR_NTC_LST_050000` | `Query_W_Dawon_MBR_NTC_LST_050000_000001` | 알림 목록 (본인, 최근 90일, 안 읽음·유형, 최신순, 페이징) | TB_NOTICE_MSG | SELECT |
+|  | `Query_W_Dawon_MBR_NTC_LST_050000_000002` | 알림 건수 | TB_NOTICE_MSG | SELECT |
+|  | `Query_W_Dawon_MBR_NTC_LST_050000_000003` | 안 읽은 알림 수 (종 모양 배지) | TB_NOTICE_MSG | SELECT |
+|  | `Query_W_Dawon_MBR_NTC_LST_050000_000004` | 한 건 읽음 (본인) | TB_NOTICE_MSG | UPDATE |
+|  | `Query_W_Dawon_MBR_NTC_LST_050000_000005` | 모두 읽음 (본인) | TB_NOTICE_MSG | UPDATE |
+|  | `Query_W_Dawon_MBR_NTC_LST_050000_000006` | 내 알림인지 확인 | TB_NOTICE_MSG | SELECT |
+| `W_Dawon_MBR_NTC_LST_550000` | `Query_W_Dawon_MBR_NTC_LST_550000_000001` | 일자·유형별 발송·읽음 건수 (기간) | TB_NOTICE_MSG | SELECT |
+|  | `Query_W_Dawon_MBR_NTC_LST_550000_000002` | 알림 발송 목록 (유형·읽음·기간, 받는 사람 이름 마스킹, 내용 제외, 페이징) | TB_NOTICE_MSG, TB_USER | SELECT |
+|  | `Query_W_Dawon_MBR_NTC_LST_550000_000003` | 알림 발송 건수 | TB_NOTICE_MSG | SELECT |
+| `W_Dawon_SYS_COD_MNG_540000` | `Query_W_Dawon_SYS_COD_MNG_540000_000001` | 코드 그룹 목록 (항목 수·사용 중지 수, 그룹·코드·이름 검색) | TB_COMM_CODE_GRP, TB_COMM_CODE_DTL | SELECT |
+|  | `Query_W_Dawon_SYS_COD_MNG_540000_000002` | 그룹 한 건 | TB_COMM_CODE_GRP | SELECT |
+|  | `Query_W_Dawon_SYS_COD_MNG_540000_000003` | 그룹의 항목 목록 (마지막 수정자) | TB_COMM_CODE_DTL, TB_COMM_CODE_GRP, TB_USER | SELECT |
+|  | `Query_W_Dawon_SYS_COD_MNG_540000_000004` | 그룹 잠금 조회 (FOR UPDATE) | TB_COMM_CODE_GRP | SELECT |
+|  | `Query_W_Dawon_SYS_COD_MNG_540000_000005` | 그룹의 항목 잠금 조회 (FOR UPDATE) | TB_COMM_CODE_DTL | SELECT |
+|  | `Query_W_Dawon_SYS_COD_MNG_540000_000006` | 항목 이름·순서·사용 여부 수정 | TB_COMM_CODE_DTL | UPDATE |
+|  | `Query_W_Dawon_SYS_COD_MNG_540000_000007` | 항목 추가 | TB_COMM_CODE_DTL | INSERT |
+|  | `Query_W_Dawon_SYS_COD_MNG_540000_000008` | 다른 직원 관리자 목록 (변경 알림 대상) | TB_USER | SELECT |
+|  | `Query_W_Dawon_SYS_COD_MNG_540000_000009` | 변경 알림 등록 | TB_NOTICE_MSG | INSERT |
+| `W_Dawon_SYS_MSG_MNG_550000` | `Query_W_Dawon_SYS_MSG_MNG_550000_000001` | 메시지 목록 (대분류·구분·검색어, 페이징) | TB_MESSAGE_MASTER, TB_USER | SELECT |
+|  | `Query_W_Dawon_SYS_MSG_MNG_550000_000002` | 메시지 건수 | TB_MESSAGE_MASTER | SELECT |
+|  | `Query_W_Dawon_SYS_MSG_MNG_550000_000003` | 등록된 대분류 목록 | TB_MESSAGE_MASTER | SELECT |
+|  | `Query_W_Dawon_SYS_MSG_MNG_550000_000004` | 메시지 잠금 조회 (FOR UPDATE) | TB_MESSAGE_MASTER | SELECT |
+|  | `Query_W_Dawon_SYS_MSG_MNG_550000_000005` | 문구 수정 | TB_MESSAGE_MASTER | UPDATE |
+|  | `Query_W_Dawon_SYS_MSG_MNG_550000_000006` | 다른 직원 관리자 목록 (변경 알림 대상) | TB_USER | SELECT |
+|  | `Query_W_Dawon_SYS_MSG_MNG_550000_000007` | 변경 알림 등록 | TB_NOTICE_MSG | INSERT |
+
 ## 7. 집계
 
 | 구분 | 화면(FE) | BE | Query |
@@ -2114,9 +2190,10 @@
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 28 |
 | 회원 정보·사업자 정보 (`MBR_PRF` APP 1 · WEB 1 · 관리자 1, D-34) | 3 | 3 | 20 |
 | 프로젝트 관리 (`PRJ` 직원 전용 3 · 관리자 1, D-50) | 4 | 4 | 45 |
-| **합계** | **113** | **113** | **1129** |
+| 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
+| **합계** | **118** | **118** | **1160** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
-| **현재 쓰는 것** | **77** | **77** | **672** |
+| **현재 쓰는 것** | **82** | **82** | **703** |
 
 ## 8. 변경 이력
 
@@ -2161,6 +2238,7 @@
 | 2027-01-01 | 프로젝트 관리(D-50~D-52): 대분류 `PRJ` 신설, `W_Dawon_PRJ_INF_LST_010000`·`W_Dawon_PRJ_INF_REG_010150`·`W_Dawon_PRJ_AIP_WIZ_010100`·`W_Dawon_PRJ_AIP_APR_510100` FE·BE 개발 완료 — API 15개, Query 45개, 공통 인프라 `common/message.js`·`common/prj/`, 단위 시험 9건. 합계 FE/BE 113개·Query 1129개 | Claude Code |
 | 2027-01-01 | 배송 분리(D-53): 대분류 `DLV` 36개를 `삭제`로 변경, `W_Dawon_CHT_ROM_DTL_020000` 배송 API 15개·Query 40개와 `W_Dawon_MBR_INV_LST_020100` Query 9개 폐지. 보관본 git 태그 `delivery-split-base`. 신규 채번 없음, 누적 FE/BE 113개·Query 1129개 (현재 쓰는 것 77개·672개) | Claude Code |
 | 2027-01-01 | `W_Dawon_PRJ_AIP_WIZ_010100` 배치를 요청서에 맞춤(D-54, Frontend만). 신규 채번 없음, Query 1129개 유지 | Claude Code |
+| 2027-01-01 | 공통 코드·메시지 관리, 알림함(D-60): `W_Dawon_SYS_COD_MNG_540000`·`W_Dawon_SYS_MSG_MNG_550000`·`W_Dawon_MBR_NTC_LST_050000` FE·BE 개발 완료, `A_Dawon_MBR_NTC_LST_050000`·`W_Dawon_MBR_NTC_LST_550000` 명세 작성 — API 15개, Query 31개 신규. 알림을 저장하던 BE 9개에 실시간 발신 추가. 합계 FE/BE 118개·Query 1160개 (현재 쓰는 것 82개·703개) | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 

@@ -141,3 +141,4 @@
 | 2026-12-25 | 개발 | Frontend·Backend 개발 완료: API 3개, Query `_000001`~`_000014` 구현(잠금 조회에 본인 이름 추가), 공통 `idGenerator` 메시지ID 규칙, 헤더·상단 바 "받은 초대" 링크, `requirePgmAuth` 적용, 요청자 표시 기준·응답 코드 보완. 소켓 발신은 소켓 서버 구현 때. 신규 채번 없음 | Claude Code |
 | 2026-12-25 | 수정 | 공간톡 상황 심볼 적용(D-30, `DESIGN_SYSTEM.md` §5.2): 빈 목록을 무언 심볼(`symbol="noTalk"`)로 — Frontend만, 신규 채번 없음 | Claude Code |
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 업체 구성원·거래처 직원 요청과 업무 방 자동 참여 삭제, 그룹 가입 요청만(`refTypeCd=GROUP`). 응답에서 `companyNm`·`companyStsCd`·`roomId` 제외, Query 9개 폐지·`_000004` 변경 | Claude Code |
+| 2027-01-01 | 수정 | 실시간 알림(D-60): 수락·거절 결과를 요청한 사람에게 커밋 뒤 `notice:new`로 발신. 알림함의 "바로 가기"로도 들어옴. API·Query 변경 없음 | Claude Code |

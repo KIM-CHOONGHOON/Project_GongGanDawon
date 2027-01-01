@@ -148,7 +148,7 @@
 6. 초대가 있으면 `_000016` `JOINED` 처리 → `FRIEND`이고 `inviteFriendYn='Y'`면 `_000017` 친구 두 행 `ACCEPTED`(경로 `INVITE`) → `_000018` 초대자 알림
 7. `_000014` 세션 등록(Refresh 해시, 90일) → `_000013` 비밀번호 이력(`JOIN`, 세션ID·기기·IP 암호문 — 세션 FK 때문에 세션 뒤에 등록) → Access JWT 30분 발급(`common/auth.js`, `sub`=회원번호·`sid`=세션ID·`role`)
 8. 동시 가입으로 이메일·휴대전화·친구 코드 유니크 키가 겹치면 `4090`(`JOIN_DUPLICATE`)
-9. 커밋 후 `notice:new`, 친구 성립 시 `friend:accepted` 발신 — **소켓 서버 작성 전이라 미구현**(알림은 `TB_NOTICE_MSG`에만 저장)
+9. 커밋 후 `notice:new` 발신(2027-01-01, D-60). 친구 성립 시 `friend:accepted`는 친구 기능 때 추가
 
 ## 4. 연관 테이블
 
@@ -185,3 +185,4 @@
 | 2026-12-23 | 수정 | Backend 작성 완료: 3.3 이메일 중복 확인·3.4 초대 코드 확인·3.5 가입(Query `_000006`~`_000019`). 3.5 요청에 `mobileNo` 추가, 처리 순서 보정(비밀번호 이력은 세션 뒤). 공통 인프라 `common/crypto.js`(이메일 해시·Argon2id·Refresh 토큰·친구 코드), `common/auth.js`(Access JWT·Refresh 쿠키) 신규, `common/rateLimit.js`(메모리 요청 한도) 신규, `common/idGenerator.js`(`TB_USER`·`TB_USER_AGREE`·`TB_USER_PWD_HIST`·`TB_USER_SESSION`·`TB_NOTICE_MSG`). 패키지 `@node-rs/argon2`·`jsonwebtoken`. 화면: 가입 요청에 `mobileNo`, 입력칸 높이 CSS 수정(`.field > .input`). 소켓 알림은 미구현 | Claude Code |
 | 2026-12-23 | 수정 | Backend 일부 작성: 3.1 인증번호 발송·3.2 인증번호 확인(Route·Service·Query `_000001`~`_000005`), Query `_000020` 인증번호 무효화 신규 채번, `_000004` 조회 기준을 인증ID로 보정, 인증번호·토큰 해시를 HMAC-SHA256으로 변경. 공통 인프라 `common/crypto.js`(AES-256-GCM·인증번호·토큰), `common/idGenerator.js`(`TB_AUTH_SMS`), `common/sms/smsSender.js`(테스트 모드 `SMS_TEST_MODE`) 수정. 3.3~3.5는 미작성 | Claude Code |
 | 2026-12-21 | 수정 | 화면 작성(Frontend): 가운데 카드 페이지 → 모달로 변경, 헤더 "회원 가입" 버튼으로 진입, 가입 후 이동 화면을 회원 홈으로 변경. 파일 `Web/Dawon/src/pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx`·`.module.css`, `Web/Dawon/src/api/W_Dawon_AUT_SGN_REG_010000.api.js`. Backend(Route·Service·Query)는 미작성 | Claude Code |
+| 2027-01-01 | 수정 | 실시간 알림(D-60): 번호가 해제된 회원과 초대한 회원에게 커밋 뒤 `notice:new` 발신. `friend:accepted`는 친구 기능 때 추가. API·Query 변경 없음 | Claude Code |

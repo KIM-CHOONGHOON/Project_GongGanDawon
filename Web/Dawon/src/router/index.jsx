@@ -16,6 +16,7 @@ import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_02
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
 import W_Dawon_MBR_INV_LST_020100 from '../pages/user/mbr/W_Dawon_MBR_INV_LST_020100.jsx';
 import W_Dawon_MBR_PRF_UPD_040000 from '../pages/user/mbr/W_Dawon_MBR_PRF_UPD_040000.jsx';
+import W_Dawon_MBR_NTC_LST_050000 from '../pages/user/mbr/W_Dawon_MBR_NTC_LST_050000.jsx';
 import W_Dawon_CHT_ROM_LST_010000 from '../pages/user/cht/W_Dawon_CHT_ROM_LST_010000.jsx';
 import W_Dawon_CHT_ROM_REG_010100 from '../pages/user/cht/W_Dawon_CHT_ROM_REG_010100.jsx';
 import W_Dawon_CHT_ROM_DTL_020000 from '../pages/user/cht/W_Dawon_CHT_ROM_DTL_020000.jsx';
@@ -27,6 +28,8 @@ import W_Dawon_PRJ_AIP_WIZ_010100 from '../pages/user/prj/W_Dawon_PRJ_AIP_WIZ_01
 import W_Dawon_PRJ_AIP_APR_510100 from '../pages/admin/prj/W_Dawon_PRJ_AIP_APR_510100.jsx';
 import W_Dawon_SYS_PGM_MNG_510100 from '../pages/admin/sys/W_Dawon_SYS_PGM_MNG_510100.jsx';
 import W_Dawon_SYS_SYM_MNG_530000 from '../pages/admin/sys/W_Dawon_SYS_SYM_MNG_530000.jsx';
+import W_Dawon_SYS_COD_MNG_540000 from '../pages/admin/sys/W_Dawon_SYS_COD_MNG_540000.jsx';
+import W_Dawon_SYS_MSG_MNG_550000 from '../pages/admin/sys/W_Dawon_SYS_MSG_MNG_550000.jsx';
 import W_Dawon_MBR_GRP_LST_510000 from '../pages/admin/mbr/W_Dawon_MBR_GRP_LST_510000.jsx';
 import W_Dawon_MBR_GRP_REG_510100 from '../pages/admin/mbr/W_Dawon_MBR_GRP_REG_510100.jsx';
 import W_Dawon_MBR_PRF_UPD_540000 from '../pages/admin/mbr/W_Dawon_MBR_PRF_UPD_540000.jsx';
@@ -44,6 +47,7 @@ import {
   PROMPT_WIZARD_PATH,
   INVITE_INBOX_PATH,
   PROFILE_PATH,
+  NOTICE_PATH,
   CHAT_PATH,
   NEW_CHAT_PATH,
 } from './paths.js';
@@ -68,8 +72,8 @@ function AdminPending() {
 }
 
 /**
- * 대화 화면 레이아웃 (2026-12-25, D-32) — 공간다원 직원은 직원 레이아웃(사이드바 '대화방 관리'), 그 밖의 회원은 일반 레이아웃.
- * 화면 코드는 같고(W_Dawon_CHT_ROM_*), 로그인 확인은 화면이 합니다.
+ * 대화·알림함 화면 레이아웃 (2026-12-25 D-32, 2027-01-01 D-60) — 공간다원 직원은 직원 레이아웃(사이드바 '대화방 관리'), 그 밖의 회원은 일반 레이아웃.
+ * 화면 코드는 같고(W_Dawon_CHT_ROM_*, W_Dawon_MBR_NTC_LST_050000), 로그인 확인은 화면이 합니다.
  */
 function ChatLayout() {
   const { ready, user } = useAuth();
@@ -120,6 +124,8 @@ export const router = createBrowserRouter([
   {
     element: <ChatLayout />,
     children: [
+      // 알림함 (2027-01-01, D-60)
+      { path: NOTICE_PATH, element: <W_Dawon_MBR_NTC_LST_050000 /> },
       {
         path: CHAT_PATH,
         element: <W_Dawon_CHT_ROM_LST_010000 />,
@@ -176,6 +182,8 @@ export const router = createBrowserRouter([
       { path: 'sys/pgm/mng/510000', element: <W_Dawon_SYS_PGM_MNG_510000 /> },
       { path: 'sys/pgm/mng/510100', element: <W_Dawon_SYS_PGM_MNG_510100 /> },
       { path: 'sys/sym/mng/530000', element: <W_Dawon_SYS_SYM_MNG_530000 /> },
+      { path: 'sys/cod/mng/540000', element: <W_Dawon_SYS_COD_MNG_540000 /> },
+      { path: 'sys/msg/mng/550000', element: <W_Dawon_SYS_MSG_MNG_550000 /> },
       { path: '*', element: <AdminPending /> },
     ],
   },
