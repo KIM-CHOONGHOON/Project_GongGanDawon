@@ -19,7 +19,7 @@
 
 ```
 {채널}_{제품}_{대3}_{중3}_{소3}_{일련번호6}
-채널   : W (Web, React Web) | A (App, React App)
+채널   : W (Web, React Web) | A (안드로이드 앱) | I (iOS 앱, 2027-01-01 D-72)
 제품   : Dawon (공간다원 하나 — HOM·AUT·SYS + 공간톡 CHT·TSK·MBR, 배송 DLV는 D-53으로 삭제)
 대/중/소: 영문 대문자 3자리
 일련번호: Root(2) + Child(2) + 분기Seq(2), 왼쪽 0 패딩
@@ -28,7 +28,8 @@
 | 채널·제품 | 형식 | 화면 폴더 |
 |---|---|---|
 | Web | `W_Dawon_{대}_{중}_{소}_{일련번호}` | `Web/Dawon` |
-| App | `A_Dawon_{대}_{중}_{소}_{일련번호}` | `App/Dawon` |
+| 안드로이드 | `A_Dawon_{대}_{중}_{소}_{일련번호}` | `App/Dawon/android/frontend` |
+| iOS | `I_Dawon_{대}_{중}_{소}_{일련번호}` (안드로이드와 같은 번호) | `App/Dawon/ios/frontend` |
 
 - 2026-12-21(D-26) 옛 형식 `APP_…`·`WEB_…` 105개를 위 형식으로 다시 채번했습니다(일련번호 유지). 대응표는 `PROGRAM_LIST.md` §9, 옛 형식은 다시 쓰지 않습니다.
 - 2026-12-21(D-29) 미어캣 제품을 공간다원으로 통합하며 `_MeerKat_` 78개를 `_Dawon_`으로 다시 채번했습니다(대분류·일련번호 유지). 대응표 `PROGRAM_LIST.md` §10.
@@ -68,6 +69,7 @@
 - WEB 관리자 ID = WEB 일반 사용자 ID의 Root + 50 (`010200` → `510200`, `020000` → `520000`)
 - APP에 대응 화면이 없는 관리자 전용 화면은 해당 대분류 관리자 범위(51~99)에서 다음 Root를 채번합니다.
 - APP / WEB 일반 사용자 / WEB 관리자는 **서로 다른 ID 영역**입니다. BE·Route·Service·Query를 공유하지 않습니다.
+- 앱은 안드로이드(`A`)와 iOS(`I`)로 나누고 새 화면은 두 ID를 함께 채번합니다(D-72). 규칙 문서의 "APP"은 두 앱을 함께 뜻합니다.
 - 대분류 `DLV`(배송) 36개 ID는 2027-01-01 삭제했습니다(D-53). 새로 채번하거나 다시 쓰지 않습니다. WEB 관리자 영역(51~99)은 **서비스 운영자 전용**입니다.
 - 화면 3벌 규칙은 유지합니다(직원·관리자 전용 `SYS`·`PRJ` 제외).
 
@@ -77,6 +79,7 @@
 |---|---|---|
 | BackEnd ID | FE ID와 같은 체계. 화면의 대표 API는 **FE ID와 동일한 문자열** | `A_Dawon_CHT_ROM_DTL_020000` |
 | Route | `Route_{BE_ID}` | `Route_A_Dawon_CHT_ROM_DTL_020000` |
+| REST API (앱만, D-72) | `RestApi_{BE_ID}` — 입력 확인·응답 형식 | `RestApi_A_Dawon_CHT_ROM_DTL_020000` |
 | Service | `Service_{BE_ID}` | `Service_A_Dawon_CHT_ROM_DTL_020000` |
 | Query | `Query_{BE_ID}_{000001~}` (6자리 제로패딩, BE별로 1부터) | `Query_A_Dawon_CHT_ROM_DTL_020000_000002` |
 
@@ -99,7 +102,7 @@
 
 ## 5. 거래별 MD 동기화
 
-- 위치: `docs/App/Dawon/{FE_ID} ({화면명}).md`, `docs/Web/Dawon/{FE_ID} ({화면명}).md`
+- 위치: `docs/App/Dawon/{android|ios}/{FE_ID} ({화면명}).md`(iOS는 다른 점만), `docs/Web/Dawon/{FE_ID} ({화면명}).md`
 - 필수 섹션 6개: **화면 개요 / ID 매핑 / 입출력 스펙 / 연관 테이블 / 소켓 이벤트·R2 처리 / 수정·삭제 이력**
 - 코드가 바뀌면 같은 작업에서 MD와 `PROGRAM_LIST.md`를 함께 갱신합니다. 테이블이 바뀌면 `TABLE_LIST.md`와 `CREATE_TABLES.sql`도 갱신합니다.
 - 파일명에 공백·괄호·가운뎃점(`·`)이 포함되므로 셸에서 다룰 때는 반드시 따옴표로 감쌉니다.

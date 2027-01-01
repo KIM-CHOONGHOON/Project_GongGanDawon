@@ -10,7 +10,7 @@ export function parseDdl(text) {
     tables.set(m[1], new Set([...m[2].matchAll(/^ {4}([A-Z][A-Z0-9_]*)\s+(?:CHAR|VARCHAR|TEXT|MEDIUMTEXT|LONGTEXT|INT|BIGINT|SMALLINT|TINYINT|DECIMAL|DATETIME|DATE|TIME|JSON)\b/gm)].map((x) => x[1])));
   }
   const keys = (re) => new Set([...t.matchAll(re)].map((m) => m[1]));
-  return { tables, codes: keys(/^\('(CD\d{8})',/gm), messages: keys(/^\('([A-Z]{3}_[EWI]_\d{4})',/gm), programs: keys(/^\('([AW]_Dawon_\w+)', 'FE',/gm) };
+  return { tables, codes: keys(/^\('(CD\d{8})',/gm), messages: keys(/^\('([A-Z]{3}_[EWI]_\d{4})',/gm), programs: keys(/^\('([AWI]_Dawon_\w+)', 'FE',/gm) };
 }
 
 /** DB 에 없는 것 목록 — 비어 있으면 그대로 배포할 수 있음 */

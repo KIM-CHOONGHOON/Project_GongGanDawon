@@ -1,0 +1,6 @@
+{
+  "name": "gonggandawon-app-android-server",
+  "private": true,
+  "type": "module",
+  "description": "공간다원 안드로이드 앱 서버 소스 (실행은 backend 에서 함께, 꾸러미는 backend/package.json 에서 관리)"
+}

@@ -71,7 +71,7 @@
 
 | 영역 | 기술 |
 |---|---|
-| Frontend | **React Web** / **React App** — 제품은 공간다원(`Dawon`) 하나(D-29), 채널(Web · App)별로 앱 2개(`Web/Dawon`·`App/Dawon`)를 따로 빌드합니다. App: 모바일 화면(반응형 PWA 우선, 네이티브 래핑 방식은 추후 결정) / Web: PC 화면, **일반 사용자 영역**과 **관리자 영역**으로 구분 (2026-12-21, D-26) |
+| Frontend | **React Web** / **React App** — 제품은 공간다원(`Dawon`) 하나(D-29), 채널(Web · App)별로 앱 2개(`Web/Dawon`·`App/Dawon`)를 따로 빌드합니다. App: **안드로이드와 iOS를 따로** 개발(`App/Dawon/android`·`App/Dawon/ios`, React Native + Expo + TypeScript, 2027-01-01 D-72, 설계 `docs/Design/18_APP.md`) / Web: PC 화면, **일반 사용자 영역**과 **관리자 영역**으로 구분 (2026-12-21, D-26) |
 | Backend | **Node.js 서버 1개**(Express): **Router**(URL 매핑·입력 검증·인증·권한 미들웨어) → **Service**(업무 로직·트랜잭션·소켓 emit·R2 처리) → **Query**(이름 있는 SQL 상수), **REST API**(응답 `{ success, code, message, data }`), Socket.IO(실시간) |
 | Database | MySQL 8.0 / MariaDB 10.6 이상, InnoDB, utf8mb4 |
 | File Storage | Cloudflare R2 (S3 호환 API, Presigned URL) |
@@ -114,19 +114,25 @@ Project_GongGanDawon/
 │  │  │  ├─ socket/socketClient.js # 공통 소켓 클라이언트
 │  │  │  └─ styles/tokens.css    # 디자인 토큰 (DESIGN_SYSTEM.md §1)
 │  │  └─ public/brand/           # 공간다원 로고 웹용 가공본·파비콘 (원본은 저장소 밖, DESIGN_SYSTEM.md §5.1)
-├─ App/                          # React App — 화면(FE)만 (폴더 생성 2026-12-21, 코드 예정)
-│  └─ Dawon/                     # 공간다원 App (공간톡 포함): src/pages/{대}/{FE_ID}.jsx, src/api, router, layouts(AppLayout), components/common, socket, styles
+├─ App/Dawon/                    # 공간다원 앱 — 안드로이드와 iOS 분리 (2027-01-01 D-72, docs/Design/18_APP.md)
+│  ├─ android/                   # 안드로이드 (A_Dawon_*)
+│  │  ├─ frontend/               # 화면: React Native + Expo, src/pages/{대}/{FE_ID}.tsx
+│  │  ├─ backend/                # 이 앱의 서버 시작점 index.js, 공통 기능 통로 kit.js
+│  │  ├─ router/{대}/Route_{BE_ID}.js
+│  │  ├─ restAPI/{대}/RestApi_{BE_ID}.js
+│  │  ├─ service/{대}/Service_{BE_ID}.js
+│  │  └─ Query/{대}/Query_{BE_ID}.js
+│  └─ ios/                       # iOS (I_Dawon_*) — 위와 같은 6개 폴더
 └─ backend/                      # Node.js 서버 1개 — 모든 Router·Service·Query (폴더 생성 2026-12-21, 코드 예정)
    ├─ test/                      # 단위 시험 (npm test)
    ├─ ops/                       # 운영 도구 — 설치·배포·백업·복구·감시·점검 (2027-01-01 D-71, docs/Design/17_OPERATION.md)
    ├─ test-int/                  # 통합 시험 (npm run test:int, 시험 DB를 만들었다 지움, 2027-01-01 D-69)
    └─ src/
       ├─ server.js · app.js       # 서버 시작 · Express 구성(Route_*.js 자동 등록)
-      ├─ routes/app/dawon/{대}/Route_{BE_ID}.js
       ├─ routes/web/user/dawon/{대}/Route_{BE_ID}.js
       ├─ routes/web/admin/dawon/{대}/Route_{BE_ID}.js
-      ├─ services/{app|web/user|web/admin}/dawon/{대}/Service_{BE_ID}.js
-      ├─ queries/{app|web/user|web/admin}/dawon/{대}/Query_{BE_ID}.js
+      ├─ services/{web/user|web/admin}/dawon/{대}/Service_{BE_ID}.js
+      ├─ queries/{web/user|web/admin}/dawon/{대}/Query_{BE_ID}.js
       ├─ common/                 # env.js(환경 변수), storage.js(저장소 밖 이미지·문서 파일 — 사업자등록증 `Member\Biz\{USER_ID}`, 2026-12-25 D-34), db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
       │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
       │  ├─ message.js           # 공통 메시지 — TB_MESSAGE_MASTER 읽기 (2027-01-01 D-51)
@@ -143,6 +149,7 @@ Project_GongGanDawon/
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  └─ ai/bizDocParser.js   # 사업자등록증 항목 추출 어댑터 (Claude API 구조화 출력, 회원 동의 시만, 2026-12-25 D-34)
+      ├─ common/appKit.js        # 앱 서버 폴더가 쓰는 공통 기능 모음 (2027-01-01 D-72)
       ├─ common/webApp.js        # 운영에서 빌드한 화면 제공 (WEB_DIST, 2027-01-01 D-71)
       ├─ common/security.js      # 보안 머리글, 운영 설정 점검 (2027-01-01 D-69)
       ├─ batch/fileExpireBatch.js # 파일 만료 배치 — 보관 15일이 지난 대화·업무 파일을 매시간 영구 삭제 (2027-01-01 D-63)
@@ -194,9 +201,10 @@ Project_GongGanDawon/
 
 | 구분 | 형식 | 예 |
 |---|---|---|
-| FrontEnd ID | `{채널}_{제품}_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, App `A_Dawon_…` (제품은 공간다원 하나, D-29) | `A_Dawon_CHT_ROM_LST_010000` |
+| FrontEnd ID | `{채널}_{제품}_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, 안드로이드 `A_Dawon_…`, iOS `I_Dawon_…`(D-72) (제품은 공간다원 하나, D-29) | `A_Dawon_CHT_ROM_LST_010000` |
 | BackEnd ID | FE와 동일 체계 (대표 API = FE ID와 같은 문자열) | `A_Dawon_CHT_ROM_LST_010000` |
 | Route | `Route_{BE_ID}` | `Route_A_Dawon_CHT_ROM_LST_010000` |
+| REST API (앱만, D-72) | `RestApi_{BE_ID}` | `RestApi_A_Dawon_CHT_ROM_LST_010000` |
 | Service | `Service_{BE_ID}` | `Service_A_Dawon_CHT_ROM_LST_010000` |
 | Query | `Query_{BE_ID}_{000001~}` | `Query_A_Dawon_CHT_ROM_LST_010000_000001` |
 
@@ -205,7 +213,8 @@ Project_GongGanDawon/
 | 구분 | 코드 | 의미 | 대분류 | 화면 폴더 | 서버 폴더·URL |
 |---|---|---|---|---|---|
 | 채널 | `W` | Web (React Web) | – | `Web/{제품}/` | `web` |
-| 채널 | `A` | App (React App) | – | `App/{제품}/` | `app` |
+| 채널 | `A` | 안드로이드 앱 (D-72) | – | `App/{제품}/android/frontend/` | `App/{제품}/android/`, URL `android` |
+| 채널 | `I` | iOS 앱 (2027-01-01, D-72) | – | `App/{제품}/ios/frontend/` | `App/{제품}/ios/`, URL `ios` |
 | 제품 | `Dawon` | 공간다원 — 프로젝트 관리·홈페이지·통합 계정·시스템 관리 + 공간톡 기능(대화·일정·회원) | `PRJ`, `HOM`, `AUT`, `SYS`, `CHT`, `TSK`, `MBR` | `Dawon` | `dawon` |
 
 - 제품은 **공간다원(`Dawon`) 하나**입니다(D-29). 새 대분류를 만들 때도 제품은 `Dawon`이고, 대분류를 이 표에 먼저 추가합니다. 대·중·소분류는 영문 대문자 3자리입니다.
@@ -234,6 +243,7 @@ Project_GongGanDawon/
 - WEB 관리자 = 일반 사용자 Root + 50 (`W_Dawon_CHT_ROM_LST_010000` → `W_Dawon_CHT_ROM_LST_510000`)
 - APP에 대응 화면이 없는 관리자 전용 화면은 해당 대분류의 관리자 범위(51~99)에서 다음 Root를 채번합니다.
 - APP / WEB 일반 사용자 / WEB 관리자는 BE를 공유하지 않습니다(각자 Route·Service·Query).
+- **앱은 안드로이드(`A`)와 iOS(`I`)로 나눕니다**(D-72). 일련번호는 같고 앞글자만 다르며, 새 앱 화면은 두 ID를 함께 채번합니다. 이 문서들에서 "APP"은 두 앱을 함께 뜻하고, `A_` ID에 적은 기능은 `I_`에도 같게 적용합니다.
 
 ### 5.4 분류 코드 사전
 
@@ -287,9 +297,9 @@ Project_GongGanDawon/
 
 ## 7. 공통 API 규약
 
-- REST API URL: `/api/app/{제품}/{대}/{중}/{소}/{일련번호}`, `/api/web/{제품}/{대}/{중}/{소}/{일련번호}`, 관리자 `/api/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` (모두 소문자, 제품 = `dawon` 하나, D-29). 예: `GET /api/app/dawon/cht/rom/lst/010000`
+- REST API URL: 안드로이드 `/api/android/{제품}/{대}/{중}/{소}/{일련번호}`, iOS `/api/ios/{제품}/…`, `/api/web/{제품}/{대}/{중}/{소}/{일련번호}`, 관리자 `/api/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` (모두 소문자, 제품 = `dawon` 하나, D-29). 예: `GET /api/android/dawon/cht/rom/lst/010000`
 - 화면 URL: API 경로에서 `/api`를 뺀 값 (예: `/web/dawon/hom/plt/lst/010000`)
-- 처리 계층: Router(`Route_{BE_ID}`) → Service(`Service_{BE_ID}`) → Query(`Query_{BE_ID}_{순번}`). Router는 Service만, Service는 자기 Query만 부릅니다
+- 처리 계층: Router(`Route_{BE_ID}`) → Service(`Service_{BE_ID}`) → Query(`Query_{BE_ID}_{순번}`). 앱은 Router → `RestApi_{BE_ID}`(입력 확인·응답) → Service → Query 네 층(D-72). Router는 Service만, Service는 자기 Query만 부릅니다
 - 인증: 모든 API `requireAuth`(JWT + 세션 `ACTIVE` + `USER_STS_CD='ACTIVE'` 확인), 관리자 API는 추가로 `requireAdmin`(DB의 `USER_ROLE_CD='ADMIN'` 재확인). 예외: 가입·로그인·찾기 API(`AUT`)는 공개 + 요청 한도
 - 토큰: Access JWT 30분, Refresh 90일(사용 시 교체·연장, 재사용 감지 시 세션 종료). 1인 최대 4대(휴대전화 2·태블릿 1·PC 1)
 - 응답: `{ "success": boolean, "code": "0000", "message": string, "data": object }`
@@ -366,8 +376,9 @@ Project_GongGanDawon/
 | 구분 | 경로 | 내용 |
 |---|---|---|
 | 공간다원 Web | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon\Web\Dawon` | `W_Dawon_*` 화면 (React Web) |
-| 공간다원 App | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon\App\Dawon` | `A_Dawon_*` 화면 (React App) |
-| 서버 | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon\backend` | Node.js 서버 1개 (모든 Router·Service·Query) |
+| 공간다원 안드로이드 앱 | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon\App\Dawon\android` | `A_Dawon_*` 화면과 앱 서버 소스 (D-72) |
+| 공간다원 iOS 앱 | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon\App\Dawon\ios` | `I_Dawon_*` 화면과 앱 서버 소스 (D-72) |
+| 서버 | `C:\GongGanDaWon_Full_Project\Project_GongGanDawon\backend` | Node.js 서버 1개 (웹의 Router·Service·Query와 공통 기능. 켜질 때 두 앱의 서버 소스를 함께 읽음) |
 | 저장소 기본 | `C:\GongGanDaWon_Storage` | 저장소 밖 자료(파일·약관 동의 원문 등). 하위 폴더 이름은 진행하면서 정하고 이 표에 추가 |
 | 공간다원 자료 | `C:\GongGanDaWon_Storage\gonggandawon` | 공간다원 자료 |
 | **업로드 파일 공통 규칙 (2027-01-01, D-55)** | `C:\GongGanDaWon_Storage\gonggandawon\{대분류}\{중분류}` | 모든 업로드 파일의 저장 규칙(영문 폴더). PC 저장소로 시작하고 나중에 같은 경로 이름으로 R2로 옮김. 폴더 목록은 `docs/Design/15_COMMON_POLICY.md` §1 |
@@ -427,7 +438,7 @@ Project_GongGanDawon/
 | 대화방 종료·퇴장 이벤트 반영 | APP·WEB 일반 사용자 대화 화면 후속 수정 필요 (`docs/Web/README.md` §7) |
 | 관리자 작업 전용 감사 테이블 | 미정 (현재 `MOD_USER_ID` + 알림으로 기록) |
 | 마스코트 최종 이름 | 공간톡 심볼(言 말풍선) 이미지는 확정(D-29), 부를 이름은 미정 |
-| APP 네이티브 래핑 방식 | 미정 (PWA 우선) |
+| 앱 개발 (2027-01-01, D-72) | React Native + Expo로 확정. 안드로이드 화면을 먼저 끝내고 iOS. 남은 것: 구글·애플 개발자 계정, iOS 앱을 만들 맥 또는 Expo 클라우드 — `docs/Design/18_APP.md` §6 |
 | 배송·팀 일정 거래별 MD 42개 | 2026-12-20 작성 완료 (Query 355개, `PROGRAM_LIST.md` §5.5~5.7·§6.5~6.7). `requireCompanyRole`(승인 대기 예외 포함)은 2026-12-26 구현(D-35). 남은 것: 관리자 사이드바 "배송 관리" 메뉴(공통 인프라) |
 | AI 분석 비용 상한, 거래처 셀프 가입 | 미정 (`docs/Design/09_EXTENSION_ROADMAP.md` §5) |
 | 프로젝트 관리 (2027-01-01) | WEB 4개 화면 개발 완료. 남은 것: 직원 관리자 2명 이상 지정(본인 요청은 본인이 승인 불가), 메시지 관리 화면, 기존 화면 문구를 `TB_MESSAGE_MASTER`로 이전 |

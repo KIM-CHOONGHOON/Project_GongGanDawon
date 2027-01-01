@@ -64,8 +64,8 @@ function run(args, env, onSpawn) {
   });
 }
 
-async function runFile(file, index) {
-  const name = path.basename(file, '.test.mjs');
+async function runFile(file, index, appOs = '') {
+  const name = path.basename(file, '.test.mjs') + (appOs && `@${appOs}`);
   const db = `${PREFIX}${name.replace(/[^a-z0-9]/gi, '_')}`;
   const port = FIRST_PORT + index;
   const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'gdw-int-'));
@@ -79,6 +79,7 @@ async function runFile(file, index) {
     HOM_SMS_ENABLED: 'false',
     TERMS_DRAFT_VISIBLE: 'true',
     NODE_ENV: 'test',
+    TEST_APP_OS: appOs,
     TEST_URL: `http://127.0.0.1:${port}`,
   };
   const conn = await connect();
@@ -126,14 +127,18 @@ const files = fs
   .readdirSync(here)
   .filter((f) => f.endsWith('.test.mjs') && (!picks.length || picks.some((p) => f.includes(p))))
   .sort();
+// 업무 흐름 시험은 앱 서버로도 한 번 더 (D-72) — 그 앱에 대화 화면이 생긴 뒤부터
+const APP_TESTS = ['02_flow.test.mjs', '04_task.test.mjs', '05_friend.test.mjs'];
+const apps = ['android', 'ios'].filter((o) => fs.existsSync(path.resolve(backend, '..', 'App', 'Dawon', o, 'router', 'cht')));
+const jobs = files.flatMap((f) => [[f, ''], ...(APP_TESTS.includes(f) ? apps.map((o) => [f, o]) : [])]);
 const results = [];
 let next = 0;
 await Promise.all(
   Array.from({ length: PARALLEL }, async () => {
-    while (next < files.length) {
+    while (next < jobs.length) {
       const i = next;
       next += 1;
-      const r = await runFile(path.join(here, files[i]), i);
+      const r = await runFile(path.join(here, jobs[i][0]), i, jobs[i][1]);
       results.push(r);
       console.log(`${r.ok ? '통과' : '실패'}  ${r.name}  (${r.sec.toFixed(1)}초)  ${r.out.split('\n').at(-1)}`);
       if (!r.ok) console.log(r.out);

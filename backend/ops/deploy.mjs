@@ -59,8 +59,9 @@ main(async () => {
   try {
     const tar = spawn(TAR, ['-xf', '-', '-C', dir], { stdio: ['pipe', 'ignore', 'inherit'], windowsHide: true });
     const closed = new Promise((r) => { tar.on('close', r); });
+    const APP_DIRS = ['android', 'ios'].flatMap((o) => ['package.json', 'backend', 'router', 'restAPI', 'service', 'Query'].map((d) => `App/Dawon/${o}/${d}`)); // 앱은 서버 소스만 (D-72)
     // 실행에 필요한 폴더만 (문서는 빼서 한글 파일 이름 문제도 피함)
-    await run('git', ['-C', REPO, 'archive', '--format=tar', commit, 'backend', 'Web/Dawon', 'docs/Table/CREATE_TABLES.sql'], { stdout: tar.stdin });
+    await run('git', ['-C', REPO, 'archive', '--format=tar', commit, 'backend', 'Web/Dawon', ...APP_DIRS, 'docs/Table/CREATE_TABLES.sql'], { stdout: tar.stdin });
     if (await closed) die('소스를 풀지 못했습니다.');
 
     console.log('2/6 설치와 단위 시험');

@@ -6,15 +6,15 @@ alwaysApply: false
 
 # GongganDawon React · Node · DB (요약본 — 원본: PROJECT_GUIDE.md, docs/Table/CREATE_TABLES.sql)
 
-## Frontend (React Web / React App, 앱 2개 Web/Dawon·App/Dawon 따로 빌드)
-- 앱 폴더: `Web/Dawon`, `App/Dawon` (화면만)
-- 화면 파일: `App/Dawon/src/pages/{대}/{FE_ID}.jsx`, `Web/Dawon/src/pages/user/{대}/{FE_ID}.jsx`, `Web/Dawon/src/pages/admin/{대}/{FE_ID}.jsx`
+## Frontend (React Web `Web/Dawon` / 앱 React Native + Expo `App/Dawon/android`·`App/Dawon/ios`, D-72)
+- 앱 폴더: `App/Dawon/{android|ios}/{frontend|backend|router|restAPI|service|Query}`
+- 화면 파일: `App/Dawon/{android|ios}/frontend/src/pages/{대}/{FE_ID}.tsx`, `Web/Dawon/src/pages/user/{대}/{FE_ID}.jsx`, `Web/Dawon/src/pages/admin/{대}/{FE_ID}.jsx`
 - API 파일: 각 앱 `src/api/{FE_ID}.api.js` (공통 요청 처리는 공통 인프라 `src/api/http.js`만 사용)
 - 다른 화면의 api 파일 import 금지. 색상·폰트는 `styles/tokens.css` 변수만 사용
 
 ## Backend (Node.js 서버 1개 `backend/`)
-- Router `routes/{app|web/user|web/admin}/dawon/{대}/Route_{BE_ID}.js` → Service `services/.../Service_{BE_ID}.js` → Query `queries/.../Query_{BE_ID}.js`
-- REST API URL `/api/app/dawon/...`, `/api/web/dawon/...`, 관리자 `/api/web/admin/dawon/...` (소문자)
+- Router `routes/{web/user|web/admin}/dawon/{대}/Route_{BE_ID}.js` → Service `services/.../Service_{BE_ID}.js` → Query `queries/.../Query_{BE_ID}.js`
+- REST API URL `/api/android/dawon/...`, `/api/ios/dawon/...`, `/api/web/dawon/...`, 관리자 `/api/web/admin/dawon/...` (소문자)
 - 관리자 Route는 `requireAdmin` 필수, 변경 API는 `reasonCn`(10~500자) 필수, 메시지 본문(`MSG_CN`) 조회 금지
 - 응답 `{ success, code, message, data }`
 - SQL은 `?` 바인딩만 사용, 변경 계열은 트랜잭션
@@ -33,6 +33,7 @@ alwaysApply: false
 - 시험·서버 보안(D-69): 기능을 바꾸면 `npm test`와 `npm run test:int`(시험 DB를 따로 만들어 씀)를 실행하고, 업무 규칙 시험을 `backend/test-int`에 더함. 로그인 없이 쓰는 API는 `01_access.test.mjs`의 `PUBLIC`에 이유와 함께 등록. 보안 머리글·운영 설정 점검은 `common/security.js`만. 화면은 `router/index.jsx`에 `lazy()`로 등록
 - 회원 탈퇴(D-70): 개인정보 삭제는 `common/mbr/withdraw.js`에서만(본인·관리자 공통, 커밋 뒤 `emitWithdrawn()`). 회원 개인정보를 담는 칸·표를 새로 만들면 여기와 `test-int/11_withdraw.test.mjs`에 함께 추가. 회원 목록·검색 Query는 `DEL_YN = 'N'`, 지난 기록은 조건 없이 이어 "탈퇴한 회원"으로 보이게 함
 - 운영(D-71): 운영 도구는 `backend/ops`, 안내서는 `docs/Design/17_OPERATION.md`. DB를 바꾸면 `CREATE_TABLES.sql`의 CREATE 문과 변경 안내를 함께 고침(배포가 DB와 비교). 앱 DB 계정은 읽기·쓰기만 되므로 서버 코드에서 표를 만들거나 바꾸지 않음. 저장 위치는 `common/storage.js`의 `localDir()`로만 풂
+- 앱(D-72): 실행 서버는 1개이고 `backend/src/app.js`가 두 앱의 `router`를 함께 읽음. 앱 파일은 자기 앱의 `backend/kit.js`와 바로 아래 층만 부르고, 공통 기능은 `backend/src/common/appKit.js`에 더해 받음. 두 앱의 서버 네 층은 앞글자와 주소 말고 같아야 함(`backend/test/app.test.js`). 갱신 토큰은 본문으로 주고받고 기기 보안 저장소에만 둠, 기기 유형은 `PHONE`·`TABLET`만. 소켓 채널 `ANDROID`·`IOS`. 화면 기준 `docs/Design/18_APP.md`
 - 동시 변경이 잦은 트랜잭션은 공통 `withTransactionRetry`(교착 1213·1020만 재시도, 소켓 발신은 커밋 뒤)
 - 소속 본인 수락(D-21): 그룹·업체·거래처 소속은 `REQUESTED`로 등록 → 본인이 `*_MBR_INV_LST_020100`에서 수락. 권한은 `JOIN_STS_CD='ACCEPTED'` + `ACTIVE_YN='Y'`
 - 회원상세구분(D-34): `TB_USER.USER_BIZ_TYPE_CD`(NONE/SELLER 판매점/BUYER 구매점/CARRIER 배송사) + 사업자 정보(없음 외 필수), 공간다원 직원이 확인(`BIZ_VERIFY_STS_CD`). 사업자등록증 AI 추출은 공통 어댑터 `common/ai/bizDocParser.js`로만, 회원 동의 시만, 요청·응답 로그 금지

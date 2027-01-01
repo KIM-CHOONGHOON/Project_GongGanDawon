@@ -8,21 +8,23 @@ import { makeStaff } from './fixtures.mjs';
 
 // 로그인 없이 쓰는 API — 늘리려면 이 목록에 이유와 함께 추가해야 합니다
 const PUBLIC = [
-  /^(GET|POST) \/api\/web\/dawon\/aut\/sgn\/reg\/010000/, // 회원 가입
-  /^POST \/api\/web\/dawon\/aut\/lgn\/dtl\/020000(\/refresh)?$/, // 로그인·갱신
-  /^(POST|PUT) \/api\/web\/dawon\/aut\/lgn\/upd\/020100\/(sms|sms\/verify|find-email|reset)$/, // 이메일 찾기·재설정
-  /^(GET|POST) \/api\/web\/dawon\/hom\/plt\/(lst\/010000|dtl\/010100)/, // 공간다원 홈·플랫폼 상세
-  /^GET \/api\/web\/dawon\/hom\/trm\/lst\/040000/, // 약관 조회
+  /^(GET|POST) \/api\/(?:web|android|ios)\/dawon\/aut\/sgn\/reg\/010000/, // 회원 가입
+  /^POST \/api\/(?:web|android|ios)\/dawon\/aut\/lgn\/dtl\/020000(\/refresh)?$/, // 로그인·갱신
+  /^(POST|PUT) \/api\/(?:web|android|ios)\/dawon\/aut\/lgn\/upd\/020100\/(sms|sms\/verify|find-email|reset)$/, // 이메일 찾기·재설정
+  /^(GET|POST) \/api\/(?:web|android|ios)\/dawon\/hom\/plt\/(lst\/010000|dtl\/010100)/, // 공간다원 홈·플랫폼 상세
+  /^GET \/api\/(?:web|android|ios)\/dawon\/hom\/trm\/lst\/040000/, // 약관 조회
 ];
-const STAFF_ONLY = /^\/api\/web\/dawon\/(prj|hom\/stf)\//; // 직원 전용 영역 (PGM_AREA_CD=STAFF)
+const STAFF_ONLY = /^\/api\/(?:web|android|ios)\/dawon\/(prj|hom\/stf)\//; // 직원 전용 영역 (PGM_AREA_CD=STAFF)
 const ADMIN = /^\/api\/web\/admin\//;
 
 const root = fileURLToPath(new URL('../src/routes', import.meta.url));
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
 const routes = [];
-for (const file of walk(root)) {
+const appRoots = ['android', 'ios'].map((os) => fileURLToPath(new URL(`../../App/Dawon/${os}/router`, import.meta.url)));
+for (const file of [root, ...appRoots].flatMap(walk)) {
   const { basePath, router } = await import(pathToFileURL(file).href);
-  const src = fs.readFileSync(file, 'utf8');
+  const api = file.replace(/([\\/])router([\\/])/, '$1restAPI$2').replace('Route_', 'RestApi_'); // 앱은 입력 확인이 restAPI 에 있음 (D-72)
+  const src = fs.readFileSync(file, 'utf8') + (api !== file && fs.existsSync(api) ? fs.readFileSync(api, 'utf8') : '');
   const keys = new Set([...src.matchAll(/\b(?:b|q|body|query|params)\??\.(\w+)/g)].map((m) => m[1]));
   for (const m of src.matchAll(/const \{([^}]+)\} = req\.(?:body|query)/g)) m[1].split(',').forEach((k) => keys.add(k.split(/[:=]/)[0].trim()));
   for (const layer of router.stack) {

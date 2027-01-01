@@ -9,7 +9,7 @@
 
 ```
 [신규 요청]
-- 채널: {APP(A) | WEB(W)}
+- 채널: {APP(안드로이드 A + iOS I, D-72) | WEB(W)}
 - 제품: Dawon (공간다원 하나 — HOM·AUT·SYS + 공간톡 CHT·TSK·MBR + 프로젝트 관리 PRJ, D-29·D-50)
 - WEB 영역: {일반 사용자 | 관리자 | APP 신규 시 자동으로 둘 다}
 - 대/중/소 분류: {예: TSK / STS / UPD}
@@ -26,7 +26,8 @@
 1. CLAUDE.md와 .claude/rules를 따르고 docs/Program/PROGRAM_LIST.md에서 다음 일련번호를 확인해 신규 ID를 채번하세요.
    ID 형식은 {W|A}_Dawon_대_중_소_일련번호입니다(PROJECT_GUIDE.md §5.1.1).
    APP 화면이면 대응 WEB 일반 사용자(같은 번호, A_ → W_)·WEB 관리자(Root +50) ID도 함께 채번하세요.
-   화면은 {Web|App}/Dawon/src/pages/, 서버는 backend/src/{routes|services|queries}/…/dawon/{대}/에 둡니다.
+   웹은 Web/Dawon/src/pages/와 backend/src/{routes|services|queries}/…/dawon/{대}/, 앱은 App/Dawon/{android|ios}/{frontend|router|restAPI|service|Query}/에 둡니다.
+   앱 화면은 docs/Design/18_APP.md(작은 화면 기준)를 먼저 읽고, iOS ID(A_ → I_, 같은 번호)도 함께 채번하세요.
 2. FE/BE/Route/Service/Query ID 매핑, 생성 파일 목록, 영향도, 주의사항을 표로 보고하세요.
 3. 파일은 아직 만들지 말고, 마지막 줄에 "프롬프트를 실행해줘" 승인 대기 문구를 출력하세요.
 4. 승인 후 PROGRAM_LIST.md 등록 → 거래별 MD 작성 → 코드 작성 순서로 진행하세요.
@@ -64,7 +65,7 @@
 ## 4. Stitch AI 화면 시안
 
 ```
-Design a mobile screen (390x844) for "GongganTalk (공간톡)", the chat + schedule-sharing feature of the GongganDawon (공간다원) app.
+Design a mobile screen (Android 360x800; iOS 390x844 — must not clip at 320 wide) for "GongganTalk (공간톡)", the chat + schedule-sharing feature of the GongganDawon (공간다원) app.
 
 Screen ID: {FE_ID}
 Screen name: {화면명}

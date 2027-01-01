@@ -10,12 +10,15 @@
 
 | 구분 | 형식 |
 |---|---|
-| FE / BE | `{W\|A}_Dawon_{대3}_{중3}_{소3}_{Root2 Child2 분기Seq2}` (대표 BE = FE와 동일 문자열) |
-| 채널 | `W` = Web (React Web, 폴더 `Web/`), `A` = App (React App, 폴더 `App/`) |
+| FE / BE | `{W\|A\|I}_Dawon_{대3}_{중3}_{소3}_{Root2 Child2 분기Seq2}` (대표 BE = FE와 동일 문자열) |
+| 채널 | `W` = Web (폴더 `Web/`), `A` = 안드로이드 앱 (`App/Dawon/android/`), `I` = iOS 앱 (`App/Dawon/ios/`, D-72) |
 | 제품 | `Dawon` = 공간다원 하나 (`HOM`·`AUT`·`SYS`·`PRJ` + 공간톡 `CHT`·`TSK`·`DLV`·`MBR`, D-29, `PROJECT_GUIDE.md` §5.1.1) |
 | Route | `Route_{BE_ID}` |
+| REST API (앱만) | `RestApi_{BE_ID}` (D-72) |
 | Service | `Service_{BE_ID}` |
 | Query | `Query_{BE_ID}_{000001~}` |
+
+> **앱은 안드로이드와 iOS로 나눕니다 (2027-01-01, D-72)**: 이 문서의 `A_Dawon_` 행은 안드로이드이고, 같은 번호의 iOS(`I_Dawon_`)는 §11에 있습니다. iOS의 API 주소는 `/api/android/` → `/api/ios/`, Query는 순번과 기능이 같고 앞글자만 `A` → `I`입니다.
 
 ### 1.1 WEB 영역 구분 (A안 — Root 번호 +50)
 
@@ -156,7 +159,7 @@
 
 ### 4.4 APP — 2026-12-20 확장 (배송 `DLV` 12 + 팀 일정 `TSK` 2)
 
-> 설계서: `docs/Design/` · 거래별 MD: `docs/App/{FE_ID} ({화면명}).md` (WEB은 `docs/Web/`)
+> 설계서: `docs/Design/` · 거래별 MD: `docs/App/Dawon/android/{FE_ID} ({화면명}).md` (WEB은 `docs/Web/`)
 
 | No | FE ID | 화면명 | 상위 ID | 대응 APP | 주 사용자 | BE ID | Route | Service | 상태 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -316,6 +319,7 @@
 |---|---|---|---|---|
 | 1 | `A_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | APP | `requireAuth` + `requirePgmAuth`(STAFF) + Service 직원 재확인 |
 | 2 | `W_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | WEB | `requireAuth` + `requirePgmAuth`(STAFF) + Service 직원 재확인 |
+| – | `I_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 (D-72) | iOS | 위와 같음 |
 | 3 | `W_Dawon_PRJ_INF_LST_010000` | 프로젝트 목록 (2027-01-01) | WEB | 위와 같음 |
 | 4 | `W_Dawon_PRJ_INF_REG_010150` | 프로젝트 기본정보 등록 (2027-01-01) | WEB | 위와 같음 |
 | 5 | `W_Dawon_PRJ_AIP_WIZ_010100` | AI 프롬프트 생성 마법사 (2027-01-01) | WEB | 위와 같음 |
@@ -429,32 +433,32 @@
 
 | BE ID | Method | 경로 | 기능 |
 |---|---|---|---|
-| `A_Dawon_MBR_GRP_LST_010000` | GET | `/api/app/dawon/mbr/grp/lst/010000` | 내 그룹 목록 |
-|  | GET | `/api/app/dawon/mbr/grp/lst/010000/members?grpId=` | 그룹별 회원 목록 |
-| `A_Dawon_MBR_GRP_REG_010100` | POST | `/api/app/dawon/mbr/grp/reg/010100/check` | 회원 중복 확인 |
-|  | POST | `/api/app/dawon/mbr/grp/reg/010100` | 회원·그룹 등록 |
-| `A_Dawon_CHT_ROM_LST_010000` | GET | `/api/app/dawon/cht/rom/lst/010000` | 내 대화방 목록 |
-| `A_Dawon_CHT_ROM_REG_010100` | POST | `/api/app/dawon/cht/rom/reg/010100` | 대화방 개설 |
-| `A_Dawon_CHT_ROM_DTL_020000` | GET | `/api/app/dawon/cht/rom/dtl/020000?roomId=` | 대화방 초기 정보 + 요약 바 |
-|  | GET | `/api/app/dawon/cht/rom/dtl/020000/messages?roomId=&beforeMsgId=` | 이전 메시지 조회 |
-|  | PUT | `/api/app/dawon/cht/rom/dtl/020000/noti` | 방별 알림 단계 (F-11) |
-|  | POST | `/api/app/dawon/cht/rom/dtl/020000/invite` | 그룹방 친구 초대 (F-11) |
-|  | POST | `/api/app/dawon/cht/rom/dtl/020000/dlv` | 확인 카드 배송 요청 등록 (F-01) |
-|  | PUT | `/api/app/dawon/cht/rom/dtl/020000/dlv/reject` | 확인 카드 무시 (F-01) |
-|  | GET | `/api/app/dawon/cht/rom/dtl/020000/tasks?roomId=&teamId=&myYn=&taskStsCd=` | 할 일 탭 (F-01) |
-|  | GET | `/api/app/dawon/cht/rom/dtl/020000/dlv?roomId=&dlvDt=` | 배송 탭 (F-01) |
-|  | GET | `/api/app/dawon/cht/rom/dtl/020000/files?roomId=&fileTypeCd=&page=` | 파일 탭 (F-05) |
-|  | POST | `/api/app/dawon/cht/rom/dtl/020000/files/presign` | 사진·파일 업로드 URL (F-05) |
-|  | POST | `/api/app/dawon/cht/rom/dtl/020000/files` | 파일 메시지 등록 (F-05) |
-|  | GET | `/api/app/dawon/cht/rom/dtl/020000/files/url?fileId=` | 다운로드 URL, 만료 차단 (F-05) |
+| `A_Dawon_MBR_GRP_LST_010000` | GET | `/api/android/dawon/mbr/grp/lst/010000` | 내 그룹 목록 |
+|  | GET | `/api/android/dawon/mbr/grp/lst/010000/members?grpId=` | 그룹별 회원 목록 |
+| `A_Dawon_MBR_GRP_REG_010100` | POST | `/api/android/dawon/mbr/grp/reg/010100/check` | 회원 중복 확인 |
+|  | POST | `/api/android/dawon/mbr/grp/reg/010100` | 회원·그룹 등록 |
+| `A_Dawon_CHT_ROM_LST_010000` | GET | `/api/android/dawon/cht/rom/lst/010000` | 내 대화방 목록 |
+| `A_Dawon_CHT_ROM_REG_010100` | POST | `/api/android/dawon/cht/rom/reg/010100` | 대화방 개설 |
+| `A_Dawon_CHT_ROM_DTL_020000` | GET | `/api/android/dawon/cht/rom/dtl/020000?roomId=` | 대화방 초기 정보 + 요약 바 |
+|  | GET | `/api/android/dawon/cht/rom/dtl/020000/messages?roomId=&beforeMsgId=` | 이전 메시지 조회 |
+|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/noti` | 방별 알림 단계 (F-11) |
+|  | POST | `/api/android/dawon/cht/rom/dtl/020000/invite` | 그룹방 친구 초대 (F-11) |
+|  | POST | `/api/android/dawon/cht/rom/dtl/020000/dlv` | 확인 카드 배송 요청 등록 (F-01) |
+|  | PUT | `/api/android/dawon/cht/rom/dtl/020000/dlv/reject` | 확인 카드 무시 (F-01) |
+|  | GET | `/api/android/dawon/cht/rom/dtl/020000/tasks?roomId=&teamId=&myYn=&taskStsCd=` | 할 일 탭 (F-01) |
+|  | GET | `/api/android/dawon/cht/rom/dtl/020000/dlv?roomId=&dlvDt=` | 배송 탭 (F-01) |
+|  | GET | `/api/android/dawon/cht/rom/dtl/020000/files?roomId=&fileTypeCd=&page=` | 파일 탭 (F-05) |
+|  | POST | `/api/android/dawon/cht/rom/dtl/020000/files/presign` | 사진·파일 업로드 URL (F-05) |
+|  | POST | `/api/android/dawon/cht/rom/dtl/020000/files` | 파일 메시지 등록 (F-05) |
+|  | GET | `/api/android/dawon/cht/rom/dtl/020000/files/url?fileId=` | 다운로드 URL, 만료 차단 (F-05) |
 |  | Socket | `message:send`, `message:read` | 메시지 전송·읽음 (아래 MD 참조) |
-| `A_Dawon_TSK_SHR_REG_010000` | POST | `/api/app/dawon/tsk/shr/reg/010000` | 일정·약속·업무 등록 |
-| `A_Dawon_TSK_STS_REG_010200` | GET | `/api/app/dawon/tsk/sts/reg/010200?taskId=` | 업무 정보·증빙 조회 |
-|  | POST | `/api/app/dawon/tsk/sts/reg/010200/presign` | R2 업로드 URL 발급 |
-|  | POST | `/api/app/dawon/tsk/sts/reg/010200` | 상태·사유·증빙 등록 |
-|  | PUT | `/api/app/dawon/tsk/sts/reg/010200/confirm` | 내 참석 확인 (F-03) |
-|  | GET | `/api/app/dawon/tsk/sts/reg/010200/file-url?fileId=` | 증빙 다운로드 URL, 만료 차단 (F-05) |
-| `A_Dawon_TSK_STS_DSH_020000` | GET | `/api/app/dawon/tsk/sts/dsh/020000?roomId=` | 대화방 현황 집계 |
+| `A_Dawon_TSK_SHR_REG_010000` | POST | `/api/android/dawon/tsk/shr/reg/010000` | 일정·약속·업무 등록 |
+| `A_Dawon_TSK_STS_REG_010200` | GET | `/api/android/dawon/tsk/sts/reg/010200?taskId=` | 업무 정보·증빙 조회 |
+|  | POST | `/api/android/dawon/tsk/sts/reg/010200/presign` | R2 업로드 URL 발급 |
+|  | POST | `/api/android/dawon/tsk/sts/reg/010200` | 상태·사유·증빙 등록 |
+|  | PUT | `/api/android/dawon/tsk/sts/reg/010200/confirm` | 내 참석 확인 (F-03) |
+|  | GET | `/api/android/dawon/tsk/sts/reg/010200/file-url?fileId=` | 증빙 다운로드 URL, 만료 차단 (F-05) |
+| `A_Dawon_TSK_STS_DSH_020000` | GET | `/api/android/dawon/tsk/sts/dsh/020000?roomId=` | 대화방 현황 집계 |
 
 ### 5.2 WEB 일반 사용자
 
@@ -557,60 +561,60 @@
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
-| `A_Dawon_DLV_PRT_LST_010000` | GET | `/api/app/dawon/dlv/prt/lst/010000?partnerTypeCd=&zoneId=&keyword=&noGeoYn=&useYn=&page=&size=` | 거래처 목록 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
-|  | GET | `/api/app/dawon/dlv/prt/lst/010000/zones` | 권역 목록 (필터용) |  |
-| `A_Dawon_DLV_PRT_REG_010100` | POST | `/api/app/dawon/dlv/prt/reg/010100/check` | 중복 확인 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
-|  | GET | `/api/app/dawon/dlv/prt/reg/010100?partnerId=` | 거래처 상세 (수정 모드) |  |
-|  | GET | `/api/app/dawon/dlv/prt/reg/010100/zones` | 권역 목록 (좌표 포함) |  |
-|  | POST | `/api/app/dawon/dlv/prt/reg/010100` | 거래처 등록 |  |
-|  | PUT | `/api/app/dawon/dlv/prt/reg/010100` | 거래처 수정 |  |
-|  | POST | `/api/app/dawon/dlv/prt/reg/010100/members` | 소속 사용자 추가 |  |
-|  | PUT | `/api/app/dawon/dlv/prt/reg/010100/members/remove` | 소속 사용자 해제 |  |
-|  | POST | `/api/app/dawon/dlv/prt/reg/010100/room` | 거래 대화방 개설 |  |
-| `A_Dawon_DLV_DRV_LST_020000` | GET | `/api/app/dawon/dlv/drv/lst/020000?dlvDt=&activeYn=&keyword=` | 기사 목록 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
-| `A_Dawon_DLV_DRV_REG_020100` | POST | `/api/app/dawon/dlv/drv/reg/020100/lookup` | 회원 찾기 (휴대전화) | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
-|  | GET | `/api/app/dawon/dlv/drv/reg/020100?userId=` | 기사 상세 |  |
-|  | POST | `/api/app/dawon/dlv/drv/reg/020100` | 기사 등록 |  |
-|  | PUT | `/api/app/dawon/dlv/drv/reg/020100` | 기사 정보 수정 |  |
-| `A_Dawon_DLV_REQ_LST_030000` | GET | `/api/app/dawon/dlv/req/lst/030000?dlvDt=&viewCd=&partnerId=&dlvStsCd=&dlvTypeCd=&dlvModeCd=&page=&size=` | 요청 목록 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
-|  | GET | `/api/app/dawon/dlv/req/lst/030000/summary?dlvDt=&viewCd=` | 거래처별 집계 (좌측 목록) |  |
-|  | PUT | `/api/app/dawon/dlv/req/lst/030000/accept` | 선택 접수 |  |
-| `A_Dawon_DLV_REQ_REG_030100` | GET | `/api/app/dawon/dlv/req/reg/030100/init` | 초기 정보 | (`requirePartnerMember` **또는** `requireCompanyRole(OWNER, MANAGER)`) |
-|  | POST | `/api/app/dawon/dlv/req/reg/030100/parse` | 문구 분석 |  |
-|  | POST | `/api/app/dawon/dlv/req/reg/030100` | 요청 등록 (확정) |  |
-|  | PUT | `/api/app/dawon/dlv/req/reg/030100/parse/reject` | 분석 결과 버리기 |  |
-| `A_Dawon_DLV_REQ_DTL_030200` | GET | `/api/app/dawon/dlv/req/dtl/030200?dlvReqId=` | 요청 상세 | (요청 거래처 소속 **또는** `requireCompanyRole(OWNER, MANAGER, DRIVER)`, 기사는 본인 배정 건만) |
-|  | PUT | `/api/app/dawon/dlv/req/dtl/030200/cancel` | 요청 취소 / 반품 취소 |  |
-| `A_Dawon_DLV_GRP_MNG_040000` | GET | `/api/app/dawon/dlv/grp/mng/040000?dlvDt=` | 묶음 보드 조회 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
-|  | POST | `/api/app/dawon/dlv/grp/mng/040000/auto` | 자동 묶음 |  |
-|  | POST | `/api/app/dawon/dlv/grp/mng/040000/group` | 새 묶음 |  |
-|  | PUT | `/api/app/dawon/dlv/grp/mng/040000/group` | 묶음 이름·순서 변경 |  |
-|  | PUT | `/api/app/dawon/dlv/grp/mng/040000/group/delete` | 빈 묶음 삭제 |  |
-|  | PUT | `/api/app/dawon/dlv/grp/mng/040000/move` | 요청 이동 |  |
-|  | PUT | `/api/app/dawon/dlv/grp/mng/040000/dispatch` | 배차 확정 |  |
-|  | PUT | `/api/app/dawon/dlv/grp/mng/040000/release` | 배차 해제 |  |
-| `A_Dawon_DLV_STS_DSH_050000` | GET | `/api/app/dawon/dlv/sts/dsh/050000?dlvDt=` | 현황 조회 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
-| `A_Dawon_DLV_WRK_LST_060000` | GET | `/api/app/dawon/dlv/wrk/lst/060000?dlvDt=&stepCd=&driverUserId=` | 배차 목록 | `requireCompanyRole(DRIVER)` (사장·관리자는 `driverUserId` 지정 조회) |
-| `A_Dawon_DLV_WRK_REG_060100` | POST | `/api/app/dawon/dlv/wrk/reg/060100/presign` | 사진 업로드 URL 발급 | `requireCompanyRole(DRIVER)` (본인 배정 건만) |
-|  | POST | `/api/app/dawon/dlv/wrk/reg/060100/confirm` | 수거·배송 확인 |  |
-|  | PUT | `/api/app/dawon/dlv/wrk/reg/060100/undo` | 확인 되돌리기 (5분 이내) |  |
-| `A_Dawon_DLV_CMP_REG_070000` | GET | `/api/app/dawon/dlv/cmp/reg/070000?companyId=` | 내 업체 목록·상세 | 개설·내 업체 조회: `requireAuth` / 설정·구성원·권역: `requireCompanyRole(OWNER)` (관리자는 조회만) |
-|  | POST | `/api/app/dawon/dlv/cmp/reg/070000/check` | 사업자번호 중복 확인 |  |
-|  | POST | `/api/app/dawon/dlv/cmp/reg/070000` | 업체 개설 |  |
-|  | PUT | `/api/app/dawon/dlv/cmp/reg/070000/setting` | 업체 정보·설정 수정 |  |
-|  | GET | `/api/app/dawon/dlv/cmp/reg/070000/members` | 구성원 목록 |  |
-|  | POST | `/api/app/dawon/dlv/cmp/reg/070000/members` | 관리자 초대 |  |
-|  | PUT | `/api/app/dawon/dlv/cmp/reg/070000/members` | 역할·활동 변경 |  |
-|  | GET | `/api/app/dawon/dlv/cmp/reg/070000/zones` | 권역 목록 |  |
-|  | POST | `/api/app/dawon/dlv/cmp/reg/070000/zones` | 권역 추가 |  |
-|  | PUT | `/api/app/dawon/dlv/cmp/reg/070000/zones` | 권역 수정 |  |
-|  | PUT | `/api/app/dawon/dlv/cmp/reg/070000/zones/disable` | 권역 사용 중지 |  |
-| `A_Dawon_TSK_TEM_REG_030000` | GET | `/api/app/dawon/tsk/tem/reg/030000?roomId=` | 팀 목록 | 대화방 참여자(조회) / 대화방 `ROOM_ROLE_CD='OWNER'`(등록·수정·삭제) |
-|  | POST | `/api/app/dawon/tsk/tem/reg/030000` | 팀 등록 |  |
-|  | PUT | `/api/app/dawon/tsk/tem/reg/030000` | 팀 수정 |  |
-|  | PUT | `/api/app/dawon/tsk/tem/reg/030000/delete` | 팀 삭제 |  |
-| `A_Dawon_TSK_CAL_LST_040000` | GET | `/api/app/dawon/tsk/cal/lst/040000?roomId=&viewCd=&baseDt=&teamId=&myYn=&taskStsCd=` | 달력 조회 | 대화방 참여자 |
-|  | PUT | `/api/app/dawon/tsk/cal/lst/040000/confirm` | 내 참석 응답 |  |
+| `A_Dawon_DLV_PRT_LST_010000` | GET | `/api/android/dawon/dlv/prt/lst/010000?partnerTypeCd=&zoneId=&keyword=&noGeoYn=&useYn=&page=&size=` | 거래처 목록 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
+|  | GET | `/api/android/dawon/dlv/prt/lst/010000/zones` | 권역 목록 (필터용) |  |
+| `A_Dawon_DLV_PRT_REG_010100` | POST | `/api/android/dawon/dlv/prt/reg/010100/check` | 중복 확인 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
+|  | GET | `/api/android/dawon/dlv/prt/reg/010100?partnerId=` | 거래처 상세 (수정 모드) |  |
+|  | GET | `/api/android/dawon/dlv/prt/reg/010100/zones` | 권역 목록 (좌표 포함) |  |
+|  | POST | `/api/android/dawon/dlv/prt/reg/010100` | 거래처 등록 |  |
+|  | PUT | `/api/android/dawon/dlv/prt/reg/010100` | 거래처 수정 |  |
+|  | POST | `/api/android/dawon/dlv/prt/reg/010100/members` | 소속 사용자 추가 |  |
+|  | PUT | `/api/android/dawon/dlv/prt/reg/010100/members/remove` | 소속 사용자 해제 |  |
+|  | POST | `/api/android/dawon/dlv/prt/reg/010100/room` | 거래 대화방 개설 |  |
+| `A_Dawon_DLV_DRV_LST_020000` | GET | `/api/android/dawon/dlv/drv/lst/020000?dlvDt=&activeYn=&keyword=` | 기사 목록 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
+| `A_Dawon_DLV_DRV_REG_020100` | POST | `/api/android/dawon/dlv/drv/reg/020100/lookup` | 회원 찾기 (휴대전화) | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
+|  | GET | `/api/android/dawon/dlv/drv/reg/020100?userId=` | 기사 상세 |  |
+|  | POST | `/api/android/dawon/dlv/drv/reg/020100` | 기사 등록 |  |
+|  | PUT | `/api/android/dawon/dlv/drv/reg/020100` | 기사 정보 수정 |  |
+| `A_Dawon_DLV_REQ_LST_030000` | GET | `/api/android/dawon/dlv/req/lst/030000?dlvDt=&viewCd=&partnerId=&dlvStsCd=&dlvTypeCd=&dlvModeCd=&page=&size=` | 요청 목록 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
+|  | GET | `/api/android/dawon/dlv/req/lst/030000/summary?dlvDt=&viewCd=` | 거래처별 집계 (좌측 목록) |  |
+|  | PUT | `/api/android/dawon/dlv/req/lst/030000/accept` | 선택 접수 |  |
+| `A_Dawon_DLV_REQ_REG_030100` | GET | `/api/android/dawon/dlv/req/reg/030100/init` | 초기 정보 | (`requirePartnerMember` **또는** `requireCompanyRole(OWNER, MANAGER)`) |
+|  | POST | `/api/android/dawon/dlv/req/reg/030100/parse` | 문구 분석 |  |
+|  | POST | `/api/android/dawon/dlv/req/reg/030100` | 요청 등록 (확정) |  |
+|  | PUT | `/api/android/dawon/dlv/req/reg/030100/parse/reject` | 분석 결과 버리기 |  |
+| `A_Dawon_DLV_REQ_DTL_030200` | GET | `/api/android/dawon/dlv/req/dtl/030200?dlvReqId=` | 요청 상세 | (요청 거래처 소속 **또는** `requireCompanyRole(OWNER, MANAGER, DRIVER)`, 기사는 본인 배정 건만) |
+|  | PUT | `/api/android/dawon/dlv/req/dtl/030200/cancel` | 요청 취소 / 반품 취소 |  |
+| `A_Dawon_DLV_GRP_MNG_040000` | GET | `/api/android/dawon/dlv/grp/mng/040000?dlvDt=` | 묶음 보드 조회 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
+|  | POST | `/api/android/dawon/dlv/grp/mng/040000/auto` | 자동 묶음 |  |
+|  | POST | `/api/android/dawon/dlv/grp/mng/040000/group` | 새 묶음 |  |
+|  | PUT | `/api/android/dawon/dlv/grp/mng/040000/group` | 묶음 이름·순서 변경 |  |
+|  | PUT | `/api/android/dawon/dlv/grp/mng/040000/group/delete` | 빈 묶음 삭제 |  |
+|  | PUT | `/api/android/dawon/dlv/grp/mng/040000/move` | 요청 이동 |  |
+|  | PUT | `/api/android/dawon/dlv/grp/mng/040000/dispatch` | 배차 확정 |  |
+|  | PUT | `/api/android/dawon/dlv/grp/mng/040000/release` | 배차 해제 |  |
+| `A_Dawon_DLV_STS_DSH_050000` | GET | `/api/android/dawon/dlv/sts/dsh/050000?dlvDt=` | 현황 조회 | `requireCompanyRole(OWNER, MANAGER)` (헤더 `X-Company-Id`) |
+| `A_Dawon_DLV_WRK_LST_060000` | GET | `/api/android/dawon/dlv/wrk/lst/060000?dlvDt=&stepCd=&driverUserId=` | 배차 목록 | `requireCompanyRole(DRIVER)` (사장·관리자는 `driverUserId` 지정 조회) |
+| `A_Dawon_DLV_WRK_REG_060100` | POST | `/api/android/dawon/dlv/wrk/reg/060100/presign` | 사진 업로드 URL 발급 | `requireCompanyRole(DRIVER)` (본인 배정 건만) |
+|  | POST | `/api/android/dawon/dlv/wrk/reg/060100/confirm` | 수거·배송 확인 |  |
+|  | PUT | `/api/android/dawon/dlv/wrk/reg/060100/undo` | 확인 되돌리기 (5분 이내) |  |
+| `A_Dawon_DLV_CMP_REG_070000` | GET | `/api/android/dawon/dlv/cmp/reg/070000?companyId=` | 내 업체 목록·상세 | 개설·내 업체 조회: `requireAuth` / 설정·구성원·권역: `requireCompanyRole(OWNER)` (관리자는 조회만) |
+|  | POST | `/api/android/dawon/dlv/cmp/reg/070000/check` | 사업자번호 중복 확인 |  |
+|  | POST | `/api/android/dawon/dlv/cmp/reg/070000` | 업체 개설 |  |
+|  | PUT | `/api/android/dawon/dlv/cmp/reg/070000/setting` | 업체 정보·설정 수정 |  |
+|  | GET | `/api/android/dawon/dlv/cmp/reg/070000/members` | 구성원 목록 |  |
+|  | POST | `/api/android/dawon/dlv/cmp/reg/070000/members` | 관리자 초대 |  |
+|  | PUT | `/api/android/dawon/dlv/cmp/reg/070000/members` | 역할·활동 변경 |  |
+|  | GET | `/api/android/dawon/dlv/cmp/reg/070000/zones` | 권역 목록 |  |
+|  | POST | `/api/android/dawon/dlv/cmp/reg/070000/zones` | 권역 추가 |  |
+|  | PUT | `/api/android/dawon/dlv/cmp/reg/070000/zones` | 권역 수정 |  |
+|  | PUT | `/api/android/dawon/dlv/cmp/reg/070000/zones/disable` | 권역 사용 중지 |  |
+| `A_Dawon_TSK_TEM_REG_030000` | GET | `/api/android/dawon/tsk/tem/reg/030000?roomId=` | 팀 목록 | 대화방 참여자(조회) / 대화방 `ROOM_ROLE_CD='OWNER'`(등록·수정·삭제) |
+|  | POST | `/api/android/dawon/tsk/tem/reg/030000` | 팀 등록 |  |
+|  | PUT | `/api/android/dawon/tsk/tem/reg/030000` | 팀 수정 |  |
+|  | PUT | `/api/android/dawon/tsk/tem/reg/030000/delete` | 팀 삭제 |  |
+| `A_Dawon_TSK_CAL_LST_040000` | GET | `/api/android/dawon/tsk/cal/lst/040000?roomId=&viewCd=&baseDt=&teamId=&myYn=&taskStsCd=` | 달력 조회 | 대화방 참여자 |
+|  | PUT | `/api/android/dawon/tsk/cal/lst/040000/confirm` | 내 참석 응답 |  |
 
 ### 5.6 WEB 일반 사용자 확장 (14개 BE)
 
@@ -724,36 +728,36 @@
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
-| `A_Dawon_AUT_SGN_REG_010000` | POST | `/api/app/dawon/aut/sgn/reg/010000/sms` | 인증번호 발송 | 공개(로그인 전) + 요청 한도 `common/rateLimit.js` (IP·번호 기준) |
-|  | POST | `/api/app/dawon/aut/sgn/reg/010000/sms/verify` | 인증번호 확인 → 인증 토큰 |  |
-|  | POST | `/api/app/dawon/aut/sgn/reg/010000/check` | 이메일 중복 확인 |  |
-|  | GET | `/api/app/dawon/aut/sgn/reg/010000/invite?inviteCd=` | 초대 코드 확인 |  |
-|  | POST | `/api/app/dawon/aut/sgn/reg/010000` | 가입 |  |
-| `A_Dawon_AUT_LGN_DTL_020000` | POST | `/api/app/dawon/aut/lgn/dtl/020000` | 로그인 | 공개(로그인 전) + 요청 한도 `common/rateLimit.js` (IP·번호 기준). 로그아웃 API만 `requireAuth` |
-|  | POST | `/api/app/dawon/aut/lgn/dtl/020000/refresh` | 토큰 갱신 (교체·연장) |  |
-|  | POST | `/api/app/dawon/aut/lgn/dtl/020000/logout` | 로그아웃 |  |
-| `A_Dawon_AUT_LGN_UPD_020100` | POST | `/api/app/dawon/aut/lgn/upd/020100/sms` | 인증번호 발송 | 공개(로그인 전) + 요청 한도 `common/rateLimit.js` (IP·번호 기준) (발송·확인·이메일 찾기·재설정). 비밀번호 변경·휴대전화 변경은 `requireAuth` |
-|  | POST | `/api/app/dawon/aut/lgn/upd/020100/sms/verify` | 인증번호 확인 → 인증 토큰 |  |
-|  | POST | `/api/app/dawon/aut/lgn/upd/020100/find-email` | 이메일 찾기 |  |
-|  | PUT | `/api/app/dawon/aut/lgn/upd/020100/reset` | 비밀번호 재설정 |  |
-|  | PUT | `/api/app/dawon/aut/lgn/upd/020100` | 비밀번호 변경 |  |
-|  | PUT | `/api/app/dawon/aut/lgn/upd/020100/mobile` | 휴대전화 변경 (번호 재인증 포함) |  |
-| `A_Dawon_AUT_DEV_LST_030000` | GET | `/api/app/dawon/aut/dev/lst/030000` | 로그인 기기·비밀번호 이력 | `requireAuth` |
-|  | PUT | `/api/app/dawon/aut/dev/lst/030000/logout` | 다른 기기 로그아웃 |  |
-| `A_Dawon_MBR_INV_REG_020000` | POST | `/api/app/dawon/mbr/inv/reg/020000` | 초대 코드 발급 | `requireAuth`. 유형별 추가 확인: `GROUP` 그룹 `OWNER`·`ADMIN`, `PARTNER`·`COMPANY` 업체 `OWNER`·`MANAGER` |
-|  | GET | `/api/app/dawon/mbr/inv/reg/020000?inviteStsCd=&page=&size=` | 내 초대 목록 |  |
-|  | PUT | `/api/app/dawon/mbr/inv/reg/020000/cancel` | 초대 취소 |  |
-| `A_Dawon_MBR_INV_LST_020100` | GET | `/api/app/dawon/mbr/inv/lst/020100?tabCd=` | 받은 소속 요청 목록 | `requireAuth` (본인 요청만) |
-|  | GET | `/api/app/dawon/mbr/inv/lst/020100/count` | 수락 대기 건수 (배지) |  |
-|  | PUT | `/api/app/dawon/mbr/inv/lst/020100` | 수락·거절 (업무 방 자동 참여) |  |
-| `A_Dawon_MBR_FRD_LST_030000` | GET | `/api/app/dawon/mbr/frd/lst/030000?tabCd=&keyword=&page=&size=` | 친구·요청·차단 목록 | `requireAuth` |
-|  | GET | `/api/app/dawon/mbr/frd/lst/030000/count` | 받은 요청 수 (하단 탭 배지) |  |
-|  | PUT | `/api/app/dawon/mbr/frd/lst/030000` | 관계 변경·설정·신고 |  |
-| `A_Dawon_MBR_FRD_REG_030100` | POST | `/api/app/dawon/mbr/frd/reg/030100/search` | 번호·이메일·친구 코드로 찾기 | `requireAuth` + 요청 한도 `common/rateLimit.js`(검색 분당 20회, 연락처 하루 3회) |
-|  | POST | `/api/app/dawon/mbr/frd/reg/030100/contacts` | 연락처 일치 회원 찾기 |  |
-|  | POST | `/api/app/dawon/mbr/frd/reg/030100` | 친구 요청 |  |
-|  | GET | `/api/app/dawon/mbr/frd/reg/030100/me` | 내 친구 코드·찾기 설정 |  |
-|  | PUT | `/api/app/dawon/mbr/frd/reg/030100/me` | 번호로 나를 찾기 설정 |  |
+| `A_Dawon_AUT_SGN_REG_010000` | POST | `/api/android/dawon/aut/sgn/reg/010000/sms` | 인증번호 발송 | 공개(로그인 전) + 요청 한도 `common/rateLimit.js` (IP·번호 기준) |
+|  | POST | `/api/android/dawon/aut/sgn/reg/010000/sms/verify` | 인증번호 확인 → 인증 토큰 |  |
+|  | POST | `/api/android/dawon/aut/sgn/reg/010000/check` | 이메일 중복 확인 |  |
+|  | GET | `/api/android/dawon/aut/sgn/reg/010000/invite?inviteCd=` | 초대 코드 확인 |  |
+|  | POST | `/api/android/dawon/aut/sgn/reg/010000` | 가입 |  |
+| `A_Dawon_AUT_LGN_DTL_020000` | POST | `/api/android/dawon/aut/lgn/dtl/020000` | 로그인 | 공개(로그인 전) + 요청 한도 `common/rateLimit.js` (IP·번호 기준). 로그아웃 API만 `requireAuth` |
+|  | POST | `/api/android/dawon/aut/lgn/dtl/020000/refresh` | 토큰 갱신 (교체·연장) |  |
+|  | POST | `/api/android/dawon/aut/lgn/dtl/020000/logout` | 로그아웃 |  |
+| `A_Dawon_AUT_LGN_UPD_020100` | POST | `/api/android/dawon/aut/lgn/upd/020100/sms` | 인증번호 발송 | 공개(로그인 전) + 요청 한도 `common/rateLimit.js` (IP·번호 기준) (발송·확인·이메일 찾기·재설정). 비밀번호 변경·휴대전화 변경은 `requireAuth` |
+|  | POST | `/api/android/dawon/aut/lgn/upd/020100/sms/verify` | 인증번호 확인 → 인증 토큰 |  |
+|  | POST | `/api/android/dawon/aut/lgn/upd/020100/find-email` | 이메일 찾기 |  |
+|  | PUT | `/api/android/dawon/aut/lgn/upd/020100/reset` | 비밀번호 재설정 |  |
+|  | PUT | `/api/android/dawon/aut/lgn/upd/020100` | 비밀번호 변경 |  |
+|  | PUT | `/api/android/dawon/aut/lgn/upd/020100/mobile` | 휴대전화 변경 (번호 재인증 포함) |  |
+| `A_Dawon_AUT_DEV_LST_030000` | GET | `/api/android/dawon/aut/dev/lst/030000` | 로그인 기기·비밀번호 이력 | `requireAuth` |
+|  | PUT | `/api/android/dawon/aut/dev/lst/030000/logout` | 다른 기기 로그아웃 |  |
+| `A_Dawon_MBR_INV_REG_020000` | POST | `/api/android/dawon/mbr/inv/reg/020000` | 초대 코드 발급 | `requireAuth`. 유형별 추가 확인: `GROUP` 그룹 `OWNER`·`ADMIN`, `PARTNER`·`COMPANY` 업체 `OWNER`·`MANAGER` |
+|  | GET | `/api/android/dawon/mbr/inv/reg/020000?inviteStsCd=&page=&size=` | 내 초대 목록 |  |
+|  | PUT | `/api/android/dawon/mbr/inv/reg/020000/cancel` | 초대 취소 |  |
+| `A_Dawon_MBR_INV_LST_020100` | GET | `/api/android/dawon/mbr/inv/lst/020100?tabCd=` | 받은 소속 요청 목록 | `requireAuth` (본인 요청만) |
+|  | GET | `/api/android/dawon/mbr/inv/lst/020100/count` | 수락 대기 건수 (배지) |  |
+|  | PUT | `/api/android/dawon/mbr/inv/lst/020100` | 수락·거절 (업무 방 자동 참여) |  |
+| `A_Dawon_MBR_FRD_LST_030000` | GET | `/api/android/dawon/mbr/frd/lst/030000?tabCd=&keyword=&page=&size=` | 친구·요청·차단 목록 | `requireAuth` |
+|  | GET | `/api/android/dawon/mbr/frd/lst/030000/count` | 받은 요청 수 (하단 탭 배지) |  |
+|  | PUT | `/api/android/dawon/mbr/frd/lst/030000` | 관계 변경·설정·신고 |  |
+| `A_Dawon_MBR_FRD_REG_030100` | POST | `/api/android/dawon/mbr/frd/reg/030100/search` | 번호·이메일·친구 코드로 찾기 | `requireAuth` + 요청 한도 `common/rateLimit.js`(검색 분당 20회, 연락처 하루 3회) |
+|  | POST | `/api/android/dawon/mbr/frd/reg/030100/contacts` | 연락처 일치 회원 찾기 |  |
+|  | POST | `/api/android/dawon/mbr/frd/reg/030100` | 친구 요청 |  |
+|  | GET | `/api/android/dawon/mbr/frd/reg/030100/me` | 내 친구 코드·찾기 설정 |  |
+|  | PUT | `/api/android/dawon/mbr/frd/reg/030100/me` | 번호로 나를 찾기 설정 |  |
 
 ### 5.9 WEB 일반 사용자 회원·인증·친구 (7개 BE)
 
@@ -862,12 +866,12 @@
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
-| `A_Dawon_HOM_PLT_LST_010000` | GET | `/api/app/dawon/hom/plt/lst/010000?platformId=` | 홈 초기 정보 | 공개(로그인 전 가능, `requirePgmAuth` 제외) |
-|  | POST | `/api/app/dawon/hom/plt/lst/010000/sms` | 앱 링크 문자 받기 |  |
-| `A_Dawon_HOM_PLT_DTL_010100` | GET | `/api/app/dawon/hom/plt/dtl/010100?platformId=` | 플랫폼 상세 | 공개(`requirePgmAuth` 제외) |
-|  | POST | `/api/app/dawon/hom/plt/dtl/010100/sms` | 앱 링크 문자 받기 |  |
-| `A_Dawon_HOM_MYP_DSH_020000` | GET | `/api/app/dawon/hom/myp/dsh/020000` | 회원 홈 | `requireAuth` + `requirePgmAuth` (일반 회원·직원·플랫폼 거래처 모두 기본 허용) |
-| `A_Dawon_HOM_STF_DSH_030000` | GET | `/api/app/dawon/hom/stf/dsh/030000?baseDt=` | 직원 전용 홈 | `requireAuth` + `requirePgmAuth` (초기 권한 `STAFF`만 허용) + Service에서 `USER_TYPE_CD='STAFF'` 재확인(`4030`) |
+| `A_Dawon_HOM_PLT_LST_010000` | GET | `/api/android/dawon/hom/plt/lst/010000?platformId=` | 홈 초기 정보 | 공개(로그인 전 가능, `requirePgmAuth` 제외) |
+|  | POST | `/api/android/dawon/hom/plt/lst/010000/sms` | 앱 링크 문자 받기 |  |
+| `A_Dawon_HOM_PLT_DTL_010100` | GET | `/api/android/dawon/hom/plt/dtl/010100?platformId=` | 플랫폼 상세 | 공개(`requirePgmAuth` 제외) |
+|  | POST | `/api/android/dawon/hom/plt/dtl/010100/sms` | 앱 링크 문자 받기 |  |
+| `A_Dawon_HOM_MYP_DSH_020000` | GET | `/api/android/dawon/hom/myp/dsh/020000` | 회원 홈 | `requireAuth` + `requirePgmAuth` (일반 회원·직원·플랫폼 거래처 모두 기본 허용) |
+| `A_Dawon_HOM_STF_DSH_030000` | GET | `/api/android/dawon/hom/stf/dsh/030000?baseDt=` | 직원 전용 홈 | `requireAuth` + `requirePgmAuth` (초기 권한 `STAFF`만 허용) + Service에서 `USER_TYPE_CD='STAFF'` 재확인(`4030`) |
 
 ### 5.13 WEB 일반 사용자 공간다원 홈페이지 (4개 BE)
 
@@ -910,8 +914,8 @@
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
-| `A_Dawon_MBR_PRF_UPD_040000` | GET·PUT | `/api/app/dawon/mbr/prf/upd/040000` | 내 정보·저장 | `requireAuth` + `requirePgmAuth` (본인만) |
-|  | POST·GET | `/api/app/dawon/mbr/prf/upd/040000/file` | 사업자등록증 올리기(multipart, AI 읽기 동의)·보기 |  |
+| `A_Dawon_MBR_PRF_UPD_040000` | GET·PUT | `/api/android/dawon/mbr/prf/upd/040000` | 내 정보·저장 | `requireAuth` + `requirePgmAuth` (본인만) |
+|  | POST·GET | `/api/android/dawon/mbr/prf/upd/040000/file` | 사업자등록증 올리기(multipart, AI 읽기 동의)·보기 |  |
 | `W_Dawon_MBR_PRF_UPD_040000` | GET | `/api/web/dawon/mbr/prf/upd/040000` | 내 정보 (이메일·휴대전화 마스킹) | `requireAuth` + `requirePgmAuth` (본인만) |
 |  | PUT | `/api/web/dawon/mbr/prf/upd/040000` | 대화명·회원상세구분·사업자 정보 저장 |  |
 |  | POST | `/api/web/dawon/mbr/prf/upd/040000/file` | 사업자등록증 올리기 (multipart `file`·`aiAgreeYn`, 10MB) |  |
@@ -944,10 +948,10 @@
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
-| `A_Dawon_MBR_NTC_LST_050000` | GET | `/api/app/dawon/mbr/ntc/lst/050000` | 알림 목록 (최근 90일) | `requireAuth` + `requirePgmAuth` (본인만) |
-|  | GET | `/api/app/dawon/mbr/ntc/lst/050000/count` | 안 읽은 수 (종 모양 배지) |  |
-|  | PUT | `/api/app/dawon/mbr/ntc/lst/050000/read` | 한 건 읽음 |  |
-|  | PUT | `/api/app/dawon/mbr/ntc/lst/050000/read-all` | 모두 읽음 |  |
+| `A_Dawon_MBR_NTC_LST_050000` | GET | `/api/android/dawon/mbr/ntc/lst/050000` | 알림 목록 (최근 90일) | `requireAuth` + `requirePgmAuth` (본인만) |
+|  | GET | `/api/android/dawon/mbr/ntc/lst/050000/count` | 안 읽은 수 (종 모양 배지) |  |
+|  | PUT | `/api/android/dawon/mbr/ntc/lst/050000/read` | 한 건 읽음 |  |
+|  | PUT | `/api/android/dawon/mbr/ntc/lst/050000/read-all` | 모두 읽음 |  |
 | `W_Dawon_MBR_NTC_LST_050000` | GET | `/api/web/dawon/mbr/ntc/lst/050000` | 알림 목록 (최근 90일) | `requireAuth` + `requirePgmAuth` (본인만) |
 |  | GET | `/api/web/dawon/mbr/ntc/lst/050000/count` | 안 읽은 수 (종 모양 배지) |  |
 |  | PUT | `/api/web/dawon/mbr/ntc/lst/050000/read` | 한 건 읽음 |  |
@@ -966,9 +970,9 @@
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
-| `A_Dawon_HOM_TRM_LST_040000` | GET | `/api/app/dawon/hom/trm/lst/040000` | 약관 종류와 버전 | 공개 (요청 한도) |
-|  | GET | `/api/app/dawon/hom/trm/lst/040000/view?termsTypeCd=&termsVer=` | 본문 |  |
-|  | GET | `/api/app/dawon/hom/trm/lst/040000/file?termsTypeCd=&termsVer=` | 워드 원본 |  |
+| `A_Dawon_HOM_TRM_LST_040000` | GET | `/api/android/dawon/hom/trm/lst/040000` | 약관 종류와 버전 | 공개 (요청 한도) |
+|  | GET | `/api/android/dawon/hom/trm/lst/040000/view?termsTypeCd=&termsVer=` | 본문 |  |
+|  | GET | `/api/android/dawon/hom/trm/lst/040000/file?termsTypeCd=&termsVer=` | 워드 원본 |  |
 | `W_Dawon_HOM_TRM_LST_040000` | GET | `/api/web/dawon/hom/trm/lst/040000` | 약관 종류와 버전 | 공개 (요청 한도) |
 |  | GET | `/api/web/dawon/hom/trm/lst/040000/view?termsTypeCd=&termsVer=` | 본문 |  |
 |  | GET | `/api/web/dawon/hom/trm/lst/040000/file?termsTypeCd=&termsVer=` | 워드 원본 |  |
@@ -983,8 +987,8 @@
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
-| `A_Dawon_MBR_PRF_DEL_040100` | GET | `/api/app/dawon/mbr/prf/del/040100` | 탈퇴 전 확인 | `requireAuth` + `requirePgmAuth` (본인만) |
-|  | POST | `/api/app/dawon/mbr/prf/del/040100` | 탈퇴 |  |
+| `A_Dawon_MBR_PRF_DEL_040100` | GET | `/api/android/dawon/mbr/prf/del/040100` | 탈퇴 전 확인 | `requireAuth` + `requirePgmAuth` (본인만) |
+|  | POST | `/api/android/dawon/mbr/prf/del/040100` | 탈퇴 |  |
 | `W_Dawon_MBR_PRF_DEL_040100` | GET | `/api/web/dawon/mbr/prf/del/040100` | 탈퇴 전 확인 | `requireAuth` + `requirePgmAuth` (본인만) |
 |  | POST | `/api/web/dawon/mbr/prf/del/040100` | 탈퇴 |  |
 | `W_Dawon_MBR_PRF_DEL_540100` | GET | `/api/web/admin/dawon/mbr/prf/del/540100/stats?fromDt=&toDt=` | 탈퇴 현황 | `requireAdmin` + `requirePgmAuth` |
@@ -2371,9 +2375,11 @@
 | 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
 | 약관 조회 (D-61) | 3 | 3 | 10 |
 | 회원 탈퇴 (D-70) | 3 | 3 | 10 |
-| **합계** | **124** | **124** | **1251** |
+| **합계** | **124** | **1251** | **1279** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
 | **현재 쓰는 것** | **88** | **88** | **780** |
+
+- iOS(D-72) 26개(FE·BE)와 Query 232개는 안드로이드와 같은 번호라 위 표에 넣지 않고 §11에 둡니다. 더하면 현재 쓰는 것은 **114개 화면**입니다.
 
 ## 8. 변경 이력
 
@@ -2432,6 +2438,7 @@
 
 | 2027-01-01 | 관리자 운영 7-3(D-68): `W_Dawon_MBR_INV_REG_520000`·`W_Dawon_MBR_INV_LST_520100`·`W_Dawon_MBR_FRD_LST_530000`·`W_Dawon_MBR_FRD_REG_530100` FE·BE 개발 완료 — WEB 관리자 화면 모두 완료. `W_Dawon_MBR_GRP_REG_010100` 그룹 초대 제한, `W_Dawon_MBR_FRD_LST_030000` 신고 접수 알림. Query 2개 신규·2개 폐지. 신규 화면 채번 없음, 합계 FE/BE 121개·Query 1241개 (현재 쓰는 것 85개·770개) | Claude Code |
 | 2027-01-01 | 회원 탈퇴(D-70): `W_Dawon_MBR_PRF_DEL_040100`·`W_Dawon_MBR_PRF_DEL_540100` FE·BE 개발 완료, `A_Dawon_MBR_PRF_DEL_040100` 명세 작성 — API 9개, Query 10개, 공통 `common/mbr/withdraw.js`. 합계 FE/BE 124개·Query 1251개 (현재 쓰는 것 88개·780개) | Claude Code |
+| 2027-01-01 | 앱 분리(D-72): 안드로이드(`A_`)와 iOS(`I_`)로 나누고 iOS 26개 신규 채번(§11), 앱 API 주소 `/api/app/` → `/api/android/`, REST API ID 추가. 안드로이드 인증·약관 5개 화면 FE·BE 개발 완료 | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 
@@ -2633,3 +2640,36 @@
 | 76 | `WEB_TSK_STS_REG_510200` | `W_MeerKat_TSK_STS_REG_510200` | `W_Dawon_TSK_STS_REG_510200` | 업무 상태 이력·증빙 관리 |
 | 77 | `WEB_TSK_TEM_REG_030000` | `W_MeerKat_TSK_TEM_REG_030000` | `W_Dawon_TSK_TEM_REG_030000` | 대화방 팀 등록 |
 | 78 | `WEB_TSK_TEM_REG_530000` | `W_MeerKat_TSK_TEM_REG_530000` | `W_Dawon_TSK_TEM_REG_530000` | 전체 팀 관리 |
+
+## 11. iOS 앱 (2027-01-01, D-72)
+
+> 안드로이드와 같은 일련번호이고 앞글자만 다릅니다. Route·RestApi·Service·Query ID도 같은 규칙입니다(예: `Query_I_Dawon_AUT_LGN_DTL_020000_000001`). 기능 설명과 Query 목록은 안드로이드 행(§4~§6)을 봅니다. 명세는 `docs/App/Dawon/ios/`, 모두 상태 `설계`이고 화면은 안드로이드를 끝낸 뒤 만듭니다.
+
+| No | iOS ID | 화면명 | 안드로이드 ID | 영역 | Query 수 |
+|---|---|---|---|---|---|
+| 1 | `I_Dawon_AUT_DEV_LST_030000` | 로그인 기기 관리 | `A_Dawon_AUT_DEV_LST_030000` | `USER` | 4 |
+| 2 | `I_Dawon_AUT_LGN_DTL_020000` | 로그인 | `A_Dawon_AUT_LGN_DTL_020000` | `USER` | 12 |
+| 3 | `I_Dawon_AUT_LGN_UPD_020100` | 이메일 찾기·비밀번호 변경 | `A_Dawon_AUT_LGN_UPD_020100` | `USER` | 18 |
+| 4 | `I_Dawon_AUT_SGN_REG_010000` | 회원 가입 | `A_Dawon_AUT_SGN_REG_010000` | `USER` | 19 |
+| 5 | `I_Dawon_CHT_ROM_DTL_020000` | 실시간 대화방 메인 | `A_Dawon_CHT_ROM_DTL_020000` | `USER` | 31 |
+| 6 | `I_Dawon_CHT_ROM_LST_010000` | 대화방 목록 | `A_Dawon_CHT_ROM_LST_010000` | `USER` | 2 |
+| 7 | `I_Dawon_CHT_ROM_REG_010100` | 1대1 및 N대N 대화방 개설 | `A_Dawon_CHT_ROM_REG_010100` | `USER` | 7 |
+| 8 | `I_Dawon_HOM_MYP_DSH_020000` | 회원 홈 | `A_Dawon_HOM_MYP_DSH_020000` | `USER` | 6 |
+| 9 | `I_Dawon_HOM_PLT_DTL_010100` | 플랫폼 상세 | `A_Dawon_HOM_PLT_DTL_010100` | `USER` | 5 |
+| 10 | `I_Dawon_HOM_PLT_LST_010000` | 공간다원 홈 | `A_Dawon_HOM_PLT_LST_010000` | `USER` | 7 |
+| 11 | `I_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | `A_Dawon_HOM_STF_DSH_030000` | `STAFF` | 5 |
+| 12 | `I_Dawon_HOM_TRM_LST_040000` | 약관 조회 | `A_Dawon_HOM_TRM_LST_040000` | `USER` | 1 |
+| 13 | `I_Dawon_MBR_FRD_LST_030000` | 친구 목록 | `A_Dawon_MBR_FRD_LST_030000` | `USER` | 13 |
+| 14 | `I_Dawon_MBR_FRD_REG_030100` | 친구 찾기·요청 | `A_Dawon_MBR_FRD_REG_030100` | `USER` | 13 |
+| 15 | `I_Dawon_MBR_GRP_LST_010000` | 회원 그룹 목록 | `A_Dawon_MBR_GRP_LST_010000` | `USER` | 2 |
+| 16 | `I_Dawon_MBR_GRP_REG_010100` | 회원 및 그룹 등록 | `A_Dawon_MBR_GRP_REG_010100` | `USER` | 5 |
+| 17 | `I_Dawon_MBR_INV_LST_020100` | 받은 초대·소속 수락 | `A_Dawon_MBR_INV_LST_020100` | `USER` | 14 |
+| 18 | `I_Dawon_MBR_INV_REG_020000` | 회원 초대 | `A_Dawon_MBR_INV_REG_020000` | `USER` | 9 |
+| 19 | `I_Dawon_MBR_NTC_LST_050000` | 알림함 | `A_Dawon_MBR_NTC_LST_050000` | `USER` | 6 |
+| 20 | `I_Dawon_MBR_PRF_DEL_040100` | 회원 탈퇴 | `A_Dawon_MBR_PRF_DEL_040100` | `USER` | 2 |
+| 21 | `I_Dawon_MBR_PRF_UPD_040000` | 회원 정보·사업자 정보 | `A_Dawon_MBR_PRF_UPD_040000` | `USER` | 7 |
+| 22 | `I_Dawon_TSK_CAL_LST_040000` | 팀 일정 달력 | `A_Dawon_TSK_CAL_LST_040000` | `USER` | 6 |
+| 23 | `I_Dawon_TSK_SHR_REG_010000` | 일정·약속·업무 공유 등록 | `A_Dawon_TSK_SHR_REG_010000` | `USER` | 8 |
+| 24 | `I_Dawon_TSK_STS_DSH_020000` | 대화방 실시간 현황 대시보드 | `A_Dawon_TSK_STS_DSH_020000` | `USER` | 7 |
+| 25 | `I_Dawon_TSK_STS_REG_010200` | 완료·지연·미완료 사유 및 증빙 등록 | `A_Dawon_TSK_STS_REG_010200` | `USER` | 11 |
+| 26 | `I_Dawon_TSK_TEM_REG_030000` | 대화방 팀 등록 | `A_Dawon_TSK_TEM_REG_030000` | `USER` | 12 |

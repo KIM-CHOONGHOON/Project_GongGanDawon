@@ -16,7 +16,7 @@
 - `{제품}` = `dawon`(공간다원, 제품 하나 — D-29), 소문자. 예: `/web/admin/dawon/cht/rom/lst/510000`
 - 직원 전용 거래·화면(관리자 영역 전체 + `PGM_AREA_CD = 'STAFF'` 화면)의 목록은 `PROGRAM_LIST.md` §4.14에서 따로 관리합니다.
 
-- WEB 일반 사용자 화면은 대응 APP 화면과 **같은 제품·분류·일련번호**를 쓰고 채널만 `A_` → `W_`로 바꿉니다. 예: `A_Dawon_CHT_ROM_LST_010000` → `W_Dawon_CHT_ROM_LST_010000`
+- WEB 일반 사용자 화면은 대응 APP 화면과 **같은 제품·분류·일련번호**를 쓰고 채널만 `A_` → `W_`(iOS는 `I_`, D-72)로 바꿉니다. 예: `A_Dawon_CHT_ROM_LST_010000` → `W_Dawon_CHT_ROM_LST_010000`
 - WEB 관리자 화면은 **Root에 50을 더합니다.** 예: `W_Dawon_CHT_ROM_LST_010000` → `W_Dawon_CHT_ROM_LST_510000`, `W_Dawon_CHT_ROM_DTL_020000` → `W_Dawon_CHT_ROM_DTL_520000`
 - APP·WEB 일반 사용자·WEB 관리자는 **BE를 공유하지 않습니다**(격리 원칙). 기능이 같아도 ID마다 별도 Route·Service·Query를 둡니다.
 

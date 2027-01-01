@@ -36,7 +36,7 @@ async function readCond(q) {
   if (days < 1) throw await badInput('COM_E_0003', '기간');
   if (days > MAX_DAYS) throw await badInput('HOM_E_0015', MAX_DAYS);
   if (q.platformId && !PLATFORM_ID_RE.test(q.platformId)) throw await badInput('COM_E_0003', '플랫폼');
-  if (q.channelCd && !['WEB', 'APP'].includes(q.channelCd)) throw await badInput('COM_E_0003', '채널');
+  if (q.channelCd && !['WEB', 'ANDROID', 'IOS'].includes(q.channelCd)) throw await badInput('COM_E_0003', '채널');
   return { fromDt, toDt, platformId: q.platformId || null, channelCd: q.channelCd || null };
 }
 

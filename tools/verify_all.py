@@ -13,7 +13,7 @@ rd=lambda p: open(p,encoding="utf-8").read()
 pl=rd("docs/Program/PROGRAM_LIST.md"); sql=rd("docs/Table/CREATE_TABLES.sql")
 tables=set(re.findall(r"CREATE TABLE IF NOT EXISTS (TB_[A-Z_]+)",sql))
 DAWON={"PRJ","HOM","AUT","SYS","CHT","TSK","DLV","MBR"}  # D-29: 제품은 공간다원 하나
-IDRE=r"(?:A|W)_Dawon_[A-Z]{3}_[A-Z]{3}_[A-Z]{3}_\d{6}"
+IDRE=r"(?:A|W|I)_Dawon_[A-Z]{3}_[A-Z]{3}_[A-Z]{3}_\d{6}"
 OLDRE=r"(?<![A-Za-z0-9])(?:APP|WEB)_[A-Z]{3}_[A-Z]{3}_[A-Z]{3}_\d{6}"
 def svc_ok(i):
     p=i.split("_"); return p[1]=="Dawon" and p[2] in DAWON
@@ -26,11 +26,12 @@ pgm=re.findall(r"\('("+IDRE+r")', '(FE|BE)',[^\n]*'(docs/[^']+)', '(\w+)'",sql)
 COL={"#D99B52","#3D2B1F","#FF5A5F","#10B981","#FFF8EE","#FFFFFF","#F0E4D4","#2563EB","#1E293B","#F8FAFC","#E2E8F0"}  # 뒤 4개는 직원 화면 색(D-51)
 HEADS=["## 1.","## 2.","## 3.","## 4.","## 5.","## 6."]
 err=[];E=err.append;mdq=0;files=0
-for p in sorted(glob.glob("docs/App/*/*.md")+glob.glob("docs/Web/*/*.md")):
+for p in sorted(glob.glob("docs/App/*/*/*.md")+glob.glob("docs/Web/*/*.md")):
     files+=1; s=rd(p); i=os.path.basename(p).split(" ")[0]
     if not re.fullmatch(IDRE,i) or not svc_ok(i): E("ID 형식·제품 "+p)
     d=p.replace("\\","/").split("/")
-    if d[1]!={"A":"App","W":"Web"}.get(i[0]) or d[2]!=i.split("_")[1]: E("MD 폴더 "+p)
+    want={"A":["App","Dawon","android"],"I":["App","Dawon","ios"],"W":["Web","Dawon"]}.get(i[0])  # D-72
+    if d[1:-1]!=want: E("MD 폴더 "+p)
     for x in set(re.findall(OLDRE,"\n".join(l for l in s.split("\n") if "D-26" not in l))): E(f"옛 형식 ID {x} in {i}")  # D-26 이력 행의 옛 ID 표기는 제외
     pos=[s.find("\n"+h) for h in HEADS]
     if -1 in pos or pos!=sorted(pos): E("섹션 "+p)
@@ -50,13 +51,13 @@ for p in sorted(glob.glob("docs/App/*/*.md")+glob.glob("docs/Web/*/*.md")):
         if c.upper() not in COL: E(f"색상 {c} {i}")
     for n in re.findall(r"`_0000(\d\d)`",s):
         if int(n)>len(qs): E(f"없는 Query _0000{n} in {i}")
-    if i.startswith("W_") and int(i[-6:-4])<=50 and "/api/app/" in s: E("WEB에 APP API "+i)
+    if i.startswith("W_") and int(i[-6:-4])<=50 and re.search(r"/api/(app|android|ios)/",s): E("WEB에 APP API "+i)
     if re.search(r"sk-ant|SECRET=|API_KEY=",s): E("비밀값 "+i)
     for l in s.split("\n"):
         if "TB_TASK_FILE" in l and not re.search(r"삭제|전환",l): E("TB_TASK_FILE 사용 "+i)
 print("files",files,"MD queries",mdq,"PL queries",len(plq))
 for i,_,d,_ in pgm:
-    if not svc_ok(i) or ("/"+i.split("_")[1]+"/"+i) not in d: E(f"PGM ID·문서 경로 불일치 {i} {d}")
+    if not svc_ok(i) or ({"A":"/Dawon/android/","I":"/Dawon/ios/","W":"/Dawon/"}[i[0]]+i) not in d: E(f"PGM ID·문서 경로 불일치 {i} {d}")
 docs={d for _,_,d,_ in pgm}
 for d in docs:
     if not os.path.exists(d): E("PGM 문서 없음 "+d)

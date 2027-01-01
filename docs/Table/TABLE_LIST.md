@@ -11,7 +11,7 @@
 | 01 | `TB_COMM_CODE_GRP` | 공통 코드 그룹 | `CODE_GRP_ID` | `CG` + 6자리 (`CG000001`) | – |
 | 02 | `TB_COMM_CODE_DTL` | 공통 코드 상세 | `CODE_DTL_ID` | `CD` + 8자리 (`CD00000001`) | CODE_GRP |
 | 03 | `TB_USER` | 사용자(회원) · 권한(`USER_ROLE_CD`) · 회원 구분(`USER_TYPE_CD`) · 이메일·휴대전화 암호화 | `USER_ID` | **숫자 15자리, 접두사 없음** (`000000000000001`) | – |
-| 04 | `TB_PGM_MGMT` | 프로그램 관리 · 제품 구분(`SVC_CD`) | `PGM_ID` + `PGM_TYPE_CD` | ID 채번 규칙 (`{A\|W}_Dawon_…`, 예 `A_Dawon_CHT_ROM_LST_010000`) | – |
+| 04 | `TB_PGM_MGMT` | 프로그램 관리 · 제품 구분(`SVC_CD`) | `PGM_ID` + `PGM_TYPE_CD` | ID 채번 규칙 (`{A\|I\|W}_Dawon_…`, 예 `A_Dawon_CHT_ROM_LST_010000`) | – |
 | 05 | `TB_NOTICE_MSG` | 알림 메시지 | `NOTICE_ID` | `N` + 11자리 (`N00000000001`) | USER |
 | 06 | `TB_MEMBER_GROUP` | 회원 그룹 | `GRP_ID` + `USER_ID` | `G` + 9자리 (`G000000001`) | USER |
 | 07 | `TB_CHAT_ROOM` | 대화방 | `ROOM_ID` | `R` + 9자리 (`R000000001`) | – |
@@ -227,7 +227,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000009 | `STS_REASON` | SCHEDULE_CONFLICT, RESOURCE_LACK, EXTERNAL, PERSONAL, ETC |
 | CG000010 | `NOTICE_TYPE` | CHAT, TASK, SYSTEM |
 | CG000011 | `FILE_TYPE` | IMAGE, DOC |
-| CG000012 | `CHANNEL` | WEB, APP |
+| CG000012 | `CHANNEL` | WEB, ANDROID(안드로이드 앱), IOS(iOS 앱) — APP은 D-72로 사용 중지 |
 | CG000013 | `PGM_TYPE` | FE, BE |
 | CG000014 | `PGM_STS` | ACTIVE, DELETED |
 | CG000015 | `USER_ROLE` | USER(일반 사용자), ADMIN(관리자) |
@@ -319,6 +319,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 관리자 운영 7-3(2027-01-01, D-68): 메시지 25건(`MBR_E_0024`~`0030`, `MBR_I_0012`~`0029`) → 255건. 공통 코드 변경 없음.
 - 회원 탈퇴(2027-01-01, D-70): 1그룹·5건(`CG000079`, `CD00000272`~`276`), 상세 코드는 `CD00000276`까지 사용. 메시지 8건(`MBR_E_0031`~`0033`, `MBR_I_0030`~`0034`) → 263건. 프로그램 6행·화면 권한 7행.
 - 운영 도구(2027-01-01, D-71): 메시지 2건(`SYS_I_0011`~`0012`) → 265건. 테이블·공통 코드 변경 없음.
+- 앱 분리(2027-01-01, D-72): `CHANNEL`에 `ANDROID`·`IOS` 2건(`CD00000277`~`278`), `APP` 사용 중지. 상세 코드는 `CD00000278`까지 사용. iOS 프로그램 52행·화면 권한 76행. 테이블 변경 없음.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -402,3 +403,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2027-01-01 | 관리자 운영 7-3(D-68): `TB_USER_REPORT.PROC_CN` 추가, 메시지 25건 (55종 유지) | Claude Code |
 | 2027-01-01 | 회원 탈퇴(D-70): `TB_USER` 칸 3개·인덱스 1개, 공통 코드 1그룹·5건, 메시지 8건 (55종 유지) | Claude Code |
 | 2027-01-01 | 운영 준비(D-71): 메시지 2건 (55종 유지). `*_SAVE_PATH`에 전체 경로가 적혀 있어도 서버는 `gonggandawon` 아래 부분만 떼어 `STORAGE_ROOT`에 붙여 읽음 | Claude Code |
+| 2027-01-01 | 앱 분리(D-72): 공통 코드 2건, iOS 프로그램 52행, 기존 앱 프로그램 76행의 채널·주소·문서 경로 변경 (55종 유지) | Claude Code |

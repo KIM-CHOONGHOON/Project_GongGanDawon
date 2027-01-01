@@ -34,9 +34,9 @@
 @docs/PROMPT_TEMPLATES.md
 
 **필요 시에만 읽는 문서** (해당 거래를 작업할 때 반드시 먼저 읽음 — 분량이 커서 자동으로 읽지 않음, 2026-12-23)
-- 거래별 명세: `docs/App/Dawon/*.md`, `docs/Web/Dawon/*.md`
+- 거래별 명세: `docs/App/Dawon/android/*.md`, `docs/App/Dawon/ios/*.md`, `docs/Web/Dawon/*.md`
 - DDL 원본: `docs/Table/CREATE_TABLES.sql`
-- 확장 설계서 각 장 `docs/Design/01~16_*.md`(프로젝트 관리 `PRJ`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): 목차 `docs/Design/README.md` → 해당 장. **팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
+- 확장 설계서 각 장 `docs/Design/01~18_*.md`(프로젝트 관리 `PRJ`·팀 일정·파일 보관·회원 인증·친구·홈페이지·권한·사이트): 목차 `docs/Design/README.md` → 해당 장. **팀 일정·파일·회원·인증·친구·대화방·홈페이지·권한·사이트 관련 작업 전 반드시 읽음**
 
 ---
 
@@ -45,15 +45,15 @@
 | 항목 | 규칙 |
 |---|---|
 | 작업 방식 | **선(先) 분석 → 사용자 승인 → 실행**. 승인 문구 전에는 파일 생성·수정·삭제 금지 |
-| FE/BE ID | `{W\|A}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, App `A_Dawon_…` (일련번호 = Root2 + Child2 + 분기Seq2). **제품은 공간다원(`Dawon`) 하나**(D-29): 대분류 `PRJ`·`HOM`·`AUT`·`SYS`(프로젝트·홈페이지·인증·시스템)과 공간톡 기능 `CHT`·`TSK`·`MBR`(배송 `DLV`는 D-53으로 삭제). 옛 `APP_`·`WEB_`(D-26)·`_MeerKat_`(D-29) 대응표 `PROGRAM_LIST.md` §9·§10 |
-| WEB 영역 | **모든 APP 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유.** 일반 사용자 Root `01~50`(APP과 같은 번호), 관리자 Root `51~99`(일반 사용자 Root + 50). 관리자 API `/api/web/admin/dawon/...` + `requireAdmin`. **관리자·직원 전용 화면은 공간다원 직원(`STAFF`)만** — 영역 `PGM_AREA_CD` `ADMIN`(관리자)·`STAFF`(일반 영역의 직원 전용), 목록 `PROGRAM_LIST.md` §4.14 |
+| FE/BE ID | `{W\|A\|I}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` — Web `W_Dawon_…`, 안드로이드 `A_Dawon_…`, iOS `I_Dawon_…` (일련번호 = Root2 + Child2 + 분기Seq2). **제품은 공간다원(`Dawon`) 하나**(D-29): 대분류 `PRJ`·`HOM`·`AUT`·`SYS`(프로젝트·홈페이지·인증·시스템)과 공간톡 기능 `CHT`·`TSK`·`MBR`(배송 `DLV`는 D-53으로 삭제). 옛 `APP_`·`WEB_`(D-26)·`_MeerKat_`(D-29) 대응표 `PROGRAM_LIST.md` §9·§10 |
+| WEB 영역 | **모든 APP(안드로이드·iOS) 거래 = WEB 일반 사용자 + WEB 관리자 화면 동시 보유.** 일반 사용자 Root `01~50`(APP과 같은 번호), 관리자 Root `51~99`(일반 사용자 Root + 50). 관리자 API `/api/web/admin/dawon/...` + `requireAdmin`. **관리자·직원 전용 화면은 공간다원 직원(`STAFF`)만** — 영역 `PGM_AREA_CD` `ADMIN`(관리자)·`STAFF`(일반 영역의 직원 전용), 목록 `PROGRAM_LIST.md` §4.14 |
 | Route / Service / Query | `Route_{BE_ID}` / `Service_{BE_ID}` / `Query_{BE_ID}_{000001~}` |
 | 격리 원칙 | 다른 ID 영역의 코드를 공유하거나 임의로 수정하지 않음 |
 | 신규 | 신규 ID 채번 → `PROGRAM_LIST.md` 등록 → 거래별 MD 작성 → 코드 작성 |
 | 수정 | 연관 FE/BE/Route/Service/Query 소스를 먼저 읽고 분석 → 갱신 → MD 이력 기록 |
 | 삭제 | 연관 ID 전수 조사 + 영향도 분석 보고 → 승인 → 삭제 → 목록·MD 갱신 |
-| 스택 | **React Web·React App**(FE, 앱 2개 `Web/Dawon`·`App/Dawon`) / **Node.js 서버 1개**(Express: Router → Service → Query, REST API + Socket.IO) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
-| 폴더 | 화면 `Web/Dawon`·`App/Dawon`(FE만), 서버 `backend/`(`routes·services·queries/{app\|web/user\|web/admin}/dawon/{대}/`), 거래별 MD `docs/{App\|Web}/Dawon/`. URL `/api/{app\|web\|web/admin}/dawon/{대}/{중}/{소}/{일련번호}`. 저장소 밖 자료 `C:\GongGanDaWon_Storage` (`PROJECT_GUIDE.md` §8.6) |
+| 스택 | **React Web**(`Web/Dawon`)·**React Native + Expo 앱**(`App/Dawon/android`·`App/Dawon/ios`, D-72) / **Node.js 서버 1개**(Express: Router → Service → Query, REST API + Socket.IO) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
+| 폴더 | 웹 화면 `Web/Dawon`(FE만), 웹 서버 `backend/`(`routes·services·queries/{web/user\|web/admin}/dawon/{대}/`), 앱 `App/Dawon/{android\|ios}/{frontend\|backend\|router\|restAPI\|service\|Query}`, 거래별 MD `docs/Web/Dawon/`·`docs/App/Dawon/{android\|ios}/`. URL `/api/{android\|ios\|web\|web/admin}/dawon/{대}/{중}/{소}/{일련번호}`. 저장소 밖 자료 `C:\GongGanDaWon_Storage` (`PROJECT_GUIDE.md` §8.6) |
 | 중심 방향 (2027-01-01, D-50~D-54) | 공간다원 플랫폼의 중심은 **프로젝트 관리**(대분류 `PRJ`, 직원 전용): 플랫폼 등록 → AI 프롬프트 마법사 → 승인. 공간톡·홈페이지는 유지, 배송은 분리(D-53). 화면 `W_Dawon_PRJ_INF_LST_010000`·`INF_REG_010150`·`AIP_WIZ_010100`·`AIP_APR_510100`. 승인본은 변경 금지(새 버전), 요청 본인 승인 불가, 프롬프트·입력의 비밀값은 `common/prj/secretGuard.js`로 차단. 새 BE 문구는 `common/message.js`(`TB_MESSAGE_MASTER`), 새 기능은 `backend/test`에 시험 작성. 설계 `docs/Design/14`, 요청서 원문 `docs/PROMPT_TEMPLATES.md` §4.5 |
 | DB | 55종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제, `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2026-12-27 추가), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
 | 관리자 원칙 | 메시지 본문 비노출, 개인정보 마스킹, 변경 사유 필수, 관리자 화면은 소켓 대신 폴링 |
@@ -74,6 +74,7 @@
 | 시험·서버 보안 (D-69) | 통합 시험 `npm run test:int`(`backend/test-int`, 시험 DB `gdw_int_test_*`를 만들었다 지움, 개발 DB·문자 발송 안 씀). **기능을 바꾸면 `npm test`와 함께 실행**, 로그인 없이 쓰는 API는 `01_access.test.mjs`의 `PUBLIC`에 등록. 보안 머리글·운영 설정 점검 `common/security.js`, 상태 확인 `/api/health`. 새 화면은 `router/index.jsx`에 `lazy()`로 등록. 기준 `docs/Design/15_COMMON_POLICY.md` §6 |
 | 회원 탈퇴 (D-70) | 화면 `W_Dawon_MBR_PRF_DEL_040100`(본인)·`540100`(관리자 대신 처리). 회원 행은 남기고 개인정보를 영구 삭제, 이름은 "탈퇴한 회원"(`WITHDRAWN_NM`). 지우는 코드는 `common/mbr/withdraw.js`에만 — **회원 개인정보를 담는 칸·표를 새로 만들면 여기와 `test-int/11_withdraw.test.mjs`에 함께 추가**. 직원과 그룹장은 먼저 정리해야 탈퇴. 기준 `docs/Design/10_AUTH_MEMBER.md` §12 |
 | 운영 (D-71) | 사무실 윈도우 PC. 도구 `backend/ops`(`npm run ops:init`·`deploy`·`backup`·`restore`·`check`), 설정 `deploy/windows`. 화면과 API는 `gonggandawon.kr` 한 주소. **DB를 바꾸면 `CREATE_TABLES.sql`의 CREATE 문과 아래쪽 변경 안내를 함께 고침**(배포 도구가 DB와 비교해 없는 것이 있으면 멈춤). 감시 프로그램 `ops/supervisor.mjs`는 Node.js 기본 기능만 사용. 안내서 `docs/Design/17_OPERATION.md` |
+| 앱 (D-72) | **안드로이드와 iOS를 따로 개발**: `App/Dawon/android`(`A_`)·`App/Dawon/ios`(`I_`, 같은 번호) 아래에 `frontend`(React Native + Expo)·`backend`·`router`·`restAPI`·`service`·`Query`. 실행 서버는 1개(`backend/`가 함께 읽음), 공통 규칙은 `backend/src/common`을 `backend/kit.js`로만 받음. 서버 네 층은 두 앱이 같아야 하고 `backend/test/app.test.js`가 비교. 문서의 "APP"은 두 앱을 함께 뜻함. **작은 화면 설계 기준 `docs/Design/18_APP.md`를 먼저 읽음** |
 | 개발 순서 (D-59) | 공통정보 → 회원가입 → 로그인 → 일정등록 → 친구·그룹 → 홈페이지 → 관리자 → 통합 시험 → APP. 일정과 진행 상태 `docs/Design/16_DEV_SCHEDULE.md` (단계를 마치면 갱신) |
 | 회원 구분·권한 | `TB_USER.USER_TYPE_CD`(GENERAL 일반 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처). 화면 권한 `TB_PGM_AUTH` + `TB_USER_PGM_AUTH`, 모든 Route `requirePgmAuth`(DENY 우선, 없으면 차단). 관리자 화면 = `ADMIN` + `STAFF`. 설계 `docs/Design/13` |
 | 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력. 서버 실행용 비밀값은 저장 금지(`.env`) |

@@ -39,7 +39,7 @@ router.get('/', async (req, res) => {
   const q = req.query;
   const keyword = typeof q.keyword === 'string' ? q.keyword.trim().slice(0, 50) : '';
   const filter = {
-    channelCd: pick(q.channelCd, ['APP', 'WEB'], 'channelCd'),
+    channelCd: pick(q.channelCd, ['ANDROID', 'IOS', 'WEB'], 'channelCd'),
     areaCd: pick(q.areaCd, ['USER', 'ADMIN', 'STAFF'], 'areaCd'),
     lrgCd: pick(q.lrgCd, ['PRJ', 'HOM', 'AUT', 'SYS', 'CHT', 'TSK', 'MBR'], 'lrgCd'),
     keyword,

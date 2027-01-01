@@ -4,9 +4,9 @@
 
 ## 1. Frontend (React Web / React App)
 
-- 앱 2개를 따로 빌드합니다: `Web/Dawon`(공간다원 Web — 홈페이지·공간톡·관리자), `App/Dawon`(공간다원 App). 이 폴더에는 화면(FE)만 둡니다(D-29).
+- 웹 `Web/Dawon`(React Web — 홈페이지·공간톡·관리자)과 앱 `App/Dawon/android`·`App/Dawon/ios`(React Native + Expo + TypeScript, D-72)를 따로 빌드합니다.
 - 화면 1개 = FE ID 1개 = 페이지 컴포넌트 파일 1개
-  - APP: `App/Dawon/src/pages/{대}/{FE_ID}.jsx`
+  - 안드로이드·iOS: `App/Dawon/{android|ios}/frontend/src/pages/{대}/{FE_ID}.tsx`
   - WEB 일반 사용자: `Web/Dawon/src/pages/user/{대}/{FE_ID}.jsx`
   - WEB 관리자: `Web/Dawon/src/pages/admin/{대}/{FE_ID}.jsx` (`WebAdminLayout` + 라우터 관리자 가드)
 - 공통 인프라(`router/`, `layouts/`, `components/common/`, `socket/`, `styles/`, `api/http.js`, `public/brand/`)는 앱마다 자기 `src/`(로고는 `public/`)에 두고 그 앱 안에서만 공유합니다.
@@ -19,12 +19,13 @@
 
 | 계층 | 파일 | 책임 |
 |---|---|---|
-| Router | `backend/src/routes/{app|web/user|web/admin}/dawon/{대}/Route_{BE_ID}.js` | URL 매핑, 입력 검증, 인증·권한 미들웨어 적용, Service 호출 |
-| Service | `backend/src/services/{app|web/user|web/admin}/dawon/{대}/Service_{BE_ID}.js` | 업무 로직, 트랜잭션, 소켓 emit, R2 처리, 자기 Query만 호출 |
-| Query | `backend/src/queries/{app|web/user|web/admin}/dawon/{대}/Query_{BE_ID}.js` | `Query_{BE_ID}_000001` 형식의 이름 있는 SQL 상수 모음 (Query ID 1개 = SQL 1개) |
+| Router | `backend/src/routes/{web/user|web/admin}/dawon/{대}/Route_{BE_ID}.js` | URL 매핑, 입력 검증, 인증·권한 미들웨어 적용, Service 호출 |
+| Service | `backend/src/services/{web/user|web/admin}/dawon/{대}/Service_{BE_ID}.js` | 업무 로직, 트랜잭션, 소켓 emit, R2 처리, 자기 Query만 호출 |
+| Query | `backend/src/queries/{web/user|web/admin}/dawon/{대}/Query_{BE_ID}.js` | `Query_{BE_ID}_000001` 형식의 이름 있는 SQL 상수 모음 (Query ID 1개 = SQL 1개) |
+| 앱 네 층 (D-72) | `App/Dawon/{android|ios}/{router|restAPI|service|Query}/{대}/{Route|RestApi|Service|Query}_{BE_ID}.js` | Router(주소·로그인·권한·한도) → RestApi(입력 확인·응답) → Service → Query |
 
 - REST API URL 규칙 (소문자, 제품 = `dawon` 하나)
-  - APP: `/api/app/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/app/dawon/cht/rom/lst/010000`
+  - 안드로이드: `/api/android/{제품}/{대}/{중}/{소}/{일련번호}`, iOS: `/api/ios/…` 예: `GET /api/android/dawon/cht/rom/lst/010000`
   - WEB 일반 사용자: `/api/web/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/dawon/cht/rom/lst/010000`
   - WEB 관리자: `/api/web/admin/{제품}/{대}/{중}/{소}/{일련번호}` 예: `GET /api/web/admin/dawon/cht/rom/lst/510000`
   - 화면 URL은 API 경로에서 `/api`를 뺀 값 (예: `/web/dawon/hom/plt/lst/010000`)
@@ -48,6 +49,7 @@
 - 시험·서버 보안(D-69): 기능을 바꾸면 `npm test`와 `npm run test:int`(시험 DB를 따로 만들어 씀)를 실행하고, 업무 규칙 시험을 `backend/test-int`에 더함. 로그인 없이 쓰는 API는 `01_access.test.mjs`의 `PUBLIC`에 이유와 함께 등록. 보안 머리글·운영 설정 점검은 `common/security.js`만. 화면은 `router/index.jsx`에 `lazy()`로 등록
 - 회원 탈퇴(D-70): 개인정보 삭제는 `common/mbr/withdraw.js`에서만(본인·관리자 공통, 커밋 뒤 `emitWithdrawn()`). 회원 개인정보를 담는 칸·표를 새로 만들면 여기와 `test-int/11_withdraw.test.mjs`에 함께 추가. 회원 목록·검색 Query는 `DEL_YN = 'N'`, 지난 기록은 조건 없이 이어 "탈퇴한 회원"으로 보이게 함
 - 운영(D-71): 운영 도구는 `backend/ops`, 안내서는 `docs/Design/17_OPERATION.md`. DB를 바꾸면 `CREATE_TABLES.sql`의 CREATE 문과 변경 안내를 함께 고침(배포가 DB와 비교). 앱 DB 계정은 읽기·쓰기만 되므로 서버 코드에서 표를 만들거나 바꾸지 않음. 저장 위치는 `common/storage.js`의 `localDir()`로만 풂
+- 앱(D-72): 실행 서버는 1개이고 `backend/src/app.js`가 두 앱의 `router`를 함께 읽음. 앱 파일은 자기 앱의 `backend/kit.js`와 바로 아래 층만 부르고, 공통 기능은 `backend/src/common/appKit.js`에 더해 받음. 두 앱의 서버 네 층은 앞글자와 주소 말고 같아야 함(`backend/test/app.test.js`). 갱신 토큰은 본문으로 주고받고 기기 보안 저장소에만 둠, 기기 유형은 `PHONE`·`TABLET`만. 소켓 채널 `ANDROID`·`IOS`. 화면 기준 `docs/Design/18_APP.md`
 - 동시 변경이 잦은 트랜잭션은 공통 `withTransactionRetry`(교착 1213·1020만 재시도, 소켓 발신은 커밋 뒤)
 - Claude API는 공통 어댑터(`common/ai`)로만 호출하고 FE에서 직접 호출하지 않습니다. AI에는 전화번호·상세 주소를 보내지 않습니다(예외: 회원이 동의한 사업자등록증).
 - 회원상세구분(D-34): `TB_USER.USER_BIZ_TYPE_CD`(NONE/SELLER 판매점/BUYER 구매점/CARRIER 배송사) + 사업자 정보(없음 외 필수), 공간다원 직원이 확인(`BIZ_VERIFY_STS_CD`). 사업자등록증 AI 추출은 공통 어댑터 `common/ai/bizDocParser.js`로만, 회원 동의 시만, 요청·응답 로그 금지
@@ -63,7 +65,7 @@
 ## 3. Socket.IO
 
 - 이벤트 이름: `{도메인}:{동작}` (예: `message:send`, `task:status`)
-- 소켓 서버(2026-12-25): `backend/src/socket/socketServer.js`, 경로 `/api/socket.io`, 접속 `auth: { token, channel }`. 화면 BE는 `registerSocketHandler({ channel, event, handler })`로 처리기를 등록하고(같은 이벤트도 채널별로 다른 BE), 커밋 뒤 `emitToUser`·`emitToRoom`. 클라이언트는 `Web/Dawon/src/socket/socketClient.js`(`getSocket`·`emitWithAck`·`useSocketStatus`)
+- 소켓 서버(2026-12-25): `backend/src/socket/socketServer.js`, 경로 `/api/socket.io`, 접속 `auth: { token, channel }`. 화면 BE는 `registerSocketHandler({ channel(WEB·ANDROID·IOS), event, handler })`로 처리기를 등록하고(같은 이벤트도 채널별로 다른 BE), 커밋 뒤 `emitToUser`·`emitToRoom`. 클라이언트는 `Web/Dawon/src/socket/socketClient.js`(`getSocket`·`emitWithAck`·`useSocketStatus`)
 - 방(room) 이름: `room:{ROOM_ID}`, 개인 채널 `user:{USER_ID}`, 세션 채널 `session:{SESSION_ID}`(`auth:logout`). 친구 이벤트 `friend:*`, 권한 이벤트 `auth:pgm-changed`(채널 `usertype:{USER_TYPE_CD}`)
 - 소켓 연결 시 JWT를 검증하고, `room:join` 시 `TB_CHAT_ROOM_MBR` 참여 여부를 확인합니다.
 - DB 저장이 성공한 뒤에 emit합니다(저장 전 emit 금지).

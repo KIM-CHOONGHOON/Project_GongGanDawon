@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "공간톡",
+    "slug": "gonggandawon-android",
+    "version": "1.0.0",
+    "scheme": "gonggandawon",
+    "platforms": ["android", "web"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFF8EE",
+    "android": {
+      "package": "kr.gonggandawon.app",
+      "versionCode": 1,
+      "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": []
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      ["expo-splash-screen", { "backgroundColor": "#FFF8EE", "image": "./assets/brand/gonggantalk-symbol.png", "imageWidth": 120 }]
+    ]
+  }
+}

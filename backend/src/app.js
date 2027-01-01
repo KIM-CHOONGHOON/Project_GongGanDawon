@@ -16,6 +16,14 @@ import { platformImageBasePath, platformImageRouter } from './common/hom/platfor
 
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
 const routesDir = path.join(srcDir, 'routes');
+const appDir = path.join(srcDir, '..', '..', 'App', 'Dawon'); // 안드로이드·iOS 앱의 서버 소스 (2027-01-01, D-72)
+
+/** 앱별 router 폴더 — App/Dawon/{android|ios}/backend/index.js 가 알려 줌 */
+export async function appRouterDirs() {
+  const dirs = [];
+  for (const os of ['android', 'ios']) dirs.push((await import(pathToFileURL(path.join(appDir, os, 'backend', 'index.js')).href)).routerDir);
+  return dirs;
+}
 
 async function findRouteFiles(dir) {
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -59,7 +67,8 @@ export async function createApp() {
   app.use(symbolBasePath, symbolRouter);
   app.use(platformImageBasePath, platformImageRouter); // 플랫폼 로고·QR (2027-01-01, D-65)
 
-  const routeFiles = await findRouteFiles(routesDir);
+  const routeFiles = [];
+  for (const dir of [routesDir, ...(await appRouterDirs())]) routeFiles.push(...(await findRouteFiles(dir)));
   for (const file of routeFiles) {
     const mod = await import(pathToFileURL(file).href);
     if (!mod.basePath || !mod.router) {

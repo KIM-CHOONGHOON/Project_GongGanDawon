@@ -1,0 +1,50 @@
+# I_Dawon_AUT_LGN_UPD_020100 (이메일 찾기·비밀번호 변경)
+
+> 기능과 입출력은 안드로이드 화면 `A_Dawon_AUT_LGN_UPD_020100`와 같습니다. 이 문서에는 **iOS에서 다른 것만** 적고, 나머지는 [안드로이드 명세](<../android/A_Dawon_AUT_LGN_UPD_020100 (이메일 찾기·비밀번호 변경).md>)를 따릅니다(D-72).
+
+## 1. 화면 개요
+
+| 항목 | 내용 |
+|---|---|
+| 채널 | iOS |
+| 대응 화면 | 안드로이드 `A_Dawon_AUT_LGN_UPD_020100` · WEB `W_Dawon_AUT_LGN_UPD_020100` |
+| 상위 화면 | `I_Dawon_AUT_LGN_DTL_020000` 로그인 |
+| 화면 경로 | `/ios/dawon/aut/lgn/upd/020100` |
+| 접근 권한 | 안드로이드와 같음 (화면 권한은 이 화면 ID로 따로 판정) |
+| 상태 | 명세만 작성 — 안드로이드 화면을 확인한 뒤 개발 |
+
+**iOS에서 다른 점**
+- 기준 390×844, 최소 폭 320. 노치와 홈 표시줄 여백은 안전 영역으로 처리
+- 뒤로 가기는 왼쪽 가장자리 밀기와 왼쪽 위 화살표. 누르는 곳 최소 44×44
+- 날짜·시간 고르기, 공유 창, 알림 권한 안내는 iOS 기본 방식. 세부 기준 `docs/Design/18_APP.md` §4
+
+## 2. ID 매핑
+
+| 구분 | ID | 파일 |
+|---|---|---|
+| FE | `I_Dawon_AUT_LGN_UPD_020100` | `App/Dawon/ios/frontend/src/pages/aut/I_Dawon_AUT_LGN_UPD_020100.tsx` |
+| BE | `I_Dawon_AUT_LGN_UPD_020100` | – |
+| Route | `Route_I_Dawon_AUT_LGN_UPD_020100` | `App/Dawon/ios/router/aut/Route_I_Dawon_AUT_LGN_UPD_020100.js` |
+| REST API | `RestApi_I_Dawon_AUT_LGN_UPD_020100` | `App/Dawon/ios/restAPI/aut/RestApi_I_Dawon_AUT_LGN_UPD_020100.js` |
+| Service | `Service_I_Dawon_AUT_LGN_UPD_020100` | `App/Dawon/ios/service/aut/Service_I_Dawon_AUT_LGN_UPD_020100.js` |
+| Query 파일 | `Query_I_Dawon_AUT_LGN_UPD_020100` | `App/Dawon/ios/Query/aut/Query_I_Dawon_AUT_LGN_UPD_020100.js` |
+
+- Query 18개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
+
+## 3. 입출력 스펙
+
+- 주소는 `/api/ios/dawon/aut/lgn/upd/020100`로 시작하고, 그 뒤 경로·요청·응답·오류 코드는 안드로이드 명세 §3과 같습니다.
+
+## 4. 연관 테이블
+
+- 안드로이드와 같음: `TB_AUTH_SMS` · `TB_USER` · `TB_USER_PWD_HIST` · `TB_USER_SESSION` · `TB_NOTICE_MSG`
+
+## 5. 소켓 이벤트 / R2 처리
+
+- 안드로이드와 같음. 소켓 접속 채널은 `IOS`.
+
+## 6. 수정·삭제 이력
+
+| 일자 | 구분 | 내용 | 작성 |
+|---|---|---|---|
+| 2027-01-01 | 신규 | 앱을 안드로이드와 iOS로 분리하며 채번·명세 작성 (D-72) | Claude Code |

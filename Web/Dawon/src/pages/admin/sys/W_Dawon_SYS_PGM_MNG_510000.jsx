@@ -109,7 +109,7 @@ export default function W_Dawon_SYS_PGM_MNG_510000() {
         <label className={ui.field}>
           <span className={ui.fieldLabel}>채널</span>
           <select className={ui.select} value={draft.channelCd} onChange={(e) => setDraft({ ...draft, channelCd: e.target.value })}>
-            <option value="">전체</option><option value="WEB">WEB</option><option value="APP">APP</option>
+            <option value="">전체</option><option value="WEB">WEB</option><option value="ANDROID">안드로이드</option><option value="IOS">iOS</option>
           </select>
         </label>
         <label className={ui.field}>

@@ -2,7 +2,7 @@
 // - 경로 /api/socket.io (개발 중 Vite 의 /api 프록시가 그대로 넘김)
 // - 접속 때 Access JWT + 세션·회원 ACTIVE 확인(common/auth.js verifyAccessToken), 개인 채널 user:{USER_ID}·세션 채널 session:{SESSION_ID}·구분 채널 usertype:{USER_TYPE_CD} 자동 입장
 // - 화면 BE 가 이벤트 처리기를 등록합니다(registerSocketHandler). 업무 로직은 이 파일에 넣지 않습니다.
-//   같은 이벤트 이름을 채널(WEB/APP)마다 다른 BE 가 처리하도록 채널 + 이벤트로 나눕니다(격리 원칙).
+//   같은 이벤트 이름을 채널(WEB/ANDROID/IOS)마다 다른 BE 가 처리하도록 채널 + 이벤트로 나눕니다(격리 원칙).
 // - 발신은 DB 저장(커밋)이 끝난 뒤에만 합니다(emitToUser·emitToRoom 을 커밋 뒤에 부름).
 // - 로그에 메시지 본문·개인정보를 남기지 않습니다.
 import { Server } from 'socket.io';
@@ -11,7 +11,7 @@ import { verifyAccessToken } from '../common/auth.js';
 import { AppError, CODE } from '../common/response.js';
 
 export const SOCKET_PATH = '/api/socket.io';
-const CHANNELS = new Set(['WEB', 'APP']);
+const CHANNELS = new Set(['WEB', 'ANDROID', 'IOS']);
 const USER_TYPE_CHANNELS = ['GENERAL', 'STAFF', 'PLATFORM_PARTNER'];
 const RECHECK_MS = 60 * 1000; // 이벤트 처리 전 세션 재확인 간격
 const RATE_WINDOW_MS = 10 * 1000; // 이벤트 요청 한도: 10초에 30건

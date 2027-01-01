@@ -12,8 +12,8 @@ alwaysApply: true
 3. 3단계 보고: 변경 파일 경로 전체와 갱신 ID 보고.
 
 ## ID 채번
-- FE: `{W|A}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` (Root2 + Child2 + 분기Seq2, 채널·대분류 단위 관리)
-  - Web `W_Dawon_…` / App `A_Dawon_…` — 제품은 공간다원 하나(D-29): `HOM`·`AUT`·`SYS` + 공간톡 `CHT`·`TSK`·`MBR`(배송 `DLV`는 D-53으로 삭제)
+- FE: `{W|A|I}_Dawon_{대3}_{중3}_{소3}_{일련번호6}` (Root2 + Child2 + 분기Seq2, 채널·대분류 단위 관리)
+  - Web `W_Dawon_…` / 안드로이드 `A_Dawon_…` / iOS `I_Dawon_…`(같은 번호, D-72) — 제품은 공간다원 하나(D-29): `HOM`·`AUT`·`SYS` + 공간톡 `CHT`·`TSK`·`MBR`(배송 `DLV`는 D-53으로 삭제)
   - 2026-12-21 `_MeerKat_` 78개를 `_Dawon_`으로 재채번(D-29), 대응표 `PROGRAM_LIST.md` §10
   - 2026-12-21 옛 `APP_`·`WEB_` 105개 재채번(일련번호 유지), 대응표 `docs/Program/PROGRAM_LIST.md` §9
 - BE: 같은 체계, 대표 API = FE ID와 동일
@@ -43,7 +43,7 @@ alwaysApply: true
 - 신규: 신규 ID 채번 / 수정: 연관 FE·BE·Route·Service·Query 먼저 읽고 분석 / 삭제: 연관 ID 전수 조사·영향도 분석
 
 ## 문서 동기화
-- 거래별 MD(`docs/App/Dawon`, `docs/Web/Dawon`) 필수 섹션: 화면 개요, ID 매핑, 입출력 스펙, 연관 테이블, 소켓·R2, 수정·삭제 이력
+- 거래별 MD(`docs/App/Dawon/android`, `docs/App/Dawon/ios`, `docs/Web/Dawon`) 필수 섹션: 화면 개요, ID 매핑, 입출력 스펙, 연관 테이블, 소켓·R2, 수정·삭제 이력
 - 코드 변경 시 거래별 MD, `docs/Program/PROGRAM_LIST.md`, (테이블 변경 시) `docs/Table/*` 함께 갱신
 
 ## 참고 문서
