@@ -17,4 +17,4 @@ export function NoticeBell() {
     </IconButton>
   );
 }
-const s = StyleSheet.create({ badge: { position: 'absolute', top: 4, left: 24 } });
+const s = StyleSheet.create({ badge: { position: 'absolute', top: 4, right: 2 } });

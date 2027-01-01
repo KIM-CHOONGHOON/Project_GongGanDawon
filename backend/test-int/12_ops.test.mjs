@@ -110,7 +110,8 @@ try {
   fs.writeFileSync(at('releases', rel, 'Web', 'Dawon', 'dist', 'index.html'), '<!doctype html><title>화면</title>');
   fs.writeFileSync(at('releases', rel, 'Web', 'Dawon', 'dist', 'assets', 'a-123.js'), '1');
   fs.writeFileSync(at('current.txt'), rel);
-  const supervise = () => { const c = spawn(process.execPath, [at('bin', 'supervisor.mjs')], { cwd: home, env: envOf({ GDW_NODE_ENV: 'test', GDW_CHECK_MS: '700', GDW_BACKUP_AT: '99:99' }), stdio: 'ignore' }); c.done = new Promise((x) => { c.on('exit', x); }); kids.push(c); return c; };
+  // 응답 확인 간격 3초 — 더 짧으면(예: 0.7초) 서버가 켜지는 데 4초만 걸려도 멈춘 것으로 보고 계속 다시 켜서 시험이 가끔 실패함 (2027-01-02)
+  const supervise = () => { const c = spawn(process.execPath, [at('bin', 'supervisor.mjs')], { cwd: home, env: envOf({ GDW_NODE_ENV: 'test', GDW_CHECK_MS: '3000', GDW_BACKUP_AT: '99:99' }), stdio: 'ignore' }); c.done = new Promise((x) => { c.on('exit', x); }); kids.push(c); return c; };
   const st = () => readJson(at('run', 'status.json'));
   let s = supervise();
   ck('서버를 켬', await until(up), fs.readdirSync(at('logs')).map((f) => fs.readFileSync(at('logs', f), 'utf8').slice(-600)));

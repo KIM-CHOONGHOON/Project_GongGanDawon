@@ -98,3 +98,4 @@
 | 2027-01-01 | 신규 | D-60: 신규 채번·명세 작성 (코드는 APP 단계) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_MBR_NTC_LST_050000` | Claude Code |
 | 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-4단계). Query 목록을 실제 구현에 맞춤 | Claude Code |
+| 2027-01-02 | 수정 | 종 모양 배지(공통 `NoticeBell`)를 오른쪽 기준으로 맞춤 — 두 자리 숫자부터 화면 밖으로 잘리던 것 | Claude Code |
