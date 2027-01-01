@@ -17,6 +17,9 @@ export const pool = mysql.createPool({
   multipleStatements: false,
 });
 
+// 위 timezone 은 값을 바꿀 때만 쓰이므로 NOW()·기본 일시도 한국 시간이 되도록 접속마다 맞춤 (2027-01-01, D-71)
+pool.on('connection', (conn) => conn.query("SET time_zone = '+09:00'"));
+
 /** 단건 실행 (트랜잭션 밖) — rows 반환 */
 export async function query(sql, params = []) {
   const [rows] = await pool.execute(sql, params);

@@ -16,6 +16,17 @@ export const IMAGE_CONTENT_TYPE = {
 };
 
 /**
+ * DB 에 적힌 저장 위치 → 이 서버의 폴더 (2027-01-01, D-71)
+ * 'C:\\GongGanDaWon_Storage\\gonggandawon\\Platform\\…' 처럼 다른 PC 의 전체 경로가 적혀 있어도 gonggandawon 아래 부분만 떼어 STORAGE_ROOT 에 붙입니다.
+ */
+export function localDir(savePath) {
+  const p = String(savePath).replaceAll('\\', '/');
+  const i = p.lastIndexOf('/gonggandawon/');
+  const tail = i >= 0 ? p.slice(i + '/gonggandawon/'.length) : p.replace(/^gonggandawon\//, '');
+  return path.resolve(env.storageRoot, 'gonggandawon', tail);
+}
+
+/**
  * 저장 이미지 파일 확인
  * @param {string|null} savePath 저장 폴더 위치
  * @param {string|null} saveFileNm 저장 파일명
@@ -31,7 +42,7 @@ export async function resolveStoredImage(savePath, saveFileNm) {
   if (!contentType) return null;
 
   const root = path.resolve(env.storageRoot);
-  const absPath = path.resolve(savePath, saveFileNm);
+  const absPath = path.join(localDir(savePath), saveFileNm);
   const rel = path.relative(root, absPath);
   if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
 
@@ -79,7 +90,7 @@ export async function resolveStoredFile(savePath, fileNm, types = DOC_CONTENT_TY
   const contentType = types[path.extname(fileNm).slice(1).toLowerCase()];
   if (!contentType) return null;
   const root = path.resolve(env.storageRoot);
-  const absPath = path.resolve(savePath, fileNm);
+  const absPath = path.join(localDir(savePath), fileNm);
   const rel = path.relative(root, absPath);
   if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
   try {

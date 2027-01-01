@@ -27,6 +27,8 @@ function shutdown(reason, code = 0) {
   setTimeout(() => server.closeAllConnections(), 5 * 1000).unref(); // 5초 안에 끝나지 않은 접속은 끊음
 }
 ['SIGTERM', 'SIGINT'].forEach((s) => process.on(s, () => shutdown(s)));
+process.on('message', (m) => { if (m === 'shutdown') shutdown('감시 프로그램'); }); // 윈도우는 종료 신호를 보낼 수 없어 감시 프로그램(ops/supervisor.mjs)이 글로 알림 (D-71)
+process.on('disconnect', () => shutdown('감시 프로그램 연결 끊김')); // 감시 프로그램이 강제로 꺼지면 함께 끝내 포트를 비움
 // 처리하지 못한 오류 뒤에는 상태를 믿을 수 없으므로 기록하고 끝냄 — 운영에서는 프로세스 관리자가 다시 켬
 ['uncaughtException', 'unhandledRejection'].forEach((s) => process.on(s, (err) => {
   console.error(`[ERROR] ${s}`, err && err.stack ? err.stack : err);

@@ -9,6 +9,7 @@ import cors from 'cors';
 import { env } from './common/env.js';
 import { errorHandler, fail, CODE, notFoundHandler, ok } from './common/response.js';
 import { pingDb } from './common/db.js';
+import { mountWebApp } from './common/webApp.js';
 import { securityHeaders } from './common/security.js';
 import { symbolBasePath, symbolRouter } from './common/symbol.js';
 import { platformImageBasePath, platformImageRouter } from './common/hom/platformImage.js';
@@ -69,6 +70,7 @@ export async function createApp() {
   }
 
   app.use('/api', notFoundHandler);
+  mountWebApp(app, env.webDist);
   app.use(errorHandler);
   return app;
 }

@@ -47,6 +47,7 @@
 - 관리자 초대·친구(D-68): 관리자 Query는 초대 코드·친구 관계 목록을 조회하지 않음(건수만). 회원에게 친구가 아닌 상대를 연결하는 BE는 `FRIEND_REQ_LIMIT_DT`를 확인. 신고 처리 사유는 `TB_USER_REPORT.PROC_CN`에만 남기고 회원 알림에 넣지 않음. 본인 관련 신고·제한은 처리 불가
 - 시험·서버 보안(D-69): 기능을 바꾸면 `npm test`와 `npm run test:int`(시험 DB를 따로 만들어 씀)를 실행하고, 업무 규칙 시험을 `backend/test-int`에 더함. 로그인 없이 쓰는 API는 `01_access.test.mjs`의 `PUBLIC`에 이유와 함께 등록. 보안 머리글·운영 설정 점검은 `common/security.js`만. 화면은 `router/index.jsx`에 `lazy()`로 등록
 - 회원 탈퇴(D-70): 개인정보 삭제는 `common/mbr/withdraw.js`에서만(본인·관리자 공통, 커밋 뒤 `emitWithdrawn()`). 회원 개인정보를 담는 칸·표를 새로 만들면 여기와 `test-int/11_withdraw.test.mjs`에 함께 추가. 회원 목록·검색 Query는 `DEL_YN = 'N'`, 지난 기록은 조건 없이 이어 "탈퇴한 회원"으로 보이게 함
+- 운영(D-71): 운영 도구는 `backend/ops`, 안내서는 `docs/Design/17_OPERATION.md`. DB를 바꾸면 `CREATE_TABLES.sql`의 CREATE 문과 변경 안내를 함께 고침(배포가 DB와 비교). 앱 DB 계정은 읽기·쓰기만 되므로 서버 코드에서 표를 만들거나 바꾸지 않음. 저장 위치는 `common/storage.js`의 `localDir()`로만 풂
 - 동시 변경이 잦은 트랜잭션은 공통 `withTransactionRetry`(교착 1213·1020만 재시도, 소켓 발신은 커밋 뒤)
 - Claude API는 공통 어댑터(`common/ai`)로만 호출하고 FE에서 직접 호출하지 않습니다. AI에는 전화번호·상세 주소를 보내지 않습니다(예외: 회원이 동의한 사업자등록증).
 - 회원상세구분(D-34): `TB_USER.USER_BIZ_TYPE_CD`(NONE/SELLER 판매점/BUYER 구매점/CARRIER 배송사) + 사업자 정보(없음 외 필수), 공간다원 직원이 확인(`BIZ_VERIFY_STS_CD`). 사업자등록증 AI 추출은 공통 어댑터 `common/ai/bizDocParser.js`로만, 회원 동의 시만, 요청·응답 로그 금지

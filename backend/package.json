@@ -12,6 +12,13 @@
     "start": "node src/server.js",
     "test": "node --test \"test/*.test.js\"",
     "test:int": "node test-int/run.mjs",
+    "ops:init": "node ops/init.mjs",
+    "ops:deploy": "node ops/deploy.mjs",
+    "ops:backup": "node ops/backup.mjs",
+    "ops:restore": "node ops/restore.mjs",
+    "ops:check": "node ops/check.mjs",
+    "ops:make-admin": "node ops/make-admin.mjs",
+    "ops:public": "node ops/public-data.mjs",
     "dev": "node --watch src/server.js"
   },
   "dependencies": {

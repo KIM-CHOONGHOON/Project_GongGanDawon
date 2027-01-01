@@ -10,7 +10,7 @@
 | 회사 | **공간다원(GongGanDawon)** — 웹·앱 플랫폼을 직접 개발하고 배포하는 플랫폼 회사 |
 | 이 프로젝트 | **공간다원 하나의 제품**(D-29) — 공간다원 홈페이지 + **공간톡**(그룹 대화·일정 공유 기능, 2026-12-21 미어캣에서 이름 변경). `Project_GongGanDawon` 폴더에서 개발(2026-12-21 `Project_Meerkat`에서 이름 변경) |
 | 홈페이지 | **공간다원 홈페이지** — 공간다원이 배포한 플랫폼을 홍보하고, Google Play 앱 설치 QR 코드·링크를 제공하며, 앱 설치 링크를 문자로 받을 수 있게 함. 같은 Web 앱(`Web/Dawon`) 안에서 대분류 `HOM`으로 개발 |
-| 도메인 | `gonggandawon.kr`(홈페이지), `app.gonggandawon.kr`(로그인 후 화면), `api.gonggandawon.kr`(API) — §5. `meerkat.kr`은 쓰지 않음(D-29) |
+| 도메인 | `gonggandawon.kr`(홈페이지), `app.gonggandawon.kr`(2027-01-01부터 본 주소로 보냄, D-71), `api.gonggandawon.kr`(API) — §5. `meerkat.kr`은 쓰지 않음(D-29) |
 
 ## 2. 공간다원 플랫폼 (2026-12-21 기준 5종, 계속 늘어날 수 있음)
 
@@ -77,11 +77,11 @@
 |---|---|
 | `gonggandawon.kr` | 홈페이지 본 주소 |
 | `www.gonggandawon.kr` | 301 → `https://gonggandawon.kr` |
-| `app.gonggandawon.kr` | 로그인 후 공간톡·일정·관리자 화면 (`Web/Dawon` 같은 빌드) — 이동 대상에서 제외 |
+| `app.gonggandawon.kr` | (D-71로 본 주소에 합침, 아래는 이전 설계) 로그인 후 공간톡·일정·관리자 화면 (`Web/Dawon` 같은 빌드) — 이동 대상에서 제외 |
 | `api.gonggandawon.kr` | API·Socket.IO — 이동 대상에서 제외 |
 | 공통 | HTTP → HTTPS 강제. Cloudflare 리다이렉트 규칙(R2와 같은 계정)으로 처리하고, 실제 DNS·리다이렉트 설정은 운영자가 직접 합니다 |
 
-- `CORS_ORIGIN`(`.env`)에는 `https://gonggandawon.kr`, `https://app.gonggandawon.kr`를 등록합니다.
+- `CORS_ORIGIN`(`.env`)에는 `https://gonggandawon.kr`를 등록합니다(D-71).
 - 2026-12-21(D-29): `meerkat.kr`·`app.meerkat.kr`·`api.meerkat.kr`는 쓰지 않습니다. 도메인은 `gonggandawon.kr` 하나와 그 하위 도메인만 씁니다.
 
 ## 6. 데이터 (2026-12-21 확정, `CREATE_TABLES.sql` 43~46번)

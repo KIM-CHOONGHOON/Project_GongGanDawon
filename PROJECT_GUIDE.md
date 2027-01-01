@@ -14,7 +14,7 @@
 | 플랫폼 | **하늘꽃송이**(장례 역경매) · **쓸고딱고**(청소 청약) · **버스탐스**(버스 임대 청약) · **온암공간갤러리**(작품 미리 걸기·구매) · **공간톡**(일정·대화 공유, 2026-12-21 미어캣에서 이름 변경). 계속 늘어날 수 있음 |
 | 중심 방향 (2027-01-01, D-50) | **여러 플랫폼의 기획·개발·유지보수를 관리하는 사내 시스템**. 플랫폼을 프로젝트로 등록해 개발 방향을 정하고, 승인된 AI 개발 프롬프트를 만듦(대분류 `PRJ`, 직원 전용). 공간톡과 홈페이지는 그대로 유지하고, 배송 기능은 다른 프로젝트로 분리(D-53). 설계 `docs/Design/14_PRJ_MANAGEMENT.md` |
 | 이 프로젝트 | **공간다원 하나의 제품**(D-29): **공간톡**(일반 회원·직원 누구나 쓰는 대화·일정관리·회원 기능) + **공간다원 홈페이지**(대분류 `HOM`: 플랫폼 홍보, 유튜브 영상, Google Play QR·링크, 앱 링크 문자 받기, 직원 전용 / 그 외 회원 기능 분리) |
-| 도메인 | `gonggandawon.kr`(홈페이지)·`app.gonggandawon.kr`(로그인 후 공간톡·관리자 화면)·`api.gonggandawon.kr`(API·Socket.IO)만 사용. `meerkat.kr`은 쓰지 않음 (§8.5, D-29) |
+| 도메인 | `gonggandawon.kr`(홈페이지)·`app.gonggandawon.kr`(본 주소로 보냄, D-71)·`api.gonggandawon.kr`(API·Socket.IO)만 사용. `meerkat.kr`은 쓰지 않음 (§8.5, D-29) |
 | 관리자·직원 전용 | 관리자 화면은 공간다원 직원(`USER_TYPE_CD='STAFF'` + `USER_ROLE_CD='ADMIN'`)만 사용. 직원만 쓰는 거래·화면은 영역 `PGM_AREA_CD`(`ADMIN`·`STAFF`)로 구분해 `PROGRAM_LIST.md` §4.14에서 따로 관리 (D-29) |
 
 ## 1. 서비스 개요
@@ -90,6 +90,7 @@ Project_GongGanDawon/
 ├─ .claude/rules/                # Claude Code 규칙 (요약본)
 ├─ .cursor/rules/                # Cursor 규칙 (요약본)
 ├─ .gitignore                    # .env·node_modules 등 커밋 제외
+├─ deploy/windows/               # 운영 PC 설정 — Caddyfile, 작업 스케줄러 등록 (2027-01-01 D-71)
 ├─ tools/                        # 문서 검증 도구: verify_all.py(MD↔등록부↔DDL 교차 검증), dbcheck.sh(임시 MariaDB DDL 적재)
 ├─ docs/
 │  ├─ PROMPT_TEMPLATES.md
@@ -117,6 +118,7 @@ Project_GongGanDawon/
 │  └─ Dawon/                     # 공간다원 App (공간톡 포함): src/pages/{대}/{FE_ID}.jsx, src/api, router, layouts(AppLayout), components/common, socket, styles
 └─ backend/                      # Node.js 서버 1개 — 모든 Router·Service·Query (폴더 생성 2026-12-21, 코드 예정)
    ├─ test/                      # 단위 시험 (npm test)
+   ├─ ops/                       # 운영 도구 — 설치·배포·백업·복구·감시·점검 (2027-01-01 D-71, docs/Design/17_OPERATION.md)
    ├─ test-int/                  # 통합 시험 (npm run test:int, 시험 DB를 만들었다 지움, 2027-01-01 D-69)
    └─ src/
       ├─ server.js · app.js       # 서버 시작 · Express 구성(Route_*.js 자동 등록)
@@ -141,6 +143,7 @@ Project_GongGanDawon/
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  └─ ai/bizDocParser.js   # 사업자등록증 항목 추출 어댑터 (Claude API 구조화 출력, 회원 동의 시만, 2026-12-25 D-34)
+      ├─ common/webApp.js        # 운영에서 빌드한 화면 제공 (WEB_DIST, 2027-01-01 D-71)
       ├─ common/security.js      # 보안 머리글, 운영 설정 점검 (2027-01-01 D-69)
       ├─ batch/fileExpireBatch.js # 파일 만료 배치 — 보관 15일이 지난 대화·업무 파일을 매시간 영구 삭제 (2027-01-01 D-63)
       ├─ batch/authCleanupBatch.js # 인증번호·로그인·비밀번호 이력·문자 요청·알림 기록 매일 자동 삭제 (2027-01-01 D-62)
@@ -351,12 +354,12 @@ Project_GongGanDawon/
 
 | 주소 | 동작 |
 |---|---|
-| `gonggandawon.kr` (운영 도메인, D-58) | 공간다원 홈페이지 본 주소 (`W_Dawon_HOM_PLT_LST_010000`) |
+| `gonggandawon.kr` (운영 도메인, D-58) | 모든 WEB 화면과 API. 첫 화면은 공간다원 홈 (`W_Dawon_HOM_PLT_LST_010000`) |
 | `www.gonggandawon.kr` | 301 → `https://gonggandawon.kr` (경로·쿼리 유지, HTTPS 강제) |
-| `app.gonggandawon.kr` | 로그인 후 공간톡·일정·관리자 화면 (`Web/Dawon` 같은 빌드) |
-| `api.gonggandawon.kr` | API·Socket.IO (`backend`) |
+| `app.gonggandawon.kr` | 301 → `https://gonggandawon.kr` (2027-01-01, D-71 — 로그인이 주소마다 나뉘지 않게 한 주소로 씀) |
+| `api.gonggandawon.kr` | 앱(9단계)이 쓸 API·Socket.IO만. WEB은 `gonggandawon.kr/api`를 씀 (D-71) |
 
-- 2026-12-21(D-29): `meerkat.kr`·`app.meerkat.kr`·`api.meerkat.kr`는 쓰지 않습니다. `CORS_ORIGIN`에는 `https://gonggandawon.kr`, `https://app.gonggandawon.kr`를 등록합니다.
+- 2026-12-21(D-29): `meerkat.kr`·`app.meerkat.kr`·`api.meerkat.kr`는 쓰지 않습니다. `CORS_ORIGIN`에는 `https://gonggandawon.kr`를 등록합니다(D-71).
 
 ## 8.6 관리 폴더·저장소 (2026-12-21, 결정 D-26)
 
@@ -401,6 +404,7 @@ Project_GongGanDawon/
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare R2 |
 | `CORS_ORIGIN`, `PORT` | 서버 설정 |
 | `TRUST_PROXY` | 앞단 프록시가 다른 서버일 때 그 주소 (쉼표로 이은 IP·CIDR, 기본 `loopback`, 비밀 값 아님, D-69) |
+| `BACKUP_DB_USER`, `BACKUP_DB_PASSWORD`, `BACKUP_PASSWORD`, `BACKUP_COPY_DIR`, `BACKUP_KEEP_DAYS` | 운영 백업 계정, 백업 암호, 복사할 외장 디스크 폴더, 보관 일수 (D-71). `BACKUP_PASSWORD`는 PC 밖에도 보관 |
 | `ANTHROPIC_API_KEY`, `BIZ_DOC_PARSER_MODEL` | 사업자등록증 AI 읽기 (기본 모델 `claude-opus-5-5`) |
 | `USER_DATA_ENC_KEY`, `USER_DATA_HASH_KEY`, `PWD_PEPPER` | 개인정보 암호화 키·검색 해시 키·비밀번호 페퍼 (운영은 KMS 보관 권장) |
 | `SMS_PROVIDER`(=`ALIGO`), `SMS_API_KEY`, `SMS_USER_ID`, `SMS_SENDER_NO` | 휴대전화 인증번호·앱 링크 문자 발송 (알리고 API 키·계정 ID·사전 등록 발신번호) |

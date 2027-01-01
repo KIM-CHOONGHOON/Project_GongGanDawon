@@ -2242,6 +2242,11 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('MBR_I_0033', 'INFO', 'MBR', '새 그룹장이 되었습니다', 'SYSTEM', 'SYSTEM'),
 ('MBR_I_0034', 'INFO', 'MBR', '''{0}'' 그룹의 그룹장이 탈퇴하여 그룹장이 되었습니다.', 'SYSTEM', 'SYSTEM');
 
+-- 운영 도구 (2027-01-01, D-71)
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('SYS_I_0011', 'INFO', 'SYS', '백업에 실패했습니다', 'SYSTEM', 'SYSTEM'),
+('SYS_I_0012', 'INFO', 'SYS', '서버 PC에서 backend 폴더의 npm run ops:check 로 확인해 주세요. 내용: {0}', 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
