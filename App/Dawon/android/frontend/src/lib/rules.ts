@@ -30,3 +30,18 @@ export function shortDt(v: string | null | undefined, now = new Date()): string 
   const y = Number(m[1]) === now.getFullYear() ? '' : `${m[1]}년 `;
   return `${y}${Number(m[2])}월 ${Number(m[3])}일 ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${m[5]}`;
 }
+
+/** 영상 길이 90 → '1:30' */
+export const playTime = (sec: number | null | undefined) => (sec && sec > 0 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : '');
+/** 사업자등록번호 1234567891 → 123-45-67891 (입력하는 동안에도 씀) */
+export function formatBizNo(v: string | null | undefined): string {
+  const d = onlyDigits(v ?? '').slice(0, 10);
+  return [d.slice(0, 3), d.slice(3, 5), d.slice(5)].filter(Boolean).join('-');
+}
+/** 사업자등록번호 체크 숫자 (서버와 같은 기준) */
+export function isBizNo(v: string): boolean {
+  const d = [...onlyDigits(v)].map(Number);
+  if (d.length !== 10) return false;
+  const sum = [1, 3, 7, 1, 3, 7, 1, 3, 5].reduce((s, w, i) => s + d[i]! * w, 0) + Math.floor((d[8]! * 5) / 10);
+  return (10 - (sum % 10)) % 10 === d[9];
+}

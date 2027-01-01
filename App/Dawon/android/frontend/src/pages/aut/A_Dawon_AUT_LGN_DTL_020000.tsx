@@ -60,7 +60,10 @@ export default function A_Dawon_AUT_LGN_DTL_020000({ navigation, route }: Screen
       </View>
       <View style={{ flex: 1, minHeight: space[4] }} />
       <Button kind="secondary" label="가입하기" onPress={() => navigation.navigate('A_Dawon_AUT_SGN_REG_010000')} />
-      <Pressable onPress={() => navigation.navigate('A_Dawon_HOM_TRM_LST_040000')} style={s.terms} accessibilityRole="button"><AppText kind="sub" tone="text60">약관과 개인정보처리방침</AppText></Pressable>
+      <View style={s.links}>
+        <Pressable onPress={() => navigation.navigate('A_Dawon_HOM_PLT_LST_010000')} style={s.terms} accessibilityRole="button"><AppText kind="sub" tone="text60">공간다원 소개</AppText></Pressable>
+        <Pressable onPress={() => navigation.navigate('A_Dawon_HOM_TRM_LST_040000')} style={s.terms} accessibilityRole="button"><AppText kind="sub" tone="text60">약관과 개인정보처리방침</AppText></Pressable>
+      </View>
 
       <Sheet
         open={Boolean(limit)} title="로그아웃할 기기를 골라 주세요" onClose={() => setLimit(null)}
@@ -87,7 +90,7 @@ const s = StyleSheet.create({
   logo: { height: 28, width: 72, resizeMode: 'contain', alignSelf: 'flex-start' },
   symbol: { width: 88, height: 88, resizeMode: 'contain' },
   links: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' },
-  terms: { minHeight: size.touch, alignItems: 'center', justifyContent: 'center' },
+  terms: { minHeight: size.touch, paddingHorizontal: space[3], alignItems: 'center', justifyContent: 'center' },
   device: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 68, padding: space[3], borderWidth: 1, borderColor: color.border, borderRadius: size.radiusButton },
   on: { borderColor: color.alert },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: color.text40 },

@@ -124,7 +124,8 @@ export async function uploadBizFile({ auth, file, aiAgreeYn }) {
   if (!ext || !DOC_EXTS.includes(ext)) throw new AppError(CODE.BAD_REQUEST, '이미지(png·jpg·webp)나 PDF 파일만 올릴 수 있습니다.', { detailCd: 'BAD_FILE_TYPE' });
   const dir = bizDir(auth.userId);
   if (!dir) throw new AppError(CODE.SERVER_ERROR, '파일 저장소가 준비되지 않았습니다.', { detailCd: 'NO_STORAGE' });
-  const orgNm = String(file.originalname || 'biz').replace(/\.[^.]*$/, '').replace(/[\\/\p{Cc}\p{Cf}]/gu, '').slice(0, 200) || 'biz';
+  // multer 는 파일 이름을 latin1 로 읽으므로 한글이 깨지지 않게 되돌림
+  const orgNm = Buffer.from(String(file.originalname ?? ''), 'latin1').toString('utf8').replace(/\.[^.]*$/, '').replace(/[\\/\p{Cc}\p{Cf}]/gu, '').slice(0, 200) || 'biz';
   const fileNm = fileNmOf(auth.userId, ext);
 
   await writeStoredFile(dir, fileNm, file.buffer, DOC_EXTS.map((e) => fileNmOf(auth.userId, e)));

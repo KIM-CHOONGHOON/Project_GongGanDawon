@@ -2,11 +2,10 @@
 // 거래별 MD: docs/App/Dawon/android/A_Dawon_TSK_STS_REG_010200 (완료·지연·미완료 사유 및 증빙 등록).md
 // 웹의 2단 창을 둘로 나눕니다: 상세(내 참석·사람들·이력) → 내 상태 알리기(상태·사유·사진). 알리기에서 뒤로 가면 상세로 돌아옵니다.
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { usePreventRemove } from '@react-navigation/native';
-import { StatusBar } from 'expo-status-bar';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
+import { PhotoViewer } from '../../components/PhotoViewer';
 import { AuthImage } from '../../components/AuthImage';
 import { Button } from '../../components/Button';
 import { DateField } from '../../components/DateField';
@@ -106,7 +105,7 @@ function Detail({ navigation, route }: P) {
           )}
         </>
       )}
-      {viewer && <Viewer file={viewer} onClose={() => setViewer(null)} />}
+      {viewer && <PhotoViewer name={viewer.orgFileNm} source={() => fileSource(viewer.fileId)} onClose={() => setViewer(null)} />}
     </Screen>
   );
 }
@@ -122,18 +121,6 @@ function FileItem({ f, busy, onPress }: { f: TaskFile; busy: boolean; onPress: (
       {busy ? <ActivityIndicator color={color.primary} /> : <IconFile size={22} color={color.text} />}
       <View style={{ flex: 1 }}><AppText kind="sub" numberOfLines={1}>{f.orgFileNm}</AppText><AppText kind="micro" tone="text60">{[sizeText(f.fileSize), left].filter(Boolean).join(' · ')}</AppText></View>
     </Pressable>
-  );
-}
-function Viewer({ file, onClose }: { file: TaskFile; onClose: () => void }) {
-  const inset = useSafeAreaInsets();
-  return (
-    <Modal visible animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: color.text, paddingTop: inset.top, paddingBottom: inset.bottom }}>
-        <StatusBar style="light" />
-        <View style={s.viewTop}><AppText tone="card" numberOfLines={1} style={{ flex: 1 }}>{file.orgFileNm}</AppText><IconButton label="닫기" onPress={onClose}><IconX size={24} color={color.card} /></IconButton></View>
-        <ScrollView maximumZoomScale={4} contentContainerStyle={{ flexGrow: 1 }}><AuthImage source={() => fileSource(file.fileId)} label={file.orgFileNm} fit="contain" style={{ flex: 1, backgroundColor: color.text }} /></ScrollView>
-      </View>
-    </Modal>
   );
 }
 
@@ -219,5 +206,4 @@ const s = StyleSheet.create({
   thumb: { width: 88, height: 88, borderRadius: size.radiusButton },
   doc: { width: '100%', minHeight: size.control, flexDirection: 'row', alignItems: 'center', gap: space[3], paddingLeft: space[3], paddingRight: space[1], borderWidth: 1, borderColor: color.border, borderRadius: size.radiusButton, backgroundColor: color.card },
   pick: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  viewTop: { flexDirection: 'row', alignItems: 'center', paddingLeft: space[4] },
 });

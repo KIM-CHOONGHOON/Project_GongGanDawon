@@ -13,6 +13,7 @@ type Auth = {
 const Ctx = createContext<Auth | null>(null);
 const REASON: Record<string, string> = {
   PWD_CHANGED: '비밀번호가 바뀌어 로그아웃되었습니다.',
+  WITHDRAWN: '탈퇴가 끝났습니다. 그동안 이용해 주셔서 고맙습니다.',
   DEVICE_LIMIT: '다른 기기에서 로그인해 로그아웃되었습니다.',
   USER_LOGOUT: '다른 기기에서 이 기기를 로그아웃했습니다.',
 };

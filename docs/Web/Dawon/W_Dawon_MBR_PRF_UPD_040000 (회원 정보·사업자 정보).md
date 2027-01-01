@@ -92,3 +92,4 @@
 | 2027-01-01 | 수정 | 실시간 알림(D-60): 사업자 정보 확인 요청을 직원 관리자에게 커밋 뒤 `notice:new`로 발신. API·Query 변경 없음 | Claude Code |
 | 2027-01-01 | 수정 | D-62: 기본 정보에 비밀번호 변경·휴대전화 변경·로그인 기기 관리 버튼 추가 (Frontend만) | Claude Code |
 | 2027-01-01 | 수정 | D-70: 맨 아래에 회원 탈퇴 링크(`W_Dawon_MBR_PRF_DEL_040100`) 추가 (Frontend만) | Claude Code |
+| 2027-01-02 | 수정 | 사업자등록증의 한글 파일 이름이 깨져 저장되던 문제 수정 (Service만, API·Query 변경 없음). 시험 `test-int/14_my.test.mjs` | Claude Code |

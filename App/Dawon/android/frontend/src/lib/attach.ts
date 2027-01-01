@@ -16,7 +16,7 @@ const fromPhoto = (a: ImagePicker.ImagePickerAsset, i: number): Attach => ({
   uri: a.uri, name: a.fileName ?? `photo_${i + 1}.${a.mimeType === 'image/png' ? 'png' : 'jpg'}`, mime: a.mimeType ?? 'image/jpeg', size: a.fileSize ?? 0, image: true,
 });
 export async function pickPhotos(limit: number): Promise<Attach[]> {
-  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: limit, quality: 0.8 });
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: limit > 1, selectionLimit: limit, quality: 0.8 });
   return r.canceled ? [] : r.assets.slice(0, limit).map(fromPhoto);
 }
 /** 사진 찍기 — 누를 때만 카메라 권한을 물음. 거절하면 null */
@@ -25,8 +25,8 @@ export async function takePhoto(): Promise<Attach[] | null> {
   const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
   return r.canceled ? [] : r.assets.map(fromPhoto);
 }
-export async function pickDocs(): Promise<Attach[]> {
-  const r = await DocumentPicker.getDocumentAsync({ type: DOCS, multiple: true, copyToCacheDirectory: true });
+export async function pickDocs(one?: { types: string[] }): Promise<Attach[]> {
+  const r = await DocumentPicker.getDocumentAsync({ type: one?.types ?? DOCS, multiple: !one, copyToCacheDirectory: true });
   return r.canceled ? [] : r.assets.map((a) => ({ uri: a.uri, name: a.name, mime: a.mimeType ?? 'application/octet-stream', size: a.size ?? 0, image: Boolean(a.mimeType?.startsWith('image/')) }));
 }
 /** 더할 수 없는 이유 (없으면 null) */
@@ -35,12 +35,12 @@ export function attachError(now: Attach[], more: Attach[]): string | null {
   if (big) return `'${big.name}' 파일은 ${MAX_MB}MB를 넘습니다`;
   return now.length + more.length > MAX_FILES ? `파일은 한 번에 ${MAX_FILES}개까지 올릴 수 있습니다` : null;
 }
-export async function toForm(fields: Record<string, string>, files: Attach[]): Promise<FormData> {
+export async function toForm(fields: Record<string, string>, files: Attach[], key = 'files'): Promise<FormData> {
   const form = new FormData();
   Object.entries(fields).forEach(([k, v]) => form.append(k, v));
   for (const f of files) {
-    if (Platform.OS === 'web') form.append('files', await (await fetch(f.uri)).blob(), f.name);
-    else form.append('files', { uri: f.uri, name: f.name, type: f.mime } as unknown as Blob);
+    if (Platform.OS === 'web') form.append(key, await (await fetch(f.uri)).blob(), f.name);
+    else form.append(key, { uri: f.uri, name: f.name, type: f.mime } as unknown as Blob);
   }
   return form;
 }

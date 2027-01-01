@@ -887,9 +887,9 @@
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
 | `A_Dawon_HOM_PLT_LST_010000` | GET | `/api/android/dawon/hom/plt/lst/010000?platformId=` | 홈 초기 정보 | 공개(로그인 전 가능, `requirePgmAuth` 제외) |
-|  | POST | `/api/android/dawon/hom/plt/lst/010000/sms` | 앱 링크 문자 받기 |  |
+|  | POST | `/api/android/dawon/hom/plt/lst/010000/sms` | (보류 2027-01-02, D-72) 앱 링크 문자 받기 |  |
 | `A_Dawon_HOM_PLT_DTL_010100` | GET | `/api/android/dawon/hom/plt/dtl/010100?platformId=` | 플랫폼 상세 | 공개(`requirePgmAuth` 제외) |
-|  | POST | `/api/android/dawon/hom/plt/dtl/010100/sms` | 앱 링크 문자 받기 |  |
+|  | POST | `/api/android/dawon/hom/plt/dtl/010100/sms` | (보류 2027-01-02, D-72) 앱 링크 문자 받기 |  |
 | `A_Dawon_HOM_MYP_DSH_020000` | GET | `/api/android/dawon/hom/myp/dsh/020000` | 회원 홈 | `requireAuth` + `requirePgmAuth` (일반 회원·직원·플랫폼 거래처 모두 기본 허용) |
 | `A_Dawon_HOM_STF_DSH_030000` | GET | `/api/android/dawon/hom/stf/dsh/030000?baseDt=` | 직원 전용 홈 | `requireAuth` + `requirePgmAuth` (초기 권한 `STAFF`만 허용) + Service에서 `USER_TYPE_CD='STAFF'` 재확인(`4030`) |
 
@@ -934,8 +934,10 @@
 
 | BE ID | Method | 경로 | 기능 | 권한 |
 |---|---|---|---|---|
-| `A_Dawon_MBR_PRF_UPD_040000` | GET·PUT | `/api/android/dawon/mbr/prf/upd/040000` | 내 정보·저장 | `requireAuth` + `requirePgmAuth` (본인만) |
-|  | POST·GET | `/api/android/dawon/mbr/prf/upd/040000/file` | 사업자등록증 올리기(multipart, AI 읽기 동의)·보기 |  |
+| `A_Dawon_MBR_PRF_UPD_040000` | GET | `/api/android/dawon/mbr/prf/upd/040000` | 내 정보 (이메일·휴대전화 마스킹) | `requireAuth` + `requirePgmAuth` (본인만) |
+|  | PUT | `/api/android/dawon/mbr/prf/upd/040000` | 대화명·회원상세구분·사업자 정보 저장 |  |
+|  | POST | `/api/android/dawon/mbr/prf/upd/040000/file` | 사업자등록증 올리기 (multipart `file`·`aiAgreeYn`, 10MB) |  |
+|  | GET | `/api/android/dawon/mbr/prf/upd/040000/file` | 내 사업자등록증 보기 |  |
 | `W_Dawon_MBR_PRF_UPD_040000` | GET | `/api/web/dawon/mbr/prf/upd/040000` | 내 정보 (이메일·휴대전화 마스킹) | `requireAuth` + `requirePgmAuth` (본인만) |
 |  | PUT | `/api/web/dawon/mbr/prf/upd/040000` | 대화명·회원상세구분·사업자 정보 저장 |  |
 |  | POST | `/api/web/dawon/mbr/prf/upd/040000/file` | 사업자등록증 올리기 (multipart `file`·`aiAgreeYn`, 10MB) |  |
@@ -2178,28 +2180,29 @@
 
 - 사이트·키 Query는 `LOGIN_ID_ENC`·`SECRET_ENC` 암호문만 다루고, 암호화·복호화는 Service에서 `common/crypto.js`(사이트 전용 키 `SITE_SECRET_ENC_KEY`)로만 합니다. 목록·상세 Query는 암호문을 SELECT하지 않습니다(`_000009` 잠금 조회만 예외).
 
-### 6.12 APP 공간다원 홈페이지 (23개)
+### 6.12 APP 공간다원 홈페이지 (24개)
 
 | BE ID | Query ID | 기능 | 대상 테이블 | 유형 |
 |---|---|---|---|---|
 | `A_Dawon_HOM_PLT_LST_010000` | `Query_A_Dawon_HOM_PLT_LST_010000_000001` | 노출 플랫폼 목록 (순서, 영상 수) | TB_HOM_PLATFORM, TB_HOM_VIDEO | SELECT |
 |  | `Query_A_Dawon_HOM_PLT_LST_010000_000002` | 노출 영상 목록 (플랫폼 필터, 순서) | TB_HOM_VIDEO, TB_HOM_PLATFORM | SELECT |
 |  | `Query_A_Dawon_HOM_PLT_LST_010000_000003` | 전체 대상 공지 (게시 중, 고정 우선 최근 5건) | TB_HOM_NOTICE | SELECT |
-|  | `Query_A_Dawon_HOM_PLT_LST_010000_000004` | 번호별 당일 문자 건수 (MOBILE_HASH) | TB_HOM_SMS_LOG | SELECT |
-|  | `Query_A_Dawon_HOM_PLT_LST_010000_000005` | IP별 당일·1분 문자 건수 (REQ_IP_HASH) | TB_HOM_SMS_LOG | SELECT |
-|  | `Query_A_Dawon_HOM_PLT_LST_010000_000006` | 문자 대상 플랫폼 확인 (노출·Google Play 주소) | TB_HOM_PLATFORM | SELECT |
-|  | `Query_A_Dawon_HOM_PLT_LST_010000_000007` | 문자 발송 이력 등록 (해시·결과, 번호 미저장) | TB_HOM_SMS_LOG | INSERT |
-| `A_Dawon_HOM_PLT_DTL_010100` | `Query_A_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출, Google Play·웹 주소) | TB_HOM_PLATFORM | SELECT |
+|  | `Query_A_Dawon_HOM_PLT_LST_010000_000004` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) 번호별 당일 문자 건수 (MOBILE_HASH) | TB_HOM_SMS_LOG | SELECT |
+|  | `Query_A_Dawon_HOM_PLT_LST_010000_000005` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) IP별 당일·1분 문자 건수 (REQ_IP_HASH) | TB_HOM_SMS_LOG | SELECT |
+|  | `Query_A_Dawon_HOM_PLT_LST_010000_000006` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) 문자 대상 플랫폼 확인 (노출·Google Play 주소) | TB_HOM_PLATFORM | SELECT |
+|  | `Query_A_Dawon_HOM_PLT_LST_010000_000007` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) 문자 발송 이력 등록 (해시·결과, 번호 미저장) | TB_HOM_SMS_LOG | INSERT |
+| `A_Dawon_HOM_PLT_DTL_010100` | `Query_A_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출 중) | TB_HOM_PLATFORM | SELECT |
 |  | `Query_A_Dawon_HOM_PLT_DTL_010100_000002` | 플랫폼 영상 목록 (노출, 순서) | TB_HOM_VIDEO | SELECT |
-|  | `Query_A_Dawon_HOM_PLT_DTL_010100_000003` | 번호별 당일 문자 건수 (MOBILE_HASH) | TB_HOM_SMS_LOG | SELECT |
-|  | `Query_A_Dawon_HOM_PLT_DTL_010100_000004` | IP별 당일·1분 문자 건수 (REQ_IP_HASH) | TB_HOM_SMS_LOG | SELECT |
-|  | `Query_A_Dawon_HOM_PLT_DTL_010100_000005` | 문자 발송 이력 등록 (해시·결과, 번호 미저장) | TB_HOM_SMS_LOG | INSERT |
-| `A_Dawon_HOM_MYP_DSH_020000` | `Query_A_Dawon_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·회원 구분) | TB_USER | SELECT |
-|  | `Query_A_Dawon_HOM_MYP_DSH_020000_000002` | 대상별 공지 (전체·회원, 직원은 직원 공지 포함, 게시 중) | TB_HOM_NOTICE | SELECT |
+|  | `Query_A_Dawon_HOM_PLT_DTL_010100_000003` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) 번호별 당일 문자 건수 (MOBILE_HASH) | TB_HOM_SMS_LOG | SELECT |
+|  | `Query_A_Dawon_HOM_PLT_DTL_010100_000004` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) IP별 당일·1분 문자 건수 (REQ_IP_HASH) | TB_HOM_SMS_LOG | SELECT |
+|  | `Query_A_Dawon_HOM_PLT_DTL_010100_000005` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) 문자 발송 이력 등록 (해시·결과, 번호 미저장) | TB_HOM_SMS_LOG | INSERT |
+|  | `Query_A_Dawon_HOM_PLT_DTL_010100_000006` | 다른 플랫폼 (노출, 순서) | TB_HOM_PLATFORM | SELECT |
+| `A_Dawon_HOM_MYP_DSH_020000` | `Query_A_Dawon_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·대화명·회원 구분) | TB_USER | SELECT |
+|  | `Query_A_Dawon_HOM_MYP_DSH_020000_000002` | 대상별 공지 (게시 중, 고정 우선 최근 20건) | TB_HOM_NOTICE | SELECT |
 |  | `Query_A_Dawon_HOM_MYP_DSH_020000_000003` | 플랫폼 바로가기 (노출, 순서) | TB_HOM_PLATFORM | SELECT |
-|  | `Query_A_Dawon_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수 (참석자·담당자, 개인 상태별) | TB_TASK_MBR, TB_TASK_ITEM, TB_CHAT_ROOM_MBR | SELECT |
-|  | `Query_A_Dawon_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (참여 중·운영 중 방) | TB_CHAT_ROOM_MBR, TB_CHAT_ROOM | SELECT |
-|  | `Query_A_Dawon_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·수락 대기 소속) | TB_USER_FRIEND, TB_MEMBER_GROUP, TB_DLV_COMPANY_MBR, TB_DLV_PARTNER_MBR | SELECT |
+|  | `Query_A_Dawon_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수와 내가 완료한 수 (달력의 "내 일정"과 같은 조건) | TB_TASK_MBR, TB_TASK_ITEM, TB_CHAT_ROOM, TB_CHAT_ROOM_MBR | SELECT |
+|  | `Query_A_Dawon_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (대화방 목록과 같은 조건, 내가 차단한 1:1 방 제외) | TB_CHAT_ROOM_MBR, TB_CHAT_ROOM, TB_CHAT_MSG, TB_USER_FRIEND | SELECT |
+|  | `Query_A_Dawon_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·그룹 가입 요청, 친구 메뉴 배지와 같은 조건) | TB_USER_FRIEND, TB_USER, TB_MEMBER_GROUP | SELECT |
 | `A_Dawon_HOM_STF_DSH_030000` | `Query_A_Dawon_HOM_STF_DSH_030000_000001` | 회원 구분별 회원 수·오늘 가입 수 (ACTIVE) | TB_USER | SELECT |
 |  | `Query_A_Dawon_HOM_STF_DSH_030000_000002` | 최근 7일 앱 링크 문자 집계 (일자·결과) | TB_HOM_SMS_LOG | SELECT |
 |  | `Query_A_Dawon_HOM_STF_DSH_030000_000003` | 만료 임박·만료 키 건수 (30·7일, 값 미조회) | TB_SITE_KEY | SELECT |
@@ -2436,7 +2439,7 @@
 | WEB 일반 사용자 회원·인증·친구 | 8 | 8 | 115 |
 | WEB 관리자 회원·인증·친구 | 8 | 8 | 48 |
 | WEB 관리자 시스템 관리 (`SYS`) | 4 | 4 | 43 |
-| APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 23 |
+| APP 공간다원 홈페이지 (`HOM` 4) | 4 | 4 | 24 |
 | WEB 일반 사용자 공간다원 홈페이지 | 4 | 4 | 25 |
 | WEB 관리자 공간다원 홈페이지 | 4 | 4 | 38 |
 | 회원 정보·사업자 정보 (`MBR_PRF` APP 1 · WEB 1 · 관리자 1, D-34) | 3 | 3 | 20 |
@@ -2444,11 +2447,11 @@
 | 공통 코드·메시지 관리, 알림함 (D-60) | 5 | 5 | 31 |
 | 약관 조회 (D-61) | 3 | 3 | 10 |
 | 회원 탈퇴 (D-70) | 3 | 3 | 10 |
-| **합계** | **124** | **124** | **1300** |
+| **합계** | **124** | **124** | **1301** |
 | 그중 삭제(`DLV`, D-53) | 36 | 36 | 405 |
-| **현재 쓰는 것** | **88** | **88** | **789** |
+| **현재 쓰는 것** | **88** | **88** | **783** |
 
-- iOS(D-72) 26개(FE·BE)와 Query 281개는 안드로이드와 같은 번호라 위 표에 넣지 않고 §11에 둡니다. 더하면 현재 쓰는 것은 **114개 화면**입니다.
+- iOS(D-72) 26개(FE·BE)와 Query 282개는 안드로이드와 같은 번호라 위 표에 넣지 않고 §11에 둡니다. 더하면 현재 쓰는 것은 **114개 화면**입니다.
 
 ## 8. 변경 이력
 
@@ -2510,6 +2513,7 @@
 | 2027-01-01 | 앱 분리(D-72): 안드로이드(`A_`)와 iOS(`I_`)로 나누고 iOS 26개 신규 채번(§11), 앱 API 주소 `/api/app/` → `/api/android/`, REST API ID 추가. 안드로이드 인증·약관 5개 화면 FE·BE 개발 완료 | Claude Code |
 | 2027-01-02 | 안드로이드 9-2단계(D-72): 친구·그룹·초대·대화 9개 화면 FE·BE 개발 완료, 9개의 API·Query 목록을 구현에 맞춤. 신규 화면 채번 없음, 합계 FE/BE 124개·Query 1279개 (현재 쓰는 것 88개·771개) | Claude Code |
 | 2027-01-02 | 안드로이드 9-3단계(D-72): 일정·업무·달력 5개 화면 FE·BE 개발 완료, 5개의 API·Query 목록을 구현에 맞춤. 신규 화면 채번 없음, 합계 FE/BE 124개·Query 1300개 (현재 쓰는 것 88개·789개) | Claude Code |
+| 2027-01-02 | 안드로이드 9-4단계(D-72): 홈·알림·내 정보·탈퇴 7개 화면 FE·BE 개발 완료(안드로이드 화면 26개 모두 완료), 7개의 API·Query 목록을 구현에 맞춤. 신규 화면 채번 없음, 합계 FE/BE 124개·Query 1301개 (현재 쓰는 것 88개·783개) | Claude Code |
 
 | 2026-12-21 | 공간다원 단일 제품·공간톡 통합(D-29): `_MeerKat_` 78개를 `_Dawon_`으로 재채번(대분류·일련번호 유지, 대응표 §10), API·화면 URL 제품 `dawon` 하나, 거래별 MD를 `docs/{App\|Web}/Dawon/`으로 이동, 영역 `STAFF` 추가(직원 전용 홈 2개), 직원 전용 목록 §4.14 (FE/BE 105개·Query 949개 유지) | Claude Code |
 
@@ -2726,7 +2730,7 @@
 | 6 | `I_Dawon_CHT_ROM_LST_010000` | 대화방 목록 | `A_Dawon_CHT_ROM_LST_010000` | `USER` | 2 |
 | 7 | `I_Dawon_CHT_ROM_REG_010100` | 1대1 및 N대N 대화방 개설 | `A_Dawon_CHT_ROM_REG_010100` | `USER` | 11 |
 | 8 | `I_Dawon_HOM_MYP_DSH_020000` | 회원 홈 | `A_Dawon_HOM_MYP_DSH_020000` | `USER` | 6 |
-| 9 | `I_Dawon_HOM_PLT_DTL_010100` | 플랫폼 상세 | `A_Dawon_HOM_PLT_DTL_010100` | `USER` | 5 |
+| 9 | `I_Dawon_HOM_PLT_DTL_010100` | 플랫폼 상세 | `A_Dawon_HOM_PLT_DTL_010100` | `USER` | 6 |
 | 10 | `I_Dawon_HOM_PLT_LST_010000` | 공간다원 홈 | `A_Dawon_HOM_PLT_LST_010000` | `USER` | 7 |
 | 11 | `I_Dawon_HOM_STF_DSH_030000` | 직원 전용 홈 | `A_Dawon_HOM_STF_DSH_030000` | `STAFF` | 5 |
 | 12 | `I_Dawon_HOM_TRM_LST_040000` | 약관 조회 | `A_Dawon_HOM_TRM_LST_040000` | `USER` | 1 |

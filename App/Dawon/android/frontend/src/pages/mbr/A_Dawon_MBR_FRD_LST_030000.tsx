@@ -12,6 +12,7 @@ import { IconButton } from '../../components/IconButton';
 import { IconDotsVertical, IconStarFilled, IconUserPlus } from '../../components/icons';
 import { Badge, PersonRow, PullList, Segments, SheetActions } from '../../components/List';
 import { CheckRow, ErrorBox, LinkRow } from '../../components/Parts';
+import { NoticeBell } from '../../components/NoticeBell';
 import { Screen } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { useToast } from '../../components/Toast';
@@ -90,7 +91,7 @@ export default function A_Dawon_MBR_FRD_LST_030000({ navigation }: ScreenProps<'
   return (
     <Screen
       title={side ? '차단한 회원' : '친구'} onBack={side ? () => setView('FRIEND') : undefined} scroll={false} flush inTab
-      right={side ? null : <><IconButton label="친구 찾기" onPress={() => navigation.navigate('A_Dawon_MBR_FRD_REG_030100')}><IconUserPlus size={24} color={color.text} /></IconButton><IconButton label="더보기" onPress={() => setMore(true)}><IconDotsVertical size={24} color={color.text} /></IconButton></>}
+      right={side ? null : <><IconButton label="친구 찾기" onPress={() => navigation.navigate('A_Dawon_MBR_FRD_REG_030100')}><IconUserPlus size={24} color={color.text} /></IconButton><IconButton label="더보기" onPress={() => setMore(true)}><IconDotsVertical size={24} color={color.text} /></IconButton><NoticeBell /></>}
       top={side ? null : <Segments value={tabCd} onChange={setView} items={[{ key: 'FRIEND', label: '친구' }, { key: 'RECEIVED', label: '받은 요청', count: data?.receivedCnt }, { key: 'SENT', label: '보낸 요청' }]} />}
     >
       <PullList

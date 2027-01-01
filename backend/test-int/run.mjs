@@ -128,7 +128,7 @@ const files = fs
   .filter((f) => f.endsWith('.test.mjs') && (!picks.length || picks.some((p) => f.includes(p))))
   .sort();
 // 업무 흐름 시험은 앱 서버로도 한 번 더 (D-72) — 그 앱에 대화 화면이 생긴 뒤부터
-const APP_TESTS = ['02_flow.test.mjs', '04_task.test.mjs', '05_friend.test.mjs'];
+const APP_TESTS = ['02_flow.test.mjs', '04_task.test.mjs', '05_friend.test.mjs', '11_withdraw.test.mjs', '14_my.test.mjs'];
 const apps = ['android', 'ios'].filter((o) => fs.existsSync(path.resolve(backend, '..', 'App', 'Dawon', o, 'router', 'cht')));
 const jobs = files.flatMap((f) => [[f, ''], ...(APP_TESTS.includes(f) ? apps.map((o) => [f, o]) : [])]);
 const results = [];

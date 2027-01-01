@@ -19,7 +19,10 @@ export { compareVer, currentOf, readTermsFile, readTermsHtml, termsFileOf, withS
 export { issueFindToken, readFindToken } from './mbr/findToken.js';
 export { changePlan, isFriend, relationOf, requestPlan } from './mbr/friendRule.js';
 export { calcTaskSts, calendarRange, isDate, toDt } from './tsk/taskRule.js';
-export { makeThumb, prepareUpload, removeUpload, resolveUpload, saveUpload } from './storage.js';
+export { makeThumb, prepareUpload, removeStoredFile, removeUpload, resolveStoredFile, resolveUpload, saveUpload, sniffDocExt, storageDir, writeStoredFile } from './storage.js';
+export { extractBizDoc, isConfigured as aiConfigured } from './ai/bizDocParser.js';
+export { PLATFORM_ID_RE, withImageYn } from './hom/platformImage.js';
+export { checkWithdraw, emitWithdrawn, withdrawMember } from './mbr/withdraw.js';
 export { sendSms } from './sms/smsSender.js';
 export { emitNotices, emitSessionLogout, emitToRoom, emitToUser, registerSocketHandler, removeUserFromRoom } from '../socket/socketServer.js';
 
@@ -44,3 +47,11 @@ export const readFiles = (req, res, next) => files(req, res, (err) => {
   if (!err) { (req.files ?? []).forEach((f) => { f.originalname = fixName(f.originalname); }); return next(); }
   return err instanceof multer.MulterError ? bad('COM_E_0009').then(next) : next(err);
 });
+/** 파일 하나 받기 (multipart 'file') — 크기를 넘거나 형식이 다르면 msgCd 로 안내 */
+export function readFile(maxBytes, msgCd) {
+  const one = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes, files: 1, fields: 5, fieldSize: 100 } }).single('file');
+  return (req, res, next) => one(req, res, (err) => {
+    if (!err) { if (req.file) req.file.originalname = fixName(req.file.originalname); return next(); }
+    return err instanceof multer.MulterError ? bad(msgCd).then(next) : next(err);
+  });
+}

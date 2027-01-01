@@ -37,11 +37,12 @@
 | REST API | `RestApi_A_Dawon_HOM_PLT_DTL_010100` | `App/Dawon/android/restAPI/hom/RestApi_A_Dawon_HOM_PLT_DTL_010100.js` |
 | Service | `Service_A_Dawon_HOM_PLT_DTL_010100` | `App/Dawon/android/service/hom/Service_A_Dawon_HOM_PLT_DTL_010100.js` |
 | Query 파일 | `Query_A_Dawon_HOM_PLT_DTL_010100` | `App/Dawon/android/Query/hom/Query_A_Dawon_HOM_PLT_DTL_010100.js` |
-| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출, Google Play·웹 주소) |
+| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000001` | 플랫폼 상세 (노출 중) |
 | Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000002` | 플랫폼 영상 목록 (노출, 순서) |
-| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000003` | 번호별 당일 문자 건수 (MOBILE_HASH) |
-| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000004` | IP별 당일·1분 문자 건수 (REQ_IP_HASH) |
-| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000005` | 문자 발송 이력 등록 (해시·결과, 번호 미저장) |
+| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000003` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) 번호별 당일 문자 건수 (MOBILE_HASH) |
+| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000004` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) IP별 당일·1분 문자 건수 (REQ_IP_HASH) |
+| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000005` | (보류 2027-01-02, D-72 — 앱에서는 문자 받기를 하지 않음) 문자 발송 이력 등록 (해시·결과, 번호 미저장) |
+| Query | `Query_A_Dawon_HOM_PLT_DTL_010100_000006` | 다른 플랫폼 (노출, 순서) |
 
 ## 3. 입출력 스펙
 
@@ -80,6 +81,12 @@
 7. 공통 어댑터 `common/sms/smsSender.js`(알리고)로 1건 발송. 문구(임시, **법무 확인 후 확정**): `[공간다원] {플랫폼명} 앱 설치 {Google Play 주소}`
 8. `_000005` 이력 등록(`SENT`/`FAILED`/`BLOCKED`, `CHANNEL_CD`, 해시만) — 로그·이력에 번호 원문 금지
 
+### 3.99 개발 결과 (2027-01-02, 9-4단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 소개와 영상을 보이고, 아래에 "Google Play에서 받기"(주소가 있을 때)와 "웹으로 이용하기"를 고정합니다. https 주소만 엽니다. 다른 플랫폼은 아래 목록에서 바로 바꿔 봅니다. 앱 링크 문자 받기는 보류했습니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_HOM_PLT_DTL_010100`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 1개: `GET /`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -108,3 +115,4 @@
 | 2026-12-21 | 수정 | 플랫폼 로고 저장 파일(D-28): `TB_HOM_PLATFORM` 로고 컬럼 4개(`LOGO_SAVE_PATH`·`LOGO_ORG_FILE_NM`·`LOGO_FILE_EXT`·`LOGO_SAVE_FILE_NM`) 반영, 로고 표시 규칙 추가 (API·Query 순번 변경 없음) | Claude Code |
 | 2027-01-01 | 수정 | D-65: 앱을 개발할 때 `W_Dawon_HOM_PLT_DTL_010100`의 D-65 내용과 `12_GONGGAN_HOMEPAGE.md` §10을 따름 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_HOM_PLT_DTL_010100` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-4단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

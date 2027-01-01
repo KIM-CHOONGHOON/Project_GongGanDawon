@@ -45,12 +45,12 @@ export function Segments<T extends string>({ items, value, onChange }: { items: 
   );
 }
 
-type ListProps<T> = { data: T[] | null; error: string | null; keyOf: (i: T) => string; row: (i: T) => ReactElement; empty: ReactElement; reload: () => void; pull: () => void; pulling: boolean; header?: ReactElement | null };
+type ListProps<T> = { data: T[] | null; error: string | null; keyOf: (i: T) => string; row: (i: T) => ReactElement; empty: ReactElement; reload: () => void; pull: () => void; pulling: boolean; header?: ReactElement | null; onEnd?: () => void; footer?: ReactElement | null };
 /** 새로고침 되는 목록 — 불러오는 중·오류·빈 목록까지 처리 */
-export function PullList<T>({ data, error, keyOf, row, empty, reload, pull, pulling, header }: ListProps<T>) {
+export function PullList<T>({ data, error, keyOf, row, empty, reload, pull, pulling, header, onEnd, footer }: ListProps<T>) {
   return (
     <FlatList
-      data={data ?? []} keyExtractor={keyOf} renderItem={({ item }) => row(item)} ItemSeparatorComponent={Line} ListHeaderComponent={header ?? undefined} style={{ flex: 1 }} contentContainerStyle={s.list} keyboardShouldPersistTaps="handled"
+      data={data ?? []} keyExtractor={keyOf} renderItem={({ item }) => row(item)} ItemSeparatorComponent={Line} ListHeaderComponent={header ?? undefined} ListFooterComponent={footer ?? undefined} onEndReached={onEnd} onEndReachedThreshold={0.4} style={{ flex: 1 }} contentContainerStyle={s.list} keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} colors={[color.primary]} tintColor={color.primary} />}
       ListEmptyComponent={data ? empty : error ? <Empty title={error} action={{ label: '다시 불러오기', onPress: reload }} /> : <ActivityIndicator color={color.primary} style={{ marginTop: space[8] }} />}
     />

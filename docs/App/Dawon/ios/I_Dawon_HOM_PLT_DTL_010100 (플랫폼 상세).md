@@ -29,7 +29,7 @@
 | Service | `Service_I_Dawon_HOM_PLT_DTL_010100` | `App/Dawon/ios/service/hom/Service_I_Dawon_HOM_PLT_DTL_010100.js` |
 | Query 파일 | `Query_I_Dawon_HOM_PLT_DTL_010100` | `App/Dawon/ios/Query/hom/Query_I_Dawon_HOM_PLT_DTL_010100.js` |
 
-- Query 5개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
+- Query 6개의 순번과 기능은 안드로이드와 같고 앞글자만 `A` → `I`입니다.
 
 ## 3. 입출력 스펙
 

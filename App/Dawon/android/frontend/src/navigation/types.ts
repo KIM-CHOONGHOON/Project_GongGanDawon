@@ -10,6 +10,13 @@ export type RootStack = {
   A_Dawon_AUT_LGN_UPD_020100: { mode: FindMode };
   A_Dawon_AUT_DEV_LST_030000: undefined;
   A_Dawon_HOM_TRM_LST_040000: undefined;
+  A_Dawon_HOM_PLT_LST_010000: undefined;
+  A_Dawon_HOM_PLT_DTL_010100: { platformId: string };
+  A_Dawon_HOM_MYP_DSH_020000: undefined;
+  A_Dawon_HOM_STF_DSH_030000: undefined;
+  A_Dawon_MBR_NTC_LST_050000: undefined;
+  A_Dawon_MBR_PRF_UPD_040000: { mode?: 'nick' | 'biz' } | undefined;
+  A_Dawon_MBR_PRF_DEL_040100: undefined;
   A_Dawon_MBR_FRD_LST_030000: undefined;
   A_Dawon_MBR_FRD_REG_030100: { target?: { roomId?: string; grpId?: string; userId: string; dispNm: string }; code?: string } | undefined;
   A_Dawon_MBR_GRP_LST_010000: { grpId?: string } | undefined;

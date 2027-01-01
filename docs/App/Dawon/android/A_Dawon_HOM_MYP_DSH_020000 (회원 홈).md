@@ -40,12 +40,12 @@
 | REST API | `RestApi_A_Dawon_HOM_MYP_DSH_020000` | `App/Dawon/android/restAPI/hom/RestApi_A_Dawon_HOM_MYP_DSH_020000.js` |
 | Service | `Service_A_Dawon_HOM_MYP_DSH_020000` | `App/Dawon/android/service/hom/Service_A_Dawon_HOM_MYP_DSH_020000.js` |
 | Query 파일 | `Query_A_Dawon_HOM_MYP_DSH_020000` | `App/Dawon/android/Query/hom/Query_A_Dawon_HOM_MYP_DSH_020000.js` |
-| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·회원 구분) |
-| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000002` | 대상별 공지 (전체·회원, 직원은 직원 공지 포함, 게시 중) |
+| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000001` | 내 정보 (이름·대화명·회원 구분) |
+| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000002` | 대상별 공지 (게시 중, 고정 우선 최근 20건) |
 | Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000003` | 플랫폼 바로가기 (노출, 순서) |
-| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수 (참석자·담당자, 개인 상태별) |
-| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (참여 중·운영 중 방) |
-| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·수락 대기 소속) |
+| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000004` | 오늘 내 일정 수와 내가 완료한 수 (달력의 "내 일정"과 같은 조건) |
+| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000005` | 안 읽은 대화방 수 (대화방 목록과 같은 조건, 내가 차단한 1:1 방 제외) |
+| Query | `Query_A_Dawon_HOM_MYP_DSH_020000_000006` | 받은 요청 수 (친구 요청·그룹 가입 요청, 친구 메뉴 배지와 같은 조건) |
 
 ## 3. 입출력 스펙
 
@@ -62,6 +62,12 @@
 
 **처리 순서 (Service)**
 1. `_000001` → `_000002`(회원 구분으로 대상 결정) → `_000003`~`_000006` (트랜잭션 없음)
+
+### 3.99 개발 결과 (2027-01-02, 9-4단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 화면 이름은 "내 홈"이고 내 정보 탭에서 엽니다. 오늘 내 일정 · 안 읽은 대화방 · 받은 요청을 한 줄씩 보이고, 누르면 그 탭으로 돌아갑니다. 공지는 제목을 누르면 펼쳐집니다. 새 소식이 오면 1초 모아 다시 읽습니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_HOM_MYP_DSH_020000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 1개: `GET /`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
 
 ## 4. 연관 테이블
 
@@ -93,3 +99,4 @@
 | 2027-01-01 | 수정 | 배송 기능 분리(D-53): 개발할 때 배송·업체·거래처 부분은 만들지 않음 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | D-65: 앱을 개발할 때 `W_Dawon_HOM_MYP_DSH_020000`의 D-65 내용과 `12_GONGGAN_HOMEPAGE.md` §10을 따름 (문서만) | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_HOM_MYP_DSH_020000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-4단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

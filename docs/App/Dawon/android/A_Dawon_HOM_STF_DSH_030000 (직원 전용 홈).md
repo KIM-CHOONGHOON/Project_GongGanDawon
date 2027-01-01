@@ -61,6 +61,12 @@
 **처리 순서 (Service)**
 1. `USER_TYPE_CD='STAFF'` 확인 → `_000001`~`_000005`
 
+### 3.99 개발 결과 (2027-01-02, 9-4단계) — 위 내용과 다르면 이것이 기준
+
+- **화면**: 직원에게만 메뉴가 보입니다. 회원 수, 최근 7일 앱 링크 문자, 키 만료, 권한을 정하지 않은 화면 수와 직원 공지를 카드로 보입니다. 관리 작업은 PC에서 합니다. 화면을 보는 동안 60초마다 다시 읽습니다. 회원 구분 이름은 공통 코드에서 읽어 `userTypeNm`으로 내려 줍니다.
+- **서버**: 입출력과 업무 규칙은 대응 WEB `W_Dawon_HOM_STF_DSH_030000`와 같습니다(같은 통합 시험을 앱 주소로 한 번 더 실행). API 1개: `GET /`
+- 알림의 이동 화면(`LINK_PGM_ID`)은 WEB ID(`W_…`)로 저장하고, 앱이 앞글자를 바꿔 엽니다.
+
 ## 4. 연관 테이블
 
 | 테이블 | 사용 | 비고 |
@@ -89,3 +95,4 @@
 | 2026-12-21 | 수정 | ID 채번 체계 변경(D-26): 옛 ID `APP_HOM_STF_DSH_030000` → `A_Dawon_HOM_STF_DSH_030000` (BE·Route·Service·Query ID 같은 규칙, 일련번호·Query 순번 유지), API·화면 URL에 제품 `dawon` 추가, 화면 파일 `App/Dawon/src/pages/`, 서버 파일 `backend/src/…/dawon/`, 문서 위치 `docs/App/Dawon/` | Claude Code |
 | 2026-12-21 | 수정 | 공간다원 단일 제품(D-29): 영역 `PGM_AREA_CD` USER → STAFF(직원 전용), 직원 전용 목록 `PROGRAM_LIST.md` §4.14 등록 | Claude Code |
 | 2027-01-01 | 수정 | 앱을 안드로이드와 iOS로 분리(D-72): 이 ID는 안드로이드 전용. 폴더 `App/Dawon/android/{frontend,backend,router,restAPI,service,Query}`, API `/api/android/`, REST API 파일 추가, 문서 위치 `docs/App/Dawon/android/`. 대응 iOS `I_Dawon_HOM_STF_DSH_030000` | Claude Code |
+| 2027-01-02 | 수정 | 안드로이드 화면과 서버 개발(D-72, 9-4단계). Query 목록을 실제 구현에 맞춤 | Claude Code |

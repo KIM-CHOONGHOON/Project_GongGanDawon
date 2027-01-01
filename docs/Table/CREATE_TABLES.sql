@@ -2251,6 +2251,13 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 ('SYS_I_0011', 'INFO', 'SYS', '백업에 실패했습니다', 'SYSTEM', 'SYSTEM'),
 ('SYS_I_0012', 'INFO', 'SYS', '서버 PC에서 backend 폴더의 npm run ops:check 로 확인해 주세요. 내용: {0}', 'SYSTEM', 'SYSTEM');
 
+-- 앱 회원 정보 (2027-01-02, D-72)
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('MBR_E_0034', 'ERROR', 'MBR', '사업자등록번호가 올바르지 않습니다. 숫자 10자리를 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('MBR_E_0035', 'ERROR', 'MBR', '사업자등록증은 사진(PNG·JPG·WEBP)이나 PDF로 10MB까지 올릴 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0035', 'INFO', 'MBR', '사업자 정보 확인 요청', 'SYSTEM', 'SYSTEM'),
+('MBR_I_0036', 'INFO', 'MBR', '{0} 회원이 사업자 정보를 저장했습니다. 확인해 주세요.', 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
@@ -2773,6 +2780,7 @@ SELECT 'STAFF', P.PGM_ID, 'FE', 'ALLOW', 'SYSTEM', 'SYSTEM'
 -- [2027-01-01 회원 탈퇴 (D-70)] 이미 적재한 DB는 아래 ALTER 뒤 D-70 코드·메시지·프로그램 6행과 화면 권한(회원 화면 3구분·관리자 화면 STAFF) INSERT
 -- ALTER TABLE TB_USER ADD COLUMN WITHDRAW_DT DATETIME NULL COMMENT '탈퇴일시 (2027-01-01 D-70, 이때 개인정보를 모두 지움)' AFTER LAST_LOGIN_DT, ADD COLUMN WITHDRAW_REASON_CD VARCHAR(30) NULL COMMENT '탈퇴 이유 (WITHDRAW_REASON, 본인이 고른 경우만)' AFTER WITHDRAW_DT, ADD COLUMN WITHDRAW_PROC_CN VARCHAR(500) NULL COMMENT '관리자가 대신 처리한 사유 (본인 탈퇴는 NULL, 처리자는 MOD_USER_ID)' AFTER WITHDRAW_REASON_CD, ADD KEY IX_USER_09 (WITHDRAW_DT);
 
+-- [2027-01-02 앱 회원 정보 (D-72)] 이미 적재한 DB는 메시지 MBR_E_0034·0035, MBR_I_0035·0036 INSERT만 실행
 -- [2027-01-01 앱을 안드로이드와 iOS로 분리 (D-72)] 이미 적재한 DB는 CD00000277~278과 iOS 프로그램 52행 INSERT 뒤 아래를 실행하고, iOS 화면 26개의 TB_PGM_AUTH(회원 화면 3구분·직원 전용 홈 STAFF) INSERT
 -- UPDATE TB_COMM_CODE_DTL SET USE_YN = 'N', MOD_USER_ID = 'SYSTEM' WHERE CODE_DTL_ID = 'CD00000036';
 -- UPDATE TB_PGM_MGMT SET CHANNEL_CD = 'ANDROID', URL_PATH = REPLACE(URL_PATH, '/app/dawon', '/android/dawon'), DOC_PATH = REPLACE(DOC_PATH, 'docs/App/Dawon/A_', 'docs/App/Dawon/android/A_'), MOD_USER_ID = 'SYSTEM' WHERE CHANNEL_CD = 'APP';

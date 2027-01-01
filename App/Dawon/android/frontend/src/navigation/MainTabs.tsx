@@ -7,6 +7,7 @@ import A_Dawon_CHT_ROM_LST_010000 from '../pages/cht/A_Dawon_CHT_ROM_LST_010000'
 import A_Dawon_MBR_FRD_LST_030000 from '../pages/mbr/A_Dawon_MBR_FRD_LST_030000';
 import A_Dawon_TSK_CAL_LST_040000 from '../pages/tsk/A_Dawon_TSK_CAL_LST_040000';
 import { useBadges } from '../state/badges';
+import { useNoticeWatch } from '../state/notices';
 import { MyMenu } from './MyMenu';
 import { color, font } from '../styles/tokens';
 
@@ -19,6 +20,7 @@ const Tasks = A_Dawon_TSK_CAL_LST_040000 as unknown as ComponentType;
 export function MainTabs() {
   const { bottom } = useSafeAreaInsets();
   const badge = useBadges();
+  useNoticeWatch();
   return (
     <Tab.Navigator
       initialRouteName="chats" backBehavior="initialRoute"

@@ -8,6 +8,7 @@ import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
 import { IconAdjustmentsHorizontal, IconChevronLeft, IconChevronRight, IconPlus } from '../../components/icons';
 import { CheckRow, ErrorBox, LinkRow } from '../../components/Parts';
+import { NoticeBell } from '../../components/NoticeBell';
 import { Screen } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { stsColor, StsChip, TYPE_NM } from '../../components/TaskParts';
@@ -52,7 +53,7 @@ export default function A_Dawon_TSK_CAL_LST_040000({ navigation, route }: Screen
   return (
     <Screen
       title={inTab ? '일정' : '달력'} inTab={inTab} onBack={inTab ? undefined : () => navigation.goBack()} scroll={false} flush
-      right={<><IconButton label={marks.length ? `골라 보기, 지금 ${marks.join(', ')}` : '골라 보기'} onPress={() => setSheet('filter')}><View><IconAdjustmentsHorizontal size={24} color={marks.length ? color.primary : color.text} /></View></IconButton><IconButton label="일정 등록" onPress={() => (filter.roomId ? add(filter.roomId) : setSheet('room'))}><IconPlus size={24} color={color.text} /></IconButton></>}
+      right={<><IconButton label={marks.length ? `골라 보기, 지금 ${marks.join(', ')}` : '골라 보기'} onPress={() => setSheet('filter')}><View><IconAdjustmentsHorizontal size={24} color={marks.length ? color.primary : color.text} /></View></IconButton><IconButton label="일정 등록" onPress={() => (filter.roomId ? add(filter.roomId) : setSheet('room'))}><IconPlus size={24} color={color.text} /></IconButton>{inTab && <NoticeBell />}</>}
     >
       <View style={s.bar}>
         <IconButton label={view === 'MONTH' ? '지난달' : '지난주'} onPress={() => move(-1)}><IconChevronLeft size={22} color={color.text} /></IconButton>

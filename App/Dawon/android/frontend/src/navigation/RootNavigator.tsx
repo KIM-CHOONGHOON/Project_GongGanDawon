@@ -25,6 +25,13 @@ import A_Dawon_TSK_SHR_REG_010000 from '../pages/tsk/A_Dawon_TSK_SHR_REG_010000'
 import A_Dawon_TSK_STS_REG_010200 from '../pages/tsk/A_Dawon_TSK_STS_REG_010200';
 import A_Dawon_TSK_STS_DSH_020000 from '../pages/tsk/A_Dawon_TSK_STS_DSH_020000';
 import A_Dawon_TSK_TEM_REG_030000 from '../pages/tsk/A_Dawon_TSK_TEM_REG_030000';
+import A_Dawon_HOM_PLT_LST_010000 from '../pages/hom/A_Dawon_HOM_PLT_LST_010000';
+import A_Dawon_HOM_PLT_DTL_010100 from '../pages/hom/A_Dawon_HOM_PLT_DTL_010100';
+import A_Dawon_HOM_MYP_DSH_020000 from '../pages/hom/A_Dawon_HOM_MYP_DSH_020000';
+import A_Dawon_HOM_STF_DSH_030000 from '../pages/hom/A_Dawon_HOM_STF_DSH_030000';
+import A_Dawon_MBR_NTC_LST_050000 from '../pages/mbr/A_Dawon_MBR_NTC_LST_050000';
+import A_Dawon_MBR_PRF_UPD_040000 from '../pages/mbr/A_Dawon_MBR_PRF_UPD_040000';
+import A_Dawon_MBR_PRF_DEL_040100 from '../pages/mbr/A_Dawon_MBR_PRF_DEL_040100';
 
 const Stack = createNativeStackNavigator<RootStack>();
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: color.bg, primary: color.primary, text: color.text, card: color.card, border: color.border } };
@@ -52,6 +59,11 @@ export function RootNavigator() {
             <Stack.Screen name="A_Dawon_TSK_STS_REG_010200" component={A_Dawon_TSK_STS_REG_010200} />
             <Stack.Screen name="A_Dawon_TSK_STS_DSH_020000" component={A_Dawon_TSK_STS_DSH_020000} />
             <Stack.Screen name="A_Dawon_TSK_TEM_REG_030000" component={A_Dawon_TSK_TEM_REG_030000} />
+            <Stack.Screen name="A_Dawon_HOM_MYP_DSH_020000" component={A_Dawon_HOM_MYP_DSH_020000} />
+            <Stack.Screen name="A_Dawon_HOM_STF_DSH_030000" component={A_Dawon_HOM_STF_DSH_030000} />
+            <Stack.Screen name="A_Dawon_MBR_NTC_LST_050000" component={A_Dawon_MBR_NTC_LST_050000} />
+            <Stack.Screen name="A_Dawon_MBR_PRF_UPD_040000" component={A_Dawon_MBR_PRF_UPD_040000} />
+            <Stack.Screen name="A_Dawon_MBR_PRF_DEL_040100" component={A_Dawon_MBR_PRF_DEL_040100} />
           </>
         ) : (
           <>
@@ -62,6 +74,8 @@ export function RootNavigator() {
         <Stack.Group navigationKey={status}>
           <Stack.Screen name="A_Dawon_AUT_LGN_UPD_020100" component={A_Dawon_AUT_LGN_UPD_020100} />
           <Stack.Screen name="A_Dawon_HOM_TRM_LST_040000" component={A_Dawon_HOM_TRM_LST_040000} />
+          <Stack.Screen name="A_Dawon_HOM_PLT_LST_010000" component={A_Dawon_HOM_PLT_LST_010000} />
+          <Stack.Screen name="A_Dawon_HOM_PLT_DTL_010100" component={A_Dawon_HOM_PLT_DTL_010100} />
         </Stack.Group>
       </Stack.Navigator>
     </NavigationContainer>

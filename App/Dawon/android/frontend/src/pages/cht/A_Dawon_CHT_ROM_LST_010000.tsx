@@ -8,6 +8,7 @@ import { Field } from '../../components/Field';
 import { IconButton } from '../../components/IconButton';
 import { IconMessagePlus, IconSearch, IconX } from '../../components/icons';
 import { Badge, PersonRow, PullList, Segments } from '../../components/List';
+import { NoticeBell } from '../../components/NoticeBell';
 import { Screen } from '../../components/Screen';
 import { fetchRooms, type RoomTab } from '../../api/A_Dawon_CHT_ROM_LST_010000.api';
 import { listTime } from '../../lib/people';
@@ -41,7 +42,7 @@ export default function A_Dawon_CHT_ROM_LST_010000({ navigation }: ScreenProps<'
   return (
     <Screen
       title="대화" scroll={false} flush inTab
-      right={<><IconButton label={searching ? '찾기 닫기' : '대화방 찾기'} onPress={() => { setSearching((v) => !v); setQ(''); }}>{searching ? <IconX size={24} color={color.text} /> : <IconSearch size={24} color={color.text} />}</IconButton><IconButton label="새 대화" onPress={() => navigation.navigate('A_Dawon_CHT_ROM_REG_010100')}><IconMessagePlus size={24} color={color.text} /></IconButton></>}
+      right={<><IconButton label={searching ? '찾기 닫기' : '대화방 찾기'} onPress={() => { setSearching((v) => !v); setQ(''); }}>{searching ? <IconX size={24} color={color.text} /> : <IconSearch size={24} color={color.text} />}</IconButton><IconButton label="새 대화" onPress={() => navigation.navigate('A_Dawon_CHT_ROM_REG_010100')}><IconMessagePlus size={24} color={color.text} /></IconButton><NoticeBell /></>}
       top={(
         <>
           {searching && <View style={s.search}><Field label="대화방이나 상대 이름" value={q} onChangeText={setQ} autoFocus returnKeyType="search" maxLength={50} /></View>}
