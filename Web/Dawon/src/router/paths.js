@@ -11,6 +11,7 @@ export const NOTICE_PATH = '/web/dawon/mbr/ntc/lst/050000';          // W_Dawon_
 export const PROFILE_PATH = '/web/dawon/mbr/prf/upd/040000';      // W_Dawon_MBR_PRF_UPD_040000 회원 정보·사업자 정보 (2026-12-25, D-34)
 export const CHAT_PATH = '/web/dawon/cht/rom/lst/010000';            // W_Dawon_CHT_ROM_LST_010000 대화방 목록 (+ /:roomId 대화방 메인, 2026-12-25)
 export const NEW_CHAT_PATH = '/web/dawon/cht/rom/reg/010100';        // W_Dawon_CHT_ROM_REG_010100 대화방 개설 (모달)
+export const TERMS_PATH = '/web/dawon/hom/trm/lst/040000';           // W_Dawon_HOM_TRM_LST_040000 약관 조회 (?type=&ver=, 2027-01-01, D-61)
 export const SIGNUP_PATH = '/web/dawon/aut/sgn/reg/010000';          // W_Dawon_AUT_SGN_REG_010000 회원 가입 (모달)
 export const LOGIN_PATH = '/web/dawon/aut/lgn/dtl/020000';           // W_Dawon_AUT_LGN_DTL_020000 로그인 (모달)
 export const FIND_ACCOUNT_PATH = '/web/dawon/aut/lgn/upd/020100';    // W_Dawon_AUT_LGN_UPD_020100 이메일 찾기·비밀번호 변경

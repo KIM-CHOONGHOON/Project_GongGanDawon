@@ -85,6 +85,7 @@ export const STAFF_MENU = [
     groups: [
       { label: '플랫폼', items: [A('W_Dawon_HOM_PLT_LST_510000', '홈페이지 플랫폼 노출 관리'), A('W_Dawon_HOM_PLT_DTL_510100', '플랫폼 영상 관리')] },
       { label: '공지', items: [A('W_Dawon_HOM_MYP_DSH_520000', '홈페이지 공지 관리')] },
+      { label: '약관', items: [A('W_Dawon_HOM_TRM_LST_540000', '약관 등록·게시 관리')] },
       { label: '문자', items: [A('W_Dawon_HOM_STF_DSH_530000', '앱 링크 문자 발송 현황')] },
     ],
   },

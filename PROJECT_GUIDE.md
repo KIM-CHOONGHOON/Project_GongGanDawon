@@ -126,6 +126,7 @@ Project_GongGanDawon/
       ├─ common/                 # env.js(환경 변수), storage.js(저장소 밖 이미지·문서 파일 — 사업자등록증 `Member\Biz\{USER_ID}`, 2026-12-25 D-34), db.js, auth.js(requireAuth, requireAdmin, requireCompanyRole, requirePartnerMember, 세션·기기 한도), response.js, idGenerator.js, crypto.js(암호화·검색 해시·Argon2id·마스킹), rateLimit.js(공개 API·검색 요청 한도)
       │  ├─ sms/smsSender.js     # 인증번호 발송 어댑터 (알리고)
       │  ├─ message.js           # 공통 메시지 — TB_MESSAGE_MASTER 읽기 (2027-01-01 D-51)
+      │  ├─ terms.js             # 약관 — 버전 상태 판정, 워드 원본을 화면용 글로 변환 (2027-01-01 D-61)
       │  ├─ code.js              # 공통 코드 이름 — TB_COMM_CODE_* 읽기 (2027-01-01 D-60)
       │  ├─ prj/secretGuard.js   # 비밀값·개인정보 검사 (DB 없는 순수 함수, 2027-01-01 D-52)
       │  ├─ prj/promptBuilder.js # 개발 프롬프트 조립기 (DB 없는 순수 함수, 2027-01-01 D-52)
@@ -248,6 +249,7 @@ Project_GongGanDawon/
 |  |  | `SYM` | 심볼 (`SYS`, 2026-12-25) |  |  |
 |  |  | `PRF` | 회원 정보 (`MBR`, 2026-12-25 D-34) |  |  |
 |  |  | `NTC` | 알림 (`MBR`, 2027-01-01 D-60) |  |  |
+|  |  | `TRM` | 약관 (`HOM`, 2027-01-01 D-61) |  |  |
 |  |  | `COD` / `MSG` | 공통 코드 / 공통 메시지 (`SYS`, 2027-01-01 D-60) |  |  |
 | `PRJ` | 프로젝트 관리 (2027-01-01, 직원 전용, D-50) | `INF` / `AIP` | 기본정보 / AI 프롬프트 (`PRJ`) | `WIZ` / `APR` | 마법사 / 승인 |
 
@@ -390,6 +392,7 @@ Project_GongGanDawon/
 | `HOM_SMS_ENABLED` | 홈페이지 앱 링크 문자 발송 여부 (기본 `false`, 법무 확인 후 `true`) |
 | `TURNSTILE_SECRET_KEY` | 홈페이지 공개 API 봇 확인 (Cloudflare Turnstile, `common/botGuard.js`) |
 | `STORAGE_ROOT` | 저장소 밖 자료 폴더 (`C:\GongGanDaWon_Storage`, §8.6). 서버는 이 폴더 안의 로고·QR 이미지만 읽어 전달 (비밀 값 아님) |
+| `TERMS_DRAFT_VISIBLE` | 약관 초안 보이기 (`true`는 개발 PC 전용, 운영은 반드시 `false`. 비밀 값 아님, D-61) |
 | `SITE_SECRET_ENC_KEY` | 사이트·키 관리 비밀값 암호화 키 (회원 개인정보 키와 분리, 운영은 KMS 보관 + 별도 백업 필수 — 잃으면 복구 불가) |
 
 ## 10. 미결 사항
@@ -409,7 +412,7 @@ Project_GongGanDawon/
 | AI 분석 비용 상한, 거래처 셀프 가입 | 미정 (`docs/Design/09_EXTENSION_ROADMAP.md` §5) |
 | 프로젝트 관리 (2027-01-01) | WEB 4개 화면 개발 완료. 남은 것: 직원 관리자 2명 이상 지정(본인 요청은 본인이 승인 불가), 메시지 관리 화면, 기존 화면 문구를 `TB_MESSAGE_MASTER`로 이전 |
 | 개발 일정 (2027-01-01, D-59) | 공통정보부터 APP까지 9단계 — `docs/Design/16_DEV_SCHEDULE.md` |
-| 약관 게시 (2027-01-01, D-56) | 초안 4종 저장 완료. 법무 확인, 시행일, 회원 탈퇴 처리, 기록 삭제 배치가 남음 — `docs/Design/15_COMMON_POLICY.md` §2 |
+| 약관 게시 (2027-01-01, D-56·D-61) | 조회 화면과 가입 연결 완료, 4종은 초안. 게시 전에는 운영 서버에서 회원가입이 열리지 않음. 법무 확인, 시행일, 본문의 "초안" 표시 정리, 기존 회원 다시 동의 여부, 회원 탈퇴 처리, 기록 삭제 배치가 남음 — `docs/Design/15_COMMON_POLICY.md` §2 |
 | 배송 이관 (2027-01-01, D-53) | 새 프로젝트가 정해지면 git 태그 `delivery-split-base`의 코드와 `TB_DLV_*` 데이터를 넘기고, 그 뒤 이 DB의 테이블 삭제 여부를 결정(별도 승인) |
 | 회원·친구 후속 수정 F-07~F-13 | 2026-12-20 거래별 MD 반영 완료(기존 44개 수정 + 신규 3개, Query 합계 779개). F-14 소속 수락 조건 보완도 반영 완료(18개). 남은 것: F-01~F-06 (`09_EXTENSION_ROADMAP.md` §4) |
 | 문자 발송·운영 DB 이관 | 문자 발송 업체 알리고 확정(발신번호·서버 IP 등록, 처리 위탁 고지 남음). 회원번호·암호화 컬럼 이관 스크립트 (별도 승인) |

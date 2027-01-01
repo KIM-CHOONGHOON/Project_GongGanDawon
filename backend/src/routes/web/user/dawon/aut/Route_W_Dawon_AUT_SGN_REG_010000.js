@@ -2,9 +2,11 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_AUT_SGN_REG_010000 (회원 가입).md §3
 // 공개(로그인 전) API: requireAuth·requirePgmAuth 를 적용하지 않습니다. 요청 한도는 Service 에서 TB_AUTH_SMS 건수로 확인.
 // 휴대전화·인증번호는 요청 본문으로만 받고 로그에 남기지 않습니다.
-// 2026-12-23 작성: 3.1 POST /sms, 3.2 POST /sms/verify, 3.3 POST /check, 3.4 GET /invite, 3.5 POST /.
+// 문구는 TB_MESSAGE_MASTER 에서 읽습니다(common/message.js, 2027-01-01 D-61).
+// 2026-12-23 작성: 3.1 POST /sms, 3.2 POST /sms/verify, 3.3 POST /check, 3.4 GET /invite, 3.5 POST /. 2027-01-01: 3.6 GET /terms, 3.7 GET /terms/view.
 import { Router } from 'express';
-import { AppError, CODE, ok } from '../../../../../common/response.js';
+import { CODE, ok } from '../../../../../common/response.js';
+import { badInput, msgError } from '../../../../../common/message.js';
 import { rateLimit } from '../../../../../common/rateLimit.js';
 import { setRefreshCookie } from '../../../../../common/auth.js';
 import * as service from '../../../../../services/web/user/dawon/aut/Service_W_Dawon_AUT_SGN_REG_010000.js';
@@ -23,10 +25,10 @@ function readBody(req) {
 /** 3.1 POST /sms — 인증번호 발송 */
 router.post('/sms', async (req, res) => {
   const body = readBody(req);
-  if (body.purposeCd !== 'JOIN') throw new AppError(CODE.BAD_REQUEST, '인증 용도가 올바르지 않습니다.');
+  if (body.purposeCd !== 'JOIN') throw await badInput('COM_E_0003', '인증 용도');
   const mobileNo = typeof body.mobileNo === 'string' ? body.mobileNo.replace(/[\s-]/g, '') : '';
   if (!MOBILE_RE.test(mobileNo)) {
-    throw new AppError(CODE.BAD_REQUEST, '휴대전화 번호를 확인해 주세요.');
+    throw await badInput('AUT_E_0001');
   }
 
   const data = await service.sendJoinSms({ mobileNo, ip: req.ip });
@@ -39,8 +41,8 @@ router.post('/sms/verify', async (req, res) => {
   const body = readBody(req);
   const smsAuthId = typeof body.smsAuthId === 'string' ? body.smsAuthId : '';
   const code = typeof body.code === 'string' ? body.code : '';
-  if (!SMS_AUTH_ID_RE.test(smsAuthId)) throw new AppError(CODE.BAD_REQUEST, '인증번호를 다시 받아 주세요.');
-  if (!CODE_RE.test(code)) throw new AppError(CODE.BAD_REQUEST, '인증번호 6자리를 입력해 주세요.');
+  if (!SMS_AUTH_ID_RE.test(smsAuthId)) throw await badInput('AUT_E_0002');
+  if (!CODE_RE.test(code)) throw await badInput('AUT_E_0003');
 
   const data = await service.verifyJoinSms({ smsAuthId, code });
   res.set('Cache-Control', 'no-store');
@@ -56,10 +58,10 @@ const DEVICE_UUID_RE = /^[A-Za-z0-9-]{8,64}$/;
 const AGREE_TYPES = ['TERMS', 'PRIVACY', 'AGE14', 'MARKETING'];
 const REQUIRED_AGREES = ['TERMS', 'PRIVACY', 'AGE14'];
 
-function readEmail(value) {
+async function readEmail(value) {
   const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
   if (!email || email.length > 100 || !EMAIL_RE.test(email)) {
-    throw new AppError(CODE.BAD_REQUEST, '이메일 형식을 확인해 주세요.');
+    throw await badInput('AUT_E_0004');
   }
   return email;
 }
@@ -73,7 +75,7 @@ router.post(
   '/check',
   rateLimit({ name: 'SGN_EMAIL_CHECK', limit: 20, windowMs: 60 * 1000 }),
   async (req, res) => {
-    const email = readEmail(readBody(req).email);
+    const email = await readEmail(readBody(req).email);
     const data = await service.checkEmail({ email });
     res.set('Cache-Control', 'no-store');
     return ok(res, data);
@@ -86,7 +88,7 @@ router.get(
   rateLimit({ name: 'SGN_INVITE', limit: 20, windowMs: 60 * 1000 }),
   async (req, res) => {
     const inviteCd = typeof req.query.inviteCd === 'string' ? req.query.inviteCd.trim().toUpperCase() : '';
-    if (!INVITE_CD_RE.test(inviteCd)) throw new AppError(CODE.BAD_REQUEST, '초대 코드 형식이 올바르지 않습니다.');
+    if (!INVITE_CD_RE.test(inviteCd)) throw await badInput('AUT_E_0005');
     const data = await service.getInvite({ inviteCd });
     res.set('Cache-Control', 'no-store');
     return ok(res, data);
@@ -101,29 +103,30 @@ router.post(
     const body = readBody(req);
     const verifyToken = typeof body.verifyToken === 'string' ? body.verifyToken : '';
     if (!verifyToken || verifyToken.length > 100) {
-      throw new AppError(CODE.UNAUTHORIZED, '휴대전화 인증을 먼저 해 주세요.', { detailCd: 'VERIFY_TOKEN_INVALID' });
+      throw await msgError(CODE.UNAUTHORIZED, 'AUT_E_0006');
     }
-    const email = readEmail(body.email);
+    const email = await readEmail(body.email);
     const mobileNo = typeof body.mobileNo === 'string' ? body.mobileNo.replace(/[\s-]/g, '') : '';
-    if (!MOBILE_RE.test(mobileNo)) throw new AppError(CODE.BAD_REQUEST, '휴대전화 번호를 확인해 주세요.');
+    if (!MOBILE_RE.test(mobileNo)) throw await badInput('AUT_E_0001');
     const password = typeof body.password === 'string' ? body.password : '';
     if (!service.isValidPassword(password, email, mobileNo)) {
-      throw new AppError(CODE.BAD_REQUEST, '비밀번호는 8~64자, 영문과 숫자를 함께 쓰고 이메일·휴대전화 번호와 달라야 합니다.');
+      throw await badInput('AUT_E_0007');
     }
     const userNm = typeof body.userNm === 'string' ? body.userNm.trim() : '';
-    if (!userNm || userNm.length > 50) throw new AppError(CODE.BAD_REQUEST, '이름을 50자 이내로 입력해 주세요.');
+    if (!userNm) throw await badInput('COM_E_0001', '이름');
+    if (userNm.length > 50) throw await badInput('COM_E_0002', '이름', 50);
 
     const agrees = Array.isArray(body.agrees)
       ? body.agrees
           .filter((a) => a && AGREE_TYPES.includes(a.agreeTypeCd))
           .map((a) => ({
             agreeTypeCd: a.agreeTypeCd,
-            agreeVer: shortText(a.agreeVer, 20) || '1.0',
+            agreeVer: shortText(a.agreeVer, 20),
             agreeYn: a.agreeYn === 'Y' ? 'Y' : 'N',
           }))
       : [];
     const missing = REQUIRED_AGREES.filter((cd) => !agrees.some((a) => a.agreeTypeCd === cd && a.agreeYn === 'Y'));
-    if (missing.length) throw new AppError(CODE.BAD_REQUEST, '필수 약관에 모두 동의해 주세요.');
+    if (missing.length) throw await badInput('AUT_E_0008');
 
     const inviteCd = typeof body.inviteCd === 'string' && INVITE_CD_RE.test(body.inviteCd.trim().toUpperCase())
       ? body.inviteCd.trim().toUpperCase()
@@ -133,7 +136,7 @@ router.post(
     // WEB 은 기기 유형을 서버가 PC 로 고정합니다
     const d = body.device && typeof body.device === 'object' ? body.device : {};
     const deviceUuid = typeof d.deviceUuid === 'string' && DEVICE_UUID_RE.test(d.deviceUuid) ? d.deviceUuid : null;
-    if (!deviceUuid) throw new AppError(CODE.BAD_REQUEST, '기기 정보가 올바르지 않습니다.');
+    if (!deviceUuid) throw await badInput('COM_E_0003', '기기 정보');
     const device = {
       deviceTypeCd: 'PC',
       deviceUuid,
@@ -160,3 +163,18 @@ router.post(
     return ok(res, { accessToken: result.accessToken, user: result.user, friendYn: result.friendYn });
   },
 );
+
+const termsLimit = rateLimit({ name: 'SGN_TERMS', limit: 60, windowMs: 60 * 1000 });
+
+/** 3.6 GET /terms — 지금 동의받는 약관 버전, 가입 가능 여부 */
+router.get('/terms', termsLimit, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return ok(res, await service.getTerms());
+});
+
+/** 3.7 GET /terms/view?agreeTypeCd= — 약관 본문 */
+router.get('/terms/view', termsLimit, async (req, res) => {
+  if (!['TERMS', 'PRIVACY', 'MARKETING'].includes(req.query.agreeTypeCd)) throw await badInput('COM_E_0003', '약관 종류');
+  res.set('Cache-Control', 'no-store');
+  return ok(res, await service.getTermsView({ agreeTypeCd: req.query.agreeTypeCd }));
+});

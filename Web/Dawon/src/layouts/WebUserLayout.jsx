@@ -5,7 +5,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import BrandLogo from '../components/common/BrandLogo.jsx';
 import NoticeBell from '../components/common/NoticeBell.jsx';
 import { signOut, useAuth } from '../router/useAuth.js';
-import { CHAT_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH } from '../router/paths.js';
+import { CHAT_PATH, HOME_PATH, INVITE_INBOX_PATH, LOGIN_PATH, MEMBER_HOME_PATH, PROFILE_PATH, SIGNUP_PATH, STAFF_HOME_PATH, TERMS_PATH } from '../router/paths.js';
 import styles from './WebUserLayout.module.css';
 
 // 홈페이지 메뉴 — 공간다원 홈 화면의 구역으로 이동합니다(구역 id는 홈 화면이 정함).
@@ -93,12 +93,11 @@ export default function WebUserLayout({ children }) {
               <p className={styles.footerName}>{COMPANY.name}</p>
               <p className={styles.footerText}>{COMPANY.intro}</p>
             </div>
-            {/* 페이지가 생기면 링크로 연결합니다 */}
-            <p className={styles.footerPolicy}>
-              <span>개인정보처리방침</span>
-              <span aria-hidden="true"> · </span>
-              <span>이용약관</span>
-            </p>
+            {/* 약관 조회 (2027-01-01, D-61) — 개인정보처리방침은 다른 글자와 구분되게 굵게 */}
+            <div className={styles.footerPolicy}>
+              <Link to={`${TERMS_PATH}?type=PRIVACY_POLICY`} className={styles.privacyLink}>개인정보처리방침</Link>
+              <Link to={TERMS_PATH} className={styles.termsButton}>약관 조회</Link>
+            </div>
           </div>
           <address className={styles.footerInfo}>
             <p className={styles.footerLine}>

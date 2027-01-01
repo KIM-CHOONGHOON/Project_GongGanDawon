@@ -1,0 +1,16 @@
+/* 약관 본문 — 색·글꼴은 tokens.css 변수만 */
+.draft { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border-radius: 8px; background: var(--color-warn-10); font: var(--font-caption); color: var(--color-text); }
+.doc { font: var(--font-body); color: var(--color-text); overflow-wrap: anywhere; }
+.doc h2 { margin: 0 0 var(--space-1); font: var(--font-h1); }
+.doc h3 { margin: var(--space-6) 0 var(--space-2); font: var(--font-h2); }
+.doc h4 { margin: var(--space-4) 0 var(--space-1); font: var(--font-body-strong); }
+.doc p { margin: 0 0 var(--space-2); }
+.doc ol, .doc ul { margin: 0 0 var(--space-2); padding-left: 24px; }
+.doc ol { list-style: decimal; }
+.doc ol ol { list-style: lower-alpha; }
+.doc ul { list-style: disc; }
+.doc li { margin-bottom: var(--space-1); }
+.doc table { width: 100%; margin: var(--space-2) 0 var(--space-4); border-collapse: collapse; }
+.doc th, .doc td { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.doc th { background: var(--color-bg); font-weight: 600; }
+.doc th p, .doc td p { margin: 0; }

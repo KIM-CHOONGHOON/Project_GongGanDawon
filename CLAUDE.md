@@ -55,7 +55,7 @@
 | 스택 | **React Web·React App**(FE, 앱 2개 `Web/Dawon`·`App/Dawon`) / **Node.js 서버 1개**(Express: Router → Service → Query, REST API + Socket.IO) / MySQL·MariaDB(InnoDB, utf8mb4) / Cloudflare R2 |
 | 폴더 | 화면 `Web/Dawon`·`App/Dawon`(FE만), 서버 `backend/`(`routes·services·queries/{app\|web/user\|web/admin}/dawon/{대}/`), 거래별 MD `docs/{App\|Web}/Dawon/`. URL `/api/{app\|web\|web/admin}/dawon/{대}/{중}/{소}/{일련번호}`. 저장소 밖 자료 `C:\GongGanDaWon_Storage` (`PROJECT_GUIDE.md` §8.6) |
 | 중심 방향 (2027-01-01, D-50~D-54) | 공간다원 플랫폼의 중심은 **프로젝트 관리**(대분류 `PRJ`, 직원 전용): 플랫폼 등록 → AI 프롬프트 마법사 → 승인. 공간톡·홈페이지는 유지, 배송은 분리(D-53). 화면 `W_Dawon_PRJ_INF_LST_010000`·`INF_REG_010150`·`AIP_WIZ_010100`·`AIP_APR_510100`. 승인본은 변경 금지(새 버전), 요청 본인 승인 불가, 프롬프트·입력의 비밀값은 `common/prj/secretGuard.js`로 차단. 새 BE 문구는 `common/message.js`(`TB_MESSAGE_MASTER`), 새 기능은 `backend/test`에 시험 작성. 설계 `docs/Design/14`, 요청서 원문 `docs/PROMPT_TEMPLATES.md` §4.5 |
-| DB | 54종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제, `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2026-12-27 추가), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
+| DB | 55종 테이블(`TB_TASK_FILE`은 2026-12-20 삭제, `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2026-12-27 추가), 제로패딩 문자열 PK(**회원번호 `USER_ID`만 숫자 15자리 `000000000000001`~**), 감사 컬럼 `REG_USER_ID`·`REG_DT`·`MOD_USER_ID`·`MOD_DT` 필수. 권한 `TB_USER.USER_ROLE_CD`, 영역 `TB_PGM_MGMT.PGM_AREA_CD` |
 | 관리자 원칙 | 메시지 본문 비노출, 개인정보 마스킹, 변경 사유 필수, 관리자 화면은 소켓 대신 폴링 |
 | 배송 분리 (2027-01-01, D-53) | 배송(`DLV`) 기능은 **다른 프로젝트에서 개발**. 이 저장소의 배송 화면·서버·대화방 배송·공통 기능은 모두 삭제했고, 마지막 코드는 git 태그 `delivery-split-base`. `TB_DLV_*` 16종과 데이터는 남기되 코드에서 쓰지 않음. `DLV` ID 36개는 다시 쓰지 않음 |
 | 파일 (D-55) | **PC 저장소로 시작, 나중에 R2**: `C:\GongGanDaWon_Storage\gonggandawon\{대분류}\{중분류}`(영문), 같은 상대 경로를 R2 키로 사용, 저장은 `common/storage.js`만. 대화·업무 파일 `TB_COMM_FILE`(15일 보관). `TB_TASK_FILE`은 삭제됨(2026-12-20) — 사용 금지 |
@@ -63,6 +63,7 @@
 | 사업자 회원 (D-34) | 회원상세구분 `TB_USER.USER_BIZ_TYPE_CD`(없음/판매점/구매점/배송사) + 사업자 정보(없음 외 필수, 화면 `*_MBR_PRF_UPD_040000`), 공간다원 직원 확인(`*_MBR_PRF_UPD_540000`). 사업자등록증 AI 추출은 `common/ai/bizDocParser.js`(동의 시만) |
 | 공통 운영 기준 (D-55~D-58) | 파일 저장소·약관·키·운영 서버 기준은 `docs/Design/15_COMMON_POLICY.md`. 키와 비밀번호는 `.env`에만(git 제외, 값은 문서·대화에 적지 않음). 약관 원본 `Provision\{종류}`, 푸터 "약관 조회". 운영 도메인 `gonggandawon.kr` |
 | 공통 코드·메시지·알림 (D-60) | 코드 이름 `W_Dawon_SYS_COD_MNG_540000`, 문구 `W_Dawon_SYS_MSG_MNG_550000`, 알림함 `W_Dawon_MBR_NTC_LST_050000`(최근 90일, 종 모양 알림). 새 화면은 코드 이름을 `common/code.js`, 문구를 `common/message.js`로 읽음. 알림을 저장한 BE는 커밋 뒤 `emitNotices()`, 권한·구분을 바꾼 BE는 `emitPgmChanged()` |
+| 약관 (D-61) | 조회 `W_Dawon_HOM_TRM_LST_040000`(공개), 버전 `TB_TERMS`, 판정·변환은 `common/terms.js`만. 초안은 `TERMS_DRAFT_VISIBLE=true`(개발 PC)에서만 보이고, **필수 약관을 게시하기 전에는 운영에서 가입 불가**. 게시한 버전과 원본 파일은 바꾸지 않고 새 버전을 추가 |
 | 개발 순서 (D-59) | 공통정보 → 회원가입 → 로그인 → 일정등록 → 친구·그룹 → 홈페이지 → 관리자 → 통합 시험 → APP. 일정과 진행 상태 `docs/Design/16_DEV_SCHEDULE.md` (단계를 마치면 갱신) |
 | 회원 구분·권한 | `TB_USER.USER_TYPE_CD`(GENERAL 일반 / STAFF 공간다원 직원 / PLATFORM_PARTNER 플랫폼 거래처). 화면 권한 `TB_PGM_AUTH` + `TB_USER_PGM_AUTH`, 모든 Route `requirePgmAuth`(DENY 우선, 없으면 차단). 관리자 화면 = `ADMIN` + `STAFF`. 설계 `docs/Design/13` |
 | 사이트·키 | `TB_SITE`·`TB_SITE_KEY`(암호문만, `SITE_SECRET_ENC_KEY`)·`TB_SITE_KEY_LOG`. 원문 보기는 사유 + 비밀번호 재확인 + 이력. 서버 실행용 비밀값은 저장 금지(`.env`) |

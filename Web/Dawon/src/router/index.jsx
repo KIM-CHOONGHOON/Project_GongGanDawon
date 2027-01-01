@@ -11,6 +11,7 @@ import StaffGuard from './StaffGuard.jsx';
 import { findMenuByPath } from '../layouts/staffMenu.js';
 import EmptyState from '../components/common/EmptyState.jsx';
 import W_Dawon_HOM_PLT_LST_010000 from '../pages/user/hom/W_Dawon_HOM_PLT_LST_010000.jsx';
+import W_Dawon_HOM_TRM_LST_040000 from '../pages/user/hom/W_Dawon_HOM_TRM_LST_040000.jsx';
 import W_Dawon_AUT_SGN_REG_010000 from '../pages/user/aut/W_Dawon_AUT_SGN_REG_010000.jsx';
 import W_Dawon_AUT_LGN_DTL_020000 from '../pages/user/aut/W_Dawon_AUT_LGN_DTL_020000.jsx';
 import W_Dawon_HOM_STF_DSH_030000 from '../pages/user/hom/W_Dawon_HOM_STF_DSH_030000.jsx';
@@ -48,6 +49,7 @@ import {
   INVITE_INBOX_PATH,
   PROFILE_PATH,
   NOTICE_PATH,
+  TERMS_PATH,
   CHAT_PATH,
   NEW_CHAT_PATH,
 } from './paths.js';
@@ -92,6 +94,8 @@ export const router = createBrowserRouter([
       // gonggandawon.kr/ 첫 화면 = 공간다원 홈 (PROJECT_GUIDE.md §8.5)
       { path: '/', element: <W_Dawon_HOM_PLT_LST_010000 /> },
       { path: HOME_PATH, element: <W_Dawon_HOM_PLT_LST_010000 /> },
+      // 약관 조회 — 로그인 없이 (2027-01-01, D-61)
+      { path: TERMS_PATH, element: <W_Dawon_HOM_TRM_LST_040000 /> },
       // 회원 가입은 모달 화면 — 공간다원 홈을 배경으로 띄웁니다(닫으면 이전 화면, 주소로 바로 들어왔으면 홈)
       {
         path: SIGNUP_PATH,

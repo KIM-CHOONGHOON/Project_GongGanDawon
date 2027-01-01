@@ -25,6 +25,16 @@ export function fetchInvite({ inviteCd, signal }) {
   return http.get(`${BASE}/invite`, { query: { inviteCd }, signal });
 }
 
+/** 3.6 지금 동의받는 약관 버전 — { joinOpenYn, terms[{ agreeTypeCd, agreeVer, draftYn }] } */
+export function fetchTerms({ signal } = {}) {
+  return http.get(`${BASE}/terms`, { signal });
+}
+
+/** 3.7 약관 본문 — { agreeVer, draftYn, effectDt, html } */
+export function fetchTermsView({ agreeTypeCd, signal }) {
+  return http.get(`${BASE}/terms/view`, { query: { agreeTypeCd }, signal });
+}
+
 /** 3.5 가입 — { accessToken, user{ userNm, friendCd }, friendYn } (WEB은 Refresh 토큰을 HttpOnly 쿠키로 받음). 요청에 mobileNo 포함(2026-12-23) */
 export function join(payload) {
   return http.post(BASE, payload);

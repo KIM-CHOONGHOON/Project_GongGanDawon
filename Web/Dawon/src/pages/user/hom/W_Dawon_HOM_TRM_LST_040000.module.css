@@ -1,0 +1,20 @@
+/* W_Dawon_HOM_TRM_LST_040000 약관 조회 — 색은 tokens.css 변수만 */
+.page { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.title { margin: 0; font: var(--font-h1); color: var(--color-text); }
+.cols { display: flex; align-items: flex-start; gap: var(--space-4); }
+.types { flex: 0 0 240px; position: sticky; top: calc(var(--header-height) + var(--space-4)); display: flex; flex-direction: column; gap: var(--space-1); }
+.type {
+  min-height: var(--touch-min); padding: var(--space-2) var(--space-3); border: 0; border-left: 4px solid transparent; border-radius: 0 8px 8px 0;
+  background: transparent; text-align: left; cursor: pointer; font: var(--font-body); color: var(--color-text);
+}
+.type:hover { background: var(--color-card); }
+.type:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.on, .on:hover { background: var(--color-card); border-left-color: var(--color-primary); font-weight: 600; }
+.card { flex: 1; min-width: 0; padding: var(--space-6); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-4); }
+.select {
+  height: var(--touch-min); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-button);
+  background: var(--color-card); font: var(--font-body); color: var(--color-text);
+}
+.select:focus { outline: none; border-color: var(--color-primary); }
+.error { margin: 0; font: var(--font-caption); color: var(--color-alert); }

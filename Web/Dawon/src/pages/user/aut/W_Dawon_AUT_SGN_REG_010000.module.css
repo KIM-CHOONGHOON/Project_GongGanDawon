@@ -31,7 +31,8 @@
   min-height: var(--touch-min); padding: 0 var(--space-2); border: 0; background: transparent;
   font: var(--font-caption); color: var(--color-primary);
 }
-.viewLink:disabled { color: var(--color-text-40); cursor: not-allowed; }
+.viewLink { cursor: pointer; }
+.viewLink:hover { text-decoration: underline; }
 
 /* 입력 */
 .field { display: flex; flex-direction: column; gap: var(--space-1); }

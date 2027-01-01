@@ -1510,6 +1510,27 @@ CREATE TABLE IF NOT EXISTS TB_PRJ_APPR (
     CONSTRAINT FK_PRJ_APPR_01 FOREIGN KEY (PROMPT_ID) REFERENCES TB_PRJ_PROMPT (PROMPT_ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='프로젝트 프롬프트 승인 이력 (2027-01-01)';
 
+-- ---------------------------------------------------------------------
+-- 56. TB_TERMS : 약관 버전 (원본은 워드 파일, 지난 버전도 남김)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TB_TERMS (
+    TERMS_ID         CHAR(10)      NOT NULL COMMENT '약관ID (TR + 8자리)',
+    TERMS_TYPE_CD    VARCHAR(30)   NOT NULL COMMENT '약관 종류 (TERMS_TYPE: TERMS/PRIVACY_POLICY/PRIVACY/MARKETING)',
+    TERMS_VER        VARCHAR(20)   NOT NULL COMMENT '버전 (예: 1.0, 동의 이력 AGREE_VER 와 같은 값)',
+    TERMS_STS_CD     VARCHAR(30)   NOT NULL DEFAULT 'DRAFT' COMMENT '상태 (TERMS_STS: DRAFT 초안 / PUBLISHED 게시)',
+    EFFECT_DT        DATE          NULL     COMMENT '시행일 (게시하면 필수)',
+    SAVE_PATH        VARCHAR(200)  NOT NULL COMMENT '저장 폴더 (STORAGE_ROOT/gonggandawon 아래 상대 경로, / 구분)',
+    SAVE_FILE_NM     VARCHAR(200)  NOT NULL COMMENT '원본 파일명 (docx)',
+    FILE_HASH        CHAR(64)      NULL     COMMENT '게시할 때 원본 파일의 SHA-256 (게시 뒤 파일이 바뀌면 보여 주지 않음)',
+    REG_USER_ID      VARCHAR(20)   NOT NULL COMMENT '등록자ID',
+    REG_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+    MOD_USER_ID      VARCHAR(20)   NOT NULL COMMENT '수정자ID',
+    MOD_DT           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    PRIMARY KEY (TERMS_ID),
+    UNIQUE KEY UK_TERMS_01 (TERMS_TYPE_CD, TERMS_VER),
+    CONSTRAINT CK_TERMS_01 CHECK (TERMS_STS_CD = 'DRAFT' OR (EFFECT_DT IS NOT NULL AND FILE_HASH IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='약관 (2027-01-01)';
+
 -- =====================================================================
 -- 초기 데이터 (공통 코드)
 -- =====================================================================
@@ -1938,6 +1959,46 @@ INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, 
 -- 화면에서 항목을 더할 수 있는 그룹 — 서버 규칙이 값을 직접 비교하지 않는 목록만
 UPDATE TB_COMM_CODE_GRP SET EXT_YN = 'Y' WHERE GRP_CD IN ('STS_REASON', 'REPORT_REASON', 'SITE_TYPE', 'PRJ_LRG', 'STACK_WEB', 'STACK_APP', 'STACK_BACK', 'STACK_DB');
 
+-- [2027-01-01 약관 조회·회원가입 연결 (D-61)]
+INSERT INTO TB_COMM_CODE_GRP (CODE_GRP_ID, GRP_CD, GRP_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('CG000076', 'TERMS_TYPE', '약관 종류', 'SYSTEM', 'SYSTEM'),
+('CG000077', 'TERMS_STS', '약관 상태', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_COMM_CODE_DTL (CODE_DTL_ID, CODE_GRP_ID, DTL_CD, DTL_NM, SORT_ORD, ATTR1, REG_USER_ID, MOD_USER_ID) VALUES
+('CD00000263', 'CG000076', 'TERMS', '서비스 이용약관', 1, 'TERMS', 'SYSTEM', 'SYSTEM'),
+('CD00000264', 'CG000076', 'PRIVACY_POLICY', '개인정보처리방침', 2, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000265', 'CG000076', 'PRIVACY', '개인정보 수집·이용 동의서', 3, 'PRIVACY', 'SYSTEM', 'SYSTEM'),
+('CD00000266', 'CG000076', 'MARKETING', '마케팅 정보 수신 동의서', 4, 'MARKETING', 'SYSTEM', 'SYSTEM'),
+('CD00000267', 'CG000077', 'DRAFT', '초안', 1, NULL, 'SYSTEM', 'SYSTEM'),
+('CD00000268', 'CG000077', 'PUBLISHED', '게시', 2, NULL, 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_TERMS (TERMS_ID, TERMS_TYPE_CD, TERMS_VER, TERMS_STS_CD, SAVE_PATH, SAVE_FILE_NM, REG_USER_ID, MOD_USER_ID) VALUES
+('TR00000001', 'TERMS', '1.0', 'DRAFT', 'Provision/Terms', '공간다원_이용약관_v1.0.docx', 'SYSTEM', 'SYSTEM'),
+('TR00000002', 'PRIVACY_POLICY', '1.0', 'DRAFT', 'Provision/PrivacyPolicy', '공간다원_개인정보처리방침_v1.0.docx', 'SYSTEM', 'SYSTEM'),
+('TR00000003', 'PRIVACY', '1.0', 'DRAFT', 'Provision/PrivacyConsent', '공간다원_개인정보_수집이용_동의서_v1.0.docx', 'SYSTEM', 'SYSTEM'),
+('TR00000004', 'MARKETING', '1.0', 'DRAFT', 'Provision/MarketingConsent', '공간다원_마케팅_정보_수신_동의서_v1.0.docx', 'SYSTEM', 'SYSTEM');
+INSERT INTO TB_MESSAGE_MASTER (MSG_CD, MSG_LVL_CD, LRG_CD, MSG_CN, REG_USER_ID, MOD_USER_ID) VALUES
+('COM_E_0008', 'ERROR', 'COM', '잠시 후 다시 시도해 주세요.', 'SYSTEM', 'SYSTEM'),
+('HOM_E_0001', 'ERROR', 'HOM', '약관을 찾을 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0001', 'ERROR', 'AUT', '휴대전화 번호를 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0002', 'ERROR', 'AUT', '인증번호를 다시 받아 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0003', 'ERROR', 'AUT', '인증번호 6자리를 입력해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0004', 'ERROR', 'AUT', '이메일 형식을 확인해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0005', 'ERROR', 'AUT', '초대 코드 형식이 올바르지 않습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0006', 'ERROR', 'AUT', '휴대전화 인증을 먼저 해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0007', 'ERROR', 'AUT', '비밀번호는 8~64자, 영문과 숫자를 함께 쓰고 이메일·휴대전화 번호와 달라야 합니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0008', 'ERROR', 'AUT', '필수 약관에 모두 동의해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0009', 'ERROR', 'AUT', '{0}초 후에 다시 받을 수 있습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0010', 'ERROR', 'AUT', '오늘 받을 수 있는 인증번호 횟수를 넘었습니다. 내일 다시 시도해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0011', 'ERROR', 'AUT', '인증번호를 보내지 못했습니다. 잠시 후 다시 시도해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0012', 'ERROR', 'AUT', '인증번호가 만료되었거나 사용할 수 없습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0013', 'ERROR', 'AUT', '입력 횟수를 넘었습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0014', 'ERROR', 'AUT', '인증번호가 맞지 않습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0015', 'ERROR', 'AUT', '초대 코드가 없거나 만료되었습니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0016', 'ERROR', 'AUT', '휴대전화 인증이 만료되었습니다. 인증을 다시 해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0017', 'ERROR', 'AUT', '이미 가입된 이메일입니다.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0018', 'ERROR', 'AUT', '이미 가입된 이메일이거나 처리 중인 요청입니다. 다시 시도해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0019', 'ERROR', 'AUT', '약관이 바뀌었습니다. 다시 읽고 동의해 주세요.', 'SYSTEM', 'SYSTEM'),
+('AUT_E_0020', 'ERROR', 'AUT', '약관을 준비하고 있어 지금은 가입할 수 없습니다.', 'SYSTEM', 'SYSTEM');
+
 -- 공간톡 심볼 초기 8종 (2026-12-25 이봐요들·모여봐·출발·싫어싫어 추가) (원본: C:\GongGanDaWon_Storage\gonggandawon\Article\Logo → 심볼별 폴더로 복사·가공)
 INSERT INTO TB_SYMBOL (SYMBOL_ID, SYMBOL_CD, SYMBOL_NM, SYMBOL_TXT, MEANING_CN, USE_SITU_CN, ALT_TXT, TONE_CD, SAVE_PATH, ORG_FILE_NM, FILE_EXT, SAVE_FILE_NM, WEB_FILE_NM, SORT_ORD, REG_USER_ID, MOD_USER_ID) VALUES
 ('SY00000001', 'DEFAULT', '대표 심볼', '言', '공간톡', '앱 아이콘·파비콘 후보, 로딩, 완료·축하, 토스트·확인 카드 미니 이미지', '공간톡 심볼', 'NORMAL', 'C:\\GongGanDaWon_Storage\\gonggandawon\\Article\\Symbol\\SY00000001', '공간톡_심볼', 'webp', 'SY00000001_ORG.webp', 'SY00000001_WEB.png', 1, 'SYSTEM', 'SYSTEM'),
@@ -2299,6 +2360,15 @@ INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, L
 ('W_Dawon_SYS_COD_MNG_540000', 'BE', '공통 코드 관리', 'WEB', 'ADMIN', 'SYS', 'COD', 'MNG', '540000', NULL, '/api/web/admin/dawon/sys/cod/mng/540000', 'docs/Web/Dawon/W_Dawon_SYS_COD_MNG_540000 (공통 코드 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_SYS_MSG_MNG_550000', 'FE', '공통 메시지 관리', 'WEB', 'ADMIN', 'SYS', 'MSG', 'MNG', '550000', NULL, '/web/admin/dawon/sys/msg/mng/550000', 'docs/Web/Dawon/W_Dawon_SYS_MSG_MNG_550000 (공통 메시지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
 ('W_Dawon_SYS_MSG_MNG_550000', 'BE', '공통 메시지 관리', 'WEB', 'ADMIN', 'SYS', 'MSG', 'MNG', '550000', NULL, '/api/web/admin/dawon/sys/msg/mng/550000', 'docs/Web/Dawon/W_Dawon_SYS_MSG_MNG_550000 (공통 메시지 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
+
+-- 약관 조회 (2027-01-01, D-61)
+INSERT INTO TB_PGM_MGMT (PGM_ID, PGM_TYPE_CD, PGM_NM, CHANNEL_CD, PGM_AREA_CD, LRG_CD, MID_CD, SML_CD, PGM_SEQ, PARENT_PGM_ID, URL_PATH, DOC_PATH, PGM_STS_CD, REG_USER_ID, MOD_USER_ID) VALUES
+('A_Dawon_HOM_TRM_LST_040000', 'FE', '약관 조회', 'APP', 'USER', 'HOM', 'TRM', 'LST', '040000', NULL, '/app/dawon/hom/trm/lst/040000', 'docs/App/Dawon/A_Dawon_HOM_TRM_LST_040000 (약관 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('A_Dawon_HOM_TRM_LST_040000', 'BE', '약관 조회', 'APP', 'USER', 'HOM', 'TRM', 'LST', '040000', NULL, '/api/app/dawon/hom/trm/lst/040000', 'docs/App/Dawon/A_Dawon_HOM_TRM_LST_040000 (약관 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_HOM_TRM_LST_040000', 'FE', '약관 조회', 'WEB', 'USER', 'HOM', 'TRM', 'LST', '040000', NULL, '/web/dawon/hom/trm/lst/040000', 'docs/Web/Dawon/W_Dawon_HOM_TRM_LST_040000 (약관 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_HOM_TRM_LST_040000', 'BE', '약관 조회', 'WEB', 'USER', 'HOM', 'TRM', 'LST', '040000', NULL, '/api/web/dawon/hom/trm/lst/040000', 'docs/Web/Dawon/W_Dawon_HOM_TRM_LST_040000 (약관 조회).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_HOM_TRM_LST_540000', 'FE', '약관 등록·게시 관리', 'WEB', 'ADMIN', 'HOM', 'TRM', 'LST', '540000', NULL, '/web/admin/dawon/hom/trm/lst/540000', 'docs/Web/Dawon/W_Dawon_HOM_TRM_LST_540000 (약관 등록·게시 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM'),
+('W_Dawon_HOM_TRM_LST_540000', 'BE', '약관 등록·게시 관리', 'WEB', 'ADMIN', 'HOM', 'TRM', 'LST', '540000', NULL, '/api/web/admin/dawon/hom/trm/lst/540000', 'docs/Web/Dawon/W_Dawon_HOM_TRM_LST_540000 (약관 등록·게시 관리).md', 'ACTIVE', 'SYSTEM', 'SYSTEM');
 
 -- 2026-12-21 제품 구분 (D-26 → D-29): 제품은 공간다원 하나 — 모든 프로그램 SVC_CD = 'DAWON' (DEFAULT)
 

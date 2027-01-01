@@ -2,9 +2,12 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_AUT_SGN_REG_010000 (회원 가입).md §3
 // 자기 Query 파일만 호출합니다. 휴대전화 번호·인증번호 원문은 이 요청 안에서만 쓰고 저장·로그에 남기지 않습니다.
 // 2026-12-23 작성: 3.1 인증번호 발송, 3.2 인증번호 확인, 3.3 이메일 중복 확인, 3.4 초대 코드 확인, 3.5 가입.
+// 2027-01-01(D-61): 3.6 약관 버전, 3.7 약관 본문. 동의 버전은 화면 값을 믿지 않고 지금 시행 중인 버전과 비교합니다.
 // 소켓: 번호 해제·초대 가입 알림 notice:new 는 커밋 뒤 발신(2027-01-01, D-60). friend:accepted 는 친구 기능 때 추가합니다.
 import { query, withTransaction } from '../../../../../common/db.js';
-import { AppError, CODE } from '../../../../../common/response.js';
+import { CODE } from '../../../../../common/response.js';
+import { badInput, msgError } from '../../../../../common/message.js';
+import { currentOf, readTermsHtml } from '../../../../../common/terms.js';
 import { nextId } from '../../../../../common/idGenerator.js';
 import { REFRESH_EXPIRE_DAYS, signAccessToken } from '../../../../../common/auth.js';
 import {
@@ -43,6 +46,7 @@ const MAX_TRY = 5;
  * ④ 알리고 발송 ⑤ 실패 시 _000020 무효화. 이미 가입된 번호인지는 응답에 넣지 않습니다.
  */
 export async function sendJoinSms({ mobileNo, ip }) {
+  await assertJoinOpen(await loadTerms()); // 가입을 받지 않을 때는 문자도 보내지 않음
   const to = normalizeMobile(mobileNo);
   const mHash = mobileHash(to);
   const iHash = ipHash(ip);
@@ -54,15 +58,10 @@ export async function sendJoinSms({ mobileNo, ip }) {
 
     const lastSendSec = mobileCnt.lastSendSec === null ? null : Number(mobileCnt.lastSendSec);
     if (lastSendSec !== null && lastSendSec < RESEND_AFTER_SEC) {
-      throw new AppError(CODE.BAD_REQUEST, `${RESEND_AFTER_SEC - lastSendSec}초 후에 다시 받을 수 있습니다.`, {
-        detailCd: 'SMS_RESEND_WAIT',
-        data: { waitSec: RESEND_AFTER_SEC - lastSendSec },
-      });
+      throw await msgError(CODE.BAD_REQUEST, 'AUT_E_0009', [RESEND_AFTER_SEC - lastSendSec], { waitSec: RESEND_AFTER_SEC - lastSendSec });
     }
     if (Number(mobileCnt.dayCnt) >= LIMIT_MOBILE_DAY || Number(ipCnt.dayCnt) >= LIMIT_IP_DAY) {
-      throw new AppError(CODE.BAD_REQUEST, '오늘 받을 수 있는 인증번호 횟수를 넘었습니다. 내일 다시 시도해 주세요.', {
-        detailCd: 'SMS_LIMIT',
-      });
+      throw await badInput('AUT_E_0010');
     }
 
     const id = await nextId(tx, 'TB_AUTH_SMS');
@@ -85,9 +84,7 @@ export async function sendJoinSms({ mobileNo, ip }) {
   if (!sent.ok) {
     // ⑤ 발송 실패 — 이 인증번호는 쓸 수 없게 바로 만료
     await withTransaction((tx) => tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000020, [SYSTEM_USER, smsAuthId]));
-    throw new AppError(CODE.SERVER_ERROR, '인증번호를 보내지 못했습니다. 잠시 후 다시 시도해 주세요.', {
-      detailCd: 'SMS_SEND_FAILED',
-    });
+    throw await msgError(CODE.SERVER_ERROR, 'AUT_E_0011');
   }
 
   return { smsAuthId, expireSec: EXPIRE_SEC, resendAfterSec: RESEND_AFTER_SEC };
@@ -104,21 +101,18 @@ export async function verifyJoinSms({ smsAuthId, code }) {
     const rows = await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000004, [smsAuthId, PURPOSE_CD]);
     const row = rows[0];
     if (!row || row.expiredYn === 'Y' || row.verifiedYn === 'Y') {
-      return { error: new AppError(CODE.NOT_FOUND, '인증번호가 만료되었거나 사용할 수 없습니다.', { detailCd: 'SMS_EXPIRED' }) };
+      return { error: await msgError(CODE.NOT_FOUND, 'AUT_E_0012') };
     }
     const tryCnt = Number(row.tryCnt);
     if (tryCnt >= MAX_TRY) {
-      return { error: new AppError(CODE.FORBIDDEN, '입력 횟수를 넘었습니다.', { detailCd: 'SMS_TRY_OVER' }) };
+      return { error: await msgError(CODE.FORBIDDEN, 'AUT_E_0013') };
     }
 
     if (!safeEqualHex(row.codeHash, smsCodeHash(row.smsAuthId, code))) {
       await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000005, ['N', null, SYSTEM_USER, row.smsAuthId]);
       const remainCnt = Math.max(MAX_TRY - (tryCnt + 1), 0);
       return {
-        error: new AppError(CODE.BAD_REQUEST, '인증번호가 맞지 않습니다.', {
-          detailCd: 'SMS_CODE_MISMATCH',
-          data: { remainCnt },
-        }),
+        error: await msgError(CODE.BAD_REQUEST, 'AUT_E_0014', [], { remainCnt }),
       };
     }
 
@@ -137,7 +131,37 @@ export async function verifyJoinSms({ smsAuthId, code }) {
 
 const REQUIRED_AGREES = ['TERMS', 'PRIVACY', 'AGE14'];
 const AGREE_TYPES = [...REQUIRED_AGREES, 'MARKETING'];
+const DOC_TYPES = ['TERMS', 'PRIVACY', 'MARKETING']; // 문서가 있는 항목 (AGE14 는 확인 문구만)
+const AGE14_VER = '1.0';
 const FRIEND_CD_RETRY = 5;
+
+/** 항목별 지금 시행 중인 약관 — { TERMS: row|null, PRIVACY: …, MARKETING: … } (_000021) */
+async function loadTerms() {
+  const rows = await query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000021);
+  return Object.fromEntries(DOC_TYPES.map((cd) => [cd, currentOf(rows.filter((r) => r.termsTypeCd === cd))]));
+}
+
+const joinOpen = (terms) => REQUIRED_AGREES.every((cd) => cd === 'AGE14' || terms[cd]);
+async function assertJoinOpen(terms) {
+  if (!joinOpen(terms)) throw await msgError(CODE.CONFLICT, 'AUT_E_0020');
+}
+
+/** 3.6 지금 동의받는 약관 버전 — 선택 약관이 게시되지 않았으면 목록에서 빠짐 */
+export async function getTerms() {
+  const terms = await loadTerms();
+  return {
+    joinOpenYn: joinOpen(terms) ? 'Y' : 'N',
+    terms: DOC_TYPES.filter((cd) => terms[cd]).map((cd) => ({ agreeTypeCd: cd, agreeVer: terms[cd].termsVer, draftYn: terms[cd].statusCd === 'DRAFT' ? 'Y' : 'N' })),
+  };
+}
+
+/** 3.7 약관 본문 */
+export async function getTermsView({ agreeTypeCd }) {
+  const row = (await loadTerms())[agreeTypeCd];
+  const html = row ? await readTermsHtml(row) : null;
+  if (html === null) throw await msgError(CODE.NOT_FOUND, 'HOM_E_0001');
+  return { agreeTypeCd, agreeVer: row.termsVer, draftYn: row.statusCd === 'DRAFT' ? 'Y' : 'N', effectDt: row.effectDt, html };
+}
 
 /** 비밀번호 규칙 — 화면(checkPassword)과 같음: 8~64자, 영문·숫자 포함, 이메일·휴대전화와 같으면 안 됨 */
 export function isValidPassword(password, email, mobileNo) {
@@ -158,7 +182,7 @@ export async function checkEmail({ email }) {
 export async function getInvite({ inviteCd }) {
   const rows = await query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000015, [inviteCd]);
   const row = rows[0];
-  if (!row) throw new AppError(CODE.NOT_FOUND, '초대 코드가 없거나 만료되었습니다.', { detailCd: 'INVITE_INVALID' });
+  if (!row) throw await msgError(CODE.NOT_FOUND, 'AUT_E_0015');
   return { inviteTypeCd: row.inviteTypeCd, inviterNm: row.inviterNm, expireDt: row.expireDt };
 }
 
@@ -192,6 +216,12 @@ function isDuplicate(err) {
  * 반환: { accessToken, refreshToken(쿠키용), user }
  */
 export async function join({ verifyToken, email, password, userNm, mobileNo, agrees, inviteCd, inviteFriendYn, device, ip }) {
+  // 동의한 버전이 지금 시행 중인 버전과 같은지 — 가입하는 사이 약관이 바뀌었으면 다시 읽고 동의
+  const terms = await loadTerms();
+  await assertJoinOpen(terms);
+  const agreed = (cd) => agrees.find((a) => a.agreeTypeCd === cd && a.agreeYn === 'Y');
+  if (DOC_TYPES.some((cd) => agreed(cd) && agreed(cd).agreeVer !== terms[cd]?.termsVer)) throw await msgError(CODE.CONFLICT, 'AUT_E_0019');
+
   const normEmail = normalizeEmail(email);
   const mobile = normalizeMobile(mobileNo);
   const pwdHash = await hashPassword(password); // 트랜잭션 밖에서 계산(약 0.1초, 잠금 시간 줄이기)
@@ -209,9 +239,7 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
       ]);
       const token = tokenRows[0];
       if (!token || token.mobileHash !== mobileHash(mobile)) {
-        throw new AppError(CODE.UNAUTHORIZED, '휴대전화 인증이 만료되었습니다. 인증을 다시 해 주세요.', {
-          detailCd: 'VERIFY_TOKEN_INVALID',
-        });
+        throw await msgError(CODE.UNAUTHORIZED, 'AUT_E_0016');
       }
       await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000008, [SYSTEM_USER, token.smsAuthId]);
 
@@ -219,7 +247,7 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
       const eHash = emailHash(normEmail);
       const [emailCnt] = await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000006, [eHash]);
       if (Number(emailCnt.cnt) > 0) {
-        throw new AppError(CODE.CONFLICT, '이미 가입된 이메일입니다.', { detailCd: 'EMAIL_DUPLICATE' });
+        throw await msgError(CODE.CONFLICT, 'AUT_E_0017');
       }
 
       // ④-1 회원번호 (기존 회원 알림의 등록자로도 씀)
@@ -254,7 +282,7 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
         const [cnt] = await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000019, [candidate]);
         if (Number(cnt.cnt) === 0) friendCd = candidate;
       }
-      if (!friendCd) throw new AppError(CODE.SERVER_ERROR, '잠시 후 다시 시도해 주세요.');
+      if (!friendCd) throw await msgError(CODE.SERVER_ERROR, 'COM_E_0008');
 
       // ④-3 회원 등록
       await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000011, [
@@ -274,14 +302,15 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
 
       // ⑤ 약관 동의 (항목별 1행)
       for (const typeCd of AGREE_TYPES) {
-        const a = agrees.find((x) => x.agreeTypeCd === typeCd);
+        const ver = typeCd === 'AGE14' ? AGE14_VER : terms[typeCd]?.termsVer;
+        if (!ver) continue; // 게시하지 않은 선택 약관
         const agreeId = await nextId(tx, 'TB_USER_AGREE');
         await tx.query(Q.Query_W_Dawon_AUT_SGN_REG_010000_000012, [
           agreeId,
           userId,
           typeCd,
-          a ? a.agreeVer : '1.0',
-          a && a.agreeYn === 'Y' ? 'Y' : 'N',
+          ver,
+          agreed(typeCd) ? 'Y' : 'N',
           userId,
           userId,
         ]);
@@ -347,9 +376,7 @@ export async function join({ verifyToken, email, password, userNm, mobileNo, agr
     return joined;
   } catch (err) {
     if (isDuplicate(err)) {
-      throw new AppError(CODE.CONFLICT, '이미 가입된 이메일이거나 처리 중인 요청입니다. 다시 시도해 주세요.', {
-        detailCd: 'JOIN_DUPLICATE',
-      });
+      throw await msgError(CODE.CONFLICT, 'AUT_E_0018');
     }
     throw err;
   }

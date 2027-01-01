@@ -53,8 +53,12 @@
 }
 .footerTop { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-2); }
 .footerName { font: var(--font-body-strong); }
-.footerText, .footerCopy, .footerPolicy { font: var(--font-caption); color: var(--color-text-60); }
-.footerPolicy { flex: none; }
+.footerText, .footerCopy { font: var(--font-caption); color: var(--color-text-60); }
+.footerPolicy { flex: none; display: flex; align-items: center; gap: var(--space-2); }
+.privacyLink, .termsButton { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-button); }
+.privacyLink { font: var(--font-body-strong); color: var(--color-text); }
+.privacyLink:hover { text-decoration: underline; }
+.termsButton { border: 1px solid var(--color-primary); background: var(--color-card); font: var(--font-body-strong); color: var(--color-primary); }
 .footerInfo { font-style: normal; display: flex; flex-direction: column; gap: var(--space-1); }
 /* 항목 사이 세로 구분선 — 줄이 넘치면 항목 단위로 줄바꿈 */
 .footerLine { display: flex; flex-wrap: wrap; font: var(--font-caption); color: var(--color-text-60); }

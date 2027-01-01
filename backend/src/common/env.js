@@ -23,5 +23,6 @@ export const env = {
     .map((v) => v.trim())
     .filter(Boolean),
   storageRoot: process.env.STORAGE_ROOT || '',
+  termsDraftVisible: process.env.TERMS_DRAFT_VISIBLE === 'true', // 약관 초안 보이기 — 개발 PC 전용 (D-61)
   homSmsEnabled: process.env.HOM_SMS_ENABLED === 'true',
 };

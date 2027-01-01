@@ -1,7 +1,7 @@
 # TABLE_LIST — 공간다원(GongganDawon) 테이블 목록
 
 > DDL 원본: `docs/Table/CREATE_TABLES.sql` / DBMS: MySQL 8.0, MariaDB 10.6+ / InnoDB, utf8mb4_unicode_ci
-> 최초 작성: 2026-12-20 · 테이블 **54종** (2027-01-01 공통 메시지·프로젝트 관리 6종 추가, 2026-12-27 배송 `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2종 추가, 2026-12-25 공간톡 심볼 `TB_SYMBOL` 1종 추가, 기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
+> 최초 작성: 2026-12-20 · 테이블 **55종** (2027-01-01 약관 `TB_TERMS` 1종 추가, 2027-01-01 공통 메시지·프로젝트 관리 6종 추가, 2026-12-27 배송 `TB_DLV_ZONE_MBR`·`TB_DLV_NOTI_LOG` 2종 추가, 2026-12-25 공간톡 심볼 `TB_SYMBOL` 1종 추가, 기본 11종 + 2026-12-20 확장 17종 + 회원·인증·친구 확장 8종 + 2026-12-21 권한·사이트 5종 + 홈페이지 4종, `TB_TASK_FILE`은 2026-12-20 삭제) · 확장 설계서: `docs/Design/`
 > **2027-01-01 배송 분리(D-53)**: `TB_DLV_*` 16종과 `TB_CHAT_ROOM.DLV_COMPANY_ID`, 배송 공통 코드는 구조와 데이터를 그대로 남겨 두지만 이 프로젝트의 코드는 더 이상 쓰지 않습니다(다른 프로젝트로 이관할 때까지 보관, 물리 삭제는 별도 승인).
 
 ## 1. 테이블 목록
@@ -98,6 +98,12 @@
 | 53 | `TB_PRJ_GATE` | 개발 순서·시험 통과 상태 | `PRJ_ID` + `GATE_SEQ` | – | PRJ, USER | 14 |
 | 54 | `TB_PRJ_PROMPT` | 생성 프롬프트 버전 (승인본은 변경 안 함) | `PROMPT_ID` | `PP` + 10자리 (`PP0000000001`) | PRJ, USER | 14 |
 | 55 | `TB_PRJ_APPR` | 프롬프트 승인 이력 (삭제 없음) | `APPR_ID` | `PA` + 10자리 (`PA0000000001`) | PRJ_PROMPT | 14 |
+
+### 1.9 2027-01-01 약관 (설계서 `docs/Design/15_COMMON_POLICY.md` §2, 결정 D-61)
+
+| No | 테이블 | 한글명 | PK | PK 형식 (제로패딩) | 주요 참조 | 설계 문서 |
+|---|---|---|---|---|---|---|
+| 56 | `TB_TERMS` | 약관 버전 (종류·버전 유니크, 시행일, 원본 파일·게시 해시) | `TERMS_ID` | `TR` + 8자리 (`TR00000001`) | – | 15 |
 
 ### 1.2 기존 테이블 변경 (2026-12-20)
 
@@ -282,6 +288,8 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | CG000073 | `UT_STS` | WAIT(대기), PASSED(통과), CRIT(실패) (D-50) |
 | CG000074 | `PROMPT_STS` | DRAFT(초안), READY(승인 요청), LOCKED(승인·잠금), REJECTED(반려) (D-50) |
 | CG000075 | `APPR_ACT` | REQUEST(승인 요청), CANCEL(요청 취소), APPROVE(승인), REJECT(반려) (D-50) |
+| CG000076 | `TERMS_TYPE` | TERMS(서비스 이용약관), PRIVACY_POLICY(개인정보처리방침), PRIVACY(개인정보 수집·이용 동의서), MARKETING(마케팅 정보 수신 동의서) — `ATTR1` 동의 코드(`AGREE_TYPE`) (D-61) |
+| CG000077 | `TERMS_STS` | DRAFT(초안), PUBLISHED(게시) (D-61) |
 
 - 기존 그룹 추가 값: `NOTICE_TYPE`에 `DLV`(배송), `MSG_TYPE`에 `DLV`(배송 카드), `PGM_STS`에 `PLANNED`(채번, MD 대기). 상세 코드는 `CD00000105`까지 사용.
 - 회원·인증·친구 확장(2026-12-20): `ROOM_TYPE`에 `PARTNER`·`COMPANY`, `NOTICE_TYPE`에 `FRIEND`·`AUTH`, `PRODUCT_TYPE`에 `WOMEN`(여성의류)·`MEN`(남성의류)·`KIDS`(아동복) 추가, `USER_STS.INVITED`는 사용 중지(`USE_YN = 'N'`). 상세 코드는 `CD00000149`까지 사용.
@@ -296,6 +304,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 - 매입·판매점 확인(2026-12-27, D-45): `DLV_TYPE.PURCHASE`(`CD00000218`)·`DLV_STS.WAIT_SELLER`(`CD00000219`) 2건, 상세 코드는 `CD00000219`까지 사용. 시스템 기본 키워드 매입·사입·조회 3건(`W000000035`~`037`).
 - 프로젝트 관리(2027-01-01, D-50): 13그룹·43건(`CG000063`~`075`, `CD00000220`~`262`), 상세 코드는 `CD00000262`까지 사용. 메시지 28건(`COM_E_0001`~`0006`, `PRJ_E_0001`~`0014`, `PRJ_I_0001`~`0008`). 프로그램 `PRJ` 8행·화면 권한 4행(`STAFF`).
 - 공통 기준 관리(2027-01-01, D-60): 메시지 14건 추가(`COM_E_0007`, `SYS_E_0001`~`0008`, `SYS_I_0001`~`0003`, `MBR_E_0001`, `MBR_I_0001`) → 42건. 프로그램 10행·화면 권한 9행. 공통 코드 이름과 항목은 `W_Dawon_SYS_COD_MNG_540000`, 문구는 `W_Dawon_SYS_MSG_MNG_550000`에서 고치므로 이 문서의 이름은 초기값입니다.
+- 약관(2027-01-01, D-61): 2그룹·6건(`CG000076`~`077`, `CD00000263`~`268`), 상세 코드는 `CD00000268`까지 사용. 메시지 22건(`AUT_E_0001`~`0020`, `HOM_E_0001`, `COM_E_0008`) → 64건. 약관 초안 4행(`TR00000001`~`004`), 프로그램 6행·화면 권한 7행.
 - 약속어 시스템 기본 키워드 34건을 `TB_DLV_KEYWORD`(`W000000001`~`W000000034`)에 초기 등록 (`W000000027`~`034`: 여성·남성·아동 종류, `배송` 동작 — 약속어 v1.1).
 
 ## 5. 설계 메모
@@ -336,6 +345,7 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 대화방 배송 참여자 (D-34 보완) | 대화방 배송 등록은 방장·구성원 모두 사업자등록증·사업자 정보·직원 확인(`VERIFIED`)이어야 하고, 출발·도착은 참여자 대화방 별명으로 찾아 `FROM_USER_ID`·`TO_USER_ID`에 회원ID로 남깁니다 |
 | 당일 배송 (D-34) | 대화방 배송은 배송일자 = 오늘만, 시간 미입력(`HOPE_DT` NULL, `IMMEDIATE`). 같은 날·같은 구간 요청은 경고 후 같은 건 확인(`CONFIRM_SIDE_DT`) 또는 추가 요청 |
 | 공간톡 심볼 | `TB_SYMBOL`의 이미지는 저장소 밖 `Article\Symbol\{SYMBOL_ID}\`(원본 `{ID}_ORG.{확장자}`, 웹용 `{ID}_WEB.png`)에 두고 서버가 읽어 전달. 화면은 `SYMBOL_CD`로 공개 경로를 부르고 중지·삭제·없는 코드는 `DEFAULT`. 코드는 다시 쓰지 않음, `DEFAULT`는 삭제·중지 불가 |
+| 약관 | `TB_TERMS`에서 게시(`PUBLISHED`)한 행은 시행일과 파일 해시가 필수이고 바꾸지 않습니다. 시행 중·예정·지난 버전은 시행일로 계산하며(`common/terms.js`), 회원이 동의한 버전은 `TB_USER_AGREE.AGREE_VER`에 같은 값으로 남습니다 |
 
 ## 6. 변경 이력
 
@@ -366,3 +376,4 @@ TB_HOM_NOTICE (대상 코드 NOTICE_TARGET, FK 없음)
 | 2027-01-01 | 공통 메시지·프로젝트 관리(D-50~D-52): `TB_MESSAGE_MASTER`·`TB_PRJ`·`TB_PRJ_DOMAIN`·`TB_PRJ_GATE`·`TB_PRJ_PROMPT`·`TB_PRJ_APPR` 신규(50~55) → 54종, 공통 코드 13그룹·43건, 메시지 28건 | Claude Code |
 | 2027-01-01 | 배송 분리(D-53): 테이블·데이터 변경 없음(54종 유지). `TB_PGM_MGMT`의 `DLV` 프로그램 72행 `PGM_STS_CD` = `DELETED` | Claude Code |
 | 2027-01-01 | 공통 코드·메시지 관리, 알림함(D-60): `TB_COMM_CODE_GRP.EXT_YN` 추가, 메시지 14건 (54종 유지) | Claude Code |
+| 2027-01-01 | 약관(D-61): `TB_TERMS` 신규(56) → 55종, 공통 코드 2그룹·6건, 메시지 22건 | Claude Code |

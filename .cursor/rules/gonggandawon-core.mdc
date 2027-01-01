@@ -35,7 +35,7 @@ alwaysApply: true
 - 팀 일정·파일 보관 작업 전 `docs/Design/README.md`와 해당 장을 먼저 읽음 (설계 원본)
 - 신규 코드: 대분류 `DLV`·`AUT`, 중분류 `PRT`·`DRV`·`REQ`·`WRK`·`CMP`·`TEM`·`CAL`·`SGN`·`LGN`·`DEV`·`INV`·`FRD`, 소분류 `MNG`
 - 2026-12-21: 대분류 `SYS`(관리자 전용 시스템)·`HOM`(공간다원 홈페이지), 중분류 `PGM`·`SIT`·`PLT`·`MYP`·`STF`. 회원 구분 `TB_USER.USER_TYPE_CD`, 화면 권한 `TB_PGM_AUTH`·`TB_USER_PGM_AUTH`, 사이트·키 `TB_SITE*`(설계 `docs/Design/12`·`13`). 홈페이지 `HOM` 12개 MD 작성, 테이블 `TB_HOM_*` 4종(문자 이력은 해시만), 문자 발송 `HOM_SMS_ENABLED` 기본 중지
-- 2027-01-01(D-60): 중분류 `NTC`(알림, `MBR`)·`COD`(공통 코드)·`MSG`(공통 메시지, `SYS`)
+- 2027-01-01(D-60): 중분류 `TRM`(약관, `HOM`, D-61)·`NTC`(알림, `MBR`)·`COD`(공통 코드)·`MSG`(공통 메시지, `SYS`)
 - 회원·인증·친구·대화방 작업 전 `docs/Design/10_AUTH_MEMBER.md`, `11_FRIEND_CHAT.md`를 먼저 읽음
 
 ## 격리 원칙

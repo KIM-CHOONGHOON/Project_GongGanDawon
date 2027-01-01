@@ -2,15 +2,16 @@
 // 거래별 MD: docs/Web/Dawon/W_Dawon_AUT_SGN_REG_010000 (회원 가입).md
 // 단계: 1 약관 동의 → 2 휴대전화 인증 → 3 계정 정보 → 완료
 // 로고·제목·닫기는 공통 Modal 이 그립니다. 입력 중 내용이 사라지지 않게 딤 클릭으로는 닫지 않습니다.
-// 가입 후 로그인 상태 보관(Access 토큰·pgmAuth[])은 로그인 화면(W_Dawon_AUT_LGN_DTL_020000) 작업 때 연결합니다.
+// 가입이 끝나면 refreshSession() 으로 로그인 상태와 허용 화면(pgmAuth[])을 바로 받습니다 (2027-01-01, D-61).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { IconCheck, IconCircleCheck, IconConfetti, IconEye, IconEyeOff } from '@tabler/icons-react';
 import Modal from '../../../components/common/Modal.jsx';
 import Button from '../../../components/common/Button.jsx';
-import { API_CODE } from '../../../api/http.js';
+import TermsDoc from '../../../components/common/TermsDoc.jsx';
+import { API_CODE, refreshSession } from '../../../api/http.js';
 import { HOME_PATH, LOGIN_PATH, MEMBER_HOME_PATH } from '../../../router/paths.js';
-import { checkEmail, fetchInvite, join, sendSmsCode, verifySmsCode } from '../../../api/W_Dawon_AUT_SGN_REG_010000.api.js';
+import { checkEmail, fetchInvite, fetchTerms, fetchTermsView, join, sendSmsCode, verifySmsCode } from '../../../api/W_Dawon_AUT_SGN_REG_010000.api.js';
 import styles from './W_Dawon_AUT_SGN_REG_010000.module.css';
 
 const STEPS = [
@@ -19,8 +20,7 @@ const STEPS = [
   { num: 3, label: '계정 정보' },
 ];
 
-// 약관 항목 (TB_COMM_CODE AGREE_TYPE). 약관 페이지가 생기기 전까지 버전은 임시 1.0, "보기"는 비활성입니다.
-const AGREE_VER = '1.0';
+// 약관 항목 (AGREE_TYPE). 버전과 본문은 서버가 지금 시행 중인 약관으로 내려 줍니다. AGE14 는 문서가 없는 확인 문구입니다.
 const TERMS = [
   { cd: 'TERMS', label: '서비스 이용약관', required: true },
   { cd: 'PRIVACY', label: '개인정보 수집·이용', required: true },
@@ -89,23 +89,28 @@ function StepIndicator({ current }) {
 }
 
 /* ---------------- 1. 약관 동의 ---------------- */
-function StepTerms({ agrees, setAgrees, onNext }) {
-  const allChecked = TERMS.every((t) => agrees[t.cd]);
+function StepTerms({ docs, agrees, setAgrees, notice, onNext }) {
+  const [view, setView] = useState(null); // 보고 있는 항목
+  const items = TERMS.filter((t) => t.cd === 'AGE14' || t.required || docs?.terms.some((d) => d.agreeTypeCd === t.cd)); // 게시하지 않은 선택 약관은 뺌
+  const open = docs?.joinOpenYn === 'Y';
+  const allChecked = items.every((t) => agrees[t.cd]);
   const requiredOk = TERMS.filter((t) => t.required).every((t) => agrees[t.cd]);
   const toggleAll = () => {
     const next = !allChecked;
-    setAgrees(Object.fromEntries(TERMS.map((t) => [t.cd, next])));
+    setAgrees((prev) => ({ ...prev, ...Object.fromEntries(items.map((t) => [t.cd, next])) }));
   };
 
   return (
     <section className={styles.section}>
+      {notice && <p className={styles.error} role="alert">{notice}</p>}
+      {docs && !open && <p className={styles.error} role="alert">약관을 준비하고 있어 지금은 가입할 수 없습니다.</p>}
       <label className={`${styles.checkRow} ${styles.checkAll}`}>
         <input type="checkbox" className={styles.checkbox} checked={allChecked} onChange={toggleAll} />
         <span>전체 동의</span>
       </label>
       <div className={styles.divider} />
       <ul className={styles.termList}>
-        {TERMS.map((t) => (
+        {items.map((t) => (
           <li key={t.cd} className={styles.termRow}>
             <label className={styles.checkRow}>
               <input
@@ -118,18 +123,56 @@ function StepTerms({ agrees, setAgrees, onNext }) {
                 [{t.required ? '필수' : '선택'}] {t.label}
               </span>
             </label>
-            {/* 약관 페이지가 생기면 연결합니다 */}
-            <button type="button" className={styles.viewLink} disabled title="약관 페이지 준비 중">보기</button>
+            {docs?.terms.some((d) => d.agreeTypeCd === t.cd) && (
+              <button type="button" className={styles.viewLink} aria-label={`${t.label} 보기`} onClick={() => setView(t)}>보기</button>
+            )}
           </li>
         ))}
       </ul>
-      <Button className={styles.block} disabled={!requiredOk} onClick={onNext}>다음</Button>
+      <Button className={styles.block} disabled={!requiredOk || !open} onClick={onNext}>다음</Button>
+      {view && (
+        <TermsModal
+          item={view}
+          onClose={() => setView(null)}
+          onAgree={() => { setAgrees((prev) => ({ ...prev, [view.cd]: true })); setView(null); }}
+        />
+      )}
     </section>
   );
 }
 
+/** 약관 보기 창 — 가입 창 위에 겹쳐 열어 입력하던 내용을 그대로 둡니다 */
+function TermsModal({ item, onClose, onAgree }) {
+  const [doc, setDoc] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const ac = new AbortController();
+    fetchTermsView({ agreeTypeCd: item.cd, signal: ac.signal })
+      .then(setDoc)
+      .catch((err) => { if (err.name !== 'AbortError') setError(err.message || '약관을 불러오지 못했습니다.'); });
+    return () => ac.abort();
+  }, [item.cd]);
+  return (
+    <Modal
+      open
+      width={720}
+      title={item.label}
+      onClose={onClose}
+      footer={(
+        <>
+          <Button variant="secondary" onClick={onClose}>닫기</Button>
+          <Button disabled={!doc} onClick={onAgree}>동의하기</Button>
+        </>
+      )}
+    >
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      {doc && <TermsDoc html={doc.html} draft={doc.draftYn === 'Y'} />}
+    </Modal>
+  );
+}
+
 /* ---------------- 2. 휴대전화 인증 ---------------- */
-function StepMobile({ mobile, setMobile, verifyToken, setVerifyToken, onNext }) {
+function StepMobile({ mobile, setMobile, verifyToken, setVerifyToken, notice, onNext }) {
   const [smsAuthId, setSmsAuthId] = useState(null);
   const [expireAt, setExpireAt] = useState(0);
   const [resendAt, setResendAt] = useState(0);
@@ -224,6 +267,7 @@ function StepMobile({ mobile, setMobile, verifyToken, setVerifyToken, onNext }) 
 
   return (
     <section className={styles.section}>
+      {notice && !verified && !smsAuthId && <p className={styles.error} role="alert">{notice}</p>}
       <div className={styles.inline}>
         <label htmlFor="sgn-mobile" className="sr-only">휴대전화 번호</label>
         <input
@@ -306,7 +350,7 @@ function StepMobile({ mobile, setMobile, verifyToken, setVerifyToken, onNext }) 
 }
 
 /* ---------------- 3. 계정 정보 ---------------- */
-function StepAccount({ mobile, verifyToken, agrees, invite, inviteCd, onDone }) {
+function StepAccount({ mobile, verifyToken, docs, agrees, invite, inviteCd, onDone, onTermsChanged, onVerifyExpired }) {
   const [email, setEmail] = useState('');
   const [emailState, setEmailState] = useState({ checked: '', status: '', message: '' });
   const [checking, setChecking] = useState(false);
@@ -355,14 +399,17 @@ function StepAccount({ mobile, verifyToken, agrees, invite, inviteCd, onDone }) 
         email: normEmail,
         password,
         userNm: userNm.trim(),
-        agrees: TERMS.map((t) => ({ agreeTypeCd: t.cd, agreeVer: AGREE_VER, agreeYn: agrees[t.cd] ? 'Y' : 'N' })),
+        agrees: TERMS.map((t) => ({ agreeTypeCd: t.cd, agreeVer: docs.terms.find((d) => d.agreeTypeCd === t.cd)?.agreeVer, agreeYn: agrees[t.cd] ? 'Y' : 'N' })),
         inviteCd: invite ? inviteCd : undefined,
         inviteFriendYn: invite?.inviteTypeCd === 'FRIEND' ? (inviteFriend ? 'Y' : 'N') : undefined,
         device: getDevice(),
       });
+      await refreshSession().catch(() => {}); // 쿠키로 로그인 상태를 바로 반영 (실패해도 가입은 끝난 상태)
       onDone(data?.user?.userNm || userNm.trim());
     } catch (err) {
-      if (err.code === API_CODE.CONFLICT) {
+      if (err.detailCd === 'AUT_E_0019' || err.detailCd === 'AUT_E_0020') { onTermsChanged(err.message); return; }
+      if (err.code === API_CODE.UNAUTHORIZED) { onVerifyExpired(err.message); return; }
+      if (err.detailCd === 'AUT_E_0017') {
         setEmailState({ checked: normEmail, status: 'error', message: '이미 가입된 이메일입니다' });
       }
       setSubmitError(err.message || '가입하지 못했습니다. 잠시 후 다시 시도해 주세요.');
@@ -504,6 +551,23 @@ export default function W_Dawon_AUT_SGN_REG_010000() {
   const [verifyToken, setVerifyToken] = useState('');
   const [invite, setInvite] = useState(null);
   const [joinedNm, setJoinedNm] = useState('');
+  const [docs, setDocs] = useState(null); // 지금 동의받는 약관 { joinOpenYn, terms[] }
+  const [notice, setNotice] = useState('');
+
+  const loadTerms = useCallback((signal) => fetchTerms({ signal })
+    .then(setDocs)
+    .catch((err) => { if (err.name !== 'AbortError') setNotice(err.message || '약관을 불러오지 못했습니다.'); }), []);
+  useEffect(() => { const ac = new AbortController(); loadTerms(ac.signal); return () => ac.abort(); }, [loadTerms]);
+
+  const backTo = (next, message) => { setNotice(message); setStep(next); };
+  // 가입하는 사이 약관이 바뀜 → 새 버전을 읽고 다시 동의 (휴대전화 인증은 그대로 둠)
+  const onTermsChanged = (message) => {
+    setAgrees((prev) => ({ ...prev, TERMS: false, PRIVACY: false, MARKETING: false }));
+    backTo(1, message);
+    loadTerms();
+  };
+  // 휴대전화 인증 시간(10분)이 지남 → 다시 인증
+  const onVerifyExpired = (message) => { setVerifyToken(''); backTo(2, message); };
 
   // 초대 코드가 있으면 확인 (없음·만료·사용됨이면 초대 없이 가입)
   useEffect(() => {
@@ -532,24 +596,28 @@ export default function W_Dawon_AUT_SGN_REG_010000() {
     <Modal open title="회원 가입" onClose={close} closeOnDim={false}>
       <div className={styles.wrap}>
         {step <= 3 && <StepIndicator current={step} />}
-        {step === 1 && <StepTerms agrees={agrees} setAgrees={setAgrees} onNext={() => setStep(2)} />}
+        {step === 1 && <StepTerms docs={docs} agrees={agrees} setAgrees={setAgrees} notice={notice} onNext={() => { setNotice(''); setStep(verifyToken ? 3 : 2); }} />}
         {step === 2 && (
           <StepMobile
             mobile={mobile}
             setMobile={setMobile}
             verifyToken={verifyToken}
             setVerifyToken={setVerifyToken}
-            onNext={() => setStep(3)}
+            notice={notice}
+            onNext={() => { setNotice(''); setStep(3); }}
           />
         )}
         {step === 3 && (
           <StepAccount
             mobile={mobile}
             verifyToken={verifyToken}
+            docs={docs}
             agrees={agrees}
             invite={invite}
             inviteCd={inviteCd}
             onDone={(nm) => { setJoinedNm(nm); setStep(4); }}
+            onTermsChanged={onTermsChanged}
+            onVerifyExpired={onVerifyExpired}
           />
         )}
         {step === 4 && <StepComplete userNm={joinedNm} onStart={() => navigate(MEMBER_HOME_PATH, { replace: true })} />}

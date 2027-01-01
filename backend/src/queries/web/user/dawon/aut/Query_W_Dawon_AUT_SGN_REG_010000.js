@@ -232,3 +232,12 @@ SELECT COUNT(*) AS cnt
   FROM TB_USER
  WHERE FRIEND_CD = ?
 `;
+
+/** 가입에 쓰는 약관 버전 (보이는 범위는 common/terms.js 가 정함, 2027-01-01 D-61) */
+export const Query_W_Dawon_AUT_SGN_REG_010000_000021 = `
+SELECT TERMS_TYPE_CD AS termsTypeCd, TERMS_VER AS termsVer, TERMS_STS_CD AS termsStsCd,
+       DATE_FORMAT(EFFECT_DT, '%Y-%m-%d') AS effectDt, DATE_FORMAT(CURRENT_DATE, '%Y-%m-%d') AS todayDt,
+       SAVE_PATH AS savePath, SAVE_FILE_NM AS saveFileNm, FILE_HASH AS fileHash
+  FROM TB_TERMS
+ WHERE TERMS_TYPE_CD IN ('TERMS', 'PRIVACY', 'MARKETING')
+`;
